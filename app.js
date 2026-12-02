@@ -1,0 +1,239 @@
+// رفيق العيادة — الواجهة: الدخول، اختيار نوع الحساب وتثبيته، واللوحة حسب النوع
+(function () {
+  const store = window.RafiqStore;
+  const cfg = window.RAFIQ_CONFIG || {};
+  const L = (window.RAFIQ_I18N || {})[localStorage.getItem('rafiq_locale') || cfg.DEFAULT_LOCALE || 'ar'] || window.RAFIQ_I18N.ar;
+  const root = document.getElementById('app');
+
+  document.documentElement.dir = L.dir;
+  document.title = L.app_name;
+
+  // ---------- أدوات ----------
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const t = (k, vars) => { let s = L[k] != null ? L[k] : k; if (vars && typeof s === 'string') for (const n in vars) s = s.split('{' + n + '}').join(vars[n]); return s; };
+  const spec = (code) => (L.specialties && L.specialties[code]) || code;
+  const icon = {
+    check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>',
+    lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    clinic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M12 10v6M9 13h6"/></svg>',
+    complex: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M4 21V10h6v11M10 21V4h10v17"/><path d="M14 8h2M14 12h2M14 16h2M7 14h0"/></svg>',
+    cal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    user: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+    track: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 8v8M8 6c6 0 10 2 10 4M8 18c6 0 10-2 10-4"/></svg>',
+    doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
+    team: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3 3.2-5 6-5s5.2 2 6 5M15 15c2.5 0 4.5 1.5 5.5 4"/></svg>',
+    gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>'
+  };
+
+  // ---------- الحالة ----------
+  const S = {
+    view: 'loading', email: '', codeSent: false, error: '', busy: false,
+    step: 0, kind: null, specs: [], f: { name: '', display: '', country: '', city: '', license: '' }, agree: false,
+    org: null, user: null, copied: false
+  };
+  const set = (patch) => { Object.assign(S, patch); render(); };
+
+  // ---------- الشاشات ----------
+  function header(extra) {
+    return `<header class="top">
+      <div class="brand"><span class="logo" aria-hidden="true"></span>${esc(t('app_name'))}</div>
+      ${extra || ''}
+    </header>${store.isDemo ? `<div class="demo">${esc(t('demo_badge'))}</div>` : ''}`;
+  }
+
+  function viewLogin() {
+    return `${header()}
+    <main class="wrap narrow">
+      <h1>${esc(t('login_title'))}</h1>
+      <p class="muted">${esc(t('login_sub'))}</p>
+      ${!S.codeSent ? `
+        <form data-act="send" class="stack" novalidate>
+          <label class="field"><span>${esc(t('email'))}</span>
+            <input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" value="${esc(S.email)}" required></label>
+          ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
+          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('send_code'))}</button>
+        </form>` : `
+        <form data-act="verify" class="stack" novalidate>
+          <p class="note">${esc(t('code_sent', { email: S.email }))}<br><b>${esc(store.isDemo ? t('demo_code_hint') : t('link_sent_hint'))}</b></p>
+          <label class="field"><span>${esc(t('code'))}</span>
+            <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" class="code" required></label>
+          ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
+          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('verify'))}</button>
+          <button type="button" class="btn link" data-act="change-email">${esc(t('change_email'))}</button>
+        </form>`}
+    </main>`;
+  }
+
+  function progress() {
+    const steps = L.steps;
+    return `<div class="progress" aria-label="${esc(t('step_of', { n: S.step + 1, total: steps.length }))}">
+      ${steps.map((_, i) => `<span class="${i <= S.step ? 'on' : ''}"></span>`).join('')}
+    </div>
+    <p class="steplabel">${esc(t('step_of', { n: S.step + 1, total: steps.length }))} · ${esc(steps[S.step])}</p>`;
+  }
+
+  function viewOnboarding() {
+    const clinic = S.kind === 'clinic';
+    let body = '';
+    if (S.step === 0) {
+      body = `<h1>${esc(t('kind_title'))}</h1>
+      <div class="stack">
+        ${['clinic', 'complex'].map(k => `
+          <button class="choice ${S.kind === k ? 'sel' : ''}" data-act="kind" data-v="${k}" aria-pressed="${S.kind === k}">
+            <span class="ic">${icon[k]}</span>
+            <span class="txt"><b>${esc(t('kind_' + k))}</b><small>${esc(t('kind_' + k + '_desc'))}</small></span>
+            <span class="tick">${icon.check}</span>
+          </button>`).join('')}
+      </div>
+      <button class="btn primary" data-act="next" ${S.kind ? '' : 'disabled'}>${esc(t('next'))}</button>`;
+    } else if (S.step === 1) {
+      body = `<h1>${esc(t(clinic ? 'spec_title_clinic' : 'spec_title_complex'))}</h1>
+      <p class="muted">${esc(t(clinic ? 'spec_hint_clinic' : 'spec_hint_complex'))}</p>
+      <div class="grid2">
+        ${store.SPECIALTY_CODES.map(c => `<button class="chip ${S.specs.includes(c) ? 'sel' : ''}" data-act="spec" data-v="${c}" aria-pressed="${S.specs.includes(c)}">${esc(spec(c))}</button>`).join('')}
+      </div>
+      ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
+      <button class="btn primary" data-act="next" ${S.specs.length ? '' : 'disabled'}>${esc(t('next'))}</button>`;
+    } else if (S.step === 2) {
+      const f = S.f;
+      body = `<h1>${esc(t(clinic ? 'details_title_clinic' : 'details_title_complex'))}</h1>
+      <form data-act="details" class="stack" novalidate>
+        <label class="field"><span>${esc(t('f_name'))} *</span><input name="name" value="${esc(f.name)}" required></label>
+        <label class="field"><span>${esc(t('f_display'))} *</span><input name="display" value="${esc(f.display)}" placeholder="${esc(t('f_display_ph'))}" required></label>
+        <div class="row2">
+          <label class="field"><span>${esc(t('f_country'))}</span><input name="country" value="${esc(f.country)}"></label>
+          <label class="field"><span>${esc(t('f_city'))}</span><input name="city" value="${esc(f.city)}"></label>
+        </div>
+        <label class="field"><span>${esc(t('f_license'))}</span><input name="license" value="${esc(f.license)}" dir="ltr"></label>
+        ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
+        <button class="btn primary">${esc(t('next'))}</button>
+      </form>`;
+    } else {
+      body = `<h1>${esc(t('review_title'))}</h1>
+      <div class="card">
+        <div class="kv"><span>${esc(t('r_kind'))}</span><b>${esc(t('kind_' + S.kind))}</b></div>
+        <div class="kv"><span>${esc(t(clinic ? 'r_spec_clinic' : 'r_spec_complex'))}</span><b>${esc(S.specs.map(spec).join('، '))}</b></div>
+        <div class="kv"><span>${esc(t('r_name'))}</span><b>${esc(S.f.name)}</b></div>
+      </div>
+      <div class="warn">${icon.lock} ${esc(t('lock_warning'))}</div>
+      <label class="check"><input type="checkbox" data-act="agree" ${S.agree ? 'checked' : ''}><span>${esc(t('agree'))}</span></label>
+      ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
+      <button class="btn primary" data-act="create" ${S.agree && !S.busy ? '' : 'disabled'}>${esc(S.busy ? t('creating') : t('confirm_lock'))}</button>`;
+    }
+    const back = S.step > 0 ? `<button class="btn ghost small" data-act="back">› ${esc(t('back'))}</button>` : `<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`;
+    return `${header(back)}<main class="wrap narrow">${progress()}${body}</main>`;
+  }
+
+  function viewDashboard() {
+    const o = S.org, clinic = o.kind === 'clinic';
+    const deps = o.departments || [];
+    const daysLeft = Math.max(0, Math.ceil((new Date(o.trial_ends_at) - Date.now()) / 864e5));
+    const feats = clinic
+      ? (deps[0] && deps[0].specialty === 'dental' ? L.feat_dental : L.feat_generic.map(x => x.replace('{spec}', spec(deps[0] && deps[0].specialty))))
+      : L.feat_complex.map(x => x.replace('{n}', deps.length));
+    const link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.booking_slug;
+    const mods = clinic
+      ? [['cal', 'm_schedule'], ['user', 'm_patients'], ['track', 'm_cases'], ['doc', 'm_consents'], ['gear', 'm_settings']]
+      : [['team', 'm_team'], ['cal', 'm_schedule'], ['user', 'm_patients'], ['doc', 'm_consents'], ['gear', 'm_settings']];
+    return `${header(`<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`)}
+    <section class="hero">
+      <div class="wrap">
+        <p class="muted-inv">${esc(t('welcome', { name: o.me.display_name }))}</p>
+        <h1>${esc(o.name)}</h1>
+        <div class="tags">
+          <span class="tag">${icon.lock} ${esc(t('kind_' + o.kind))} · ${esc(t('locked_badge'))}</span>
+          ${deps.map(d => `<span class="tag soft">${esc(spec(d.specialty))}</span>`).join('')}
+        </div>
+        ${o.plan === 'trial' ? `<p class="trial">${esc(t('trial_left', { n: daysLeft }))}</p>` : ''}
+      </div>
+    </section>
+    <main class="wrap">
+      <div class="card">
+        <h2>${esc(t('ready_for_you'))}</h2>
+        <ul class="feats">${feats.map(f => `<li><span>${icon.check}</span>${esc(f)}</li>`).join('')}</ul>
+      </div>
+      <div class="card">
+        <h2>${esc(t('booking_link'))}</h2>
+        <div class="linkrow"><code dir="ltr">${esc(link)}</code>
+          <button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(S.copied ? t('copied') : t('copy'))}</button></div>
+      </div>
+      <h2 class="sec">${esc(t('modules'))}</h2>
+      <div class="mods">
+        ${mods.map(([ic, k]) => `<div class="mod"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('soon'))}</small></div>`).join('')}
+      </div>
+      ${store.isDemo ? `<button class="btn link danger" data-act="reset">${esc(t('reset_demo'))}</button>` : ''}
+    </main>`;
+  }
+
+  function render() {
+    let html = '';
+    if (S.view === 'loading') html = `<div class="loading" aria-busy="true"><span class="logo big"></span></div>`;
+    else if (S.view === 'login') html = viewLogin();
+    else if (S.view === 'onboarding') html = viewOnboarding();
+    else html = viewDashboard();
+    root.innerHTML = html;
+    const first = root.querySelector('input:not([type=checkbox])');
+    if (first && (S.view === 'login' || S.step === 2) && !S._focused) { first.focus(); S._focused = true; }
+  }
+
+  // ---------- الأحداث ----------
+  root.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const act = e.target.dataset.act, fd = new FormData(e.target);
+    if (act === 'send') {
+      const email = String(fd.get('email') || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return set({ error: t('err_email') });
+      set({ busy: true, error: '' });
+      try { await store.sendCode(email); set({ email, codeSent: true, busy: false, _focused: false }); }
+      catch (err) { set({ busy: false, error: /rate|seconds/i.test(err && err.message || '') ? t('err_rate') : t('err_generic') }); }
+    } else if (act === 'verify') {
+      set({ busy: true, error: '' });
+      try { S.user = await store.verifyCode(S.email, fd.get('code')); S.busy = false; await route(); }
+      catch (err) { set({ busy: false, error: t('err_code') }); }
+    } else if (act === 'details') {
+      const f = { name: String(fd.get('name') || '').trim(), display: String(fd.get('display') || '').trim(),
+        country: String(fd.get('country') || '').trim(), city: String(fd.get('city') || '').trim(), license: String(fd.get('license') || '').trim() };
+      if (f.name.length < 2 || f.display.length < 2) return set({ f, error: t('err_required') });
+      set({ f, error: '', step: 3 });
+    }
+  });
+
+  root.addEventListener('click', async (e) => {
+    const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
+    const act = el.dataset.act, v = el.dataset.v;
+    if (act === 'kind') set({ kind: v, specs: S.kind === v ? S.specs : [] });
+    else if (act === 'spec') {
+      if (S.kind === 'clinic') set({ specs: [v], error: '' });
+      else set({ specs: S.specs.includes(v) ? S.specs.filter(x => x !== v) : [...S.specs, v], error: '' });
+    }
+    else if (act === 'next') set({ step: S.step + 1, error: '', _focused: false });
+    else if (act === 'back') set({ step: S.step - 1, error: '', agree: false });
+    else if (act === 'agree') set({ agree: el.checked });
+    else if (act === 'change-email') set({ codeSent: false, error: '' });
+    else if (act === 'create') {
+      set({ busy: true, error: '' });
+      try {
+        const org = await store.createOrganization({ kind: S.kind, name: S.f.name, specialties: S.specs, displayName: S.f.display, country: S.f.country, city: S.f.city, license: S.f.license });
+        set({ busy: false, org, view: 'dashboard' });
+      } catch (err) { set({ busy: false, error: err.message || t('err_generic') }); }
+    }
+    else if (act === 'copy') {
+      try { await navigator.clipboard.writeText(v); } catch (x) {}
+      set({ copied: true }); setTimeout(() => set({ copied: false }), 1500);
+    }
+    else if (act === 'logout') { await store.signOut(); set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null }); }
+    else if (act === 'reset') { await store.resetAll(); location.reload(); }
+  });
+
+  async function route() {
+    try {
+      const user = await store.session();
+      if (!user) return set({ view: 'login' });
+      const org = await store.myOrg();
+      set(org ? { view: 'dashboard', org } : { view: 'onboarding', step: 0 });
+    } catch (e) { set({ view: 'login', error: t('err_generic') }); }
+  }
+
+  render(); route(); store.onAuth(route);
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !store.isDemo) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
