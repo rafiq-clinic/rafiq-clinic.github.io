@@ -61,3 +61,57 @@ p{line-height:1.7}
 .mod b{font-size:14px}.mod small{font-size:11px;color:var(--muted)}
 .loading{min-height:80vh;display:flex;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:no-preference){.choice,.chip,.btn{transition:background .15s,border-color .15s}}
+/* ---------- المرحلة الثانية: المواعيد والباركود ---------- */
+.mod.live{font:inherit;text-align:right;border:1.5px solid var(--brand);cursor:pointer;color:var(--ink)}
+.mod.live small{color:var(--brand);font-weight:700}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 14px;padding-bottom:2px}
+.tabs button{font:inherit;flex:0 0 auto;border:1px solid #CFDAD8;background:#fff;color:var(--ink);border-radius:20px;padding:0 16px;min-height:40px;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--brand-d);border-color:var(--brand-d);color:#fff;font-weight:700}
+.empty{color:var(--muted);text-align:center;padding:28px 16px}
+.dayh{font-size:14px;color:var(--muted);margin:18px 4px 6px}
+.list{padding:4px 16px}
+.appt{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #EEF2F2}
+.appt:first-child{border-top:none}
+.appt .when{font-weight:700;color:var(--brand-d);font-size:15px}
+.appt .who{display:flex;flex-direction:column;gap:2px;min-width:0}.appt .who small{color:var(--muted);font-size:12px}
+.appt .side{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.chip-st{font-size:11px;padding:3px 10px;border-radius:10px;background:#F1F4F4;color:var(--muted);white-space:nowrap}
+.st-booked .chip-st{background:#E8F0FE;color:#1E40AF}.st-arrived .chip-st,.st-ready .chip-st{background:#FFF4DB;color:#7A5A12}
+.st-in_room .chip-st{background:var(--brand-s);color:#0F5E57}.st-done .chip-st{background:var(--brand);color:#fff}
+.st-cancelled,.st-no_show{opacity:.55}
+.day{padding:12px 16px;margin:8px 0}.day.off{background:#FAFBFB;box-shadow:none;border:1px dashed #D5DFDE}
+.dayrow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer}.switch input{width:22px;height:22px;accent-color:var(--brand)}
+.mini{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.mini select,.typerow select{font:inherit;font-size:13px;border:1px solid #CFDAD8;border-radius:10px;min-height:40px;padding:0 8px;background:#fff}
+.period{display:flex;gap:10px;align-items:flex-end;margin-top:8px;flex-wrap:wrap}
+.period label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.period input{font:inherit;font-size:15px;border:1px solid #CFDAD8;border-radius:10px;min-height:44px;padding:0 10px;background:#fff}
+.small{font-size:12px}.btn.link.small{min-height:40px;font-size:13px;padding:0 6px}
+.typerow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #EEF2F2}.typerow:first-child{border-top:none}
+.typerow input{font:inherit;font-size:15px;border:1px solid #CFDAD8;border-radius:10px;min-height:44px;padding:0 10px;min-width:0}
+.qrcard{text-align:center}
+.qrbox{width:240px;height:240px;margin:12px auto;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.qrbox svg{width:100%;height:100%;display:block}
+.qrph{width:100%;height:100%;background:repeating-linear-gradient(45deg,#F1F4F4,#F1F4F4 8px,#fff 8px,#fff 16px)}
+.qrcard .linkrow{margin:12px 0;text-align:right}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btnrow .btn{display:inline-flex;align-items:center;text-decoration:none;width:auto;margin:0}
+.warn.small{font-size:13px}
+.loading.small{min-height:200px}
+/* ---------- صفحة الحجز ---------- */
+.center{text-align:center}
+.bhead{display:flex;align-items:center;gap:14px;background:var(--brand-d);color:#fff;padding:20px 16px}
+.bhead h1{margin:0;font-size:20px}.bhead p{margin:2px 0 0;font-size:13px;color:#CDEBE7}
+.bhead .logo{background:#fff}.bhead .logo::after{border-color:var(--brand-d)}
+.bsec{margin:18px 0}.bsec h2{display:flex;align-items:center;gap:8px;font-size:16px}
+.num{width:24px;height:24px;border-radius:12px;background:var(--brand-s);color:var(--brand-d);font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip.wide{width:100%;text-align:right;padding:0 14px}
+.stack.tight{margin:0;gap:8px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.dayb{font:inherit;flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #CFDAD8;background:#fff;color:var(--ink);border-radius:14px;padding:8px 0;cursor:pointer}
+.dayb b{font-size:20px}.dayb small{font-size:11px;color:var(--muted)}
+.dayb.sel{background:var(--brand);border-color:var(--brand);color:#fff}.dayb.sel small{color:#E6F4F2}
+.okc{width:72px;height:72px;border-radius:36px;background:var(--brand);display:flex;align-items:center;justify-content:center;margin:28px auto 6px}
+p.big{font-size:20px;font-weight:700;margin:6px 0}

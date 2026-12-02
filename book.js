@@ -1,0 +1,104 @@
+// صفحة حجز المريض (بدون تسجيل دخول) — تُفتح من الباركود
+(function () {
+  const store = window.RafiqStore;
+  const L = window.RAFIQ_I18N.ar;
+  const t = (k) => L[k] != null ? L[k] : k;
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const root = document.getElementById('app');
+  const slug = new URLSearchParams(location.search).get('s') || '';
+  const fTime = new Intl.DateTimeFormat('ar', { hour: 'numeric', minute: '2-digit' });
+  const fDayName = new Intl.DateTimeFormat('ar', { weekday: 'short' });
+  const fDayNum = new Intl.DateTimeFormat('ar', { day: 'numeric' });
+  const fMonth = new Intl.DateTimeFormat('ar', { month: 'long' });
+  const fFull = new Intl.DateTimeFormat('ar', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+
+  const S = { info: null, err: '', dept: null, doctor: null, type: null, day: null, slots: null, slot: null, name: '', phone: '', busy: false, done: null };
+  const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
+
+  const doctorsIn = () => (S.info.doctors || []).filter(d => !S.dept || !d.department_id || d.department_id === S.dept);
+  const typesIn = () => (S.info.types || []).filter(x => !x.department_id || !S.dept || x.department_id === S.dept);
+
+  async function loadSlots() {
+    S.slots = null; S.slot = null; render();
+    if (!S.doctor || !S.day) return;
+    try { S.slots = await store.freeSlots(S.doctor, store.localDate(S.day)); } catch (e) { S.slots = []; S.err = e.message; }
+    render();
+  }
+
+  function section(n, title, body) { return `<section class="bsec"><h2><span class="num">${n}</span>${esc(title)}</h2>${body}</section>`; }
+
+  function render() {
+    if (!S.info) { root.innerHTML = `<main class="wrap narrow center"><span class="logo big"></span><p class="muted">${esc(S.err || t('b_loading'))}</p></main>`; return; }
+    const o = S.info.org;
+    const head = `<header class="bhead"><span class="logo big"></span><div><h1>${esc(o.name)}</h1><p>${o.city ? esc(o.city) + ' · ' : ''}${esc(t('b_title'))}</p></div></header>`;
+    if (S.done) {
+      root.innerHTML = `${head}<main class="wrap narrow center">
+        <div class="okc">${'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>'}</div>
+        <h1>${esc(t('b_done'))}</h1>
+        <p class="big">${esc(fFull.format(new Date(S.done.at)))}</p>
+        <p class="muted">${esc(S.done.doctor)}${S.done.type ? ' · ' + esc(S.done.type) : ''}</p>
+        <p class="note">${esc(t('b_done_sub'))}</p>
+        <button class="btn" data-act="again">${esc(t('b_again'))}</button></main>`;
+      return;
+    }
+    let n = 1, html = '';
+    const deps = S.info.departments || [];
+    if (deps.length > 1) html += section(n++, t('b_dept'), `<div class="grid2">${deps.map(d => `<button class="chip ${S.dept === d.id ? 'sel' : ''}" data-act="dept" data-v="${esc(d.id)}">${esc((L.specialties || {})[d.specialty] || d.name || d.specialty)}</button>`).join('')}</div>`);
+    const docs = doctorsIn();
+    if (docs.length > 1) html += section(n++, t('b_doctor'), `<div class="stack tight">${docs.map(d => `<button class="chip wide ${S.doctor === d.id ? 'sel' : ''}" data-act="doctor" data-v="${esc(d.id)}">${esc(d.name)}</button>`).join('')}</div>`);
+    const types = typesIn();
+    if (types.length) html += section(n++, t('b_type'), `<div class="grid2">${types.map(x => `<button class="chip ${S.type === x.id ? 'sel' : ''}" data-act="type" data-v="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`);
+    if (S.doctor) {
+      html += section(n++, t('b_day'), `<div class="days">${days.map((d, i) => `<button class="dayb ${S.day && +S.day === +d ? 'sel' : ''}" data-act="day" data-v="${i}"><small>${esc(i === 0 ? t('today') : fDayName.format(d))}</small><b>${esc(fDayNum.format(d))}</b><small>${esc(fMonth.format(d))}</small></button>`).join('')}</div>`);
+      if (S.day) html += section(n++, t('b_time'), S.slots === null ? `<p class="muted">${esc(t('b_loading'))}</p>`
+        : S.slots.length ? `<div class="grid3">${S.slots.map(s => `<button class="chip ${S.slot === s ? 'sel' : ''}" data-act="slot" data-v="${esc(s)}">${esc(fTime.format(new Date(s)))}</button>`).join('')}</div>`
+        : `<p class="muted">${esc(t('b_no_slots'))}</p>`);
+      if (S.slot) html += section(n++, t('b_your_data'), `<form data-act="book" class="stack" novalidate>
+          <label class="field"><span>${esc(t('b_name'))}</span><input name="name" autocomplete="name" value="${esc(S.name)}" required></label>
+          <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(S.phone)}" required></label>
+          ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ''}
+          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(S.busy ? t('saving') : t('b_confirm') + ' · ' + fTime.format(new Date(S.slot)))}</button>
+        </form>`);
+    } else if (!docs.length) html += `<p class="muted">${esc(t('b_no_slots'))}</p>`;
+    root.innerHTML = `${head}<main class="wrap narrow">${html}</main>`;
+  }
+
+  root.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
+    const a = el.dataset.act, v = el.dataset.v;
+    if (a === 'dept') { S.dept = v; const d = doctorsIn(); S.doctor = d.length === 1 ? d[0].id : null; S.type = null; S.err = ''; loadSlots(); }
+    else if (a === 'doctor') { S.doctor = v; S.err = ''; loadSlots(); }
+    else if (a === 'type') { S.type = v; render(); }
+    else if (a === 'day') { S.day = days[+v]; S.err = ''; loadSlots(); }
+    else if (a === 'slot') { S.slot = v; S.err = ''; render(); const f = root.querySelector('input[name=name]'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    else if (a === 'again') { S.done = null; S.slot = null; loadSlots(); }
+  });
+
+  root.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    S.name = String(fd.get('name') || '').trim(); S.phone = String(fd.get('phone') || '').trim();
+    if (S.name.length < 2 || S.phone.replace(/\D/g, '').length < 8) { S.err = t('b_err_data'); return render(); }
+    S.busy = true; S.err = ''; render();
+    try {
+      await store.book({ slug, doctorId: S.doctor, startsAt: S.slot, name: S.name, phone: S.phone, typeId: S.type });
+      const doc = (S.info.doctors || []).find(d => d.id === S.doctor), ty = (S.info.types || []).find(x => x.id === S.type);
+      S.done = { at: S.slot, doctor: doc ? doc.name : '', type: ty ? ty.name : '' };
+    } catch (err) { S.err = err.message || t('err_generic'); await loadSlots(); }
+    S.busy = false; render(); window.scrollTo(0, 0);
+  });
+
+  (async function init() {
+    document.title = t('b_title') + ' — ' + t('app_name');
+    try {
+      const info = slug ? await store.bookingInfo(slug) : null;
+      if (!info || !info.org) { S.err = t('b_invalid'); return render(); }
+      S.info = info;
+      const deps = info.departments || [];
+      if (deps.length === 1) S.dept = deps[0].id;
+      const d = doctorsIn(); if (d.length === 1) S.doctor = d[0].id;
+      S.day = days[0];
+      render(); if (S.doctor) loadSlots();
+    } catch (e) { S.err = t('b_invalid'); render(); }
+  })();
+})();

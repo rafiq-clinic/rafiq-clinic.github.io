@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ملصق الحجز — رفيق العيادة</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EEEE;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:#13201F}
+.bar{position:sticky;top:0;display:flex;justify-content:center;gap:10px;padding:12px;background:#fff;border-bottom:1px solid #DDE5E4}
+.bar button{font:inherit;font-size:15px;font-weight:700;background:#0F766E;color:#fff;border:none;border-radius:12px;min-height:46px;padding:0 26px;cursor:pointer}
+.sheet{width:210mm;height:297mm;margin:16px auto;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0 18mm}
+.top{position:absolute;top:0;left:0;right:0;height:7mm;background:#0F766E}
+.org{margin-top:22mm;font-size:30px;font-weight:700;text-align:center}
+h1{margin:12mm 0 3mm;font-size:66px;line-height:1.15;text-align:center;color:#0F2E2B}
+.sub{margin:0;font-size:22px;color:#33403F;text-align:center}
+.qr{margin-top:12mm;padding:7mm;border:4px solid #0F766E;border-radius:10mm}
+.qr svg{width:88mm;height:88mm;display:block}
+.steps{margin-top:12mm;display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;width:100%}
+.step{text-align:center}.n{width:14mm;height:14mm;border-radius:7mm;background:#E3F3F1;color:#0F4C47;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 3mm}
+.step b{display:block;font-size:20px}.step span{font-size:15px;color:#55625F}
+.foot{position:absolute;bottom:14mm;left:18mm;right:18mm;display:flex;justify-content:space-between;border-top:1px solid #DDE5E4;padding-top:4mm;font-size:13px;color:#55625F}
+@media print{body{background:#fff}.bar{display:none}.sheet{margin:0}}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="window.print()" id="pbtn">طباعة</button></div>
+<div class="sheet">
+  <div class="top"></div>
+  <div class="org" id="org"></div>
+  <h1 id="h1"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="qr" id="qr"></div>
+  <div class="steps">
+    <div class="step"><div class="n">١</div><b id="s1"></b><span id="s1b"></span></div>
+    <div class="step"><div class="n">٢</div><b id="s2"></b><span id="s2b"></span></div>
+    <div class="step"><div class="n">٣</div><b id="s3"></b><span id="s3b"></span></div>
+  </div>
+  <div class="foot"><span id="brand"></span><span id="url" dir="ltr"></span></div>
+</div>
+<script src="ar.js"></script>
+<script src="qr.js"></script>
+<script>
+(function () {
+  const L = window.RAFIQ_I18N.ar, q = new URLSearchParams(location.search);
+  const slug = q.get('s') || '', name = q.get('n') || '';
+  const link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + encodeURIComponent(slug);
+  const set = (id, v) => { document.getElementById(id).textContent = v; };
+  set('org', name); set('h1', L.poster_title); set('sub', L.poster_sub);
+  ['s1','s1b','s2','s2b','s3','s3b'].forEach(k => set(k, L['poster_' + k]));
+  set('brand', L.app_name); set('url', link.replace(/^https?:\/\//, '')); set('pbtn', L.print_now);
+  window.RafiqQR.svg(link).then(s => { document.getElementById('qr').innerHTML = s; });
+})();
+</script>
+</body>
+</html>

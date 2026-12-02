@@ -159,10 +159,17 @@
       </div>
       <h2 class="sec">${esc(t('modules'))}</h2>
       <div class="mods">
-        ${mods.map(([ic, k]) => `<div class="mod"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('soon'))}</small></div>`).join('')}
+        ${mods.map(([ic, k]) => k === 'm_schedule'
+          ? `<button class="mod live" data-act="open-sched"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('open'))} ›</small></button>`
+          : `<div class="mod"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('soon'))}</small></div>`).join('')}
       </div>
       ${store.isDemo ? `<button class="btn link danger" data-act="reset">${esc(t('reset_demo'))}</button>` : ''}
     </main>`;
+  }
+
+  function viewSchedule() {
+    return `${header(`<button class="btn ghost small" data-act="home">› ${esc(t('back'))}</button>`)}
+    <main class="wrap">${window.RafiqSched.view(S.org)}</main>`;
   }
 
   function render() {
@@ -170,6 +177,7 @@
     if (S.view === 'loading') html = `<div class="loading" aria-busy="true"><span class="logo big"></span></div>`;
     else if (S.view === 'login') html = viewLogin();
     else if (S.view === 'onboarding') html = viewOnboarding();
+    else if (S.view === 'schedule') html = viewSchedule();
     else html = viewDashboard();
     root.innerHTML = html;
     const first = root.querySelector('input:not([type=checkbox])');
@@ -201,6 +209,9 @@
   root.addEventListener('click', async (e) => {
     const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
     const act = el.dataset.act, v = el.dataset.v;
+    if (act.startsWith('s-')) { if (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'checkbox')) return; return window.RafiqSched.handle(el, e, S.org, render); }
+    if (act === 'open-sched') { set({ view: 'schedule' }); window.scrollTo(0, 0); return window.RafiqSched.load(S.org, render); }
+    if (act === 'home') { set({ view: 'dashboard' }); return window.scrollTo(0, 0); }
     if (act === 'kind') set({ kind: v, specs: S.kind === v ? S.specs : [] });
     else if (act === 'spec') {
       if (S.kind === 'clinic') set({ specs: [v], error: '' });
@@ -224,6 +235,10 @@
     else if (act === 'logout') { await store.signOut(); set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null }); }
     else if (act === 'reset') { await store.resetAll(); location.reload(); }
   });
+
+  const onField = (e) => { const el = e.target.closest('[data-act^="s-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT') && el.type !== 'checkbox') window.RafiqSched.handle(el, e, S.org, render); };
+  root.addEventListener('change', onField);
+  root.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.act === 's-tname') onField(e); });
 
   async function route() {
     try {
