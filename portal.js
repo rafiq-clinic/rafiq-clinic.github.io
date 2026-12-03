@@ -78,6 +78,7 @@
       <section class="card"><label class="check"><input type="checkbox" id="mk" ${S.mk ? 'checked' : ''}><span>${esc(t('po_marketing'))}<br><small class="muted">${esc(t('po_marketing_hint'))}</small></span></label></section>
 
       <p class="small muted2 center">${esc(t('po_home_tip'))}</p>
+      <p class="legallinks"><a href="privacy.html">${esc(t('lg_privacy'))}</a></p>
       <div class="btnrow"><button class="btn link small" id="out">${esc(t('po_logout'))}</button></div>
     </main>`;
   }

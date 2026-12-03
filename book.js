@@ -59,6 +59,7 @@
           <label class="field"><span>${esc(t('b_name'))}</span><input name="name" autocomplete="name" value="${esc(S.name)}" required></label>
           <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(S.phone)}" required></label>
           <label class="check mk"><input type="checkbox" name="mk" ${S.mk ? 'checked' : ''}><span>${esc(t('mk_label'))}</span></label>
+          <p class="small muted">${esc(t('lg_booking'))} <a href="privacy.html" target="_blank" rel="noopener">${esc(t('lg_privacy'))}</a>.</p>
           ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ''}
           <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(S.busy ? t('saving') : t('b_confirm') + ' · ' + fTime.format(new Date(S.slot)))}</button>
         </form>`);

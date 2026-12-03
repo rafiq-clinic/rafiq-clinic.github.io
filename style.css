@@ -236,3 +236,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .planrow{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr auto;gap:6px;margin-bottom:6px}.planrow input,.planrow select{font:inherit;font-size:14px;border:1px solid #CFDAD8;border-radius:10px;padding:6px;min-width:0;min-height:38px;background:#fff}
 @media (max-width:520px){.planrow{grid-template-columns:1fr 1fr 1fr}}
 .check.mk span{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* ---------- الصفحات القانونية ---------- */
+.legal h2{font-size:17px;margin:22px 0 8px}
+.legal p,.legal li{line-height:1.95;font-size:15px}
+.legal ul{padding-inline-start:20px}
+a.brand{text-decoration:none;color:inherit}
+.legallinks{text-align:center;font-size:13px;margin:22px 0 8px;color:var(--muted)}
+.legallinks a{color:var(--muted)}

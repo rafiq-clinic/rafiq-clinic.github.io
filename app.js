@@ -74,6 +74,7 @@
           <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('verify'))}</button>
           <button type="button" class="btn link" data-act="change-email">${esc(t('change_email'))}</button>
         </form>`}
+      <p class="legallinks"><a href="privacy.html">${esc(t('lg_privacy'))}</a> · <a href="terms.html">${esc(t('lg_terms'))}</a></p>
     </main>`;
   }
 
@@ -130,6 +131,7 @@
       </div>
       <div class="warn">${icon.lock} ${esc(t('lock_warning'))}</div>
       <label class="check"><input type="checkbox" data-act="agree" ${S.agree ? 'checked' : ''}><span>${esc(t('agree'))}</span></label>
+      <p class="small muted">${esc(t('lg_signup'))} <a href="terms.html" target="_blank" rel="noopener">${esc(t('lg_terms'))}</a> ${esc(t('lg_and'))}<a href="privacy.html" target="_blank" rel="noopener">${esc(t('lg_privacy'))}</a>.</p>
       ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
       <button class="btn primary" data-act="create" ${S.agree && !S.busy ? '' : 'disabled'}>${esc(S.busy ? t('creating') : t('confirm_lock'))}</button>`;
     }
