@@ -184,6 +184,7 @@
     const p = d.patient, al = alertsOf(d.intakes), cmp = latest(d.intakes, 'complaint');
     const age = p.birth_year ? (new Date().getFullYear() - p.birth_year) + ' سنة · ' : '';
     const hist = latest(d.intakes, 'history');
+    const med = (org.me.roles || []).includes('doctor');
     return `
     <section class="phead card">
       <span class="av big">${esc((p.full_name || '?').trim().charAt(0))}</span>
@@ -191,7 +192,7 @@
     </section>
     ${portalView(d, org)}
 
-    <section class="alertbox ${al && al.list.length ? 'on' : ''}">
+    ${med ? `<section class="alertbox ${al && al.list.length ? 'on' : ''}">
       <b>${esc(t('alerts'))}</b>
       <p>${al ? (al.list.length ? esc(al.list.join(' · ')) : esc(t('no_alerts'))) : esc(t('intake_none'))}</p>
       ${al && al.meds ? `<p class="small">الأدوية: ${esc(al.meds)}</p>` : ''}
@@ -236,7 +237,7 @@
     </section>
 
     ${casesView(d)}
-    ${consentsView(d, org)}
+    ${consentsView(d, org)}` : `<p class="note small">${esc(t('no_med_access'))}</p>`}
 
     ${d.appointments.length ? `<section class="card"><h2>${esc(t('appts_title'))}</h2>${d.appointments.map(a => `<div class="kv"><span>${esc(fDT.format(new Date(a.starts_at)))}${a.appointment_types ? ' · ' + esc(a.appointment_types.name) : ''}</span><b>${esc(t('st_' + a.status))}</b></div>`).join('')}</section>` : ''}`;
   }

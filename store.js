@@ -49,6 +49,7 @@
         departments: specialties.map(s => ({ id: rid(), specialty: s })),
         me: { user_id: mem.user.id, display_name: displayName, roles: kind === 'clinic' ? ['admin','doctor'] : ['admin'] }
       };
+      mem.org.me.booking_slug = mem.org.booking_slug; if (kind === 'clinic') mem.org.me.department_id = mem.org.departments[0].id;
       save(mem); return mem.org;
     },
     async resetAll() { mem = {}; save(mem); },
@@ -84,7 +85,7 @@
       }
       return out.sort();
     },
-    async book({ slug, doctorId, startsAt, name, phone, typeId }) {
+    async book({ slug, doctorId, startsAt, name, phone, typeId, _staff }) {
       const free = await this.freeSlots(doctorId, localDate(new Date(startsAt)));
       if (!free.includes(startsAt)) throw new Error('هذا الوقت لم يعد متاحاً، اختر وقتاً آخر');
       mem.patients = mem.patients || []; mem.appointments = mem.appointments || [];
@@ -92,10 +93,10 @@
       let p = mem.patients.find(x => x.phone === ph);
       const first = !p;
       if (!p) { p = { id: rid(), full_name: name.trim(), phone: ph }; mem.patients.push(p); }
-      else if (mem.appointments.filter(a => a.patient_id === p.id && new Date(a.starts_at) > new Date() && ['booked', 'arrived', 'ready'].includes(a.status)).length >= 3) throw new Error('لديك ٣ مواعيد قادمة بالفعل. للمزيد تواصل مع العيادة');
+      else if (!_staff && mem.appointments.filter(a => a.patient_id === p.id && new Date(a.starts_at) > new Date() && ['booked', 'arrived', 'ready'].includes(a.status)).length >= 3) throw new Error('لديك ٣ مواعيد قادمة بالفعل. للمزيد تواصل مع العيادة');
       const t = (mem.types || []).find(x => x.id === typeId);
       const mins = t ? t.minutes : ((mem.availability || [])[0] || {}).slot_minutes || 30;
-      const a = { id: rid(), patient_id: p.id, type_id: typeId || null, starts_at: startsAt, ends_at: new Date(new Date(startsAt).getTime() + mins * 6e4).toISOString(), status: 'booked', source: 'qr', public_token: rid(), booked_name: name.trim() };
+      const a = { id: rid(), patient_id: p.id, type_id: typeId || null, starts_at: startsAt, ends_at: new Date(new Date(startsAt).getTime() + mins * 6e4).toISOString(), status: 'booked', source: _staff ? 'staff' : 'qr', doctor_id: doctorId, public_token: rid(), booked_name: name.trim() };
       mem.appointments.push(a); save(mem);
       return { appointment_id: a.id, token: a.public_token, first_visit: first };
     },
@@ -172,6 +173,25 @@
     async setStepStatus(caseId, stepId, done) { const cs = (mem.cases || []).find(c => c.id === caseId); const st = cs && cs.case_steps.find(x => x.id === stepId); if (st) { st.status = done ? 'done' : 'pending'; st.done_at = done ? new Date().toISOString() : null; save(mem); } },
     async addCaseStep(caseId, { title, kind, position, note }) { const cs = (mem.cases || []).find(c => c.id === caseId); cs.case_steps.push({ id: rid(), position, title, kind, status: kind === 'event' ? 'done' : 'pending', note: note || null, done_at: kind === 'event' ? new Date().toISOString() : null }); save(mem); },
     async updateCase(caseId, patch) { const cs = (mem.cases || []).find(c => c.id === caseId); Object.assign(cs, patch); save(mem); },
+    // ----- فريق العمل (تجريبي: مستخدم واحد، الدعوات تُحفظ ولا يمكن قبولها هنا) -----
+    async listMembers() { const o = mem.org; return [{ user_id: o.me.user_id, display_name: o.me.display_name, roles: o.me.roles, department_id: o.me.department_id || null, active: true, booking_slug: o.booking_slug, is_owner: true }].concat(mem.members || []); },
+    async listDoctors() { return (await this.listMembers()).filter(m => m.active && m.roles.includes('doctor')); },
+    async updateMember(userId, patch) {
+      const o = mem.org;
+      if (userId === o.me.user_id) { if (patch.active === false) throw new Error('لا يمكن إيقاف مالك الحساب'); if (patch.roles) { if (o.kind === 'complex' && patch.roles.includes('doctor') && !(patch.department_id || o.me.department_id)) throw new Error('اختر قسم الطبيب'); o.me.roles = patch.roles; } if ('department_id' in patch) o.me.department_id = patch.department_id; save(mem); return; }
+      const m = (mem.members || []).find(x => x.user_id === userId); if (m) { Object.assign(m, patch); save(mem); }
+    },
+    async listInvites() { const now = new Date().toISOString(); return (mem.invites || []).filter(i => !i.revoked && !i.used_at && i.expires_at > now); },
+    async createInvite({ role, department_id }) {
+      if (mem.org.kind === 'clinic' && role === 'doctor') throw new Error('العيادة الفردية لطبيب واحد؛ لإضافة أطباء يلزم حساب مجمّع');
+      if (mem.org.kind === 'complex' && role === 'doctor' && !department_id) throw new Error('اختر قسم الطبيب');
+      const inv = { id: rid(), token: rid() + rid(), role, department_id: role === 'doctor' ? department_id : null, created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 7 * 864e5).toISOString(), revoked: false, used_at: null };
+      (mem.invites = mem.invites || []).push(inv); save(mem); return inv;
+    },
+    async revokeInvite(id) { const i = (mem.invites || []).find(x => x.id === id); if (i) { i.revoked = true; save(mem); } },
+    async inviteInfo(token) { const i = (mem.invites || []).find(x => x.token === token); if (!i || !mem.org) return null; const d = (mem.org.departments || []).find(x => x.id === i.department_id); return { org: mem.org.name, kind: mem.org.kind, role: i.role, department: d ? d.specialty : null, valid: !i.revoked && !i.used_at && i.expires_at > new Date().toISOString() }; },
+    async acceptInvite() { throw new Error('الانضمام بالدعوة يعمل في النسخة الحقيقية فقط'); },
+    async staffBook({ doctorId, startsAt, name, phone, typeId }) { return this.book({ slug: mem.org.booking_slug, doctorId, startsAt, name, phone, typeId, _staff: true }); },
     async addonInfo(code) { return { code, active: false, trial_sessions: 5, plans: [] }; },
     // ----- بوابة المريض (تجريبي) -----
     _pp(id) { const p = (mem.patients || []).find(x => x.id === id); if (p && !p.portal_token) { p.portal_token = rid() + rid(); p.portal_attempts = 0; save(mem); } return p; },
@@ -231,11 +251,12 @@
     async myOrg() {
       const c = await client();
       const { data: u } = await c.auth.getUser(); if (!u.user) return null;
-      const { data: m } = await c.from('org_members').select('roles, display_name, org_id').eq('user_id', u.user.id).limit(1).maybeSingle();
+      const { data: m } = await c.from('org_members').select('roles, display_name, org_id, department_id, booking_slug, active').eq('user_id', u.user.id).order('active', { ascending: false }).limit(1).maybeSingle();
       if (!m) return null;
+      if (!m.active) return { inactive: true };
       const { data: org } = await c.from('organizations').select('*').eq('id', m.org_id).single();
       const { data: deps } = await c.from('departments').select('id, specialty').eq('org_id', m.org_id);
-      return { ...org, departments: deps || [], me: { user_id: u.user.id, display_name: m.display_name, roles: m.roles } };
+      return { ...org, departments: deps || [], me: { user_id: u.user.id, display_name: m.display_name, roles: m.roles, department_id: m.department_id, booking_slug: m.booking_slug } };
     },
     async createOrganization({ kind, name, specialties, displayName, country, city, license }) {
       const c = await client();
@@ -271,7 +292,7 @@
     },
     async listAppointments(fromIso, toIso) {
       const { c, org } = await this._me();
-      const { data, error } = await c.from('appointments').select('id,patient_id,public_token,starts_at,ends_at,status,source,booked_name,patients(full_name,phone),appointment_types(name)')
+      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,patients(full_name,phone),appointment_types(name)')
         .eq('org_id', org.id).gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at');
       if (error) throw error; return data || [];
     },
@@ -373,6 +394,32 @@
       if (error) throw new Error(error.message);
     },
     async updateCase(caseId, patch) { const c = await client(); const { error } = await c.from('cases').update(patch).eq('id', caseId); if (error) throw new Error(error.message); },
+    // ----- فريق العمل -----
+    async listMembers() {
+      const { c, org } = await this._me();
+      const { data, error } = await c.from('org_members').select('user_id,display_name,roles,department_id,active,booking_slug,created_at').eq('org_id', org.id).order('created_at');
+      if (error) throw error; return (data || []).map(m => ({ ...m, is_owner: m.user_id === org.owner_id }));
+    },
+    async listDoctors() { return (await this.listMembers()).filter(m => m.active && m.roles.includes('doctor')); },
+    async updateMember(userId, patch) { const { c, org } = await this._me(); const { error } = await c.from('org_members').update(patch).eq('org_id', org.id).eq('user_id', userId); if (error) throw new Error(error.message); },
+    async listInvites() {
+      const { c, org } = await this._me();
+      const { data, error } = await c.from('org_invites').select('id,token,role,department_id,created_at,expires_at').eq('org_id', org.id).eq('revoked', false).is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false });
+      if (error) throw error; return data || [];
+    },
+    async createInvite({ role, department_id }) {
+      const { c, org } = await this._me();
+      const { data, error } = await c.from('org_invites').insert({ org_id: org.id, role, department_id: role === 'doctor' ? department_id || null : null }).select('id,token,role,department_id,created_at,expires_at').single();
+      if (error) throw new Error(error.message); return data;
+    },
+    async revokeInvite(id) { const c = await client(); const { error } = await c.from('org_invites').update({ revoked: true }).eq('id', id); if (error) throw new Error(error.message); },
+    async inviteInfo(token) { const c = await client(); const { data, error } = await c.rpc('public_invite_info', { p_token: token }); if (error) return null; return data; },
+    async acceptInvite(token, name) { const c = await client(); const { data, error } = await c.rpc('accept_invite', { p_token: token, p_display_name: name }); if (error) throw new Error(error.message); return data; },
+    async staffBook({ doctorId, startsAt, name, phone, typeId }) {
+      const c = await client();
+      const { data, error } = await c.rpc('staff_book', { p_doctor: doctorId, p_starts_at: startsAt, p_full_name: name, p_phone: phone, p_type: typeId || null });
+      if (error) throw new Error(error.message); return data;
+    },
     async addonInfo(code) { const c = await client(); const { data, error } = await c.from('addon_catalog').select('code,active,trial_sessions,plans').eq('code', code).maybeSingle(); if (error) throw error; return data; },
     // ----- بوابة المريض -----
     async portalLink(patientId) { const c = await client(); const { data, error } = await c.from('patients').select('portal_token').eq('id', patientId).single(); if (error) throw new Error(error.message); return data.portal_token; },

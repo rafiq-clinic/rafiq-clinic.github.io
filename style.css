@@ -214,3 +214,19 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}
 .plan{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid #E1E6F5;border-radius:12px;padding:10px}
 .plan .pr{font-size:20px;font-weight:700;color:var(--brand-d)}.plan small{color:var(--muted);font-size:12px}
+
+/* ---------- فريق العمل والاستقبال ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.filt{margin:10px 0 4px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+.chips.filt .chip{white-space:nowrap;flex-shrink:0}
+.invbox{background:#F2FAF9;border:1px solid #CDEBE7;border-radius:14px;padding:12px;margin-top:12px}
+.invbox p{margin:0 0 6px}
+.invbanner{background:#F2FAF9;border:1px solid #CDEBE7;color:var(--brand-d);border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:600;line-height:1.7}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #EEF2F2}
+.mrow:first-of-type{border-top:none}
+.mrow.off .mwho b{color:var(--muted)}
+.mwho{display:flex;flex-direction:column;gap:2px;min-width:0}.mwho small{color:var(--muted);font-size:12px}
+.mact{display:flex;gap:6px;flex-shrink:0}
+.selfdoc{background:#FAFBFC;border-radius:12px;padding:10px;margin-bottom:8px}
+.nbform{border:1.5px solid #CDEBE7}
+.card h2.sub{font-size:14px;margin:14px 0 6px}

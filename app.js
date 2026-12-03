@@ -33,6 +33,17 @@
   };
   const set = (patch) => { Object.assign(S, patch); render(); };
 
+  // رابط الدعوة: index.html?invite=TOKEN — يُحفظ حتى بعد تسجيل الدخول
+  const INV_KEY = 'sc_invite';
+  (function captureInvite() {
+    const q = new URLSearchParams(location.search), tok = q.get('invite');
+    if (tok && /^[\w-]{8,64}$/.test(tok)) { try { localStorage.setItem(INV_KEY, tok); } catch (e) {} }
+  })();
+  const inviteToken = () => { try { return localStorage.getItem(INV_KEY) || ''; } catch (e) { return ''; } };
+  const clearInvite = () => { try { localStorage.removeItem(INV_KEY); } catch (e) {} S.invite = null; };
+  const roles = () => (S.org && S.org.me && S.org.me.roles) || [];
+  const isRole = (r) => roles().includes(r);
+
   // ---------- الشاشات ----------
   function header(extra) {
     return `<header class="top">
@@ -44,6 +55,7 @@
   function viewLogin() {
     return `${header()}
     <main class="wrap narrow">
+      ${S.invite && S.invite.valid ? `<div class="invbanner">${esc(t('jn_banner', { org: S.invite.org, role: t('role_' + S.invite.role) }))}</div>` : ''}
       <h1>${esc(t('login_title'))}</h1>
       <p class="muted">${esc(t('login_sub'))}</p>
       ${!S.codeSent ? `
@@ -132,9 +144,10 @@
       ? (deps[0] && deps[0].specialty === 'dental' ? L.feat_dental : L.feat_generic.map(x => x.replace('{spec}', spec(deps[0] && deps[0].specialty))))
       : L.feat_complex.map(x => x.replace('{n}', deps.length));
     const link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.booking_slug;
-    const mods = clinic
-      ? [['cal', 'm_schedule'], ['user', 'm_patients'], ['track', 'm_cases'], ['doc', 'm_consents'], ['gear', 'm_settings']]
-      : [['team', 'm_team'], ['cal', 'm_schedule'], ['user', 'm_patients'], ['doc', 'm_consents'], ['gear', 'm_settings']];
+    const admin = isRole('admin'), staffOnly = !admin;
+    const mods = [['cal', 'm_schedule'], ['user', 'm_patients']].concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin ? [['gear', 'm_settings']] : []);
+    const liveAct = { m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team' };
+    const myLink = isRole('doctor') && !clinic && o.me.booking_slug ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.me.booking_slug : '';
     return `${header(`<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`)}
     <section class="hero">
       <div class="wrap">
@@ -144,27 +157,62 @@
           <span class="tag">${icon.lock} ${esc(t('kind_' + o.kind))} · ${esc(t('locked_badge'))}</span>
           ${deps.map(d => `<span class="tag soft">${esc(spec(d.specialty))}</span>`).join('')}
         </div>
-        ${o.plan === 'trial' ? `<p class="trial">${esc(t('trial_left', { n: daysLeft }))}</p>` : ''}
+        ${o.plan === 'trial' && admin ? `<p class="trial">${esc(t('trial_left', { n: daysLeft }))}</p>` : ''}
+        ${staffOnly ? `<p class="trial">${esc(roles().map(r => t('role_' + r)).join(' · '))}</p>` : ''}
       </div>
     </section>
     <main class="wrap">
-      <div class="card">
+      ${admin ? `<div class="card">
         <h2>${esc(t('ready_for_you'))}</h2>
         <ul class="feats">${feats.map(f => `<li><span>${icon.check}</span>${esc(f)}</li>`).join('')}</ul>
-      </div>
+      </div>` : ''}
       <div class="card">
-        <h2>${esc(t('booking_link'))}</h2>
+        <h2>${esc(t(clinic ? 'booking_link' : 'booking_link_complex'))}</h2>
         <div class="linkrow"><code dir="ltr">${esc(link)}</code>
-          <button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(S.copied ? t('copied') : t('copy'))}</button></div>
+          <button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(S.copied === link ? t('copied') : t('copy'))}</button></div>
+        ${myLink ? `<h2 class="sub">${esc(t('booking_link_mine'))}</h2><div class="linkrow"><code dir="ltr">${esc(myLink)}</code>
+          <button class="btn small" data-act="copy" data-v="${esc(myLink)}">${esc(S.copied === myLink ? t('copied') : t('copy'))}</button></div>` : ''}
       </div>
       <h2 class="sec">${esc(t('modules'))}</h2>
       <div class="mods">
-        ${mods.map(([ic, k]) => (k === 'm_schedule' || k === 'm_patients')
-          ? `<button class="mod live" data-act="${k === 'm_schedule' ? 'open-sched' : 'open-patients'}"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('open'))} ›</small></button>`
+        ${mods.map(([ic, k]) => liveAct[k]
+          ? `<button class="mod live" data-act="${liveAct[k]}"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('open'))} ›</small></button>`
           : `<div class="mod"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('soon'))}</small></div>`).join('')}
       </div>
       ${store.isDemo ? `<button class="btn link danger" data-act="reset">${esc(t('reset_demo'))}</button>` : ''}
     </main>`;
+  }
+
+  function viewJoin() {
+    const i = S.invite;
+    if (!i) return `${header()}<main class="wrap narrow"><div class="loading small" aria-busy="true"><span class="logo big"></span></div></main>`;
+    const out = `<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`;
+    if (!i.valid) return `${header(out)}<main class="wrap narrow"><div class="card empty">${esc(t('jn_invalid'))}</div>
+      <button class="btn link" data-act="jn-skip">${esc(t('jn_skip'))}</button></main>`;
+    return `${header(out)}<main class="wrap narrow">
+      <h1>${esc(t('jn_title'))}</h1>
+      <div class="card">
+        <div class="kv"><span>${esc(t('jn_org'))}</span><b>${esc(i.org)}</b></div>
+        <div class="kv"><span>${esc(t('tm_role'))}</span><b>${esc(t('role_' + i.role))}</b></div>
+        ${i.department ? `<div class="kv"><span>${esc(t('tm_dep'))}</span><b>${esc(spec(i.department))}</b></div>` : ''}
+      </div>
+      <form data-act="join" class="stack" novalidate>
+        <label class="field"><span>${esc(t(i.role === 'doctor' ? 'f_display' : 'jn_name'))} *</span><input name="display" value="${esc(S.f.display)}" placeholder="${esc(t(i.role === 'doctor' ? 'f_display_ph' : 'jn_name_ph'))}" required></label>
+        ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
+        <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(S.busy ? t('saving') : t('jn_accept'))}</button>
+      </form>
+      <button class="btn link" data-act="jn-skip">${esc(t('jn_skip'))}</button>
+    </main>`;
+  }
+
+  function viewInactive() {
+    return `${header(`<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`)}
+    <main class="wrap narrow"><div class="card empty">${esc(t('inactive_msg'))}</div></main>`;
+  }
+
+  function viewTeam() {
+    return `${header(`<button class="btn ghost small" data-act="home">› ${esc(t('back'))}</button>`)}
+    <main class="wrap">${window.RafiqTeam.view(S.org)}</main>`;
   }
 
   function viewSchedule() {
@@ -190,6 +238,9 @@
     if (S.view === 'loading') html = `<div class="loading" aria-busy="true"><span class="logo big"></span></div>`;
     else if (S.view === 'login') html = viewLogin();
     else if (S.view === 'onboarding') html = viewOnboarding();
+    else if (S.view === 'join') html = viewJoin();
+    else if (S.view === 'inactive') html = viewInactive();
+    else if (S.view === 'team') html = viewTeam();
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
@@ -202,6 +253,15 @@
   root.addEventListener('submit', async (e) => {
     e.preventDefault();
     if ((e.target.dataset.act || '').startsWith('p-')) return window.RafiqPatients.submit(e.target, { rerender: render, openPatient: (id) => openPatient(id) });
+    if ((e.target.dataset.act || '').startsWith('t-')) return window.RafiqTeam.submit(e.target, S.org, teamCtx);
+    if ((e.target.dataset.act || '').startsWith('s-')) return window.RafiqSched.submit && window.RafiqSched.submit(e.target, S.org, render);
+    if (e.target.dataset.act === 'join') {
+      const name = String(new FormData(e.target).get('display') || '').trim();
+      if (name.length < 2) return set({ error: t('err_required') });
+      set({ busy: true, error: '', f: { ...S.f, display: name } });
+      try { await store.acceptInvite(inviteToken(), name); clearInvite(); S.busy = false; return route(); }
+      catch (err) { return set({ busy: false, error: err.message || t('err_generic') }); }
+    }
     const act = e.target.dataset.act, fd = new FormData(e.target);
     if (act === 'send') {
       const email = String(fd.get('email') || '').trim();
@@ -225,6 +285,9 @@
     const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
     const act = el.dataset.act, v = el.dataset.v;
     if (act.startsWith('p-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'FORM') return; return window.RafiqPatients.handle(el, e, { rerender: render, openPatient: (id) => openPatient(id) }); }
+    if (act.startsWith('t-')) { if (el.tagName === 'SELECT') return; return window.RafiqTeam.handle(el, e, S.org, teamCtx); }
+    if (act === 'open-team') { set({ view: 'team' }); window.scrollTo(0, 0); return window.RafiqTeam.load(S.org, render); }
+    if (act === 'jn-skip') { clearInvite(); return route(); }
     if (act === 'open-patients') { set({ view: 'patients' }); window.scrollTo(0, 0); window.RafiqPatients.state.list = null; return window.RafiqPatients.loadList(render); }
     if (act === 'go') {
       if (v === 'schedule') { set({ view: 'schedule' }); window.scrollTo(0, 0); return window.RafiqSched.load(S.org, render); }
@@ -252,23 +315,29 @@
     }
     else if (act === 'copy') {
       try { await navigator.clipboard.writeText(v); } catch (x) {}
-      set({ copied: true }); setTimeout(() => set({ copied: false }), 1500);
+      set({ copied: v }); setTimeout(() => set({ copied: false }), 1500);
     }
-    else if (act === 'logout') { await store.signOut(); Object.assign(window.RafiqPatients.state, { list: null, data: null, cnTpls: null, csTpls: null, portal: null }); set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null }); }
+    else if (act === 'logout') { await store.signOut(); Object.assign(window.RafiqPatients.state, { list: null, data: null, cnTpls: null, csTpls: null, portal: null }); if (window.RafiqSched) window.RafiqSched.state.loaded = false; set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null }); }
     else if (act === 'reset') { await store.resetAll(); location.reload(); }
   });
 
+  root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="t-"]'); if (el && el.tagName === 'SELECT') window.RafiqTeam.handle(el, e, S.org, teamCtx); });
   root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="p-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT')) window.RafiqPatients.handle(el, e, { rerender: render, openPatient: (id) => openPatient(id) }); });
   const onField = (e) => { const el = e.target.closest('[data-act^="s-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT') && el.type !== 'checkbox') window.RafiqSched.handle(el, e, S.org, render); };
   root.addEventListener('change', onField);
   root.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.act === 's-tname') onField(e); });
 
+  const teamCtx = { rerender: () => render(), refreshOrg: async () => { const org = await store.myOrg(); if (org && !org.inactive) S.org = org; } };
+
   async function route() {
     try {
       const user = await store.session();
-      if (!user) return set({ view: 'login' });
+      if (!user) { set({ view: 'login' }); if (inviteToken() && !S.invite) { const info = await store.inviteInfo(inviteToken()).catch(() => null); if (info) set({ invite: info }); } return; }
       const org = await store.myOrg();
-      set(org ? { view: 'dashboard', org } : { view: 'onboarding', step: 0 });
+      if (org && org.inactive) return set({ view: 'inactive' });
+      if (org) { if (inviteToken()) clearInvite(); return set({ view: 'dashboard', org }); }
+      if (inviteToken()) { set({ view: 'join', invite: null, error: '' }); const info = await store.inviteInfo(inviteToken()); return set({ invite: info || { valid: false } }); }
+      set({ view: 'onboarding', step: 0 });
     } catch (e) { set({ view: 'login', error: t('err_generic') }); }
   }
 

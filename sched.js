@@ -13,8 +13,11 @@
 
   const M = {
     tab: 'upcoming', loaded: false, busy: false, msg: '', err: '',
-    hours: [], types: [], appts: [], qr: ''
+    hours: [], types: [], appts: [], qr: '', doctors: [], fdoc: '', qrDoc: '',
+    nb: null  // نموذج الحجز من العيادة: { doctor, day, slots, slot, name, phone, type, busy, err, done }
   };
+  const roleOf = (org, r) => (org.me.roles || []).includes(r);
+  const seesAll = (org) => roleOf(org, 'admin') || roleOf(org, 'reception');
 
   function emptyWeek() {
     // افتراضي: السبت–الخميس ٩–١ و٤–٨، الجمعة إجازة
@@ -60,18 +63,54 @@
       M.typesSaved = types.length > 0;
       const from = new Date(); from.setHours(0, 0, 0, 0);
       M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
+      M.doctors = await store.listDoctors().catch(() => []);
       M.loaded = true;
     } catch (e) { M.err = e.message || t('err_generic'); M.loaded = true; }
     rerender();
-    if (window.RafiqQR) window.RafiqQR.svg(bookingLink(org)).then(s => { M.qr = s; rerender(); }).catch(() => {});
+    makeQR(org, rerender);
+  }
+
+  function makeQR(org, rerender) {
+    const d = M.qrDoc && M.doctors.find(x => x.user_id === M.qrDoc);
+    const link = d ? docLink(d) : bookingLink(org);
+    M.qr = '';
+    if (window.RafiqQR) window.RafiqQR.svg(link).then(s => { M.qr = s; rerender(); }).catch(() => {});
+  }
+  const docLink = (d) => location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + d.booking_slug;
+  const docName = (id) => (M.doctors.find(d => d.user_id === id) || {}).display_name || '';
+
+  function newBookingForm(org) {
+    const nb = M.nb; if (!nb) return '';
+    const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
+    const f = fmt(org);
+    if (nb.done) return `<div class="card okc"><b>${esc(t('nb_done'))}</b><p class="small muted">${esc(nb.done)}</p>
+      <div class="btnrow start"><button class="btn small" data-act="s-nb-new">${esc(t('nb_another'))}</button><button class="btn small ghost" data-act="s-nb-close">${esc(t('back'))}</button></div></div>`;
+    return `<div class="card nbform">
+      <div class="shead"><h2>${esc(t('nb_title'))}</h2><button class="btn link small" data-act="s-nb-close">✕</button></div>
+      ${M.doctors.length > 1 && seesAll(org) ? `<label class="field"><span>${esc(t('nb_doctor'))}</span><select data-act="s-nb-doc"><option value="">—</option>${M.doctors.map(d => `<option value="${esc(d.user_id)}" ${nb.doctor === d.user_id ? 'selected' : ''}>${esc(d.display_name)}</option>`).join('')}</select></label>` : ''}
+      ${nb.doctor ? `<div class="field"><span>${esc(t('b_day'))}</span><div class="days">${days.map((d, i) => `<button class="dayb ${nb.day && +nb.day === +d ? 'sel' : ''}" data-act="s-nb-day" data-i="${i}"><small>${esc(i === 0 ? t('today') : new Intl.DateTimeFormat('ar', { weekday: 'short' }).format(d))}</small><b>${esc(new Intl.DateTimeFormat('ar', { day: 'numeric' }).format(d))}</b></button>`).join('')}</div></div>` : ''}
+      ${nb.day ? (nb.slots === null ? `<p class="muted small">${esc(t('b_loading'))}</p>` : nb.slots.length ? `<div class="grid3">${nb.slots.map(x => `<button class="chip ${nb.slot === x ? 'sel' : ''}" data-act="s-nb-slot" data-v="${esc(x)}">${esc(f.time.format(new Date(x)))}</button>`).join('')}</div>` : `<p class="muted small">${esc(t('b_no_slots'))}</p>`) : ''}
+      ${nb.slot ? `<form data-act="s-nb" class="stack">
+        ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+        <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
+        <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
+        <button class="btn primary" ${nb.busy ? 'disabled' : ''}>${esc(nb.busy ? t('saving') : t('b_confirm') + ' · ' + f.time.format(new Date(nb.slot)))}</button>
+      </form>` : ''}
+      ${nb.err ? `<p class="err" role="alert">${esc(nb.err)}</p>` : ''}
+    </div>`;
   }
 
   function viewUpcoming(org) {
-    if (!M.appts.length) return `<div class="card empty">${esc(t('no_appts'))}</div>`;
+    const all = seesAll(org), multi = M.doctors.length > 1;
+    const canBook = all || roleOf(org, 'doctor');
+    const top = (canBook && !M.nb ? `<button class="btn ok block" data-act="s-nb-open">${esc(t('nb_open'))}</button>` : '') + newBookingForm(org)
+      + (all && multi ? `<div class="chips filt"><button class="chip ${!M.fdoc ? 'sel' : ''}" data-act="s-fdoc" data-v="">${esc(t('all_doctors'))}</button>${M.doctors.map(d => `<button class="chip ${M.fdoc === d.user_id ? 'sel' : ''}" data-act="s-fdoc" data-v="${esc(d.user_id)}">${esc(d.display_name)}</button>`).join('')}</div>` : '');
+    const list = M.appts.filter(a => !M.fdoc || a.doctor_id === M.fdoc);
+    if (!list.length) return top + `<div class="card empty">${esc(t('no_appts'))}</div>`;
     const f = fmt(org); const todayKey = f.key.format(new Date());
     const groups = {};
-    for (const a of M.appts) { const k = f.key.format(new Date(a.starts_at)); (groups[k] = groups[k] || []).push(a); }
-    return Object.keys(groups).map(k => `
+    for (const a of list) { const k = f.key.format(new Date(a.starts_at)); (groups[k] = groups[k] || []).push(a); }
+    return top + Object.keys(groups).map(k => `
       <h3 class="dayh">${k === todayKey ? esc(t('today')) + ' · ' : ''}${esc(f.day.format(new Date(groups[k][0].starts_at)))}</h3>
       <div class="card list">
         ${groups[k].map(a => {
@@ -83,7 +122,7 @@
             <div class="when">${esc(f.time.format(new Date(a.starts_at)))}</div>
             <div class="who"><button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(p.phone)}</small>
               ${a.booked_name && (a.booked_name.trim().split(/\s+/)[0] !== String(p.full_name || '').trim().split(/\s+/)[0]) ? `<small class="namewarn">${esc(t('name_mismatch', { n: a.booked_name }))}</small>` : ''}
-              <small>${ty ? esc(ty.name) + ' · ' : ''}${a.source === 'qr' ? esc(t('src_qr')) : ''}</small></div>
+              <small>${ty ? esc(ty.name) + ' · ' : ''}${a.source === 'qr' ? esc(t('src_qr')) : a.source === 'staff' ? esc(t('src_staff')) : ''}${all && multi && a.doctor_id ? ' · ' + esc(docName(a.doctor_id)) : ''}</small></div>
             <div class="side"><span class="chip-st">${esc(t('st_' + a.status))}</span>
               ${(a.status === 'booked' || a.status === 'arrived') && a.public_token && window.RafiqPatients ? `<a class="btn small wa" href="${esc(window.RafiqPatients.waIntake(a, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a>` : ''}
               ${acts.map(([s, l]) => `<button class="btn small ${s === 'cancelled' ? 'ghost' : ''}" data-act="s-status" data-id="${esc(a.id)}" data-v="${s}">${esc(t(l))}</button>`).join('')}</div>
@@ -128,16 +167,18 @@
   }
 
   function viewQR(org) {
-    const link = bookingLink(org);
+    const d = M.qrDoc && M.doctors.find(x => x.user_id === M.qrDoc);
+    const link = d ? docLink(d) : bookingLink(org);
+    const pick = org.kind === 'complex' && M.doctors.length ? `<div class="chips filt"><button class="chip ${!M.qrDoc ? 'sel' : ''}" data-act="s-qrdoc" data-v="">${esc(t('qr_complex'))}</button>${M.doctors.map(x => `<button class="chip ${M.qrDoc === x.user_id ? 'sel' : ''}" data-act="s-qrdoc" data-v="${esc(x.user_id)}">${esc(x.display_name)}</button>`).join('')}</div>` : '';
     return `<div class="card qrcard">
-        <h2>${esc(t('qr_title'))}</h2>
-        <p class="muted">${esc(t('qr_hint'))}</p>
+        <h2>${esc(d ? t('qr_doc_title', { n: d.display_name }) : t('qr_title'))}</h2>
+        ${pick}
+        <p class="muted">${esc(t(d ? 'qr_doc_hint' : 'qr_hint'))}</p>
         <div class="qrbox">${M.qr || '<div class="qrph"></div>'}</div>
         ${!M.hoursSaved && org.me.roles.includes('doctor') ? `<p class="warn small">${esc(t('qr_needs_hours'))}</p>` : ''}
-        ${org.kind === 'complex' ? `<p class="note small">${esc(t('complex_soon'))}</p>` : ''}
         <div class="linkrow"><code dir="ltr">${esc(link)}</code><button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(t('copy'))}</button></div>
         <div class="btnrow">
-          <a class="btn primary" href="${esc(posterLink(org))}" target="_blank" rel="noopener">${esc(t('print_poster'))}</a>
+           <a class="btn primary" href="${esc(d ? posterLink({ booking_slug: d.booking_slug, name: org.name + ' — ' + d.display_name }) : posterLink(org))}" target="_blank" rel="noopener">${esc(t('print_poster'))}</a>
           <a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${esc(t('open_booking'))}</a>
           ${M.qr ? `<a class="btn" download="rafiq-qr.svg" href="data:image/svg+xml;charset=utf-8,${encodeURIComponent(M.qr)}">${esc(t('download_qr'))}</a>` : ''}
         </div>
@@ -145,8 +186,9 @@
   }
 
   function view(org) {
-    const isDoctor = org.me.roles.includes('doctor');
-    const tabs = [['upcoming', 'tab_upcoming']].concat(isDoctor ? [['hours', 'tab_hours']] : []).concat([['types', 'tab_types'], ['qr', 'tab_qr']]);
+    const isDoctor = roleOf(org, 'doctor'), admin = roleOf(org, 'admin');
+    const tabs = [['upcoming', 'tab_upcoming']].concat(isDoctor ? [['hours', 'tab_hours']] : []).concat(isDoctor || admin ? [['types', 'tab_types']] : []).concat([['qr', 'tab_qr']]);
+    if (!tabs.some(x => x[0] === M.tab)) M.tab = 'upcoming';
     let body = '';
     if (!M.loaded) body = `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>`;
     else if (M.tab === 'hours') body = viewHours();
@@ -161,6 +203,18 @@
   async function handle(el, ev, org, rerender) {
     const a = el.dataset.act, i = +el.dataset.i, j = +el.dataset.j;
     if (a === 's-openp') { return window.RafiqApp.openPatient(el.dataset.id); }
+    if (a === 's-fdoc') { M.fdoc = el.dataset.v; return rerender(); }
+    if (a === 's-qrdoc') { M.qrDoc = el.dataset.v; rerender(); return makeQR(org, rerender); }
+    if (a === 's-nb-open' || a === 's-nb-new') { M.nb = { doctor: M.doctors.length === 1 ? M.doctors[0].user_id : (roleOf(org, 'doctor') && !seesAll(org) ? org.me.user_id : (M.fdoc || '')), day: null, slots: null, slot: null }; return rerender(); }
+    if (a === 's-nb-close') { M.nb = null; return rerender(); }
+    if (a === 's-nb-doc' && ev.type === 'change') { Object.assign(M.nb, { doctor: el.value, day: null, slots: null, slot: null, err: '' }); return rerender(); }
+    if (a === 's-nb-day') {
+      const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
+      Object.assign(M.nb, { day: d, slots: null, slot: null, err: '' }); rerender();
+      try { M.nb.slots = await store.freeSlots(M.nb.doctor, store.localDate(d)); } catch (e) { M.nb.slots = []; M.nb.err = e.message; }
+      return rerender();
+    }
+    if (a === 's-nb-slot') { M.nb.slot = el.dataset.v; M.nb.err = ''; rerender(); const n = document.querySelector('form[data-act=s-nb] input[name=name]'); if (n) n.focus(); return; }
     if (a === 's-tab') { M.tab = el.dataset.v; M.msg = ''; M.err = ''; return rerender(); }
     if (a === 's-day') { M.hours[i].on = el.checked; if (el.checked && !M.hours[i].periods.length) M.hours[i].periods = [{ start: '09:00', end: '13:00' }]; M.msg = ''; return rerender(); }
     if (a === 's-slot') { M.hours[i].slot = +el.value; M.msg = ''; return; }
@@ -190,5 +244,21 @@
     }
   }
 
-  window.RafiqSched = { view, load, handle, state: M };
+  async function submit(form, org, rerender) {
+    if (form.dataset.act !== 's-nb' || !M.nb || M.nb.busy) return;
+    const fd = new FormData(form), nb = M.nb;
+    nb.name = String(fd.get('name') || '').trim(); nb.phone = String(fd.get('phone') || '').trim();
+    if (nb.name.length < 2 || nb.phone.replace(/\D/g, '').length < 8) { nb.err = t('b_err_data'); return rerender(); }
+    nb.busy = true; nb.err = ''; rerender();
+    try {
+      await store.staffBook({ doctorId: nb.doctor, startsAt: nb.slot, name: nb.name, phone: nb.phone, typeId: fd.get('type') || null });
+      const f = fmt(org);
+      nb.done = nb.name + ' · ' + f.day.format(new Date(nb.slot)) + ' · ' + f.time.format(new Date(nb.slot)) + (M.doctors.length > 1 ? ' · ' + docName(nb.doctor) : '');
+      const from = new Date(); from.setHours(0, 0, 0, 0);
+      M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
+    } catch (e) { nb.err = e.message || t('err_generic'); nb.slot = null; try { nb.slots = await store.freeSlots(nb.doctor, store.localDate(nb.day)); } catch (x) {} }
+    nb.busy = false; rerender();
+  }
+
+  window.RafiqSched = { view, load, handle, submit, state: M };
 })();
