@@ -81,9 +81,10 @@
             : a.status === 'in_room' ? [['done', 'act_done']] : [];
           return `<div class="appt st-${esc(a.status)}">
             <div class="when">${esc(f.time.format(new Date(a.starts_at)))}</div>
-            <div class="who"><b>${esc(p.full_name)}</b><small dir="ltr">${esc(p.phone)}</small>
+            <div class="who"><button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(p.phone)}</small>
               <small>${ty ? esc(ty.name) + ' · ' : ''}${a.source === 'qr' ? esc(t('src_qr')) : ''}</small></div>
             <div class="side"><span class="chip-st">${esc(t('st_' + a.status))}</span>
+              ${(a.status === 'booked' || a.status === 'arrived') && a.public_token && window.RafiqPatients ? `<a class="btn small wa" href="${esc(window.RafiqPatients.waIntake(a, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a>` : ''}
               ${acts.map(([s, l]) => `<button class="btn small ${s === 'cancelled' ? 'ghost' : ''}" data-act="s-status" data-id="${esc(a.id)}" data-v="${s}">${esc(t(l))}</button>`).join('')}</div>
           </div>`;
         }).join('')}
@@ -158,6 +159,7 @@
 
   async function handle(el, ev, org, rerender) {
     const a = el.dataset.act, i = +el.dataset.i, j = +el.dataset.j;
+    if (a === 's-openp') { return window.RafiqApp.openPatient(el.dataset.id); }
     if (a === 's-tab') { M.tab = el.dataset.v; M.msg = ''; M.err = ''; return rerender(); }
     if (a === 's-day') { M.hours[i].on = el.checked; if (el.checked && !M.hours[i].periods.length) M.hours[i].periods = [{ start: '09:00', end: '13:00' }]; M.msg = ''; return rerender(); }
     if (a === 's-slot') { M.hours[i].slot = +el.value; M.msg = ''; return; }

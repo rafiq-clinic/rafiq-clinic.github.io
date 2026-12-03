@@ -116,3 +116,43 @@ p{line-height:1.7}
 .okc{width:72px;height:72px;border-radius:36px;background:var(--brand);display:flex;align-items:center;justify-content:center;margin:28px auto 6px}
 p.big{font-size:20px;font-weight:700;margin:6px 0}
 .bname{display:flex;flex-direction:column;line-height:1.15}.bname small{font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-align:right}
+/* ---------- الاستبيان ---------- */
+.q{padding:10px 0;border-top:1px solid #E6ECEB}.q:first-of-type{border-top:none}
+.ql{margin:0 0 8px;font-size:15px;font-weight:600}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:260px}
+.sev{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.chip.sel.hot{background:#DC2626;border-color:#DC2626}
+.missing .ql,.missing>span{color:var(--err)}
+.missing .chip,.field.missing textarea{border-color:#F3A3A3}
+.field textarea{font:inherit;font-size:16px;color:var(--ink);border:1px solid #CFDAD8;border-radius:12px;padding:12px;background:#fff;width:100%;resize:vertical}
+.bsec .field{margin-top:10px}
+a.btn.primary{display:flex;align-items:center;justify-content:center;text-decoration:none}
+/* ---------- المرضى وملف المريض ---------- */
+.search input{font:inherit;font-size:16px;width:100%;border:1px solid #CFDAD8;border-radius:14px;padding:12px 14px;min-height:48px;background:#fff;margin:4px 0 10px}
+.prow{font:inherit;display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:none;border:none;border-top:1px solid #EEF2F2;padding:12px 0;cursor:pointer;color:var(--ink)}
+.prow:first-child{border-top:none}
+.av{width:42px;height:42px;border-radius:21px;background:var(--brand-s);color:var(--brand-d);font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.av.big{width:56px;height:56px;border-radius:28px;font-size:22px}
+.pw{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.pw small{color:var(--muted)}
+.fno{color:var(--muted);font-size:11px;white-space:nowrap}
+.phead{display:flex;gap:14px;align-items:center}.phead h1{margin:0;font-size:21px}.phead p{margin:2px 0 0}
+.alertbox{border-radius:var(--r);padding:12px 16px;margin:12px 0;background:#F1F4F4;color:var(--muted)}
+.alertbox b{display:block;margin-bottom:4px}.alertbox p{margin:2px 0}
+.alertbox.on{background:#FEF2F2;border:1px solid #FBCACA;color:#7F1D1D}.alertbox .muted2{opacity:.75}
+details.card summary{list-style:none;cursor:pointer}details.card summary h2{display:inline;margin:0}
+details.card summary::after{content:' ▾';color:var(--muted)}details.card[open] summary::after{content:' ▴'}
+.hlist{list-style:none;padding:0;margin:10px 0 0}.hlist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #EEF2F2;font-size:14px}
+.hlist b.yes{color:var(--err)}
+.shead{display:flex;justify-content:space-between;align-items:center}.shead h2{margin:0}
+.uprow{display:flex;gap:8px;align-items:center;margin:10px 0}
+.uprow select{font:inherit;font-size:14px;border:1px solid #CFDAD8;border-radius:10px;min-height:40px;padding:0 8px;background:#fff}
+.upbtn{display:inline-flex;align-items:center;cursor:pointer;border-color:var(--brand);color:var(--brand);font-weight:700}.upbtn.dis{opacity:.6;pointer-events:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.thumb{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--muted)}
+.thumb img,.thumb .pdf{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#1F2A2A;border:1px solid var(--line)}
+.thumb .pdf{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:#55625F}
+.thumb small{font-size:11px;line-height:1.4}
+.noteitem{border-top:1px solid #EEF2F2;padding:10px 0}.noteitem p{margin:3px 0;font-size:14px;line-height:1.6}
+.note-form{margin-top:10px}
+.linkname{font:inherit;font-weight:700;color:var(--ink);background:none;border:none;padding:0;text-align:right;cursor:pointer;text-decoration:underline;text-decoration-color:#B8C6C4;text-underline-offset:4px}
+.btn.wa{border-color:#25D366;color:#128C4A;text-decoration:none;display:inline-flex;align-items:center}

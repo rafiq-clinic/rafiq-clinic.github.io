@@ -159,8 +159,8 @@
       </div>
       <h2 class="sec">${esc(t('modules'))}</h2>
       <div class="mods">
-        ${mods.map(([ic, k]) => k === 'm_schedule'
-          ? `<button class="mod live" data-act="open-sched"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('open'))} ›</small></button>`
+        ${mods.map(([ic, k]) => (k === 'm_schedule' || k === 'm_patients')
+          ? `<button class="mod live" data-act="${k === 'm_schedule' ? 'open-sched' : 'open-patients'}"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('open'))} ›</small></button>`
           : `<div class="mod"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('soon'))}</small></div>`).join('')}
       </div>
       ${store.isDemo ? `<button class="btn link danger" data-act="reset">${esc(t('reset_demo'))}</button>` : ''}
@@ -172,12 +172,26 @@
     <main class="wrap">${window.RafiqSched.view(S.org)}</main>`;
   }
 
+  function viewPatients() {
+    const R = window.RafiqPatients;
+    const back = S.view === 'patient' ? (S.backTo || 'patients') : 'dashboard';
+    return `${header(`<button class="btn ghost small" data-act="go" data-v="${back}">› ${esc(t('back'))}</button>`)}
+    <main class="wrap">${S.view === 'patient' ? R.viewFile(S.org) : R.viewList()}</main>`;
+  }
+  function openPatient(id, from) {
+    S.backTo = from || (S.view === 'patient' ? S.backTo : S.view);
+    set({ view: 'patient', pid: id }); window.scrollTo(0, 0);
+    window.RafiqPatients.loadFile(id, render);
+  }
+  window.RafiqApp = { openPatient: (id) => openPatient(id) };
+
   function render() {
     let html = '';
     if (S.view === 'loading') html = `<div class="loading" aria-busy="true"><span class="logo big"></span></div>`;
     else if (S.view === 'login') html = viewLogin();
     else if (S.view === 'onboarding') html = viewOnboarding();
     else if (S.view === 'schedule') html = viewSchedule();
+    else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
     root.innerHTML = html;
     const first = root.querySelector('input:not([type=checkbox])');
@@ -187,6 +201,7 @@
   // ---------- الأحداث ----------
   root.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if ((e.target.dataset.act || '').startsWith('p-')) return window.RafiqPatients.submit(e.target, { rerender: render, openPatient: (id) => openPatient(id) });
     const act = e.target.dataset.act, fd = new FormData(e.target);
     if (act === 'send') {
       const email = String(fd.get('email') || '').trim();
@@ -209,6 +224,13 @@
   root.addEventListener('click', async (e) => {
     const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
     const act = el.dataset.act, v = el.dataset.v;
+    if (act.startsWith('p-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'FORM') return; return window.RafiqPatients.handle(el, e, { rerender: render, openPatient: (id) => openPatient(id) }); }
+    if (act === 'open-patients') { set({ view: 'patients' }); window.scrollTo(0, 0); window.RafiqPatients.state.list = null; return window.RafiqPatients.loadList(render); }
+    if (act === 'go') {
+      if (v === 'schedule') { set({ view: 'schedule' }); window.scrollTo(0, 0); return window.RafiqSched.load(S.org, render); }
+      if (v === 'patients') { set({ view: 'patients' }); window.scrollTo(0, 0); return window.RafiqPatients.loadList(render); }
+      set({ view: 'dashboard' }); return window.scrollTo(0, 0);
+    }
     if (act.startsWith('s-')) { if (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'checkbox')) return; return window.RafiqSched.handle(el, e, S.org, render); }
     if (act === 'open-sched') { set({ view: 'schedule' }); window.scrollTo(0, 0); return window.RafiqSched.load(S.org, render); }
     if (act === 'home') { set({ view: 'dashboard' }); return window.scrollTo(0, 0); }
@@ -236,6 +258,7 @@
     else if (act === 'reset') { await store.resetAll(); location.reload(); }
   });
 
+  root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="p-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT')) window.RafiqPatients.handle(el, e, { rerender: render, openPatient: (id) => openPatient(id) }); });
   const onField = (e) => { const el = e.target.closest('[data-act^="s-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT') && el.type !== 'checkbox') window.RafiqSched.handle(el, e, S.org, render); };
   root.addEventListener('change', onField);
   root.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.act === 's-tname') onField(e); });

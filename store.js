@@ -82,6 +82,40 @@
       const a = { id: rid(), patient_id: p.id, type_id: typeId || null, starts_at: startsAt, ends_at: new Date(new Date(startsAt).getTime() + mins * 6e4).toISOString(), status: 'booked', source: 'qr', public_token: rid() };
       mem.appointments.push(a); save(mem);
       return { appointment_id: a.id, token: a.public_token, first_visit: first };
+    },
+    // ----- الاستبيان وملف المريض (تجريبي) -----
+    async intakeInfo(token) {
+      const a = (mem.appointments || []).find(x => x.public_token === token); if (!a) return null;
+      const p = (mem.patients || []).find(x => x.id === a.patient_id) || {};
+      const intakes = mem.intakes || [];
+      return { org: mem.org.name, patient_first_name: (p.full_name || '').split(' ')[0], starts_at: a.starts_at, doctor: mem.org.me.display_name,
+        specialty: (mem.org.departments[0] || {}).specialty, first_visit: !intakes.some(i => i.patient_id === p.id),
+        already_done: intakes.some(i => i.appointment_id === a.id), open: ['booked', 'arrived'].includes(a.status) };
+    },
+    async submitIntake(token, answers) {
+      const a = (mem.appointments || []).find(x => x.public_token === token);
+      if (!a || !['booked', 'arrived'].includes(a.status)) throw new Error('الرابط غير صالح أو منتهي');
+      mem.intakes = mem.intakes || [];
+      const kind = mem.intakes.some(i => i.patient_id === a.patient_id) ? 'followup' : 'first';
+      mem.intakes.push({ id: rid(), patient_id: a.patient_id, appointment_id: a.id, kind, answers, created_at: new Date().toISOString() });
+      a.status = 'ready'; save(mem);
+    },
+    async listPatients(q) {
+      q = (q || '').trim();
+      return (mem.patients || []).map((p, i) => ({ ...p, file_no: p.file_no || i + 1 }))
+        .filter(p => !q || p.full_name.includes(q) || p.phone.includes(q) || String(p.file_no) === q).reverse();
+    },
+    async getPatient(id) {
+      const ps = await this.listPatients(''); const p = ps.find(x => x.id === id); if (!p) return null;
+      const by = (arr) => (arr || []).filter(x => x.patient_id === id).sort((a, b) => b.created_at.localeCompare(a.created_at));
+      return { patient: p, intakes: by(mem.intakes), notes: by(mem.notes), files: by(mem.files).map(f => ({ ...f, url: f.data })),
+        appointments: (mem.appointments || []).filter(a => a.patient_id === id).sort((a, b) => b.starts_at.localeCompare(a.starts_at)) };
+    },
+    async addNote(patientId, n) { mem.notes = mem.notes || []; mem.notes.push({ id: rid(), patient_id: patientId, ...n, created_at: new Date().toISOString() }); save(mem); },
+    async uploadFile(patientId, blob, meta) {
+      const data = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+      mem.files = mem.files || []; mem.files.push({ id: rid(), patient_id: patientId, kind: meta.kind, label: meta.label, tooth: meta.tooth, mime: blob.type, data, created_at: new Date().toISOString() });
+      try { save(mem); localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { mem.files.pop(); throw new Error('مساحة الوضع التجريبي ممتلئة'); }
     }
   };
 
@@ -150,7 +184,7 @@
     },
     async listAppointments(fromIso, toIso) {
       const { c, org } = await this._me();
-      const { data, error } = await c.from('appointments').select('id,starts_at,ends_at,status,source,patients(full_name,phone),appointment_types(name)')
+      const { data, error } = await c.from('appointments').select('id,patient_id,public_token,starts_at,ends_at,status,source,patients(full_name,phone),appointment_types(name)')
         .eq('org_id', org.id).gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at');
       if (error) throw error; return data || [];
     },
@@ -161,6 +195,47 @@
       const c = await client();
       const { data, error } = await c.rpc('public_book', { p_slug: slug, p_doctor: doctorId, p_starts_at: startsAt, p_full_name: name, p_phone: phone, p_type: typeId || null });
       if (error) throw new Error(error.message); return data;
+    },
+    // ----- الاستبيان وملف المريض -----
+    async intakeInfo(token) { const c = await client(); const { data, error } = await c.rpc('public_intake_info', { p_token: token }); if (error) throw error; return data; },
+    async submitIntake(token, answers) { const c = await client(); const { error } = await c.rpc('public_submit_intake', { p_token: token, p_answers: answers }); if (error) throw new Error(error.message); },
+    async listPatients(q) {
+      const { c, org } = await this._me();
+      let qy = c.from('patients').select('id,file_no,full_name,phone,birth_year,sex,created_at').eq('org_id', org.id).order('created_at', { ascending: false }).limit(50);
+      q = (q || '').trim().replace(/[,()%]/g, '');
+      if (q) qy = /^\d+$/.test(q) && q.length < 7 ? qy.or(`file_no.eq.${q},phone.ilike.%${q}%`) : qy.or(`full_name.ilike.%${q}%,phone.ilike.%${q}%`);
+      const { data, error } = await qy; if (error) throw error; return data || [];
+    },
+    async getPatient(id) {
+      const c = await client();
+      const [p, i, n, f, a] = await Promise.all([
+        c.from('patients').select('*').eq('id', id).maybeSingle(),
+        c.from('intake_responses').select('*').eq('patient_id', id).order('created_at', { ascending: false }),
+        c.from('visit_notes').select('*').eq('patient_id', id).order('created_at', { ascending: false }),
+        c.from('patient_files').select('*').eq('patient_id', id).order('created_at', { ascending: false }),
+        c.from('appointments').select('id,starts_at,status,appointment_types(name)').eq('patient_id', id).order('starts_at', { ascending: false })
+      ]);
+      if (p.error) throw p.error; if (!p.data) return null;
+      const files = f.data || [];
+      if (files.length) {
+        const { data: urls } = await c.storage.from('patient-files').createSignedUrls(files.map(x => x.storage_path), 3600);
+        (urls || []).forEach((u, k) => { files[k].url = u.signedUrl; });
+      }
+      return { patient: p.data, intakes: i.data || [], notes: n.data || [], files, appointments: a.data || [] };
+    },
+    async addNote(patientId, n) {
+      const { c, uid, org } = await this._me();
+      const { error } = await c.from('visit_notes').insert({ ...n, patient_id: patientId, org_id: org.id, doctor_id: uid });
+      if (error) throw new Error(error.message);
+    },
+    async uploadFile(patientId, blob, meta) {
+      const { c, uid, org } = await this._me();
+      const ext = (blob.type.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, '');
+      const path = `${org.id}/${patientId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const up = await c.storage.from('patient-files').upload(path, blob, { contentType: blob.type, upsert: false });
+      if (up.error) throw new Error(up.error.message);
+      const { error } = await c.from('patient_files').insert({ org_id: org.id, patient_id: patientId, storage_path: path, kind: meta.kind, label: meta.label || null, tooth: meta.tooth || null, uploaded_by: uid });
+      if (error) throw new Error(error.message);
     }
   };
 

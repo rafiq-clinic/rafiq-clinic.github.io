@@ -38,6 +38,7 @@
         <p class="big">${esc(fFull.format(new Date(S.done.at)))}</p>
         <p class="muted">${esc(S.done.doctor)}${S.done.type ? ' · ' + esc(S.done.type) : ''}</p>
         <p class="note">${esc(t('b_done_sub'))}</p>
+        ${S.done.token ? `<a class="btn primary" href="intake.html?t=${encodeURIComponent(S.done.token)}">${esc(t('b_intake_now'))}</a>` : ''}
         <button class="btn" data-act="again">${esc(t('b_again'))}</button></main>`;
       return;
     }
@@ -81,9 +82,9 @@
     if (S.name.length < 2 || S.phone.replace(/\D/g, '').length < 8) { S.err = t('b_err_data'); return render(); }
     S.busy = true; S.err = ''; render();
     try {
-      await store.book({ slug, doctorId: S.doctor, startsAt: S.slot, name: S.name, phone: S.phone, typeId: S.type });
+      const res = await store.book({ slug, doctorId: S.doctor, startsAt: S.slot, name: S.name, phone: S.phone, typeId: S.type });
       const doc = (S.info.doctors || []).find(d => d.id === S.doctor), ty = (S.info.types || []).find(x => x.id === S.type);
-      S.done = { at: S.slot, doctor: doc ? doc.name : '', type: ty ? ty.name : '' };
+      S.done = { at: S.slot, doctor: doc ? doc.name : '', type: ty ? ty.name : '', token: res && res.token };
     } catch (err) { S.err = err.message || t('err_generic'); await loadSlots(); }
     S.busy = false; render(); window.scrollTo(0, 0);
   });
