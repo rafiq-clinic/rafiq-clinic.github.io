@@ -2,6 +2,7 @@
 (function () {
   const store = window.RafiqStore;
   const L = window.RAFIQ_I18N.ar;
+  const showPhone = (p) => /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || '');
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
 
@@ -120,7 +121,7 @@
             : a.status === 'in_room' ? [['done', 'act_done']] : [];
           return `<div class="appt st-${esc(a.status)}">
             <div class="when">${esc(f.time.format(new Date(a.starts_at)))}</div>
-            <div class="who"><button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(p.phone)}</small>
+            <div class="who"><button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(showPhone(p.phone))}</small>
               ${a.booked_name && (a.booked_name.trim().split(/\s+/)[0] !== String(p.full_name || '').trim().split(/\s+/)[0]) ? `<small class="namewarn">${esc(t('name_mismatch', { n: a.booked_name }))}</small>` : ''}
               <small>${ty ? esc(ty.name) + ' · ' : ''}${a.source === 'qr' ? esc(t('src_qr')) : a.source === 'staff' ? esc(t('src_staff')) : ''}${all && multi && a.doctor_id ? ' · ' + esc(docName(a.doctor_id)) : ''}</small></div>
             <div class="side"><span class="chip-st">${esc(t('st_' + a.status))}</span>

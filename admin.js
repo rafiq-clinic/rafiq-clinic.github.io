@@ -1,0 +1,117 @@
+// لوحة مدير المنصة (لصاحب التطبيق فقط): إحصاءات مجمّعة، المنشآت، الإضافات، قائمة التسويق
+(function () {
+  const store = window.RafiqStore;
+  const L = window.RAFIQ_I18N.ar;
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  const fDate = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'short', year: 'numeric' });
+  const nf = new Intl.NumberFormat('ar');
+  const PLANS = ['trial', 'solo', 'complex', 'suspended'];
+  const CUR = ['USD', 'SAR', 'EGP', 'AED', 'EUR'];
+
+  const A = { loaded: false, err: '', ov: null, addon: null, mk: null, busy: '', msg: '' };
+
+  async function load(rerender) {
+    A.loaded = false; A.err = ''; A.msg = '';
+    try {
+      [A.ov, A.addon, A.mk] = await Promise.all([store.adminOverview(), store.addonInfo('scribe'), store.adminMarketingList()]);
+      A.addon = Object.assign({ active: false, trial_sessions: 5, plans: [] }, A.addon || {});
+      A.addon.plans = Array.isArray(A.addon.plans) ? A.addon.plans.map(x => ({ ...x })) : [];
+    } catch (e) { A.err = e.message || t('err_generic'); }
+    A.loaded = true; rerender();
+  }
+
+  function totals() {
+    const T = A.ov.totals || {};
+    const keys = ['orgs', 'doctors', 'patients', 'patients_month', 'appts_month', 'trial_active', 'trial_ended', 'paid', 'suspended', 'marketing'];
+    return `<div class="statgrid">${keys.map(k => `<div class="stat"><b>${esc(nf.format(T[k] || 0))}</b><small>${esc(t('pa_t_' + k))}</small></div>`).join('')}</div>
+      <p class="small muted">${esc(t('pa_t_clinics'))}: ${esc(nf.format(T.clinics || 0))} · ${esc(t('pa_t_complexes'))}: ${esc(nf.format(T.complexes || 0))}</p>`;
+  }
+
+  function regions() {
+    const R = A.ov.by_region || [];
+    if (!R.length) return `<p class="muted small">${esc(t('pa_none'))}</p>`;
+    return `<div class="tablewrap"><table class="tbl"><thead><tr><th>${esc(t('pa_col_region'))}</th><th>${esc(t('pa_t_orgs'))}</th><th>${esc(t('pa_t_doctors'))}</th><th>${esc(t('pa_t_patients'))}</th><th>${esc(t('pa_t_appts_month'))}</th></tr></thead>
+      <tbody>${R.map(r => `<tr><td>${esc(r.country_name || r.country || '—')} · ${esc(r.city)}</td><td>${esc(nf.format(r.orgs))}</td><td>${esc(nf.format(r.doctors))}</td><td>${esc(nf.format(r.patients))}</td><td>${esc(nf.format(r.appts_month))}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  function orgs() {
+    const O = A.ov.orgs || [], C = L.countries || {};
+    if (!O.length) return `<p class="muted small">${esc(t('pa_none'))}</p>`;
+    return O.map(o => `<div class="orgrow">
+      <div class="cnhead"><b>${esc(o.name)}</b><span class="pill ${o.plan === 'suspended' ? 'dead' : o.plan === 'trial' ? 'pend' : 'ok'}">${esc(t('plan_' + o.plan))}</span></div>
+      <p class="small muted">${esc(t('kind_' + o.kind))} · ${esc((C[o.country] || [o.country || '—'])[0])}${o.city ? ' · ' + esc(o.city) : ''} · <span dir="ltr">${esc(o.owner_email || '')}</span></p>
+      <p class="small">${esc(t('pa_t_doctors'))} ${esc(nf.format(o.doctors))} · ${esc(t('pa_t_patients'))} ${esc(nf.format(o.patients))} · ${esc(t('pa_t_appts_month'))} ${esc(nf.format(o.appts_month))}</p>
+      <p class="small muted">${o.plan === 'trial' ? esc(t('pa_trial_until', { d: fDate.format(new Date(o.trial_ends_at)) })) + ' · ' : ''}${esc(t('pa_last', { d: fDate.format(new Date(o.last_activity || o.created_at)) }))}</p>
+      <div class="btnrow wrap start">
+        <button class="btn small" data-act="a-extend" data-id="${esc(o.id)}" ${A.busy === o.id ? 'disabled' : ''}>${esc(t('pa_extend'))}</button>
+        <select data-act="a-plan" data-id="${esc(o.id)}" aria-label="${esc(t('pa_plan'))}">${PLANS.map(p => `<option value="${p}" ${o.plan === p ? 'selected' : ''}>${esc(t('plan_' + p))}</option>`).join('')}</select>
+      </div></div>`).join('');
+  }
+
+  function addonCard() {
+    const a = A.addon;
+    return `<section class="card"><h2>${esc(t('pa_addons'))}: ${esc(t('pa_scribe'))}</h2>
+      <label class="check"><input type="checkbox" data-act="a-ad-active" ${a.active ? 'checked' : ''}><span>${esc(t('pa_active'))}</span></label>
+      <label class="field"><span>${esc(t('pa_trial_sessions'))}</span><input type="number" min="0" max="100" data-act="a-ad-trial" value="${esc(a.trial_sessions)}" dir="ltr"></label>
+      <p class="small"><b>${esc(t('pa_plans'))}</b></p>
+      ${a.plans.map((p, i) => `<div class="planrow">
+        <input data-act="a-pl" data-i="${i}" data-k="name" value="${esc(p.name || '')}" placeholder="${esc(t('pa_plan_name'))}">
+        <input data-act="a-pl" data-i="${i}" data-k="price" type="number" min="0" value="${esc(p.price || '')}" placeholder="${esc(t('pa_price'))}" dir="ltr">
+        <select data-act="a-pl" data-i="${i}" data-k="currency">${CUR.map(c => `<option ${p.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        <select data-act="a-pl" data-i="${i}" data-k="period"><option value="month" ${p.period !== 'year' ? 'selected' : ''}>${esc(t('sc_per_month'))}</option><option value="year" ${p.period === 'year' ? 'selected' : ''}>${esc(t('sc_per_year'))}</option></select>
+        <input data-act="a-pl" data-i="${i}" data-k="sessions" type="number" min="0" value="${esc(p.sessions || '')}" placeholder="${esc(t('pa_sessions'))}" dir="ltr">
+        <button class="btn link danger small" data-act="a-pl-del" data-i="${i}">✕</button></div>`).join('')}
+      <button class="btn link small" data-act="a-pl-add">${esc(t('pa_add_plan'))}</button>
+      <button class="btn primary block" data-act="a-ad-save" ${A.busy === 'addon' ? 'disabled' : ''}>${esc(A.msg === 'addon' ? t('saved') + ' ✓' : t('save'))}</button>
+    </section>`;
+  }
+
+  function view() {
+    if (!A.loaded) return `<h1>${esc(t('pa_title'))}</h1><div class="loading small" aria-busy="true"><span class="logo big"></span></div>`;
+    if (!A.ov) return `<h1>${esc(t('pa_title'))}</h1><p class="err">${esc(A.err || t('err_generic'))}</p>`;
+    return `<h1>${esc(t('pa_title'))}</h1>
+      <p class="note small">${esc(t('pa_privacy'))}</p>
+      ${A.err ? `<p class="err" role="alert">${esc(A.err)}</p>` : ''}
+      <section class="card">${totals()}</section>
+      <section class="card"><h2>${esc(t('pa_regions'))}</h2>${regions()}</section>
+      <section class="card"><h2>${esc(t('pa_orgs'))}</h2>${orgs()}</section>
+      ${addonCard()}
+      <section class="card"><h2>${esc(t('pa_marketing'))} <small class="muted">(${esc(nf.format((A.mk || []).length))})</small></h2>
+        <p class="small muted">${esc(t('pa_marketing_hint'))}</p>
+        <button class="btn" data-act="a-export" ${(A.mk || []).length ? '' : 'disabled'}>${esc(t('pa_export'))}</button></section>`;
+  }
+
+  function exportCsv() {
+    const rows = [['name', 'phone', 'country', 'granted_at', 'source']].concat((A.mk || []).map(m => [m.name || '', '+' + m.phone, m.country || '', m.granted_at, m.source]));
+    const csv = '﻿' + rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'marketing-optin-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  async function handle(el, ev, rerender) {
+    const a = el.dataset.act, i = +el.dataset.i;
+    const reload = async () => { A.ov = await store.adminOverview(); };
+    if (a === 'a-extend') { A.busy = el.dataset.id; A.err = ''; rerender(); try { await store.adminUpdateOrg(el.dataset.id, { extendDays: 14 }); await reload(); } catch (e) { A.err = e.message; } A.busy = ''; return rerender(); }
+    if (a === 'a-plan' && ev.type === 'change') { A.err = ''; try { await store.adminUpdateOrg(el.dataset.id, { plan: el.value }); await reload(); } catch (e) { A.err = e.message; } return rerender(); }
+    if (a === 'a-ad-active' && ev.type === 'change') { A.addon.active = el.checked; A.msg = ''; return; }
+    if (a === 'a-ad-trial') { A.addon.trial_sessions = Math.max(0, Math.min(100, parseInt(el.value, 10) || 0)); A.msg = ''; return; }
+    if (a === 'a-pl') { const k = el.dataset.k; A.addon.plans[i][k] = (k === 'price' || k === 'sessions') ? (el.value === '' ? null : Number(el.value)) : el.value; A.msg = ''; return; }
+    if (a === 'a-pl-add') { A.addon.plans.push({ name: '', price: null, currency: 'USD', period: 'month', sessions: null }); return rerender(); }
+    if (a === 'a-pl-del') { A.addon.plans.splice(i, 1); return rerender(); }
+    if (a === 'a-ad-save') {
+      A.busy = 'addon'; A.err = ''; rerender();
+      try {
+        const plans = A.addon.plans.filter(p => String(p.name || '').trim() && p.price > 0).map(p => ({ name: String(p.name).trim(), price: Number(p.price), currency: p.currency || 'USD', period: p.period === 'year' ? 'year' : 'month', sessions: p.sessions ? Number(p.sessions) : null }));
+        await store.adminSaveAddon('scribe', { active: !!A.addon.active, trial_sessions: A.addon.trial_sessions, plans });
+        A.addon.plans = plans; A.msg = 'addon';
+      } catch (e) { A.err = e.message; }
+      A.busy = ''; return rerender();
+    }
+    if (a === 'a-export') return exportCsv();
+  }
+
+  window.RafiqAdmin = { view, load, handle, state: A };
+})();

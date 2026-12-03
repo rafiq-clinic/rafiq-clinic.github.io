@@ -9,14 +9,16 @@
   const DEMO_CONSENTS = [["خلع سن", "أقرّ بأن الطبيب شرح لي حالة السن المذكور وأن العلاج المقترح هو خلعه، والبدائل، والمضاعفات المحتملة مثل الألم والتورم والنزيف والسنخ الجاف والتنميل."], ["زراعة سن", "أقرّ بأن الطبيب شرح لي مراحل الزراعة والبدائل والمضاعفات المحتملة ومنها عدم التحام الزرعة، وأن النجاح يعتمد على التزامي بالنظافة والمتابعة."], ["علاج عصب", "أقرّ بأن الطبيب شرح لي علاج العصب والبدائل والمضاعفات المحتملة، وأوصاني بتغطية السن بتاج عند الحاجة."]];
   const DEMO_CASES = [["زراعة سن", [["زراعة الدعامة", 0], ["فك الخياطة ومتابعة الجرح", 10], ["فترة الالتحام", 11], ["تركيب مشكّل اللثة", 90], ["أخذ المقاسات", 104], ["تركيب التاج النهائي", 118]]], ["علاج عصب وتاج", [["فتح العصب وتنظيف القنوات", 0], ["حشو القنوات", 7], ["تجهيز السن وأخذ المقاس", 14], ["تركيب التاج", 28]]]];
 
-  // نفس منطق norm_phone في قاعدة البيانات
-  function normPhone(p) {
-    let d = String(p || '').replace(/\D/g, '');
-    if (d.startsWith('00')) d = d.slice(2);
-    if (/^9665\d{8}$/.test(d)) return '0' + d.slice(3);
-    if (/^5\d{8}$/.test(d)) return '0' + d;
-    if (/^201\d{9}$/.test(d)) return '0' + d.slice(2);
-    if (/^1\d{9}$/.test(d)) return '0' + d;
+  // نفس منطق norm_phone_cc في قاعدة البيانات: أرقام دولية (مفتاح الدولة + الرقم)
+  function normPhone(p, cc) {
+    const C = ((window.RAFIQ_I18N || {}).ar || {}).countries || {};
+    const dial = (C[cc || 'SA'] || C.SA || ['', '966'])[1];
+    const raw = String(p || ''); let d = raw.replace(/\D/g, '');
+    if (/^\s*\+/.test(raw)) return d;
+    if (d.startsWith('00')) return d.slice(2);
+    if (d.startsWith(dial) && d.length >= dial.length + 8) return d;
+    if (d.startsWith('0')) return dial + d.slice(1);
+    if (d.length >= 7 && d.length <= 10) return dial + d;
     return d;
   }
 
@@ -36,14 +38,14 @@
       mem.user = { id: mem.userId || (mem.userId = rid()), email }; save(mem); return mem.user;
     },
     async signOut() { delete mem.user; save(mem); },
-    async myOrg() { return mem.user && mem.org && mem.org.owner_id === mem.user.id ? mem.org : null; },
+    async myOrg() { if (mem.org) mem.org.platform_admin = !!mem.platformAdmin; return mem.user && mem.org && mem.org.owner_id === mem.user.id ? mem.org : null; },
     async createOrganization({ kind, name, specialties, displayName, country, city, license }) {
       if (!mem.user) throw new Error('auth');
       if (mem.org) throw new Error('لديك حساب مسجّل بالفعل');
       if (kind === 'clinic' && specialties.length !== 1) throw new Error('العيادة لها تخصص واحد فقط');
       const now = Date.now();
       mem.org = {
-        id: rid(), kind, name, country, city, license_no: license, owner_id: mem.user.id,
+        id: rid(), kind, name, country: country || 'SA', city, license_no: license, owner_id: mem.user.id,
         booking_slug: rid(), plan: 'trial', trial_ends_at: new Date(now + 14 * 864e5).toISOString(),
         locked_at: new Date(now).toISOString(),
         departments: specialties.map(s => ({ id: rid(), specialty: s })),
@@ -85,11 +87,11 @@
       }
       return out.sort();
     },
-    async book({ slug, doctorId, startsAt, name, phone, typeId, _staff }) {
+    async book({ slug, doctorId, startsAt, name, phone, typeId, _staff, marketing }) {
       const free = await this.freeSlots(doctorId, localDate(new Date(startsAt)));
       if (!free.includes(startsAt)) throw new Error('هذا الوقت لم يعد متاحاً، اختر وقتاً آخر');
       mem.patients = mem.patients || []; mem.appointments = mem.appointments || [];
-      const ph = normPhone(phone);
+      const ph = normPhone(phone, mem.org.country);
       let p = mem.patients.find(x => x.phone === ph);
       const first = !p;
       if (!p) { p = { id: rid(), full_name: name.trim(), phone: ph }; mem.patients.push(p); }
@@ -97,7 +99,9 @@
       const t = (mem.types || []).find(x => x.id === typeId);
       const mins = t ? t.minutes : ((mem.availability || [])[0] || {}).slot_minutes || 30;
       const a = { id: rid(), patient_id: p.id, type_id: typeId || null, starts_at: startsAt, ends_at: new Date(new Date(startsAt).getTime() + mins * 6e4).toISOString(), status: 'booked', source: _staff ? 'staff' : 'qr', doctor_id: doctorId, public_token: rid(), booked_name: name.trim() };
-      mem.appointments.push(a); save(mem);
+      mem.appointments.push(a);
+      if (marketing && !(mem.marketing || []).some(m => m.phone === ph && !m.withdrawn_at)) (mem.marketing = mem.marketing || []).push({ phone: ph, name: name.trim(), country: mem.org.country, granted_at: new Date().toISOString(), source: 'booking' });
+      save(mem);
       return { appointment_id: a.id, token: a.public_token, first_visit: first };
     },
     // ----- الاستبيان وملف المريض (تجريبي) -----
@@ -120,7 +124,7 @@
     async listPatients(q) {
       q = (q || '').trim();
       return (mem.patients || []).map((p, i) => ({ ...p, file_no: p.file_no || i + 1 }))
-        .filter(p => !q || p.full_name.includes(q) || p.phone.includes(q) || String(p.file_no) === q).reverse();
+        .filter(p => !q || p.full_name.includes(q) || p.phone.includes(/^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q) || String(p.file_no) === q).reverse();
     },
     async getPatient(id) {
       const ps = await this.listPatients(''); const p = ps.find(x => x.id === id); if (!p) return null;
@@ -192,7 +196,34 @@
     async inviteInfo(token) { const i = (mem.invites || []).find(x => x.token === token); if (!i || !mem.org) return null; const d = (mem.org.departments || []).find(x => x.id === i.department_id); return { org: mem.org.name, kind: mem.org.kind, role: i.role, department: d ? d.specialty : null, valid: !i.revoked && !i.used_at && i.expires_at > new Date().toISOString() }; },
     async acceptInvite() { throw new Error('الانضمام بالدعوة يعمل في النسخة الحقيقية فقط'); },
     async staffBook({ doctorId, startsAt, name, phone, typeId }) { return this.book({ slug: mem.org.booking_slug, doctorId, startsAt, name, phone, typeId, _staff: true }); },
-    async addonInfo(code) { return { code, active: false, trial_sessions: 5, plans: [] }; },
+    async portalMarketingStatus(token, dev) { const p = this._pauth(token, dev); return (mem.marketing || []).some(m => m.phone === p.phone && !m.withdrawn_at); },
+    async portalMarketing(token, dev, on) {
+      const p = this._pauth(token, dev); mem.marketing = mem.marketing || [];
+      if (on) { if (!mem.marketing.some(m => m.phone === p.phone && !m.withdrawn_at)) mem.marketing.push({ phone: p.phone, name: p.full_name, country: mem.org.country, granted_at: new Date().toISOString(), source: 'portal' }); }
+      else mem.marketing.forEach(m => { if (m.phone === p.phone && !m.withdrawn_at) m.withdrawn_at = new Date().toISOString(); });
+      save(mem); return on;
+    },
+    // ----- مدير المنصة (تجريبي: منشأة واحدة) -----
+    async amIPlatformAdmin() { return !!mem.platformAdmin; },
+    async adminOverview() {
+      const o = mem.org, m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
+      const pats = mem.patients || [], aps = mem.appointments || [];
+      const docs = (await this.listMembers()).filter(x => x.active && x.roles.includes('doctor')).length;
+      const C = ((window.RAFIQ_I18N || {}).ar || {}).countries || {};
+      const live = (mem.marketing || []).filter(m => !m.withdrawn_at);
+      return {
+        totals: { orgs: 1, clinics: o.kind === 'clinic' ? 1 : 0, complexes: o.kind === 'complex' ? 1 : 0, doctors: docs, staff: (await this.listMembers()).length,
+          patients: pats.length, patients_month: pats.length, appts_month: aps.filter(a => !a.created_at || new Date(a.created_at) >= m0).length,
+          trial_active: o.plan === 'trial' && new Date(o.trial_ends_at) > new Date() ? 1 : 0, trial_ended: o.plan === 'trial' && new Date(o.trial_ends_at) <= new Date() ? 1 : 0,
+          paid: ['solo', 'complex'].includes(o.plan) ? 1 : 0, suspended: o.plan === 'suspended' ? 1 : 0, marketing: new Set(live.map(m => m.phone)).size },
+        by_region: [{ country: o.country, country_name: (C[o.country] || [o.country])[0], city: o.city || '—', orgs: 1, doctors: docs, patients: pats.length, appts_month: aps.length }],
+        orgs: [{ id: o.id, name: o.name, kind: o.kind, country: o.country, city: o.city, plan: o.plan, trial_ends_at: o.trial_ends_at, created_at: o.locked_at, members: 1, doctors: docs, patients: pats.length, appts_month: aps.length, last_activity: o.locked_at, owner_email: (mem.user || {}).email }]
+      };
+    },
+    async adminUpdateOrg(id, { plan, extendDays }) { const o = mem.org; if (plan) o.plan = plan; if (extendDays) o.trial_ends_at = new Date(Math.max(Date.now(), new Date(o.trial_ends_at).getTime()) + extendDays * 864e5).toISOString(); save(mem); },
+    async adminSaveAddon(code, patch) { mem.addons = mem.addons || {}; mem.addons[code] = Object.assign({ code, active: false, trial_sessions: 5, plans: [] }, mem.addons[code] || {}, patch); save(mem); },
+    async adminMarketingList() { const seen = new Set(); return (mem.marketing || []).filter(m => !m.withdrawn_at && !seen.has(m.phone) && seen.add(m.phone)); },
+    async addonInfo(code) { return Object.assign({ code, active: false, trial_sessions: 5, plans: [] }, (mem.addons || {})[code] || {}); },
     // ----- بوابة المريض (تجريبي) -----
     _pp(id) { const p = (mem.patients || []).find(x => x.id === id); if (p && !p.portal_token) { p.portal_token = rid() + rid(); p.portal_attempts = 0; save(mem); } return p; },
     async portalLink(patientId) { return this._pp(patientId).portal_token; },
@@ -256,7 +287,7 @@
       if (!m.active) return { inactive: true };
       const { data: org } = await c.from('organizations').select('*').eq('id', m.org_id).single();
       const { data: deps } = await c.from('departments').select('id, specialty').eq('org_id', m.org_id);
-      return { ...org, departments: deps || [], me: { user_id: u.user.id, display_name: m.display_name, roles: m.roles, department_id: m.department_id, booking_slug: m.booking_slug } };
+      return { ...org, departments: deps || [], me: { user_id: u.user.id, display_name: m.display_name, roles: m.roles, department_id: m.department_id, booking_slug: m.booking_slug }, platform_admin: await this.amIPlatformAdmin() };
     },
     async createOrganization({ kind, name, specialties, displayName, country, city, license }) {
       const c = await client();
@@ -299,9 +330,9 @@
     async setAppointmentStatus(id, status) { const c = await client(); const { error } = await c.from('appointments').update({ status }).eq('id', id); if (error) throw error; },
     async bookingInfo(slug) { const c = await client(); const { data, error } = await c.rpc('public_booking_info', { p_slug: slug }); if (error) throw error; return data; },
     async freeSlots(doctorId, dateStr) { const c = await client(); const { data, error } = await c.rpc('public_free_slots', { p_doctor: doctorId, p_date: dateStr }); if (error) throw error; return (data || []).map(x => new Date(x).toISOString()).sort(); },
-    async book({ slug, doctorId, startsAt, name, phone, typeId }) {
+    async book({ slug, doctorId, startsAt, name, phone, typeId, marketing }) {
       const c = await client();
-      const { data, error } = await c.rpc('public_book', { p_slug: slug, p_doctor: doctorId, p_starts_at: startsAt, p_full_name: name, p_phone: phone, p_type: typeId || null });
+      const { data, error } = await c.rpc('public_book', { p_slug: slug, p_doctor: doctorId, p_starts_at: startsAt, p_full_name: name, p_phone: phone, p_type: typeId || null, p_marketing: !!marketing });
       if (error) throw new Error(error.message); return data;
     },
     // ----- الاستبيان وملف المريض -----
@@ -311,7 +342,8 @@
       const { c, org } = await this._me();
       let qy = c.from('patients').select('id,file_no,full_name,phone,birth_year,sex,created_at').eq('org_id', org.id).order('created_at', { ascending: false }).limit(50);
       q = (q || '').trim().replace(/[,()%]/g, '');
-      if (q) qy = /^\d+$/.test(q) && q.length < 7 ? qy.or(`file_no.eq.${q},phone.ilike.%${q}%`) : qy.or(`full_name.ilike.%${q}%,phone.ilike.%${q}%`);
+      const qp = /^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q;
+      if (q) qy = /^\d+$/.test(q) && q.length < 7 ? qy.or(`file_no.eq.${q},phone.ilike.%${q}%`) : qy.or(`full_name.ilike.%${q}%,phone.ilike.%${qp}%`);
       const { data, error } = await qy; if (error) throw error; return data || [];
     },
     async getPatient(id) {
@@ -420,6 +452,14 @@
       const { data, error } = await c.rpc('staff_book', { p_doctor: doctorId, p_starts_at: startsAt, p_full_name: name, p_phone: phone, p_type: typeId || null });
       if (error) throw new Error(error.message); return data;
     },
+    async portalMarketingStatus(token, dev) { const c = await client(); const { data, error } = await c.rpc('public_portal_marketing_status', { p_token: token, p_device: dev }); if (error) return false; return !!data; },
+    async portalMarketing(token, dev, on) { const c = await client(); const { error } = await c.rpc('public_portal_marketing', { p_token: token, p_device: dev, p_on: !!on }); if (error) throw new Error(error.message); return on; },
+    // ----- مدير المنصة -----
+    async amIPlatformAdmin() { const c = await client(); const { data, error } = await c.rpc('am_i_platform_admin'); return !error && !!data; },
+    async adminOverview() { const c = await client(); const { data, error } = await c.rpc('admin_overview'); if (error) throw new Error(error.message); return data; },
+    async adminUpdateOrg(id, { plan, extendDays }) { const c = await client(); const { error } = await c.rpc('admin_update_org', { p_org: id, p_plan: plan || null, p_extend_days: extendDays || null }); if (error) throw new Error(error.message); },
+    async adminSaveAddon(code, patch) { const c = await client(); const { error } = await c.from('addon_catalog').update({ ...patch, updated_at: new Date().toISOString() }).eq('code', code); if (error) throw new Error(error.message); },
+    async adminMarketingList() { const c = await client(); const { data, error } = await c.rpc('admin_marketing_list'); if (error) throw new Error(error.message); return data || []; },
     async addonInfo(code) { const c = await client(); const { data, error } = await c.from('addon_catalog').select('code,active,trial_sessions,plans').eq('code', code).maybeSingle(); if (error) throw error; return data; },
     // ----- بوابة المريض -----
     async portalLink(patientId) { const c = await client(); const { data, error } = await c.from('patients').select('portal_token').eq('id', patientId).single(); if (error) throw new Error(error.message); return data.portal_token; },

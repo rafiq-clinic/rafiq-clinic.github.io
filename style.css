@@ -230,3 +230,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .selfdoc{background:#FAFBFC;border-radius:12px;padding:10px;margin-bottom:8px}
 .nbform{border:1.5px solid #CDEBE7}
 .card h2.sub{font-size:14px;margin:14px 0 6px}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{background:#F6F9F9;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px}.stat b{font-size:22px;color:var(--brand-d)}.stat small{font-size:12px;color:var(--muted)}
+.tablewrap{overflow-x:auto}.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid #EEF2F2;text-align:start;white-space:nowrap}.tbl th{color:var(--muted);font-weight:600}
+.orgrow{border-top:1px solid #EEF2F2;padding:12px 0}.orgrow:first-of-type{border-top:none}.orgrow p{margin:3px 0}.orgrow select{font:inherit;font-size:14px;border:1px solid #CFDAD8;border-radius:10px;padding:6px 8px;min-height:36px;background:#fff}
+.planrow{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr auto;gap:6px;margin-bottom:6px}.planrow input,.planrow select{font:inherit;font-size:14px;border:1px solid #CFDAD8;border-radius:10px;padding:6px;min-width:0;min-height:38px;background:#fff}
+@media (max-width:520px){.planrow{grid-template-columns:1fr 1fr 1fr}}
+.check.mk span{font-size:13px;color:var(--muted);line-height:1.6}

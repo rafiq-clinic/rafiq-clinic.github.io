@@ -22,6 +22,7 @@
     track: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 8v8M8 6c6 0 10 2 10 4M8 18c6 0 10-2 10-4"/></svg>',
     doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
     team: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3 3.2-5 6-5s5.2 2 6 5M15 15c2.5 0 4.5 1.5 5.5 4"/></svg>',
+    chart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>'
   };
 
@@ -113,7 +114,7 @@
         <label class="field"><span>${esc(t('f_name'))} *</span><input name="name" value="${esc(f.name)}" required></label>
         <label class="field"><span>${esc(t('f_display'))} *</span><input name="display" value="${esc(f.display)}" placeholder="${esc(t('f_display_ph'))}" required></label>
         <div class="row2">
-          <label class="field"><span>${esc(t('f_country'))}</span><input name="country" value="${esc(f.country)}"></label>
+          <label class="field"><span>${esc(t('f_country'))}</span><select name="country">${Object.keys(L.countries || {}).map(c => `<option value="${c}" ${(f.country || 'SA') === c ? 'selected' : ''}>${esc(L.countries[c][0])}</option>`).join('')}</select></label>
           <label class="field"><span>${esc(t('f_city'))}</span><input name="city" value="${esc(f.city)}"></label>
         </div>
         <label class="field"><span>${esc(t('f_license'))}</span><input name="license" value="${esc(f.license)}" dir="ltr"></label>
@@ -145,8 +146,8 @@
       : L.feat_complex.map(x => x.replace('{n}', deps.length));
     const link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.booking_slug;
     const admin = isRole('admin'), staffOnly = !admin;
-    const mods = [['cal', 'm_schedule'], ['user', 'm_patients']].concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin ? [['gear', 'm_settings']] : []);
-    const liveAct = { m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team' };
+    const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin ? [['gear', 'm_settings']] : []);
+    const liveAct = { m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team' };
     const myLink = isRole('doctor') && !clinic && o.me.booking_slug ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.me.booking_slug : '';
     return `${header(`<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`)}
     <section class="hero">
@@ -210,6 +211,11 @@
     <main class="wrap narrow"><div class="card empty">${esc(t('inactive_msg'))}</div></main>`;
   }
 
+  function viewPlatform() {
+    return `${header(`<button class="btn ghost small" data-act="home">› ${esc(t('back'))}</button>`)}
+    <main class="wrap">${window.RafiqAdmin.view()}</main>`;
+  }
+
   function viewTeam() {
     return `${header(`<button class="btn ghost small" data-act="home">› ${esc(t('back'))}</button>`)}
     <main class="wrap">${window.RafiqTeam.view(S.org)}</main>`;
@@ -241,6 +247,7 @@
     else if (S.view === 'join') html = viewJoin();
     else if (S.view === 'inactive') html = viewInactive();
     else if (S.view === 'team') html = viewTeam();
+    else if (S.view === 'platform') html = viewPlatform();
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
@@ -286,6 +293,8 @@
     const act = el.dataset.act, v = el.dataset.v;
     if (act.startsWith('p-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'FORM') return; return window.RafiqPatients.handle(el, e, { rerender: render, openPatient: (id) => openPatient(id) }); }
     if (act.startsWith('t-')) { if (el.tagName === 'SELECT') return; return window.RafiqTeam.handle(el, e, S.org, teamCtx); }
+    if (act.startsWith('a-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqAdmin.handle(el, e, render); }
+    if (act === 'open-platform') { set({ view: 'platform' }); window.scrollTo(0, 0); return window.RafiqAdmin.load(render); }
     if (act === 'open-team') { set({ view: 'team' }); window.scrollTo(0, 0); return window.RafiqTeam.load(S.org, render); }
     if (act === 'jn-skip') { clearInvite(); return route(); }
     if (act === 'open-patients') { set({ view: 'patients' }); window.scrollTo(0, 0); window.RafiqPatients.state.list = null; return window.RafiqPatients.loadList(render); }
@@ -321,6 +330,8 @@
     else if (act === 'reset') { await store.resetAll(); location.reload(); }
   });
 
+  root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="a-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT')) window.RafiqAdmin.handle(el, e, render); });
+  root.addEventListener('input', (e) => { const el = e.target.closest('[data-act^="a-"]'); if (el && el.tagName === 'INPUT' && el.type !== 'checkbox') window.RafiqAdmin.handle(el, e, render); });
   root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="t-"]'); if (el && el.tagName === 'SELECT') window.RafiqTeam.handle(el, e, S.org, teamCtx); });
   root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="p-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT')) window.RafiqPatients.handle(el, e, { rerender: render, openPatient: (id) => openPatient(id) }); });
   const onField = (e) => { const el = e.target.closest('[data-act^="s-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT') && el.type !== 'checkbox') window.RafiqSched.handle(el, e, S.org, render); };

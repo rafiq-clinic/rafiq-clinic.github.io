@@ -75,6 +75,8 @@
 
       ${past.length ? `<details class="card"><summary><h2>${esc(t('po_past'))}</h2></summary>${past.map(a => apptRow(a)).join('')}</details>` : ''}
 
+      <section class="card"><label class="check"><input type="checkbox" id="mk" ${S.mk ? 'checked' : ''}><span>${esc(t('po_marketing'))}<br><small class="muted">${esc(t('po_marketing_hint'))}</small></span></label></section>
+
       <p class="small muted2 center">${esc(t('po_home_tip'))}</p>
       <div class="btnrow"><button class="btn link small" id="out">${esc(t('po_logout'))}</button></div>
     </main>`;
@@ -89,7 +91,7 @@
 
   async function open() {
     S.state = 'loading'; render();
-    try { S.data = await store.portalData(token, S.dev); S.state = 'home'; }
+    try { S.data = await store.portalData(token, S.dev); S.mk = await store.portalMarketingStatus(token, S.dev).catch(() => false); S.state = 'home'; }
     catch (e) { keep(null); S.dev = null; S.state = 'login'; S.err = e.message === 'portal_auth' ? '' : (e.message || ''); }
     render();
   }
@@ -102,6 +104,12 @@
     try { S.dev = await store.portalLogin(token, S.last4); keep(S.dev); S.busy = false; return open(); }
     catch (err) { S.err = err.message || t('err_generic'); if (/إيقاف|غير صالح/.test(S.err)) S.state = 'invalid'; }
     S.busy = false; render();
+  });
+  root.addEventListener('change', async (e) => {
+    if (e.target.id !== 'mk') return;
+    const on = e.target.checked; e.target.disabled = true;
+    try { S.mk = await store.portalMarketing(token, S.dev, on); } catch (x) { S.mk = !on; }
+    render();
   });
   root.addEventListener('click', async (e) => {
     if (e.target.id === 'out') { const d = S.dev; keep(null); S.dev = null; S.data = null; S.last4 = ''; S.state = 'login'; render(); try { await store.portalLogout(d); } catch (x) {} }

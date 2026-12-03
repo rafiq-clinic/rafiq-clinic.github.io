@@ -58,6 +58,7 @@
       if (S.slot) html += section(n++, t('b_your_data'), `<form data-act="book" class="stack" novalidate>
           <label class="field"><span>${esc(t('b_name'))}</span><input name="name" autocomplete="name" value="${esc(S.name)}" required></label>
           <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(S.phone)}" required></label>
+          <label class="check mk"><input type="checkbox" name="mk" ${S.mk ? 'checked' : ''}><span>${esc(t('mk_label'))}</span></label>
           ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ''}
           <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(S.busy ? t('saving') : t('b_confirm') + ' · ' + fTime.format(new Date(S.slot)))}</button>
         </form>`);
@@ -79,11 +80,11 @@
   root.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    S.name = String(fd.get('name') || '').trim(); S.phone = String(fd.get('phone') || '').trim();
+    S.name = String(fd.get('name') || '').trim(); S.phone = String(fd.get('phone') || '').trim(); S.mk = fd.get('mk') === 'on';
     if (S.name.length < 2 || S.phone.replace(/\D/g, '').length < 8) { S.err = t('b_err_data'); return render(); }
     S.busy = true; S.err = ''; render();
     try {
-      const res = await store.book({ slug, doctorId: S.doctor, startsAt: S.slot, name: S.name, phone: S.phone, typeId: S.type });
+      const res = await store.book({ slug, doctorId: S.doctor, startsAt: S.slot, name: S.name, phone: S.phone, typeId: S.type, marketing: S.mk });
       const doc = (S.info.doctors || []).find(d => d.id === S.doctor), ty = (S.info.types || []).find(x => x.id === S.type);
       S.done = { at: S.slot, doctor: doc ? doc.name : '', type: ty ? ty.name : '', token: res && res.token };
     } catch (err) { S.err = err.message || t('err_generic'); await loadSlots(); }

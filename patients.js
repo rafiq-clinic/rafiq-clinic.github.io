@@ -3,6 +3,7 @@
   const store = window.RafiqStore;
   const L = window.RAFIQ_I18N.ar;
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  const showPhone = (p) => /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || '');
   const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fDate = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long', year: 'numeric' });
   const fDT = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -170,7 +171,7 @@
     else body = `<div class="card list">${P.list.map(p => `
       <button class="prow" data-act="p-open" data-id="${esc(p.id)}">
         <span class="av">${esc((p.full_name || '?').trim().charAt(0))}</span>
-        <span class="pw"><b>${esc(p.full_name)}</b><small dir="ltr">${esc(p.phone)}</small></span>
+        <span class="pw"><b>${esc(p.full_name)}</b><small dir="ltr">${esc(showPhone(p.phone))}</small></span>
         <small class="fno">${esc(t('file_no', { n: p.file_no }))}</small>
       </button>`).join('')}</div>`;
     return `<h1>${esc(t('m_patients_title'))}</h1>
@@ -188,7 +189,7 @@
     return `
     <section class="phead card">
       <span class="av big">${esc((p.full_name || '?').trim().charAt(0))}</span>
-      <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(p.phone)}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
+      <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
     </section>
     ${portalView(d, org)}
 
