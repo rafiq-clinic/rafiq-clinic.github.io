@@ -8,7 +8,7 @@
   const fDT = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
   const P = { q: '', list: null, data: null, loading: false, err: '', upl: false, noteOpen: false, noteBusy: false, kind: 'xray',
-    cnOpen: false, cnTpls: null, cnSel: 0, cnBusy: false, csOpen: false, csTpls: null, csBusy: false, evFor: null, portal: null, resetAsk: false, scribe: false, scribeAsked: (() => { try { return localStorage.getItem('sc_scribe_interest') === '1'; } catch (e) { return false; } })() };
+    cnOpen: false, cnTpls: null, cnSel: 0, cnBusy: false, csOpen: false, csTpls: null, csBusy: false, evFor: null, portal: null, resetAsk: false, scribe: false, scribeCat: null, scribeMsg: '' };
   const EVENTS = ['فشل الزرعة', 'التهاب حول الزرعة', 'ترقيع عظمي', 'رفع جيب أنفي', 'إعادة الزراعة', 'مرحلة إضافية'];
 
   const ALERT_LABEL = { diabetes: 'سكري', hypertension: 'ضغط مرتفع', heart: 'أمراض قلب', blood_thinners: 'يتناول أدوية سيولة', allergy: 'حساسية', pregnant: 'حامل', smoker: 'مدخن' };
@@ -61,6 +61,24 @@
     cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
     URL.revokeObjectURL(img.src);
     return await new Promise(res => cv.toBlob(b => res(b || file), 'image/jpeg', 0.88));
+  }
+
+  // ---------- المساعد الصوتي (إضافة مدفوعة؛ تُفتح تلقائياً عند تفعيلها من إدارة المنصة) ----------
+  function scribeView() {
+    const c = P.scribeCat || { active: false, plans: [], trial_sessions: 0 };
+    const plans = Array.isArray(c.plans) ? c.plans : [];
+    const per = (p) => t(p.period === 'year' ? 'sc_per_year' : 'sc_per_month');
+    return `<button class="scribebtn ${c.active ? 'live' : ''}" data-act="p-scribe" aria-expanded="${P.scribe ? 'true' : 'false'}"><span class="mic" aria-hidden="true">🎙</span><span>${esc(t('sc_btn'))}</span>${c.active ? '' : `<span class="soon">🔒 ${esc(t('sc_soon'))}</span>`}</button>
+      ${P.scribe ? `<div class="scribeinfo">
+        <b>${esc(t('sc_title'))}</b>
+        <ul>${['sc_f1', 'sc_f2', 'sc_f3', 'sc_f4'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ul>
+        <h3 class="sc_h">${esc(t('sc_prices'))}</h3>
+        ${plans.length ? `<div class="plans">${plans.map(p => `<div class="plan"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)} ${esc(!p.currency || p.currency === 'SAR' ? 'ريال' : p.currency)}</span><small>${esc(per(p))}${p.sessions ? ' · ' + esc(t('sc_sessions', { n: p.sessions })) : ''}</small></div>`).join('')}</div>`
+          : `<p class="small muted">${esc(t('sc_prices_soon'))}</p>`}
+        ${c.trial_sessions ? `<p class="small">${esc(t('sc_trial', { n: c.trial_sessions }))}</p>` : ''}
+        ${c.active ? `<button class="btn ok block" data-act="p-scribe-start">${esc(t('sc_start'))}</button>${P.scribeMsg ? `<p class="small muted">${esc(P.scribeMsg)}</p>` : ''}`
+          : `<p class="small muted">${esc(t('sc_note'))}</p>`}
+      </div>` : ''}`;
   }
 
   // ---------- رابط بوابة المريض ----------
@@ -201,13 +219,7 @@
 
     <section class="card">
       <div class="shead"><h2>${esc(t('notes_title'))}</h2>${!P.noteOpen ? `<button class="btn link small" data-act="p-note-open">${esc(t('add_note'))}</button>` : ''}</div>
-      <button class="scribebtn" data-act="p-scribe" aria-expanded="${P.scribe ? 'true' : 'false'}"><span class="mic" aria-hidden="true">🎙</span><span>${esc(t('sc_btn'))}</span><span class="soon">🔒 ${esc(t('sc_soon'))}</span></button>
-      ${P.scribe ? `<div class="scribeinfo">
-        <b>${esc(t('sc_title'))}</b>
-        <ul>${['sc_f1', 'sc_f2', 'sc_f3', 'sc_f4'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ul>
-        <p class="small muted">${esc(t('sc_note'))}</p>
-        ${P.scribeAsked ? `<p class="okt">${esc(t('sc_thanks'))}</p>` : `<button class="btn small ok" data-act="p-scribe-want">${esc(t('sc_want'))}</button>`}
-      </div>` : ''}
+      ${scribeView()}
       ${P.noteOpen ? `<form data-act="p-note" class="stack note-form">
         ${['complaint', 'findings', 'plan', 'note_for_patient', 'next_session_note'].map(k => `<label class="field"><span>${esc(t('n_' + ({ note_for_patient: 'for_patient', next_session_note: 'next' }[k] || k)))}</span><textarea name="${k}" rows="2">${k === 'complaint' && cmp ? esc(complaintText(cmp.answers.complaint)) : ''}</textarea></label>`).join('')}
         <label class="check"><input type="checkbox" name="share"><span>${esc(t('n_share'))}</span></label>
@@ -236,8 +248,8 @@
     rerender();
   }
   async function loadFile(id, rerender) {
-    P.data = null; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; rerender();
-    try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else P.portal = await store.portalLink(id).catch(() => null); } catch (e) { P.err = e.message || t('err_generic'); }
+    P.data = null; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; P.scribe = false; P.scribeMsg = ''; rerender();
+    try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { P.portal = await store.portalLink(id).catch(() => null); P.scribeCat = await store.addonInfo('scribe').catch(() => null); } } catch (e) { P.err = e.message || t('err_generic'); }
     rerender();
   }
 
@@ -253,7 +265,7 @@
     if (a === 'p-open') return ctx.openPatient(el.dataset.id);
     if (a === 'p-kind') { P.kind = el.value; return; }
     if (a === 'p-scribe') { P.scribe = !P.scribe; return ctx.rerender(); }
-    if (a === 'p-scribe-want') { el.disabled = true; try { await store.addonInterest('scribe'); } catch (e) {} P.scribeAsked = true; try { localStorage.setItem('sc_scribe_interest', '1'); } catch (e) {} return ctx.rerender(); }
+    if (a === 'p-scribe-start') { P.scribeMsg = t('sc_pay_soon'); return ctx.rerender(); }
     if (a === 'p-note-open') { P.noteOpen = true; return ctx.rerender(); }
     if (a === 'p-note-close') { P.noteOpen = false; return ctx.rerender(); }
     if (a === 'p-portal-reset') {
