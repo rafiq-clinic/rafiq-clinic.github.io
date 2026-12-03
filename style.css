@@ -202,3 +202,10 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .namewarn{color:#9A5B00;font-weight:600}
 .pill.dead{background:#FDECEC;color:#B91C1C}
 .boxerr{background:#FDECEC;border-radius:12px;padding:12px;margin:10px 0}
+
+/* ---------- المساعد الصوتي (قريباً) ---------- */
+.scribebtn{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-size:14px;font-weight:600;color:var(--muted);background:#F6F8F8;border:1.5px dashed #C9D4D2;border-radius:14px;padding:10px 14px;min-height:48px;margin:6px 0 10px;cursor:pointer;text-align:start}
+.scribebtn .mic{font-size:18px;filter:grayscale(1);opacity:.7}
+.scribebtn .soon{margin-inline-start:auto;font-size:12px;background:#FFF4E0;color:#8A5A00;border-radius:20px;padding:3px 10px;white-space:nowrap}
+.scribeinfo{background:#FAFBFF;border:1px solid #E1E6F5;border-radius:14px;padding:14px;margin:-4px 0 12px}
+.scribeinfo ul{margin:8px 0;padding-inline-start:20px;font-size:14px;line-height:1.9}

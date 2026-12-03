@@ -172,6 +172,7 @@
     async setStepStatus(caseId, stepId, done) { const cs = (mem.cases || []).find(c => c.id === caseId); const st = cs && cs.case_steps.find(x => x.id === stepId); if (st) { st.status = done ? 'done' : 'pending'; st.done_at = done ? new Date().toISOString() : null; save(mem); } },
     async addCaseStep(caseId, { title, kind, position, note }) { const cs = (mem.cases || []).find(c => c.id === caseId); cs.case_steps.push({ id: rid(), position, title, kind, status: kind === 'event' ? 'done' : 'pending', note: note || null, done_at: kind === 'event' ? new Date().toISOString() : null }); save(mem); },
     async updateCase(caseId, patch) { const cs = (mem.cases || []).find(c => c.id === caseId); Object.assign(cs, patch); save(mem); },
+    async addonInterest(addon) { (mem.interest = mem.interest || []).push({ addon, at: new Date().toISOString() }); save(mem); },
     // ----- بوابة المريض (تجريبي) -----
     _pp(id) { const p = (mem.patients || []).find(x => x.id === id); if (p && !p.portal_token) { p.portal_token = rid() + rid(); p.portal_attempts = 0; save(mem); } return p; },
     async portalLink(patientId) { return this._pp(patientId).portal_token; },
@@ -372,6 +373,7 @@
       if (error) throw new Error(error.message);
     },
     async updateCase(caseId, patch) { const c = await client(); const { error } = await c.from('cases').update(patch).eq('id', caseId); if (error) throw new Error(error.message); },
+    async addonInterest(addon) { const { c, uid, org } = await this._me(); await c.from('addon_interest').upsert({ org_id: org.id, user_id: uid, addon }, { onConflict: 'org_id,user_id,addon', ignoreDuplicates: true }); },
     // ----- بوابة المريض -----
     async portalLink(patientId) { const c = await client(); const { data, error } = await c.from('patients').select('portal_token').eq('id', patientId).single(); if (error) throw new Error(error.message); return data.portal_token; },
     async resetPortalLink(patientId) { const c = await client(); const { data, error } = await c.rpc('reset_portal_link', { p_patient: patientId }); if (error) throw new Error(error.message); return data; },
