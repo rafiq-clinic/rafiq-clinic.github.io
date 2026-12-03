@@ -156,7 +156,38 @@
     },
     async setStepStatus(caseId, stepId, done) { const cs = (mem.cases || []).find(c => c.id === caseId); const st = cs && cs.case_steps.find(x => x.id === stepId); if (st) { st.status = done ? 'done' : 'pending'; st.done_at = done ? new Date().toISOString() : null; save(mem); } },
     async addCaseStep(caseId, { title, kind, position, note }) { const cs = (mem.cases || []).find(c => c.id === caseId); cs.case_steps.push({ id: rid(), position, title, kind, status: kind === 'event' ? 'done' : 'pending', note: note || null, done_at: kind === 'event' ? new Date().toISOString() : null }); save(mem); },
-    async updateCase(caseId, patch) { const cs = (mem.cases || []).find(c => c.id === caseId); Object.assign(cs, patch); save(mem); }
+    async updateCase(caseId, patch) { const cs = (mem.cases || []).find(c => c.id === caseId); Object.assign(cs, patch); save(mem); },
+    // ----- بوابة المريض (تجريبي) -----
+    _pp(id) { const p = (mem.patients || []).find(x => x.id === id); if (p && !p.portal_token) { p.portal_token = rid() + rid(); p.portal_attempts = 0; save(mem); } return p; },
+    async portalLink(patientId) { return this._pp(patientId).portal_token; },
+    async resetPortalLink(patientId) { const p = this._pp(patientId); p.portal_token = rid() + rid(); p.portal_attempts = 0; mem.portalDevices = (mem.portalDevices || []).filter(d => d.patient_id !== p.id); save(mem); return p.portal_token; },
+    async portalLogin(token, last4) {
+      const p = (mem.patients || []).find(x => x.portal_token === token); if (!p) throw new Error('الرابط غير صالح. اطلب رابطاً جديداً من العيادة');
+      if (p.portal_attempts >= 5) throw new Error('تم إيقاف الرابط بعد محاولات خاطئة، اطلب رابطاً جديداً من العيادة');
+      if (String(p.phone).replace(/\D/g, '').slice(-4) !== String(last4).replace(/\D/g, '')) { p.portal_attempts++; save(mem); throw new Error('آخر ٤ أرقام من الجوال غير صحيحة'); }
+      p.portal_attempts = 0; const k = rid() + rid(); (mem.portalDevices = mem.portalDevices || []).push({ patient_id: p.id, device_key: k }); save(mem); return k;
+    },
+    _pauth(token, dev) { const p = (mem.patients || []).find(x => x.portal_token === token); if (!p || !(mem.portalDevices || []).some(d => d.patient_id === p.id && d.device_key === dev)) throw new Error('portal_auth'); return p; },
+    async portalData(token, dev) {
+      const p = this._pauth(token, dev), now = Date.now(), doc = mem.org.me.display_name;
+      const typ = (id) => ((mem.types || []).find(t => t.id === id) || {}).name || null;
+      const ix = mem.intakes || [];
+      return {
+        patient: { first_name: p.full_name.split(' ')[0], file_no: p.file_no },
+        org: { name: mem.org.name, city: mem.org.city, booking_slug: mem.org.booking_slug },
+        appointments: (mem.appointments || []).filter(a => a.patient_id === p.id && a.status !== 'cancelled').sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+          .map(a => ({ starts_at: a.starts_at, status: a.status, type: typ(a.type_id), doctor: doc, intake_done: ix.some(i => i.appointment_id === a.id),
+            intake_token: new Date(a.starts_at).getTime() > now - 3 * 36e5 && ['booked', 'arrived'].includes(a.status) ? a.public_token : null })),
+        notes: (mem.notes || []).filter(n => n.patient_id === p.id && n.share_with_patient && (n.note_for_patient || n.next_session_note))
+          .sort((a, b) => b.created_at.localeCompare(a.created_at)).map(n => ({ created_at: n.created_at, note: n.note_for_patient || null, next: n.next_session_note || null, doctor: doc })),
+        cases: (mem.cases || []).filter(c => c.patient_id === p.id && c.shared_with_patient).map(c => ({ title: c.title, tooth: c.tooth, status: c.status,
+          steps: c.case_steps.slice().sort((a, b) => a.position - b.position).map(s => ({ title: s.title, kind: s.kind, status: s.status, due_date: s.due_date, done_at: s.done_at, note: s.note })) })),
+        consents: (mem.consents || []).filter(c => c.patient_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at))
+          .map(c => ({ id: c.id, procedure: c.procedure_name, tooth: c.tooth, doc_no: c.doc_no, signed_at: c.signed_at, created_at: c.created_at, sign_token: c.signed_at ? null : c.sign_token }))
+      };
+    },
+    async portalConsent(token, dev, id) { const p = this._pauth(token, dev); const c = (mem.consents || []).find(x => x.id === id && x.patient_id === p.id && x.signed_at); return c ? this.getConsent(id) : null; },
+    async portalLogout() {}
   };
 
   // ---------- Supabase ----------
@@ -324,7 +355,18 @@
       const { error } = await c.from('case_steps').insert({ case_id: caseId, title, kind, position, note: note || null, status: kind === 'event' ? 'done' : 'pending', done_at: kind === 'event' ? new Date().toISOString() : null });
       if (error) throw new Error(error.message);
     },
-    async updateCase(caseId, patch) { const c = await client(); const { error } = await c.from('cases').update(patch).eq('id', caseId); if (error) throw new Error(error.message); }
+    async updateCase(caseId, patch) { const c = await client(); const { error } = await c.from('cases').update(patch).eq('id', caseId); if (error) throw new Error(error.message); },
+    // ----- بوابة المريض -----
+    async portalLink(patientId) { const c = await client(); const { data, error } = await c.from('patients').select('portal_token').eq('id', patientId).single(); if (error) throw new Error(error.message); return data.portal_token; },
+    async resetPortalLink(patientId) { const c = await client(); const { data, error } = await c.rpc('reset_portal_link', { p_patient: patientId }); if (error) throw new Error(error.message); return data; },
+    async portalLogin(token, last4) {
+      const c = await client(); const { data, error } = await c.rpc('public_portal_login', { p_token: token, p_phone_last4: last4 });
+      if (error) throw new Error(/uuid/i.test(error.message) ? 'الرابط غير صالح. اطلب رابطاً جديداً من العيادة' : error.message);
+      if (data && data.error) throw new Error(data.error); return data.device_key;
+    },
+    async portalData(token, dev) { const c = await client(); const { data, error } = await c.rpc('public_portal_data', { p_token: token, p_device: dev }); if (error) throw new Error(/portal_auth|uuid/i.test(error.message) ? 'portal_auth' : error.message); return data; },
+    async portalConsent(token, dev, id) { const c = await client(); const { data, error } = await c.rpc('public_portal_consent', { p_token: token, p_device: dev, p_consent: id }); if (error) throw new Error(error.message); return data; },
+    async portalLogout(dev) { const c = await client(); await c.rpc('public_portal_logout', { p_device: dev }); }
   };
 
   window.RafiqStore = Object.assign(isDemo ? Demo : Supa, { SPECIALTY_CODES, localDate });

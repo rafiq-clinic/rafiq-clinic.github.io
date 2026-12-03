@@ -188,3 +188,14 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .q.missing .check span{color:var(--err)}
 .donebox{text-align:center;padding:28px 18px}.bigtick{width:64px;height:64px;border-radius:50%;background:var(--brand);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .muted2{color:#7A8784;font-size:12px}
+
+/* ---------- المرحلة الخامسة: بوابة المريض ---------- */
+.btn.block{display:flex;width:100%;margin-top:12px}
+.btnrow.start{justify-content:flex-start}
+.center{text-align:center}
+.portalcard{border:1.5px dashed #B8DCD7;box-shadow:none;background:#FAFDFC}
+.nextap{display:flex;flex-direction:column;gap:4px;background:var(--brand-s);border-radius:14px;padding:14px;margin:6px 0 4px}
+.nextap b{font-size:18px;color:var(--brand-d)}.nextap .tm{font-size:24px;font-weight:700;color:var(--brand-d)}.nextap small{color:var(--muted);font-size:13px}
+.nextap .btn{margin-top:8px;align-self:flex-start}
+.okt{color:#0F766E;font-weight:700;margin:6px 0 0}
+.pendcn{display:flex;justify-content:space-between;align-items:center;gap:10px}

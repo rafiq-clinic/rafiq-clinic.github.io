@@ -31,9 +31,9 @@ ul{font-size:14px;line-height:1.9;padding-inline-start:6mm}
 <body>
 <div class="bar"><button onclick="window.print()" id="pbtn">طباعة</button></div>
 <div id="out"></div>
-<script src="config.js?v=5"></script>
-<script src="ar.js?v=5"></script>
-<script src="store.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="ar.js?v=6"></script>
+<script src="store.js?v=6"></script>
 <script>
 (async function () {
   const L = window.RAFIQ_I18N.ar, store = window.RafiqStore;
@@ -44,7 +44,11 @@ ul{font-size:14px;line-height:1.9;padding-inline-start:6mm}
   document.getElementById('pbtn').textContent = t('pr_print');
   const msg = (m) => { out.innerHTML = '<div class="msg">' + esc(m) + '</div>'; document.querySelector('.bar').style.display = 'none'; };
   let c;
-  try { const s = await store.session(); if (!s) return msg(t('pr_need_login')); c = await store.getConsent(id); }
+  const q = new URLSearchParams(location.search);
+  try {
+    if (q.get('portal')) { const k = q.get('k'); let dev = null; try { dev = JSON.parse(localStorage.getItem('sc_portal') || '{}')[k]; } catch (e) {} if (!dev) return msg(t('po_revoked')); c = await store.portalConsent(k, dev, id); }
+    else { const s = await store.session(); if (!s) return msg(t('pr_need_login')); c = await store.getConsent(id); }
+  }
   catch (e) { return msg(e.message || t('err_generic')); }
   if (!c) return msg(t('sg_invalid'));
   const p = c.patient || {}, o = c.org || {};

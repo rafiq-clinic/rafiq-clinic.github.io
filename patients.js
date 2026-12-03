@@ -8,7 +8,7 @@
   const fDT = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
   const P = { q: '', list: null, data: null, loading: false, err: '', upl: false, noteOpen: false, noteBusy: false, kind: 'xray',
-    cnOpen: false, cnTpls: null, cnSel: 0, cnBusy: false, csOpen: false, csTpls: null, csBusy: false, evFor: null };
+    cnOpen: false, cnTpls: null, cnSel: 0, cnBusy: false, csOpen: false, csTpls: null, csBusy: false, evFor: null, portal: null, resetAsk: false };
   const EVENTS = ['فشل الزرعة', 'التهاب حول الزرعة', 'ترقيع عظمي', 'رفع جيب أنفي', 'إعادة الزراعة', 'مرحلة إضافية'];
 
   const ALERT_LABEL = { diabetes: 'سكري', hypertension: 'ضغط مرتفع', heart: 'أمراض قلب', blood_thinners: 'يتناول أدوية سيولة', allergy: 'حساسية', pregnant: 'حامل', smoker: 'مدخن' };
@@ -23,6 +23,7 @@
     return d;
   }
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
+  function portalLink(token) { return base() + 'portal.html?k=' + encodeURIComponent(token); }
   function signLink(token) { return base() + 'sign.html?t=' + encodeURIComponent(token); }
   function intakeLink(token) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'intake.html?t=' + encodeURIComponent(token); }
   function waIntake(appt, org) {
@@ -60,6 +61,22 @@
     cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
     URL.revokeObjectURL(img.src);
     return await new Promise(res => cv.toBlob(b => res(b || file), 'image/jpeg', 0.88));
+  }
+
+  // ---------- رابط بوابة المريض ----------
+  function portalView(d, org) {
+    if (!P.portal) return '';
+    const first = (d.patient.full_name || '').split(' ')[0];
+    const wa = 'https://wa.me/' + intlPhone(d.patient.phone) + '?text=' + encodeURIComponent(t('wa_portal', { name: first, org: org.name, link: portalLink(P.portal) }));
+    return `<section class="card portalcard">
+      <div class="shead"><h2>${esc(t('pt_title'))}</h2></div>
+      <p class="small muted">${esc(t('pt_desc'))}</p>
+      <div class="btnrow wrap start">
+        <a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('pt_send'))}</a>
+        <button class="btn small ${P.resetAsk ? 'danger' : 'ghost'}" data-act="p-portal-reset">${esc(P.resetAsk ? t('pt_reset_confirm') : t('pt_reset'))}</button>
+      </div>
+      ${P.resetAsk ? `<p class="small muted2">${esc(t('pt_reset_hint'))}</p>` : ''}
+    </section>`;
   }
 
   // ---------- الإقرارات ----------
@@ -152,6 +169,7 @@
       <span class="av big">${esc((p.full_name || '?').trim().charAt(0))}</span>
       <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(p.phone)}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
     </section>
+    ${portalView(d, org)}
 
     <section class="alertbox ${al && al.list.length ? 'on' : ''}">
       <b>${esc(t('alerts'))}</b>
@@ -209,8 +227,8 @@
     rerender();
   }
   async function loadFile(id, rerender) {
-    P.data = null; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; rerender();
-    try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); } catch (e) { P.err = e.message || t('err_generic'); }
+    P.data = null; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; rerender();
+    try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else P.portal = await store.portalLink(id).catch(() => null); } catch (e) { P.err = e.message || t('err_generic'); }
     rerender();
   }
 
@@ -227,6 +245,12 @@
     if (a === 'p-kind') { P.kind = el.value; return; }
     if (a === 'p-note-open') { P.noteOpen = true; return ctx.rerender(); }
     if (a === 'p-note-close') { P.noteOpen = false; return ctx.rerender(); }
+    if (a === 'p-portal-reset') {
+      if (!P.resetAsk) { P.resetAsk = true; return ctx.rerender(); }
+      P.resetAsk = false; P.err = '';
+      try { P.portal = await store.resetPortalLink(P.data.patient.id); } catch (e) { P.err = e.message || t('err_generic'); }
+      return ctx.rerender();
+    }
     if (a === 'p-cn-open') { P.cnOpen = true; ctx.rerender(); if (P.cnTpls === null) { try { P.cnTpls = await store.listConsentTemplates(); } catch (e) { P.cnTpls = []; P.err = e.message; } P.cnSel = P.cnTpls.length ? 0 : -1; ctx.rerender(); } return; }
     if (a === 'p-cn-close') { P.cnOpen = false; return ctx.rerender(); }
     if (a === 'p-cn-tpl' && ev.type === 'change') { P.cnSel = Number(el.value); return ctx.rerender(); }
