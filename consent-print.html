@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إقرار موقّع — العيادة الذكية</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:14mm}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EEEE;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:#13201F}
+.bar{position:sticky;top:0;display:flex;justify-content:center;gap:10px;padding:12px;background:#fff;border-bottom:1px solid #DDE5E4}
+.bar button{font:inherit;font-size:15px;font-weight:700;background:#0F766E;color:#fff;border:none;border-radius:12px;min-height:46px;padding:0 26px;cursor:pointer}
+.sheet{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:16mm 18mm}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0F766E;padding-bottom:5mm}
+.hd b{font-size:20px}.hd small{display:block;color:#55625F;font-size:13px}
+.doc{text-align:left;font-size:12px;color:#55625F}.doc b{font-size:14px;color:#13201F;font-family:monospace}
+h1{font-size:24px;margin:8mm 0 4mm;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:6mm}
+td{border:1px solid #DDE5E4;padding:2.5mm 3mm}td:nth-child(odd){background:#F4F7F7;color:#55625F;width:22%}
+.body{font-size:15px;line-height:2;white-space:pre-wrap;border:1px solid #DDE5E4;border-radius:3mm;padding:5mm}
+ul{font-size:14px;line-height:1.9;padding-inline-start:6mm}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin-top:8mm}
+.sig{border:1px solid #DDE5E4;border-radius:3mm;padding:4mm;min-height:42mm}
+.sig p{margin:0 0 2mm;font-size:12px;color:#55625F}.sig img{max-width:100%;max-height:30mm;display:block}
+.ft{margin-top:8mm;font-size:11px;color:#55625F;border-top:1px solid #DDE5E4;padding-top:3mm}
+.msg{max-width:480px;margin:40px auto;background:#fff;border-radius:14px;padding:24px;text-align:center}
+@media print{body{background:#fff}.bar{display:none}.sheet{margin:0;padding:0;width:auto;min-height:0}}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="window.print()" id="pbtn">طباعة</button></div>
+<div id="out"></div>
+<script src="config.js?v=5"></script>
+<script src="ar.js?v=5"></script>
+<script src="store.js?v=5"></script>
+<script>
+(async function () {
+  const L = window.RAFIQ_I18N.ar, store = window.RafiqStore;
+  const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fDT = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const out = document.getElementById('out'), id = new URLSearchParams(location.search).get('id');
+  document.getElementById('pbtn').textContent = t('pr_print');
+  const msg = (m) => { out.innerHTML = '<div class="msg">' + esc(m) + '</div>'; document.querySelector('.bar').style.display = 'none'; };
+  let c;
+  try { const s = await store.session(); if (!s) return msg(t('pr_need_login')); c = await store.getConsent(id); }
+  catch (e) { return msg(e.message || t('err_generic')); }
+  if (!c) return msg(t('sg_invalid'));
+  const p = c.patient || {}, o = c.org || {};
+  const sig = c.signature_data && /^data:image\/png;base64,/.test(c.signature_data) ? c.signature_data : '';
+  const method = c.verified_method === 'link_phone' ? t('pr_m_link', { p: c.signer_phone || '' }) : c.verified_method ? t('pr_m_inperson') : '—';
+  document.title = c.procedure_name + ' — ' + (p.full_name || '');
+  out.innerHTML = `<div class="sheet">
+    <div class="hd"><div><b>${esc(o.name)}</b><small>${esc(o.city || '')}</small></div>
+      <div class="doc">${esc(t('pr_doc'))}<br><b dir="ltr">${esc(c.doc_no)}</b></div></div>
+    <h1>${esc(t('sg_title'))}</h1>
+    <table>
+      <tr><td>${esc(t('sg_patient'))}</td><td>${esc(p.full_name)}</td><td>${esc(t('file_no', { n: '' }).replace(/[:#\s]+$/, ''))}</td><td>${esc(p.file_no)}</td></tr>
+      <tr><td>${esc(t('cn_proc'))}</td><td>${esc(c.procedure_name)}</td><td>${esc(t('cn_tooth').replace(/\s*\(.*\)/, ''))}</td><td>${esc(c.tooth || '—')}</td></tr>
+      <tr><td>${esc(t('pr_doctor'))}</td><td>${esc(c.doctor)}</td><td>${esc(t('pr_signed_at'))}</td><td>${c.signed_at ? esc(fDT.format(new Date(c.signed_at))) : '—'}</td></tr>
+    </table>
+    <div class="body">${esc(c.body_snapshot)}</div>
+    <ul>${[1, 2, 3].map(n => `<li>☑ ${esc(t('sg_ack' + n))}</li>`).join('')}</ul>
+    <div class="sigs">
+      <div class="sig"><p>${esc(t('pr_sig'))} — ${esc(c.signer_name || '')}</p>${sig ? `<img src="${sig}" alt="${esc(t('pr_sig'))}">` : ''}</div>
+      <div class="sig"><p>${esc(t('pr_doctor'))} — د. ${esc(c.doctor)}</p></div>
+    </div>
+    <div class="ft">${esc(t('pr_method'))}: ${esc(method)} · ${esc(t('app_name'))} — ${esc(t('app_name_en'))}</div>
+  </div>`;
+})();
+</script>
+</body>
+</html>

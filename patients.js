@@ -7,7 +7,9 @@
   const fDate = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long', year: 'numeric' });
   const fDT = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-  const P = { q: '', list: null, data: null, loading: false, err: '', upl: false, noteOpen: false, noteBusy: false, kind: 'xray' };
+  const P = { q: '', list: null, data: null, loading: false, err: '', upl: false, noteOpen: false, noteBusy: false, kind: 'xray',
+    cnOpen: false, cnTpls: null, cnSel: 0, cnBusy: false, csOpen: false, csTpls: null, csBusy: false, evFor: null };
+  const EVENTS = ['فشل الزرعة', 'التهاب حول الزرعة', 'ترقيع عظمي', 'رفع جيب أنفي', 'إعادة الزراعة', 'مرحلة إضافية'];
 
   const ALERT_LABEL = { diabetes: 'سكري', hypertension: 'ضغط مرتفع', heart: 'أمراض قلب', blood_thinners: 'يتناول أدوية سيولة', allergy: 'حساسية', pregnant: 'حامل', smoker: 'مدخن' };
 
@@ -20,6 +22,8 @@
     else if (/^01\d{9}$/.test(d)) d = '20' + d.slice(1);
     return d;
   }
+  const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
+  function signLink(token) { return base() + 'sign.html?t=' + encodeURIComponent(token); }
   function intakeLink(token) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'intake.html?t=' + encodeURIComponent(token); }
   function waIntake(appt, org) {
     const p = appt.patients || {};
@@ -56,6 +60,69 @@
     cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
     URL.revokeObjectURL(img.src);
     return await new Promise(res => cv.toBlob(b => res(b || file), 'image/jpeg', 0.88));
+  }
+
+  // ---------- الإقرارات ----------
+  function consentsView(d, org) {
+    const tp = P.cnTpls || [], cur = tp[P.cnSel] || {};
+    const first = (d.patient.full_name || '').split(' ')[0];
+    return `<section class="card" id="sec-consents">
+      <div class="shead"><h2>${esc(t('cn_title'))}</h2>${!P.cnOpen ? `<button class="btn link small" data-act="p-cn-open">${esc(t('cn_new'))}</button>` : ''}</div>
+      ${P.cnOpen ? (P.cnTpls === null ? `<p class="muted small">${esc(t('loading'))}</p>` : `<form data-act="p-cn" class="stack note-form">
+        <label class="field"><span>${esc(t('cn_proc'))}</span><select name="tpl" data-act="p-cn-tpl">${tp.map((x, i) => `<option value="${i}" ${i === P.cnSel ? 'selected' : ''}>${esc(x.procedure_name)}</option>`).join('')}<option value="-1" ${P.cnSel === -1 ? 'selected' : ''}>${esc(t('cn_custom'))}</option></select></label>
+        ${P.cnSel === -1 ? `<label class="field"><span>${esc(t('cn_proc_name'))}</span><input name="pname" required></label>` : ''}
+        <label class="field"><span>${esc(t('cn_tooth'))}</span><input name="tooth" inputmode="numeric" placeholder="${esc(t('cn_tooth_ph'))}"></label>
+        <label class="field"><span>${esc(t('cn_body'))}</span><textarea name="body" rows="7" required>${esc(P.cnSel === -1 ? '' : cur.body || '')}</textarea></label>
+        <p class="small muted">${esc(t('cn_review'))}</p>
+        <div class="btnrow"><button class="btn primary" ${P.cnBusy ? 'disabled' : ''}>${esc(P.cnBusy ? t('saving') : t('cn_create'))}</button><button type="button" class="btn" data-act="p-cn-close">${esc(t('back'))}</button></div>
+      </form>`) : ''}
+      ${d.consents.length ? d.consents.map(c => {
+        const wa = 'https://wa.me/' + intlPhone(d.patient.phone) + '?text=' + encodeURIComponent(t('wa_sign', { name: first, org: org.name, proc: c.procedure_name, link: signLink(c.sign_token) }));
+        return `<div class="cnitem">
+          <div class="cnhead"><b>${esc(c.procedure_name)}${c.tooth ? ' · ' + esc(t('tooth_n', { n: c.tooth })) : ''}</b>
+            <span class="pill ${c.signed_at ? 'ok' : 'pend'}">${esc(c.signed_at ? t('cn_signed') : t('cn_pending'))}</span></div>
+          <p class="small muted">${esc(c.doc_no || '')} · ${esc(fDT.format(new Date(c.signed_at || c.created_at)))}${c.signer_name ? ' · ' + esc(c.signer_name) : ''}</p>
+          <div class="btnrow wrap">${c.signed_at
+            ? `<a class="btn small" href="consent-print.html?id=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">${esc(t('cn_print'))}</a>`
+            : `<a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('cn_send_wa'))}</a>
+               <a class="btn small" href="${esc(signLink(c.sign_token))}" target="_blank" rel="noopener">${esc(t('cn_sign_here'))}</a>`}</div>
+        </div>`; }).join('') : (!P.cnOpen ? `<p class="muted small">${esc(t('cn_none'))}</p>` : '')}
+    </section>`;
+  }
+
+  // ---------- تتبع الحالات ----------
+  function casesView(d) {
+    const tp = P.csTpls || [];
+    return `<section class="card" id="sec-cases">
+      <div class="shead"><h2>${esc(t('cs_title'))}</h2>${!P.csOpen ? `<button class="btn link small" data-act="p-cs-open">${esc(t('cs_new'))}</button>` : ''}</div>
+      ${P.csOpen ? (P.csTpls === null ? `<p class="muted small">${esc(t('loading'))}</p>` : `<form data-act="p-cs" class="stack note-form">
+        <label class="field"><span>${esc(t('cs_type'))}</span><select name="tpl">${tp.map((x, i) => `<option value="${i}">${esc(x.name)} (${x.steps.length})</option>`).join('')}</select></label>
+        <label class="field"><span>${esc(t('cn_tooth'))}</span><input name="tooth" inputmode="numeric" placeholder="${esc(t('cn_tooth_ph'))}"></label>
+        <label class="check"><input type="checkbox" name="shared" checked><span>${esc(t('cs_share'))}</span></label>
+        <div class="btnrow"><button class="btn primary" ${P.csBusy ? 'disabled' : ''}>${esc(P.csBusy ? t('saving') : t('cs_create'))}</button><button type="button" class="btn" data-act="p-cs-close">${esc(t('back'))}</button></div>
+      </form>`) : ''}
+      ${d.cases.length ? d.cases.map(cs => {
+        const steps = cs.case_steps || [];
+        const curId = (steps.find(x => x.kind === 'step' && x.status !== 'done') || {}).id;
+        const done = steps.filter(x => x.kind === 'step' && x.status === 'done').length, total = steps.filter(x => x.kind === 'step').length;
+        return `<div class="case">
+          <div class="cnhead"><b>${esc(cs.title)}${cs.tooth ? ' · ' + esc(t('tooth_n', { n: cs.tooth })) : ''}</b><span class="small muted">${done}/${total}</span></div>
+          <button class="sharebtn ${cs.shared_with_patient ? 'on' : ''}" data-act="p-cs-share" data-case="${esc(cs.id)}" aria-pressed="${cs.shared_with_patient}">${esc(cs.shared_with_patient ? t('cs_shared_on') : t('cs_shared_off'))}</button>
+          <ol class="tl">${steps.map(st => {
+            const cls = st.kind === 'event' ? 'ev' : st.status === 'done' ? 'done' : st.id === curId ? 'cur' : '';
+            const when = st.done_at ? fDate.format(new Date(st.done_at)) : st.due_date ? t('cs_due', { d: fDate.format(new Date(st.due_date + 'T12:00')) }) : '';
+            return `<li class="${cls}"><span class="dot" aria-hidden="true"></span><div class="tlb">
+              <b>${esc(st.title)}</b>${when ? `<small>${esc(when)}</small>` : ''}${st.note ? `<small>${esc(st.note)}</small>` : ''}</div>
+              ${st.kind === 'step' ? `<button class="btn small ${st.status === 'done' ? 'ghost' : st.id === curId ? 'ok' : ''}" data-act="p-step" data-case="${esc(cs.id)}" data-step="${esc(st.id)}" data-done="${st.status === 'done' ? '0' : '1'}">${esc(st.status === 'done' ? t('cs_undo') : t('cs_done'))}</button>` : ''}</li>`;
+          }).join('')}</ol>
+          ${P.evFor === cs.id ? `<form data-act="p-ev" data-case="${esc(cs.id)}" class="stack note-form evform">
+            <label class="field"><span>${esc(t('cs_ev_type'))}</span><select name="title">${EVENTS.map(e => `<option>${esc(e)}</option>`).join('')}</select></label>
+            <label class="field"><span>${esc(t('cs_ev_note'))}</span><textarea name="note" rows="2"></textarea></label>
+            <label class="check"><input type="checkbox" name="asstep"><span>${esc(t('cs_ev_asstep'))}</span></label>
+            <div class="btnrow"><button class="btn primary">${esc(t('save'))}</button><button type="button" class="btn" data-act="p-ev-close">${esc(t('back'))}</button></div>
+          </form>` : `<button class="btn link small danger" data-act="p-ev-open" data-case="${esc(cs.id)}">${esc(t('cs_add_event'))}</button>`}
+        </div>`; }).join('') : (!P.csOpen ? `<p class="muted small">${esc(t('cs_none'))}</p>` : '')}
+    </section>`;
   }
 
   // ---------- العرض ----------
@@ -129,6 +196,9 @@
       </div>`).join('') : (!P.noteOpen ? `<p class="muted small">${esc(t('no_notes'))}</p>` : '')}
     </section>
 
+    ${casesView(d)}
+    ${consentsView(d, org)}
+
     ${d.appointments.length ? `<section class="card"><h2>${esc(t('appts_title'))}</h2>${d.appointments.map(a => `<div class="kv"><span>${esc(fDT.format(new Date(a.starts_at)))}${a.appointment_types ? ' · ' + esc(a.appointment_types.name) : ''}</span><b>${esc(t('st_' + a.status))}</b></div>`).join('')}</section>` : ''}`;
   }
 
@@ -139,10 +209,17 @@
     rerender();
   }
   async function loadFile(id, rerender) {
-    P.data = null; P.err = ''; P.noteOpen = false; rerender();
+    P.data = null; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; rerender();
     try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); } catch (e) { P.err = e.message || t('err_generic'); }
     rerender();
   }
+
+  async function refresh(ctx) {
+    const y = window.scrollY;
+    try { P.data = await store.getPatient(P.data.patient.id); } catch (e) { P.err = e.message || t('err_generic'); }
+    ctx.rerender(); window.scrollTo(0, y);
+  }
+  async function guard(ctx, fn) { P.err = ''; try { await fn(); } catch (e) { P.err = e.message || t('err_generic'); } await refresh(ctx); }
 
   async function handle(el, ev, ctx) {
     const a = el.dataset.act;
@@ -150,6 +227,15 @@
     if (a === 'p-kind') { P.kind = el.value; return; }
     if (a === 'p-note-open') { P.noteOpen = true; return ctx.rerender(); }
     if (a === 'p-note-close') { P.noteOpen = false; return ctx.rerender(); }
+    if (a === 'p-cn-open') { P.cnOpen = true; ctx.rerender(); if (P.cnTpls === null) { try { P.cnTpls = await store.listConsentTemplates(); } catch (e) { P.cnTpls = []; P.err = e.message; } P.cnSel = P.cnTpls.length ? 0 : -1; ctx.rerender(); } return; }
+    if (a === 'p-cn-close') { P.cnOpen = false; return ctx.rerender(); }
+    if (a === 'p-cn-tpl' && ev.type === 'change') { P.cnSel = Number(el.value); return ctx.rerender(); }
+    if (a === 'p-cs-open') { P.csOpen = true; ctx.rerender(); if (P.csTpls === null) { try { P.csTpls = await store.listCaseTemplates(); } catch (e) { P.csTpls = []; P.err = e.message; } ctx.rerender(); } return; }
+    if (a === 'p-cs-close') { P.csOpen = false; return ctx.rerender(); }
+    if (a === 'p-ev-open') { P.evFor = el.dataset.case; return ctx.rerender(); }
+    if (a === 'p-ev-close') { P.evFor = null; return ctx.rerender(); }
+    if (a === 'p-step') { el.disabled = true; return guard(ctx, () => store.setStepStatus(el.dataset.case, el.dataset.step, el.dataset.done === '1')); }
+    if (a === 'p-cs-share') { const cs = P.data.cases.find(c => c.id === el.dataset.case); return guard(ctx, () => store.updateCase(cs.id, { shared_with_patient: !cs.shared_with_patient })); }
     if (a === 'p-upload' && ev.type === 'change' && el.files && el.files[0]) {
       P.upl = true; P.err = ''; ctx.rerender();
       try { const blob = await shrink(el.files[0]); await store.uploadFile(P.data.patient.id, blob, { kind: P.kind }); await loadFile(P.data.patient.id, ctx.rerender); }
@@ -160,6 +246,30 @@
   async function submit(form, ctx) {
     const a = form.dataset.act, fd = new FormData(form);
     if (a === 'p-search') { P.q = String(fd.get('q') || ''); P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
+    if (a === 'p-cn') {
+      const tpl = P.cnSel >= 0 ? P.cnTpls[P.cnSel] : null;
+      const x = { template_id: tpl && !String(tpl.id).startsWith('ct') ? tpl.id : null, procedure_name: tpl ? tpl.procedure_name : String(fd.get('pname') || '').trim(), body: String(fd.get('body') || '').trim(), tooth: String(fd.get('tooth') || '').trim() };
+      if (!x.procedure_name || !x.body) return;
+      P.cnBusy = true; ctx.rerender();
+      await guard(ctx, async () => { await store.createConsent(P.data.patient.id, x); P.cnOpen = false; });
+      P.cnBusy = false; return ctx.rerender();
+    }
+    if (a === 'p-cs') {
+      const tpl = P.csTpls[Number(fd.get('tpl'))]; if (!tpl) return;
+      P.csBusy = true; ctx.rerender();
+      await guard(ctx, async () => { await store.createCase(P.data.patient.id, { title: tpl.name, tooth: String(fd.get('tooth') || '').trim(), steps: tpl.steps, shared: !!fd.get('shared') }); P.csOpen = false; });
+      P.csBusy = false; return ctx.rerender();
+    }
+    if (a === 'p-ev') {
+      const cs = P.data.cases.find(c => c.id === form.dataset.case); const steps = cs.case_steps || [];
+      const asStep = !!fd.get('asstep');
+      // الحدث يوضع بعد آخر مرحلة منجزة؛ والمرحلة الإضافية قبل المرحلة الحالية
+      const lastDone = steps.filter(x => x.status === 'done').reduce((m, x) => Math.max(m, Number(x.position)), 0);
+      const after = steps.filter(x => Number(x.position) > lastDone).map(x => Number(x.position));
+      const position = after.length ? (lastDone + Math.min(...after)) / 2 : lastDone + 1;
+      P.evFor = null;
+      return guard(ctx, () => store.addCaseStep(cs.id, { title: String(fd.get('title')), kind: asStep ? 'step' : 'event', position, note: String(fd.get('note') || '').trim() }));
+    }
     if (a === 'p-note') {
       const n = {}; ['complaint', 'findings', 'plan', 'note_for_patient', 'next_session_note'].forEach(k => { const v = String(fd.get(k) || '').trim(); if (v) n[k] = v; });
       if (!Object.keys(n).length) return;

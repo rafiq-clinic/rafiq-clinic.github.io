@@ -6,6 +6,9 @@
 
   const localDate = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
+  const DEMO_CONSENTS = [["خلع سن", "أقرّ بأن الطبيب شرح لي حالة السن المذكور وأن العلاج المقترح هو خلعه، والبدائل، والمضاعفات المحتملة مثل الألم والتورم والنزيف والسنخ الجاف والتنميل."], ["زراعة سن", "أقرّ بأن الطبيب شرح لي مراحل الزراعة والبدائل والمضاعفات المحتملة ومنها عدم التحام الزرعة، وأن النجاح يعتمد على التزامي بالنظافة والمتابعة."], ["علاج عصب", "أقرّ بأن الطبيب شرح لي علاج العصب والبدائل والمضاعفات المحتملة، وأوصاني بتغطية السن بتاج عند الحاجة."]];
+  const DEMO_CASES = [["زراعة سن", [["زراعة الدعامة", 0], ["فك الخياطة ومتابعة الجرح", 10], ["فترة الالتحام", 11], ["تركيب مشكّل اللثة", 90], ["أخذ المقاسات", 104], ["تركيب التاج النهائي", 118]]], ["علاج عصب وتاج", [["فتح العصب وتنظيف القنوات", 0], ["حشو القنوات", 7], ["تجهيز السن وأخذ المقاس", 14], ["تركيب التاج", 28]]]];
+
   // ---------- الوضع التجريبي ----------
   const KEY = 'rafiq_demo_v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
@@ -109,14 +112,51 @@
       const ps = await this.listPatients(''); const p = ps.find(x => x.id === id); if (!p) return null;
       const by = (arr) => (arr || []).filter(x => x.patient_id === id).sort((a, b) => b.created_at.localeCompare(a.created_at));
       return { patient: p, intakes: by(mem.intakes), notes: by(mem.notes), files: by(mem.files).map(f => ({ ...f, url: f.data })),
-        appointments: (mem.appointments || []).filter(a => a.patient_id === id).sort((a, b) => b.starts_at.localeCompare(a.starts_at)) };
+        appointments: (mem.appointments || []).filter(a => a.patient_id === id).sort((a, b) => b.starts_at.localeCompare(a.starts_at)),
+        consents: by(mem.consents), cases: by(mem.cases).map(c => ({ ...c, case_steps: c.case_steps.slice().sort((a, b) => a.position - b.position) })) };
     },
     async addNote(patientId, n) { mem.notes = mem.notes || []; mem.notes.push({ id: rid(), patient_id: patientId, ...n, created_at: new Date().toISOString() }); save(mem); },
     async uploadFile(patientId, blob, meta) {
       const data = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
       mem.files = mem.files || []; mem.files.push({ id: rid(), patient_id: patientId, kind: meta.kind, label: meta.label, tooth: meta.tooth, mime: blob.type, data, created_at: new Date().toISOString() });
       try { save(mem); localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { mem.files.pop(); throw new Error('مساحة الوضع التجريبي ممتلئة'); }
-    }
+    },
+    // ----- الإقرارات وتتبع الحالة (تجريبي) -----
+    async listConsentTemplates() { return DEMO_CONSENTS.map((x, i) => ({ id: 'ct' + i, procedure_name: x[0], body: x[1] })); },
+    async listCaseTemplates() { return DEMO_CASES.map((x, i) => ({ id: 'cs' + i, name: x[0], steps: x[1].map(([title, offset_days]) => ({ title, offset_days })) })); },
+    async createConsent(patientId, c) {
+      mem.consents = mem.consents || [];
+      const row = { id: rid(), patient_id: patientId, procedure_name: c.procedure_name, body_snapshot: c.body, tooth: c.tooth || null, doc_no: 'CN-' + new Date().getFullYear() + '-' + rid().slice(0, 6).toUpperCase(), sign_token: rid() + rid(), signed_at: null, created_at: new Date().toISOString(), sign_attempts: 0 };
+      mem.consents.push(row); save(mem); return row;
+    },
+    async getConsent(id) {
+      const c = (mem.consents || []).find(x => x.id === id); if (!c) return null;
+      const p = (mem.patients || []).find(x => x.id === c.patient_id) || {};
+      return { ...c, patient: p, org: { name: mem.org.name, city: mem.org.city }, doctor: mem.org.me.display_name };
+    },
+    async consentInfo(token) {
+      const c = (mem.consents || []).find(x => x.sign_token === token); if (!c) return null;
+      const p = (mem.patients || []).find(x => x.id === c.patient_id) || {};
+      return { org: mem.org.name, doctor: mem.org.me.display_name, patient_first_name: (p.full_name || '').split(' ')[0], procedure: c.procedure_name, tooth: c.tooth, body: c.body_snapshot, doc_no: c.doc_no, signed: !!c.signed_at, signed_at: c.signed_at, open: !c.signed_at };
+    },
+    async signConsent(token, { signature, name, last4, ack }) {
+      const c = (mem.consents || []).find(x => x.sign_token === token);
+      if (!c || c.signed_at) throw new Error('رابط التوقيع غير صالح أو منتهي');
+      if (c.sign_attempts >= 5) throw new Error('تم إيقاف الرابط بعد محاولات خاطئة، اطلب رابطاً جديداً من العيادة');
+      const p = (mem.patients || []).find(x => x.id === c.patient_id) || {};
+      if (String(p.phone || '').replace(/\D/g, '').slice(-4) !== String(last4).replace(/\D/g, '')) { c.sign_attempts++; save(mem); throw new Error('آخر ٤ أرقام من الجوال غير صحيحة'); }
+      Object.assign(c, { signature_data: signature, signer_name: name, ack, signed_at: new Date().toISOString(), verified_method: 'link_phone', signer_phone: '••••' + String(p.phone).slice(-4) });
+      save(mem); return { doc_no: c.doc_no, signed_at: c.signed_at };
+    },
+    async createCase(patientId, { title, tooth, steps, shared }) {
+      mem.cases = mem.cases || []; const today = Date.now();
+      const cs = { id: rid(), patient_id: patientId, title, tooth: tooth || null, shared_with_patient: !!shared, status: 'active', created_at: new Date().toISOString(),
+        case_steps: steps.map((st, i) => ({ id: rid(), position: i + 1, title: st.title, kind: 'step', status: 'pending', due_date: st.offset_days != null ? new Date(today + st.offset_days * 864e5).toISOString().slice(0, 10) : null, note: null })) };
+      mem.cases.push(cs); save(mem); return cs;
+    },
+    async setStepStatus(caseId, stepId, done) { const cs = (mem.cases || []).find(c => c.id === caseId); const st = cs && cs.case_steps.find(x => x.id === stepId); if (st) { st.status = done ? 'done' : 'pending'; st.done_at = done ? new Date().toISOString() : null; save(mem); } },
+    async addCaseStep(caseId, { title, kind, position, note }) { const cs = (mem.cases || []).find(c => c.id === caseId); cs.case_steps.push({ id: rid(), position, title, kind, status: kind === 'event' ? 'done' : 'pending', note: note || null, done_at: kind === 'event' ? new Date().toISOString() : null }); save(mem); },
+    async updateCase(caseId, patch) { const cs = (mem.cases || []).find(c => c.id === caseId); Object.assign(cs, patch); save(mem); }
   };
 
   // ---------- Supabase ----------
@@ -208,12 +248,14 @@
     },
     async getPatient(id) {
       const c = await client();
-      const [p, i, n, f, a] = await Promise.all([
+      const [p, i, n, f, a, cn, cs] = await Promise.all([
         c.from('patients').select('*').eq('id', id).maybeSingle(),
         c.from('intake_responses').select('*').eq('patient_id', id).order('created_at', { ascending: false }),
         c.from('visit_notes').select('*').eq('patient_id', id).order('created_at', { ascending: false }),
         c.from('patient_files').select('*').eq('patient_id', id).order('created_at', { ascending: false }),
-        c.from('appointments').select('id,starts_at,status,appointment_types(name)').eq('patient_id', id).order('starts_at', { ascending: false })
+        c.from('appointments').select('id,starts_at,status,appointment_types(name)').eq('patient_id', id).order('starts_at', { ascending: false }),
+        c.from('consents').select('id,doc_no,sign_token,procedure_name,tooth,signed_at,signer_name,created_at').eq('patient_id', id).order('created_at', { ascending: false }),
+        c.from('cases').select('*, case_steps(*)').eq('patient_id', id).order('created_at', { ascending: false })
       ]);
       if (p.error) throw p.error; if (!p.data) return null;
       const files = f.data || [];
@@ -221,7 +263,8 @@
         const { data: urls } = await c.storage.from('patient-files').createSignedUrls(files.map(x => x.storage_path), 3600);
         (urls || []).forEach((u, k) => { files[k].url = u.signedUrl; });
       }
-      return { patient: p.data, intakes: i.data || [], notes: n.data || [], files, appointments: a.data || [] };
+      return { patient: p.data, intakes: i.data || [], notes: n.data || [], files, appointments: a.data || [], consents: cn.data || [],
+        cases: (cs.data || []).map(x => ({ ...x, case_steps: (x.case_steps || []).sort((u, v) => u.position - v.position) })) };
     },
     async addNote(patientId, n) {
       const { c, uid, org } = await this._me();
@@ -236,7 +279,52 @@
       if (up.error) throw new Error(up.error.message);
       const { error } = await c.from('patient_files').insert({ org_id: org.id, patient_id: patientId, storage_path: path, kind: meta.kind, label: meta.label || null, tooth: meta.tooth || null, uploaded_by: uid });
       if (error) throw new Error(error.message);
-    }
+    },
+    // ----- الإقرارات وتتبع الحالة -----
+    async listConsentTemplates() {
+      const { c, org } = await this._me(); const specs = org.departments.map(d => d.specialty);
+      const { data, error } = await c.from('consent_templates').select('id,procedure_name,body,specialty,org_id').eq('active', true).in('specialty', specs).order('procedure_name');
+      if (error) throw error; return data || [];
+    },
+    async listCaseTemplates() {
+      const { c, org } = await this._me(); const specs = org.departments.map(d => d.specialty);
+      const { data, error } = await c.from('case_templates').select('id,name,steps,specialty').in('specialty', specs).order('name');
+      if (error) throw error; return data || [];
+    },
+    async createConsent(patientId, x) {
+      const { c, uid, org } = await this._me();
+      const { data, error } = await c.from('consents').insert({ org_id: org.id, patient_id: patientId, doctor_id: uid, template_id: x.template_id || null, procedure_name: x.procedure_name, body_snapshot: x.body, tooth: x.tooth || null }).select('id,doc_no,sign_token,procedure_name,tooth,signed_at,created_at').single();
+      if (error) throw new Error(error.message); return data;
+    },
+    async getConsent(id) {
+      const c = await client();
+      const { data, error } = await c.from('consents').select('*, patients(full_name,phone,file_no), organizations(name,city)').eq('id', id).maybeSingle();
+      if (error) throw error; if (!data) return null;
+      const { data: m } = await c.from('org_members').select('display_name').eq('org_id', data.org_id).eq('user_id', data.doctor_id).maybeSingle();
+      return { ...data, patient: data.patients, org: data.organizations, doctor: m ? m.display_name : '' };
+    },
+    async consentInfo(token) { const c = await client(); const { data, error } = await c.rpc('public_consent_info', { p_token: token }); if (error) throw error; return data; },
+    async signConsent(token, { signature, name, last4, ack }) {
+      const c = await client();
+      const { data, error } = await c.rpc('public_sign_consent', { p_token: token, p_signature: signature, p_signer_name: name, p_phone_last4: last4, p_ack: ack });
+      if (error) throw new Error(error.message); if (data && data.error) throw new Error(data.error); return data;
+    },
+    async createCase(patientId, { title, tooth, steps, shared }) {
+      const { c, uid, org } = await this._me();
+      const { data: cs, error } = await c.from('cases').insert({ org_id: org.id, patient_id: patientId, doctor_id: uid, title, tooth: tooth || null, shared_with_patient: !!shared }).select().single();
+      if (error) throw new Error(error.message);
+      const today = Date.now();
+      const rows = steps.map((st, i) => ({ case_id: cs.id, position: i + 1, title: st.title, kind: 'step', due_date: st.offset_days != null ? new Date(today + st.offset_days * 864e5).toISOString().slice(0, 10) : null }));
+      if (rows.length) { const r = await c.from('case_steps').insert(rows); if (r.error) throw new Error(r.error.message); }
+      return cs;
+    },
+    async setStepStatus(caseId, stepId, done) { const c = await client(); const { error } = await c.from('case_steps').update({ status: done ? 'done' : 'pending', done_at: done ? new Date().toISOString() : null }).eq('id', stepId); if (error) throw new Error(error.message); },
+    async addCaseStep(caseId, { title, kind, position, note }) {
+      const c = await client();
+      const { error } = await c.from('case_steps').insert({ case_id: caseId, title, kind, position, note: note || null, status: kind === 'event' ? 'done' : 'pending', done_at: kind === 'event' ? new Date().toISOString() : null });
+      if (error) throw new Error(error.message);
+    },
+    async updateCase(caseId, patch) { const c = await client(); const { error } = await c.from('cases').update(patch).eq('id', caseId); if (error) throw new Error(error.message); }
   };
 
   window.RafiqStore = Object.assign(isDemo ? Demo : Supa, { SPECIALTY_CODES, localDate });

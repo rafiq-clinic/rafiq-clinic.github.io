@@ -156,3 +156,35 @@ details.card summary::after{content:' ▾';color:var(--muted)}details.card[open]
 .note-form{margin-top:10px}
 .linkname{font:inherit;font-weight:700;color:var(--ink);background:none;border:none;padding:0;text-align:right;cursor:pointer;text-decoration:underline;text-decoration-color:#B8C6C4;text-underline-offset:4px}
 .btn.wa{border-color:#25D366;color:#128C4A;text-decoration:none;display:inline-flex;align-items:center}
+
+/* ---------- المرحلة الرابعة: الإقرارات وتتبع الحالات ---------- */
+.cnitem,.case{border-top:1px solid #EEF2F2;padding:12px 0}.cnitem:first-of-type,.case:first-of-type{border-top:none}
+.cnhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.cnhead b{font-size:15px}
+.cnitem .btnrow{justify-content:flex-start;margin-top:6px}
+.pill{font-size:12px;font-weight:700;border-radius:20px;padding:4px 10px;white-space:nowrap}
+.pill.ok{background:#E3F3F1;color:#0F4C47}.pill.pend{background:var(--warn);color:#7A5410}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.wa{background:#E8F8EE;border-color:#BFE8CD;color:#11663A;font-weight:700}
+.btn.ok{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.sharebtn{font:inherit;font-size:12px;border:none;background:#F1F4F4;color:var(--muted);border-radius:20px;padding:5px 12px;margin:6px 0 4px;cursor:pointer;min-height:32px}
+.sharebtn.on{background:#E3F3F1;color:#0F4C47;font-weight:700}
+.tl{list-style:none;margin:8px 0 4px;padding:0;position:relative}
+.tl li{display:flex;align-items:center;gap:12px;position:relative;padding:8px 0;min-height:52px}
+.tl li::before{content:'';position:absolute;right:8px;top:0;bottom:0;width:2px;background:#DDE5E4}
+.tl li:first-child::before{top:50%}.tl li:last-child::before{bottom:50%}
+.tl .dot{width:18px;height:18px;border-radius:50%;border:2px solid #C3CFCD;background:#fff;flex-shrink:0;position:relative;z-index:1}
+.tl li.done .dot{background:var(--brand);border-color:var(--brand)}
+.tl li.done .dot::after{content:'✓';color:#fff;font-size:11px;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.tl li.cur .dot{border-color:var(--brand);box-shadow:0 0 0 4px #CDEBE7}
+.tl li.ev .dot{background:#DC2626;border-color:#DC2626;width:14px;height:14px;margin:0 2px;border-radius:3px;transform:rotate(45deg)}
+.tl .tlb{flex:1;display:flex;flex-direction:column;gap:2px}.tl .tlb b{font-size:14px;font-weight:600}.tl .tlb small{font-size:12px;color:var(--muted)}
+.tl li.ev .tlb b{color:#B91C1C}.tl li.done .tlb b{color:var(--muted)}.tl li.cur .tlb b{font-weight:700}
+.evform{background:#FEF2F2;border-radius:14px;padding:12px;margin-top:6px}
+.field select,.field textarea{font:inherit;font-size:16px;color:var(--ink);border:1px solid #CFDAD8;border-radius:12px;padding:10px 12px;min-height:48px;background:#fff;width:100%}
+.field textarea{line-height:1.8}
+.cnbody{font-size:15px;line-height:2}
+.sigpad{width:100%;height:190px;border:2px dashed #B8C6C4;border-radius:14px;background:#fff;touch-action:none;display:block;margin-top:6px}
+.field.missing input,.q.missing .sigpad{border-color:var(--err)}
+.q.missing .check span{color:var(--err)}
+.donebox{text-align:center;padding:28px 18px}.bigtick{width:64px;height:64px;border-radius:50%;background:var(--brand);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.muted2{color:#7A8784;font-size:12px}
