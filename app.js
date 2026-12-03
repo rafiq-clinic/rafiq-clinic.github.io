@@ -1,4 +1,4 @@
-// رفيق العيادة — الواجهة: الدخول، اختيار نوع الحساب وتثبيته، واللوحة حسب النوع
+// العيادة الذكية (Smart Clinic) — الواجهة: الدخول، اختيار نوع الحساب وتثبيته، واللوحة حسب النوع
 (function () {
   const store = window.RafiqStore;
   const cfg = window.RAFIQ_CONFIG || {};
@@ -36,7 +36,7 @@
   // ---------- الشاشات ----------
   function header(extra) {
     return `<header class="top">
-      <div class="brand"><span class="logo" aria-hidden="true"></span>${esc(t('app_name'))}</div>
+      <div class="brand"><span class="logo" aria-hidden="true"></span><span class="bname">${esc(t('app_name'))}<small dir="ltr">${esc(t('app_name_en'))}</small></span></div>
       ${extra || ''}
     </header>${store.isDemo ? `<div class="demo">${esc(t('demo_badge'))}</div>` : ''}`;
   }

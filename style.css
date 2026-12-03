@@ -115,3 +115,4 @@ p{line-height:1.7}
 .dayb.sel{background:var(--brand);border-color:var(--brand);color:#fff}.dayb.sel small{color:#E6F4F2}
 .okc{width:72px;height:72px;border-radius:36px;background:var(--brand);display:flex;align-items:center;justify-content:center;margin:28px auto 6px}
 p.big{font-size:20px;font-weight:700;margin:6px 0}
+.bname{display:flex;flex-direction:column;line-height:1.15}.bname small{font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-align:right}

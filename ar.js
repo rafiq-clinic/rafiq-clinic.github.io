@@ -2,7 +2,8 @@
 window.RAFIQ_I18N = window.RAFIQ_I18N || {};
 window.RAFIQ_I18N.ar = {
   dir: 'rtl',
-  app_name: 'رفيق العيادة',
+  app_name: 'العيادة الذكية',
+  app_name_en: 'Smart Clinic',
   demo_badge: 'وضع تجريبي — البيانات على جهازك فقط',
   back: 'رجوع',
   next: 'التالي',
