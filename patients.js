@@ -94,13 +94,15 @@
         <div class="btnrow"><button class="btn primary" ${P.cnBusy ? 'disabled' : ''}>${esc(P.cnBusy ? t('saving') : t('cn_create'))}</button><button type="button" class="btn" data-act="p-cn-close">${esc(t('back'))}</button></div>
       </form>`) : ''}
       ${d.consents.length ? d.consents.map(c => {
+        const dead = !c.signed_at && ((c.sign_expires_at && new Date(c.sign_expires_at) < new Date()) || c.sign_attempts >= 5);
         const wa = 'https://wa.me/' + intlPhone(d.patient.phone) + '?text=' + encodeURIComponent(t('wa_sign', { name: first, org: org.name, proc: c.procedure_name, link: signLink(c.sign_token) }));
         return `<div class="cnitem">
           <div class="cnhead"><b>${esc(c.procedure_name)}${c.tooth ? ' · ' + esc(t('tooth_n', { n: c.tooth })) : ''}</b>
-            <span class="pill ${c.signed_at ? 'ok' : 'pend'}">${esc(c.signed_at ? t('cn_signed') : t('cn_pending'))}</span></div>
+            <span class="pill ${c.signed_at ? 'ok' : dead ? 'dead' : 'pend'}">${esc(c.signed_at ? t('cn_signed') : dead ? t('cn_expired') : t('cn_pending'))}</span></div>
           <p class="small muted">${esc(c.doc_no || '')} · ${esc(fDT.format(new Date(c.signed_at || c.created_at)))}${c.signer_name ? ' · ' + esc(c.signer_name) : ''}</p>
           <div class="btnrow wrap">${c.signed_at
             ? `<a class="btn small" href="consent-print.html?id=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">${esc(t('cn_print'))}</a>`
+            : dead ? `<button class="btn small" data-act="p-cn-renew" data-id="${esc(c.id)}">${esc(t('cn_renew'))}</button>`
             : `<a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('cn_send_wa'))}</a>
                <a class="btn small" href="${esc(signLink(c.sign_token))}" target="_blank" rel="noopener">${esc(t('cn_sign_here'))}</a>`}</div>
         </div>`; }).join('') : (!P.cnOpen ? `<p class="muted small">${esc(t('cn_none'))}</p>` : '')}
@@ -252,6 +254,7 @@
       return ctx.rerender();
     }
     if (a === 'p-cn-open') { P.cnOpen = true; ctx.rerender(); if (P.cnTpls === null) { try { P.cnTpls = await store.listConsentTemplates(); } catch (e) { P.cnTpls = []; P.err = e.message; } P.cnSel = P.cnTpls.length ? 0 : -1; ctx.rerender(); } return; }
+    if (a === 'p-cn-renew') { el.disabled = true; return guard(ctx, () => store.renewConsentLink(el.dataset.id)); }
     if (a === 'p-cn-close') { P.cnOpen = false; return ctx.rerender(); }
     if (a === 'p-cn-tpl' && ev.type === 'change') { P.cnSel = Number(el.value); return ctx.rerender(); }
     if (a === 'p-cs-open') { P.csOpen = true; ctx.rerender(); if (P.csTpls === null) { try { P.csTpls = await store.listCaseTemplates(); } catch (e) { P.csTpls = []; P.err = e.message; } ctx.rerender(); } return; }

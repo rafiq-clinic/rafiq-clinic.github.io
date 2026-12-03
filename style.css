@@ -199,3 +199,6 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .nextap .btn{margin-top:8px;align-self:flex-start}
 .okt{color:#0F766E;font-weight:700;margin:6px 0 0}
 .pendcn{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.namewarn{color:#9A5B00;font-weight:600}
+.pill.dead{background:#FDECEC;color:#B91C1C}
+.boxerr{background:#FDECEC;border-radius:12px;padding:12px;margin:10px 0}

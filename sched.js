@@ -3,7 +3,7 @@
   const store = window.RafiqStore;
   const L = window.RAFIQ_I18N.ar;
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const t = (k) => L[k] != null ? L[k] : k;
+  const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
 
   const DEFAULT_TYPES = {
     dental: [['كشف واستشارة', 15], ['حشو', 30], ['تنظيف', 30], ['علاج عصب', 60], ['خلع', 30], ['زراعة', 90]],
@@ -82,6 +82,7 @@
           return `<div class="appt st-${esc(a.status)}">
             <div class="when">${esc(f.time.format(new Date(a.starts_at)))}</div>
             <div class="who"><button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(p.phone)}</small>
+              ${a.booked_name && (a.booked_name.trim().split(/\s+/)[0] !== String(p.full_name || '').trim().split(/\s+/)[0]) ? `<small class="namewarn">${esc(t('name_mismatch', { n: a.booked_name }))}</small>` : ''}
               <small>${ty ? esc(ty.name) + ' · ' : ''}${a.source === 'qr' ? esc(t('src_qr')) : ''}</small></div>
             <div class="side"><span class="chip-st">${esc(t('st_' + a.status))}</span>
               ${(a.status === 'booked' || a.status === 'arrived') && a.public_token && window.RafiqPatients ? `<a class="btn small wa" href="${esc(window.RafiqPatients.waIntake(a, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a>` : ''}

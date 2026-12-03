@@ -47,12 +47,18 @@
     if (pad) setupPad(keep);
   }
 
-  function setupPad(restore) {
+  // ضبط مقاس لوحة التوقيع (بدون إعادة بناء الصفحة حتى لا تُغلق لوحة المفاتيح على الجوال)
+  let padW = 0;
+  function sizePad(restore) {
     const r = window.devicePixelRatio || 1, w = pad.clientWidth, h = pad.clientHeight;
+    if (!w) return; padW = w;
     pad.width = Math.round(w * r); pad.height = Math.round(h * r);
-    ctx = pad.getContext('2d'); ctx.scale(r, r);
+    ctx = pad.getContext('2d'); ctx.setTransform(r, 0, 0, r, 0, 0);
     ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0B1F3A';
     if (restore) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, w, h); im.src = restore; }
+  }
+  function setupPad(restore) {
+    sizePad(restore);
     const pt = (e) => { const b = pad.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
     pad.addEventListener('pointerdown', (e) => { drawing = true; last = pt(e); pad.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, 1.1, 0, 7); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); e.preventDefault(); });
     pad.addEventListener('pointermove', (e) => { if (!drawing) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; S.inked = true; e.preventDefault(); });
@@ -70,7 +76,7 @@
 
   root.addEventListener('change', (e) => { if (e.target.dataset.ack != null) S.ack[+e.target.dataset.ack] = e.target.checked; });
   root.addEventListener('input', (e) => { if (e.target.id === 'nm') S.name = e.target.value; if (e.target.id === 'l4') S.last4 = e.target.value.replace(/\D/g, '').slice(0, 4); });
-  root.addEventListener('click', (e) => { if (e.target.id === 'clr') { S.inked = false; ctx.clearRect(0, 0, pad.width, pad.height); } });
+  root.addEventListener('click', (e) => { if (e.target.id === 'clr') { S.inked = false; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, pad.width, pad.height); ctx.restore(); } });
   root.addEventListener('submit', async (e) => {
     e.preventDefault(); if (S.busy) return;
     S.tried = true; S.err = '';
@@ -80,7 +86,8 @@
     catch (err) { S.err = err.message || 'حدث خطأ'; }
     S.busy = false; render(); window.scrollTo(0, S.done ? 0 : document.body.scrollHeight);
   });
-  window.addEventListener('resize', () => { if (pad && !S.inked) render(); });
+  // تغيّر العرض فقط (تدوير الشاشة)؛ ظهور لوحة المفاتيح يغيّر الارتفاع ولا يمسّ التوقيع
+  window.addEventListener('resize', () => { if (pad && document.body.contains(pad) && pad.clientWidth && pad.clientWidth !== padW) sizePad(S.inked ? pad.toDataURL('image/png') : null); });
 
   (async () => {
     try { S.info = token ? await store.consentInfo(token) : null; } catch (e) { S.info = null; }

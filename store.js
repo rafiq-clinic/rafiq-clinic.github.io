@@ -9,6 +9,17 @@
   const DEMO_CONSENTS = [["خلع سن", "أقرّ بأن الطبيب شرح لي حالة السن المذكور وأن العلاج المقترح هو خلعه، والبدائل، والمضاعفات المحتملة مثل الألم والتورم والنزيف والسنخ الجاف والتنميل."], ["زراعة سن", "أقرّ بأن الطبيب شرح لي مراحل الزراعة والبدائل والمضاعفات المحتملة ومنها عدم التحام الزرعة، وأن النجاح يعتمد على التزامي بالنظافة والمتابعة."], ["علاج عصب", "أقرّ بأن الطبيب شرح لي علاج العصب والبدائل والمضاعفات المحتملة، وأوصاني بتغطية السن بتاج عند الحاجة."]];
   const DEMO_CASES = [["زراعة سن", [["زراعة الدعامة", 0], ["فك الخياطة ومتابعة الجرح", 10], ["فترة الالتحام", 11], ["تركيب مشكّل اللثة", 90], ["أخذ المقاسات", 104], ["تركيب التاج النهائي", 118]]], ["علاج عصب وتاج", [["فتح العصب وتنظيف القنوات", 0], ["حشو القنوات", 7], ["تجهيز السن وأخذ المقاس", 14], ["تركيب التاج", 28]]]];
 
+  // نفس منطق norm_phone في قاعدة البيانات
+  function normPhone(p) {
+    let d = String(p || '').replace(/\D/g, '');
+    if (d.startsWith('00')) d = d.slice(2);
+    if (/^9665\d{8}$/.test(d)) return '0' + d.slice(3);
+    if (/^5\d{8}$/.test(d)) return '0' + d;
+    if (/^201\d{9}$/.test(d)) return '0' + d.slice(2);
+    if (/^1\d{9}$/.test(d)) return '0' + d;
+    return d;
+  }
+
   // ---------- الوضع التجريبي ----------
   const KEY = 'rafiq_demo_v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
@@ -77,12 +88,14 @@
       const free = await this.freeSlots(doctorId, localDate(new Date(startsAt)));
       if (!free.includes(startsAt)) throw new Error('هذا الوقت لم يعد متاحاً، اختر وقتاً آخر');
       mem.patients = mem.patients || []; mem.appointments = mem.appointments || [];
-      let p = mem.patients.find(x => x.phone === phone.replace(/\s/g, ''));
+      const ph = normPhone(phone);
+      let p = mem.patients.find(x => x.phone === ph);
       const first = !p;
-      if (!p) { p = { id: rid(), full_name: name.trim(), phone: phone.replace(/\s/g, '') }; mem.patients.push(p); }
+      if (!p) { p = { id: rid(), full_name: name.trim(), phone: ph }; mem.patients.push(p); }
+      else if (mem.appointments.filter(a => a.patient_id === p.id && new Date(a.starts_at) > new Date() && ['booked', 'arrived', 'ready'].includes(a.status)).length >= 3) throw new Error('لديك ٣ مواعيد قادمة بالفعل. للمزيد تواصل مع العيادة');
       const t = (mem.types || []).find(x => x.id === typeId);
       const mins = t ? t.minutes : ((mem.availability || [])[0] || {}).slot_minutes || 30;
-      const a = { id: rid(), patient_id: p.id, type_id: typeId || null, starts_at: startsAt, ends_at: new Date(new Date(startsAt).getTime() + mins * 6e4).toISOString(), status: 'booked', source: 'qr', public_token: rid() };
+      const a = { id: rid(), patient_id: p.id, type_id: typeId || null, starts_at: startsAt, ends_at: new Date(new Date(startsAt).getTime() + mins * 6e4).toISOString(), status: 'booked', source: 'qr', public_token: rid(), booked_name: name.trim() };
       mem.appointments.push(a); save(mem);
       return { appointment_id: a.id, token: a.public_token, first_visit: first };
     },
@@ -91,7 +104,7 @@
       const a = (mem.appointments || []).find(x => x.public_token === token); if (!a) return null;
       const p = (mem.patients || []).find(x => x.id === a.patient_id) || {};
       const intakes = mem.intakes || [];
-      return { org: mem.org.name, patient_first_name: (p.full_name || '').split(' ')[0], starts_at: a.starts_at, doctor: mem.org.me.display_name,
+      return { org: mem.org.name, patient_first_name: (a.booked_name || p.full_name || '').split(' ')[0], starts_at: a.starts_at, doctor: mem.org.me.display_name,
         specialty: (mem.org.departments[0] || {}).specialty, first_visit: !intakes.some(i => i.patient_id === p.id),
         already_done: intakes.some(i => i.appointment_id === a.id), open: ['booked', 'arrived'].includes(a.status) };
     },
@@ -126,7 +139,7 @@
     async listCaseTemplates() { return DEMO_CASES.map((x, i) => ({ id: 'cs' + i, name: x[0], steps: x[1].map(([title, offset_days]) => ({ title, offset_days })) })); },
     async createConsent(patientId, c) {
       mem.consents = mem.consents || [];
-      const row = { id: rid(), patient_id: patientId, procedure_name: c.procedure_name, body_snapshot: c.body, tooth: c.tooth || null, doc_no: 'CN-' + new Date().getFullYear() + '-' + rid().slice(0, 6).toUpperCase(), sign_token: rid() + rid(), signed_at: null, created_at: new Date().toISOString(), sign_attempts: 0 };
+      const row = { id: rid(), patient_id: patientId, procedure_name: c.procedure_name, body_snapshot: c.body, tooth: c.tooth || null, doc_no: 'CN-' + new Date().getFullYear() + '-' + rid().slice(0, 6).toUpperCase(), sign_token: rid() + rid(), signed_at: null, created_at: new Date().toISOString(), sign_attempts: 0, sign_expires_at: new Date(Date.now() + 7 * 864e5).toISOString() };
       mem.consents.push(row); save(mem); return row;
     },
     async getConsent(id) {
@@ -137,17 +150,19 @@
     async consentInfo(token) {
       const c = (mem.consents || []).find(x => x.sign_token === token); if (!c) return null;
       const p = (mem.patients || []).find(x => x.id === c.patient_id) || {};
-      return { org: mem.org.name, doctor: mem.org.me.display_name, patient_first_name: (p.full_name || '').split(' ')[0], procedure: c.procedure_name, tooth: c.tooth, body: c.body_snapshot, doc_no: c.doc_no, signed: !!c.signed_at, signed_at: c.signed_at, open: !c.signed_at };
+      return { org: mem.org.name, doctor: mem.org.me.display_name, patient_first_name: (p.full_name || '').split(' ')[0], procedure: c.procedure_name, tooth: c.tooth, body: c.body_snapshot, doc_no: c.doc_no, signed: !!c.signed_at, signed_at: c.signed_at, open: !c.signed_at && !(c.sign_expires_at && new Date(c.sign_expires_at) < new Date()) };
     },
     async signConsent(token, { signature, name, last4, ack }) {
       const c = (mem.consents || []).find(x => x.sign_token === token);
       if (!c || c.signed_at) throw new Error('رابط التوقيع غير صالح أو منتهي');
+      if (c.sign_expires_at && new Date(c.sign_expires_at) < new Date()) throw new Error('رابط التوقيع غير صالح أو منتهي');
       if (c.sign_attempts >= 5) throw new Error('تم إيقاف الرابط بعد محاولات خاطئة، اطلب رابطاً جديداً من العيادة');
       const p = (mem.patients || []).find(x => x.id === c.patient_id) || {};
       if (String(p.phone || '').replace(/\D/g, '').slice(-4) !== String(last4).replace(/\D/g, '')) { c.sign_attempts++; save(mem); throw new Error('آخر ٤ أرقام من الجوال غير صحيحة'); }
       Object.assign(c, { signature_data: signature, signer_name: name, ack, signed_at: new Date().toISOString(), verified_method: 'link_phone', signer_phone: '••••' + String(p.phone).slice(-4) });
       save(mem); return { doc_no: c.doc_no, signed_at: c.signed_at };
     },
+    async renewConsentLink(id) { const c = (mem.consents || []).find(x => x.id === id); Object.assign(c, { sign_expires_at: new Date(Date.now() + 7 * 864e5).toISOString(), sign_attempts: 0 }); save(mem); },
     async createCase(patientId, { title, tooth, steps, shared }) {
       mem.cases = mem.cases || []; const today = Date.now();
       const cs = { id: rid(), patient_id: patientId, title, tooth: tooth || null, shared_with_patient: !!shared, status: 'active', created_at: new Date().toISOString(),
@@ -255,7 +270,7 @@
     },
     async listAppointments(fromIso, toIso) {
       const { c, org } = await this._me();
-      const { data, error } = await c.from('appointments').select('id,patient_id,public_token,starts_at,ends_at,status,source,patients(full_name,phone),appointment_types(name)')
+      const { data, error } = await c.from('appointments').select('id,patient_id,public_token,starts_at,ends_at,status,source,booked_name,patients(full_name,phone),appointment_types(name)')
         .eq('org_id', org.id).gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at');
       if (error) throw error; return data || [];
     },
@@ -285,7 +300,7 @@
         c.from('visit_notes').select('*').eq('patient_id', id).order('created_at', { ascending: false }),
         c.from('patient_files').select('*').eq('patient_id', id).order('created_at', { ascending: false }),
         c.from('appointments').select('id,starts_at,status,appointment_types(name)').eq('patient_id', id).order('starts_at', { ascending: false }),
-        c.from('consents').select('id,doc_no,sign_token,procedure_name,tooth,signed_at,signer_name,created_at').eq('patient_id', id).order('created_at', { ascending: false }),
+        c.from('consents').select('id,doc_no,sign_token,procedure_name,tooth,signed_at,signer_name,created_at,sign_expires_at,sign_attempts').eq('patient_id', id).order('created_at', { ascending: false }),
         c.from('cases').select('*, case_steps(*)').eq('patient_id', id).order('created_at', { ascending: false })
       ]);
       if (p.error) throw p.error; if (!p.data) return null;
@@ -340,6 +355,7 @@
       const { data, error } = await c.rpc('public_sign_consent', { p_token: token, p_signature: signature, p_signer_name: name, p_phone_last4: last4, p_ack: ack });
       if (error) throw new Error(error.message); if (data && data.error) throw new Error(data.error); return data;
     },
+    async renewConsentLink(id) { const c = await client(); const { error } = await c.from('consents').update({ sign_expires_at: new Date(Date.now() + 7 * 864e5).toISOString(), sign_attempts: 0 }).eq('id', id).is('signed_at', null); if (error) throw new Error(error.message); },
     async createCase(patientId, { title, tooth, steps, shared }) {
       const { c, uid, org } = await this._me();
       const { data: cs, error } = await c.from('cases').insert({ org_id: org.id, patient_id: patientId, doctor_id: uid, title, tooth: tooth || null, shared_with_patient: !!shared }).select().single();

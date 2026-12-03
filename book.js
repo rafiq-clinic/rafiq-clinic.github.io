@@ -2,7 +2,7 @@
 (function () {
   const store = window.RafiqStore;
   const L = window.RAFIQ_I18N.ar;
-  const t = (k) => L[k] != null ? L[k] : k;
+  const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const root = document.getElementById('app');
   const slug = new URLSearchParams(location.search).get('s') || '';
@@ -54,6 +54,7 @@
       if (S.day) html += section(n++, t('b_time'), S.slots === null ? `<p class="muted">${esc(t('b_loading'))}</p>`
         : S.slots.length ? `<div class="grid3">${S.slots.map(s => `<button class="chip ${S.slot === s ? 'sel' : ''}" data-act="slot" data-v="${esc(s)}">${esc(fTime.format(new Date(s)))}</button>`).join('')}</div>`
         : `<p class="muted">${esc(t('b_no_slots'))}</p>`);
+      if (S.err && !S.slot) html += `<p class="err boxerr" role="alert">${esc(S.err)}</p>`;
       if (S.slot) html += section(n++, t('b_your_data'), `<form data-act="book" class="stack" novalidate>
           <label class="field"><span>${esc(t('b_name'))}</span><input name="name" autocomplete="name" value="${esc(S.name)}" required></label>
           <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(S.phone)}" required></label>

@@ -254,7 +254,7 @@
       try { await navigator.clipboard.writeText(v); } catch (x) {}
       set({ copied: true }); setTimeout(() => set({ copied: false }), 1500);
     }
-    else if (act === 'logout') { await store.signOut(); set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null }); }
+    else if (act === 'logout') { await store.signOut(); Object.assign(window.RafiqPatients.state, { list: null, data: null, cnTpls: null, csTpls: null, portal: null }); set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null }); }
     else if (act === 'reset') { await store.resetAll(); location.reload(); }
   });
 
