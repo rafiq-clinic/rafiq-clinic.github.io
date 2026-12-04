@@ -95,7 +95,8 @@
       const ph = normPhone(phone, mem.org.country);
       let p = mem.patients.find(x => x.phone === ph);
       const first = !p;
-      if (!p) { p = { id: rid(), full_name: name.trim(), phone: ph }; mem.patients.push(p); }
+      if (!p) { p = { id: rid(), full_name: name.trim(), phone: ph, created_at: new Date().toISOString() }; mem.patients.push(p); }
+      else if (!_staff && p.blocked_at) throw new Error('تعذّر الحجز عبر الإنترنت، يرجى التواصل مع العيادة');
       else if (!_staff && mem.appointments.filter(a => a.patient_id === p.id && new Date(a.starts_at) > new Date() && ['booked', 'arrived', 'ready'].includes(a.status)).length >= 3) throw new Error('لديك ٣ مواعيد قادمة بالفعل. للمزيد تواصل مع العيادة');
       const t = (mem.types || []).find(x => x.id === typeId);
       const mins = t ? t.minutes : ((mem.availability || [])[0] || {}).slot_minutes || 30;
@@ -179,7 +180,7 @@
     async addCaseStep(caseId, { title, kind, position, note }) { const cs = (mem.cases || []).find(c => c.id === caseId); cs.case_steps.push({ id: rid(), position, title, kind, status: kind === 'event' ? 'done' : 'pending', note: note || null, done_at: kind === 'event' ? new Date().toISOString() : null }); save(mem); },
     async updateCase(caseId, patch) { const cs = (mem.cases || []).find(c => c.id === caseId); Object.assign(cs, patch); save(mem); },
     // ----- فريق العمل (تجريبي: مستخدم واحد، الدعوات تُحفظ ولا يمكن قبولها هنا) -----
-    async listMembers() { const o = mem.org; return [{ user_id: o.me.user_id, display_name: o.me.display_name, roles: o.me.roles, department_id: o.me.department_id || null, active: true, booking_slug: o.booking_slug, is_owner: true }].concat(mem.members || []); },
+    async listMembers() { const o = mem.org; return [{ user_id: o.me.user_id, display_name: o.me.display_name, roles: o.me.roles, department_id: o.me.department_id || null, active: true, booking_slug: o.booking_slug, is_owner: true, commission_pct: o.me.commission_pct == null ? null : o.me.commission_pct }].concat(mem.members || []); },
     async listDoctors() { return (await this.listMembers()).filter(m => m.active && m.roles.includes('doctor')); },
     async updateMember(userId, patch) {
       const o = mem.org;
@@ -324,7 +325,7 @@
     },
     async listAppointments(fromIso, toIso) {
       const { c, org } = await this._me();
-      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,confirmed_at,reminded_at,cancelled_by_patient,review_requested_at,patients(full_name,phone),appointment_types(name)')
+      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,confirmed_at,reminded_at,cancelled_by_patient,review_requested_at,patients(full_name,phone,blocked_at),appointment_types(name)')
         .eq('org_id', org.id).gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at');
       if (error) throw error; return data || [];
     },
@@ -341,7 +342,7 @@
     async submitIntake(token, answers) { const c = await client(); const { error } = await c.rpc('public_submit_intake', { p_token: token, p_answers: answers }); if (error) throw new Error(error.message); },
     async listPatients(q) {
       const { c, org } = await this._me();
-      let qy = c.from('patients').select('id,file_no,full_name,phone,birth_year,sex,created_at').eq('org_id', org.id).order('created_at', { ascending: false }).limit(50);
+      let qy = c.from('patients').select('id,file_no,full_name,phone,birth_year,sex,created_at,blocked_at').eq('org_id', org.id).order('created_at', { ascending: false }).limit(50);
       q = (q || '').trim().replace(/[,()%]/g, '');
       const qp = /^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q;
       if (q) qy = /^\d+$/.test(q) && q.length < 7 ? qy.or(`file_no.eq.${q},phone.ilike.%${q}%`) : qy.or(`full_name.ilike.%${q}%,phone.ilike.%${qp}%`);
@@ -430,7 +431,7 @@
     // ----- فريق العمل -----
     async listMembers() {
       const { c, org } = await this._me();
-      const { data, error } = await c.from('org_members').select('user_id,display_name,roles,department_id,active,booking_slug,created_at').eq('org_id', org.id).order('created_at');
+      const { data, error } = await c.from('org_members').select('user_id,display_name,roles,department_id,active,booking_slug,created_at,commission_pct').eq('org_id', org.id).order('created_at');
       if (error) throw error; return (data || []).map(m => ({ ...m, is_owner: m.user_id === org.owner_id }));
     },
     async listDoctors() { return (await this.listMembers()).filter(m => m.active && m.roles.includes('doctor')); },

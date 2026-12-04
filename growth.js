@@ -238,7 +238,7 @@
       </div>` : ''}`;
   }
   function rowBadges(a) {
-    return (a.confirmed_at && a.status !== 'cancelled' ? `<span class="pill ok">${esc(t('st_confirmed'))}</span>` : '')
+    return ((a.patients || {}).blocked_at ? `<span class="pill bad">⛔ ${esc(t('bk_short'))}</span>` : '') + (a.confirmed_at && a.status !== 'cancelled' ? `<span class="pill ok">${esc(t('st_confirmed'))}</span>` : '')
       + (a.cancelled_by_patient ? `<span class="pill bad">${esc(t('st_cancel_patient'))}</span>` : '')
       + (a.reminded_at && !a.confirmed_at && a.status === 'booked' ? `<span class="pill">${esc(t('st_reminded'))}</span>` : '');
   }
@@ -272,6 +272,7 @@
       </div>
       <div class="card list">${rows.length ? rows.map(r => `<div class="payrow"><div><b class="money">${esc(money(r.amount, cur))}</b> <small class="muted">${esc(L.py_methods[r.method] || r.method)} · ${esc(fDT.format(new Date(r.paid_at)))}</small></div>
         <button class="linkname" data-act="g-openp" data-id="${esc(r.patient_id)}">${esc(r.patients && r.patients.full_name || '')}</button></div>`).join('') : `<p class="muted small">${esc(t('py_none'))}</p>`}</div>`}
+      ${window.RafiqMore ? window.RafiqMore.commissionView(org) : ''}
       ${G.err ? `<p class="err">${esc(G.err)}</p>` : ''}`;
   }
   function viewRecall(org) {
@@ -318,7 +319,8 @@
         <label class="field"><span>${esc(t('st_review'))}</span><input name="url" type="url" dir="ltr" placeholder="https://g.page/r/..." value="${esc(org.google_review_url || '')}"><small class="muted2">${esc(t('st_review_hint'))}</small></label>
         ${G.err ? `<p class="err" role="alert">${esc(G.err)}</p>` : ''}
         <button class="btn primary" ${G.busy === 'st' ? 'disabled' : ''}>${esc(G.busy === 'st' ? t('saving') : G.msg === 'st' ? t('saved') + ' ✓' : t('save'))}</button>
-      </form>`;
+      </form>
+      ${window.RafiqMore ? window.RafiqMore.settingsExtra(org) : ''}`;
   }
   function view(org) {
     if (G.view === 'finance') return viewFinance(org);
@@ -331,7 +333,7 @@
   async function load(v, org, rerender) {
     G.view = v; G.err = ''; G.msg = ''; G.ask = '';
     try {
-      if (v === 'finance') { G.fin.rows = null; rerender(); const [a, b] = periodRange(G.fin.period); G.fin.rows = await store.paymentsRange(a.toISOString(), b.toISOString()); }
+      if (v === 'finance') { G.fin.rows = null; rerender(); const [a, b] = periodRange(G.fin.period); G.fin.rows = await store.paymentsRange(a.toISOString(), b.toISOString()); if (window.RafiqMore) await window.RafiqMore.loadCommission(a.toISOString(), b.toISOString(), org); }
       else if (v === 'recall') { G.rc.rows = null; rerender(); G.rc.rows = await store.recallList(G.rc.months); }
       else if (v === 'lab') { G.lab.rows = null; rerender(); G.lab.rows = await store.listLab(null); }
       else if (v === 'reviews') { G.rv = null; rerender(); G.rv = await store.listReviews(); }

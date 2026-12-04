@@ -66,6 +66,7 @@
       M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
       M.doctors = await store.listDoctors().catch(() => []);
       M.loaded = true;
+      if (window.RafiqMore) window.RafiqMore.loadSched();
     } catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); M.loaded = true; }
     rerender();
     makeQR(org, rerender);
@@ -105,7 +106,7 @@
     const all = seesAll(org), multi = M.doctors.length > 1;
     const canBook = all || roleOf(org, 'doctor');
     const top = (canBook && !M.nb ? `<button class="btn ok block" data-act="s-nb-open">${esc(t('nb_open'))}</button>` : '') + newBookingForm(org)
-      + (window.RafiqGrowth ? window.RafiqGrowth.remindBar(M.appts, org) : '')
+      + (window.RafiqGrowth ? window.RafiqGrowth.remindBar(M.appts, org) : '') + (window.RafiqMore ? window.RafiqMore.followBar(org) : '')
       + (all && multi ? `<div class="chips filt"><button class="chip ${!M.fdoc ? 'sel' : ''}" data-act="s-fdoc" data-v="">${esc(t('all_doctors'))}</button>${M.doctors.map(d => `<button class="chip ${M.fdoc === d.user_id ? 'sel' : ''}" data-act="s-fdoc" data-v="${esc(d.user_id)}">${esc(d.display_name)}</button>`).join('')}</div>` : '');
     const list = M.appts.filter(a => !M.fdoc || a.doctor_id === M.fdoc);
     if (!list.length) return top + `<div class="card empty">${esc(t('no_appts'))}</div>`;
@@ -189,16 +190,17 @@
 
   function view(org) {
     const isDoctor = roleOf(org, 'doctor'), admin = roleOf(org, 'admin');
-    const tabs = [['upcoming', 'tab_upcoming']].concat(isDoctor ? [['hours', 'tab_hours']] : []).concat(isDoctor || admin ? [['types', 'tab_types']] : []).concat([['qr', 'tab_qr']]);
+    const tabs = [['upcoming', 'tab_upcoming'], ['waitlist', 'tab_waitlist']].concat(isDoctor ? [['hours', 'tab_hours']] : []).concat(isDoctor || admin ? [['types', 'tab_types']] : []).concat([['qr', 'tab_qr']]);
     if (!tabs.some(x => x[0] === M.tab)) M.tab = 'upcoming';
     let body = '';
     if (!M.loaded) body = `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>`;
     else if (M.tab === 'hours') body = viewHours();
     else if (M.tab === 'types') body = viewTypes();
     else if (M.tab === 'qr') body = viewQR(org);
+    else if (M.tab === 'waitlist') body = window.RafiqMore ? window.RafiqMore.waitlistView(org, M.doctors) : '';
     else body = (M.err ? `<p class="err">${esc(M.err)}</p>` : '') + viewUpcoming(org);
     return `<h1>${esc(t('sched_title'))}</h1>
-      <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${M.tab === k}" class="${M.tab === k ? 'on' : ''}" data-act="s-tab" data-v="${k}">${esc(t(l))}</button>`).join('')}</div>
+      <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${M.tab === k}" class="${M.tab === k ? 'on' : ''}" data-act="s-tab" data-v="${k}">${esc(t(l))}${k === 'waitlist' && window.RafiqMore ? window.RafiqMore.waitBadge() : ''}</button>`).join('')}</div>
       ${body}`;
   }
 

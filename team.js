@@ -67,7 +67,7 @@
         const me = m.user_id === org.me.user_id;
         return `<div class="mrow ${m.active ? '' : 'off'}">
           <div class="mwho"><b>${esc(m.display_name)}${me ? ' <span class="pill ok">' + esc(t('tm_you')) + '</span>' : ''}${!m.active ? ' <span class="pill dead">' + esc(t('tm_stopped')) + '</span>' : ''}</b>
-            <small>${esc(roleNames(m.roles))}${m.department_id ? ' · ' + esc(depName(org, m.department_id)) : ''}</small></div>
+            <small>${esc(roleNames(m.roles))}${m.department_id ? ' · ' + esc(depName(org, m.department_id)) : ''}</small>${window.RafiqMore ? window.RafiqMore.commissionField(m, org) : ''}</div>
           <div class="mact">${m.is_owner
             ? (complex && !m.roles.includes('doctor') ? `<button class="btn small" data-act="t-selfdoc">${esc(t('tm_self_doc'))}</button>` : '')
             : `<button class="btn small ${T.confirm === 'm' + m.user_id ? 'danger' : 'ghost'}" data-act="t-active" data-id="${esc(m.user_id)}" data-v="${m.active ? '0' : '1'}">${esc(T.confirm === 'm' + m.user_id ? t('tm_confirm') : m.active ? t('tm_stop') : t('tm_resume'))}</button>`}</div>

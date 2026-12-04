@@ -64,6 +64,17 @@
           <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(S.busy ? t('saving') : t('b_confirm') + ' · ' + fTime.format(new Date(S.slot)))}</button>
         </form>`);
     } else if (!docs.length) html += `<p class="muted">${esc(t('b_no_slots'))}</p>`;
+    // قائمة الانتظار: لمن لم يجد وقتاً مناسباً
+    if (store.joinWaitlist && !S.slot) {
+      if (S.wl === 'done') html += `<p class="note">${esc(t('wl_joined'))}</p>`;
+      else if (S.wl === 'open') html += `<form data-act="wl" class="card stack wlform" novalidate><b>${esc(t('wl_join_t'))}</b><p class="small muted">${esc(t('wl_join_b'))}</p>
+          <label class="field"><span>${esc(t('b_name'))}</span><input name="name" autocomplete="name" value="${esc(S.name)}" required></label>
+          <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(S.phone)}" required></label>
+          <label class="field"><span>${esc(t('wl_note'))}</span><input name="note" maxlength="300" placeholder="${esc(t('wl_note_ph'))}"></label>
+          ${S.wlErr ? `<p class="err" role="alert">${esc(S.wlErr)}</p>` : ''}
+          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(S.busy ? t('saving') : t('wl_join_btn'))}</button></form>`;
+      else html += `<button class="btn link block" data-act="wl-open">${esc(t('wl_join_link'))}</button>`;
+    }
     root.innerHTML = `${head}<main class="wrap narrow">${html}</main>`;
   }
 
@@ -76,11 +87,20 @@
     else if (a === 'day') { S.day = days[+v]; S.err = ''; loadSlots(); }
     else if (a === 'slot') { S.slot = v; S.err = ''; render(); const f = root.querySelector('input[name=name]'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     else if (a === 'again') { S.done = null; S.slot = null; loadSlots(); }
+    else if (a === 'wl-open') { S.wl = 'open'; S.wlErr = ''; render(); const f = root.querySelector('.wlform input'); if (f) f.focus(); }
   });
 
   root.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
+    if (e.target.dataset.act === 'wl') {
+      const nm = String(fd.get('name') || '').trim(), ph = String(fd.get('phone') || '').trim();
+      if (nm.length < 2 || ph.replace(/\D/g, '').length < 8) { S.wlErr = t('b_err_data'); return render(); }
+      S.busy = true; S.wlErr = ''; render();
+      try { await store.joinWaitlist(slug, S.doctor || null, nm, ph, String(fd.get('note') || '').trim()); S.wl = 'done'; }
+      catch (err) { S.wlErr = window.RAFIQ_I18N.err(err.message) || t('err_generic'); }
+      S.busy = false; return render();
+    }
     S.name = String(fd.get('name') || '').trim(); S.phone = String(fd.get('phone') || '').trim(); S.mk = fd.get('mk') === 'on';
     if (S.name.length < 2 || S.phone.replace(/\D/g, '').length < 8) { S.err = t('b_err_data'); return render(); }
     S.busy = true; S.err = ''; render();

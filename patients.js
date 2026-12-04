@@ -179,7 +179,7 @@
     else body = `<div class="card list">${P.list.map(p => `
       <button class="prow" data-act="p-open" data-id="${esc(p.id)}">
         <span class="av">${esc((p.full_name || '?').trim().charAt(0))}</span>
-        <span class="pw"><b>${esc(p.full_name)}</b><small dir="ltr">${esc(showPhone(p.phone))}</small></span>
+        <span class="pw"><b>${esc(p.full_name)}${p.blocked_at ? ` <span class="pill bad">⛔ ${esc(t('bk_short'))}</span>` : ''}</b><small dir="ltr">${esc(showPhone(p.phone))}</small></span>
         <small class="fno">${esc(t('file_no', { n: p.file_no }))}</small>
       </button>`).join('')}</div>`;
     return `<h1>${esc(t('m_patients_title'))}</h1>
@@ -199,6 +199,7 @@
       <span class="av big">${esc((p.full_name || '?').trim().charAt(0))}</span>
       <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
     </section>
+    ${window.RafiqMore ? window.RafiqMore.blockCard(d, org) : ''}
     ${G() ? G().caseFileBtn(d, org) : ''}
     ${portalView(d, org)}
 
@@ -249,7 +250,8 @@
 
     ${casesView(d)}
     ${consentsView(d, org)}
-    ${G() ? G().medSections(d, org) : ''}` : `<p class="note small">${esc(t('no_med_access'))}</p>`}
+    ${G() ? G().medSections(d, org) : ''}
+    ${window.RafiqMore ? window.RafiqMore.medSections(d, org) : ''}` : `<p class="note small">${esc(t('no_med_access'))}</p>`}
 
     ${G() ? G().paySection(d, org) : ''}
 
@@ -265,6 +267,7 @@
   async function loadFile(id, rerender) {
     P.data = null; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; P.scribe = false; P.scribeMsg = ''; rerender();
     if (G()) G().loadFile(id, rerender);
+    if (window.RafiqMore) window.RafiqMore.loadFile(id);
     try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { P.portal = await store.portalLink(id).catch(() => null); P.scribeCat = await store.addonInfo('scribe').catch(() => null); } } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     rerender();
   }

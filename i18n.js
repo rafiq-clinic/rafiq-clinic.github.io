@@ -41,7 +41,8 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
 .bhead .langbtn{margin-inline-end:0;align-self:flex-start}
 .langbtn.float{position:fixed;z-index:50;top:12px;inset-inline-end:12px;box-shadow:0 2px 8px rgba(15,31,30,.12)}
 .langbtn:active{transform:scale(.97)}
-@media print{.langbtn{display:none!important}}`;
+@media print{.langbtn,.poweredby{display:none!important}}
+.poweredby{text-align:center;padding:22px 16px 30px;font:500 12px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}.poweredby a{color:#6B7A77;text-decoration:none}.poweredby a:hover{text-decoration:underline}`;
   (document.head || document.documentElement).appendChild(st);
 
   // زر تبديل اللغة: داخل رأس الصفحة إن وُجد (ويُعاد وضعه بعد كل إعادة رسم)، وإلا عائم أعلى الصفحة
@@ -66,7 +67,15 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
       const b = makeBtn(); b.classList.add('float'); document.body.appendChild(b);
     }
   }
+  // سطر «مدعوم بالعيادة الذكية» أسفل صفحات المريض العامة
+  function powered() {
+    if (!document.body.hasAttribute('data-powered') || document.getElementById('poweredby')) return;
+    const f = document.createElement('footer'); f.id = 'poweredby'; f.className = 'poweredby';
+    const a = document.createElement('a'); a.href = 'index.html'; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = cur.pw_line || 'Powered by Smart Clinic'; f.appendChild(a); document.body.appendChild(f);
+  }
   function start() {
+    powered();
     place();
     new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
   }

@@ -22,6 +22,7 @@
         x.plans = Array.isArray(x.plans) ? x.plans.map(y => ({ ...y })) : [];
         A.addons[c] = x;
       });
+      if (window.RafiqMore) await window.RafiqMore.loadAdmin();
     } catch (e) { A.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     A.loaded = true; rerender();
   }
@@ -34,10 +35,10 @@
   }
 
   function regions() {
-    const R = A.ov.by_region || [];
+    const R = A.ov.by_region || [], C = L.countries || {};
     if (!R.length) return `<p class="muted small">${esc(t('pa_none'))}</p>`;
     return `<div class="tablewrap"><table class="tbl"><thead><tr><th>${esc(t('pa_col_region'))}</th><th>${esc(t('pa_t_orgs'))}</th><th>${esc(t('pa_t_doctors'))}</th><th>${esc(t('pa_t_patients'))}</th><th>${esc(t('pa_t_appts_month'))}</th></tr></thead>
-      <tbody>${R.map(r => `<tr><td>${esc(r.country_name || r.country || '—')} · ${esc(r.city)}</td><td>${esc(nf.format(r.orgs))}</td><td>${esc(nf.format(r.doctors))}</td><td>${esc(nf.format(r.patients))}</td><td>${esc(nf.format(r.appts_month))}</td></tr>`).join('')}</tbody></table></div>`;
+      <tbody>${R.map(r => `<tr><td>${esc((C[r.country] || [r.country_name || r.country || '—'])[0])} · ${esc(r.city)}</td><td>${esc(nf.format(r.orgs))}</td><td>${esc(nf.format(r.doctors))}</td><td>${esc(nf.format(r.patients))}</td><td>${esc(nf.format(r.appts_month))}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
   function orgs() {
@@ -83,6 +84,7 @@
       <section class="card"><h2>${esc(t('pa_regions'))}</h2>${regions()}</section>
       <section class="card"><h2>${esc(t('pa_orgs'))}</h2>${orgs()}</section>
       ${CODES.map(addonCard).join('')}
+      ${window.RafiqMore ? window.RafiqMore.adminExtra() : ''}
       <section class="card"><h2>${esc(t('pa_marketing'))} <small class="muted">(${esc(nf.format((A.mk || []).length))})</small></h2>
         <p class="small muted">${esc(t('pa_marketing_hint'))}</p>
         <button class="btn" data-act="a-export" ${(A.mk || []).length ? '' : 'disabled'}>${esc(t('pa_export'))}</button></section>`;

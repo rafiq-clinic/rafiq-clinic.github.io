@@ -14,6 +14,7 @@
   const t = (k, vars) => { let s = L[k] != null ? L[k] : k; if (vars && typeof s === 'string') for (const n in vars) s = s.split('{' + n + '}').join(vars[n]); return s; };
   const spec = (code) => (L.specialties && L.specialties[code]) || code;
   const icon = {
+    box: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>',
     money: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>',
     bell: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>',
     lab: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
@@ -156,8 +157,10 @@
     const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []);
     const G = window.RafiqGrowth, gm = G ? G.modules(o) : [];
     gm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
-    const liveAct = { m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open' };
-    const gv = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings' };
+    const xm = window.RafiqMore ? window.RafiqMore.modules(o) : [];
+    xm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
+    const liveAct = { m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open' };
+    const gv = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
     const myLink = isRole('doctor') && !clinic && o.me.booking_slug ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.me.booking_slug : '';
     return `${header(`<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`)}
     <section class="hero">
@@ -168,7 +171,7 @@
           <span class="tag">${icon.lock} ${esc(t('kind_' + o.kind))} · ${esc(t('locked_badge'))}</span>
           ${deps.map(d => `<span class="tag soft">${esc(spec(d.specialty))}</span>`).join('')}
         </div>
-        ${o.plan === 'trial' && admin ? `<p class="trial">${esc(t('trial_left', { n: daysLeft }))}</p>` : ''}
+        ${o.plan === 'trial' && admin && daysLeft > 0 ? `<p class="trial">${esc(t('trial_left', { n: daysLeft }))}</p>` : ''}
         ${staffOnly ? `<p class="trial">${esc(roles().map(r => t('role_' + r)).join(' · '))}</p>` : ''}
       </div>
     </section>
@@ -184,6 +187,7 @@
         ${myLink ? `<h2 class="sub">${esc(t('booking_link_mine'))}</h2><div class="linkrow"><code dir="ltr">${esc(myLink)}</code>
           <button class="btn small" data-act="copy" data-v="${esc(myLink)}">${esc(S.copied === myLink ? t('copied') : t('copy'))}</button></div>` : ''}
       </div>
+      ${window.RafiqMore ? window.RafiqMore.dashExtras(o) : ''}
       <h2 class="sec">${esc(t('modules'))}</h2>
       <div class="mods">
         ${mods.map(([ic, k]) => liveAct[k]
@@ -231,6 +235,11 @@
     <main class="wrap">${window.RafiqGrowth.view(S.org)}</main>`;
   }
 
+  function viewMore() {
+    return `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}
+    <main class="wrap">${window.RafiqMore.view(S.org)}</main>`;
+  }
+
   function viewTeam() {
     return `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}
     <main class="wrap">${window.RafiqTeam.view(S.org)}</main>`;
@@ -252,7 +261,7 @@
     set({ view: 'patient', pid: id }); window.scrollTo(0, 0);
     window.RafiqPatients.loadFile(id, render);
   }
-  window.RafiqApp = { openPatient: (id) => openPatient(id) };
+  window.RafiqApp = { openPatient: (id) => openPatient(id), rerender: () => render() };
 
   function render() {
     let html = '';
@@ -263,6 +272,7 @@
     else if (S.view === 'inactive') html = viewInactive();
     else if (S.view === 'team') html = viewTeam();
     else if (S.view === 'growth') html = viewGrowth();
+    else if (S.view === 'more') html = viewMore();
     else if (S.view === 'platform') html = viewPlatform();
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
@@ -278,6 +288,7 @@
     if ((e.target.dataset.act || '').startsWith('p-')) return window.RafiqPatients.submit(e.target, { rerender: render, openPatient: (id) => openPatient(id) });
     if ((e.target.dataset.act || '').startsWith('t-')) return window.RafiqTeam.submit(e.target, S.org, teamCtx);
     if ((e.target.dataset.act || '').startsWith('g-')) return window.RafiqGrowth.submit(e.target, gCtx());
+    if ((e.target.dataset.act || '').startsWith('x-')) return window.RafiqMore.submit(e.target, xCtx());
     if ((e.target.dataset.act || '').startsWith('s-')) return window.RafiqSched.submit && window.RafiqSched.submit(e.target, S.org, render);
     if (e.target.dataset.act === 'join') {
       const name = String(new FormData(e.target).get('display') || '').trim();
@@ -311,6 +322,7 @@
     if (act.startsWith('p-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'FORM') return; return window.RafiqPatients.handle(el, e, { rerender: render, openPatient: (id) => openPatient(id) }); }
     if (act.startsWith('t-')) { if (el.tagName === 'SELECT') return; return window.RafiqTeam.handle(el, e, S.org, teamCtx); }
     if (act.startsWith('g-')) return window.RafiqGrowth.handle(el, e, gCtx());
+    if (act.startsWith('x-')) return window.RafiqMore.handle(el, e, xCtx());
     if (act.startsWith('a-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqAdmin.handle(el, e, render); }
     if (act === 'open-platform') { set({ view: 'platform' }); window.scrollTo(0, 0); return window.RafiqAdmin.load(render); }
     if (act === 'open-team') { set({ view: 'team' }); window.scrollTo(0, 0); return window.RafiqTeam.load(S.org, render); }
@@ -338,13 +350,14 @@
       try {
         const org = await store.createOrganization({ kind: S.kind, name: S.f.name, specialties: S.specs, displayName: S.f.display, country: S.f.country, city: S.f.city, license: S.f.license });
         set({ busy: false, org, view: 'dashboard' });
+        try { const rc = localStorage.getItem('rafiq_ref'); if (rc) { await store.setReferral(rc).catch(() => {}); localStorage.removeItem('rafiq_ref'); } } catch (x) {}
       } catch (err) { set({ busy: false, error: window.RAFIQ_I18N.err(err.message) || t('err_generic') }); }
     }
     else if (act === 'copy') {
       try { await navigator.clipboard.writeText(v); } catch (x) {}
       set({ copied: v }); setTimeout(() => set({ copied: false }), 1500);
     }
-    else if (act === 'logout') { await store.signOut(); Object.assign(window.RafiqPatients.state, { list: null, data: null, cnTpls: null, csTpls: null, portal: null }); if (window.RafiqSched) window.RafiqSched.state.loaded = false; set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null }); }
+    else if (act === 'logout') { await store.signOut(); Object.assign(window.RafiqPatients.state, { list: null, data: null, cnTpls: null, csTpls: null, portal: null }); if (window.RafiqSched) window.RafiqSched.state.loaded = false; if (window.RafiqMore) window.RafiqMore.state.dash.loaded = false; set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null }); }
     else if (act === 'reset') { await store.resetAll(); location.reload(); }
   });
 
@@ -360,6 +373,9 @@
   const gCtx = () => ({ org: S.org, rerender: render, inModule: S.view === 'growth', go: (v) => { set({ view: 'growth' }); window.scrollTo(0, 0); return window.RafiqGrowth.load(v, S.org, render); } });
   root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="g-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) window.RafiqGrowth.handle(el, e, gCtx()); });
   root.addEventListener('input', (e) => { const el = e.target.closest('[data-act="g-pe"]'); if (el) window.RafiqGrowth.handle(el, e, gCtx()); });
+  const xCtx = () => ({ org: S.org, go: (v) => { set({ view: 'more' }); window.scrollTo(0, 0); return window.RafiqMore.load(v, S.org); } });
+  root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="x-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) window.RafiqMore.handle(el, e, xCtx()); });
+  root.addEventListener('input', (e) => { const el = e.target.closest('[data-act="x-rx"],[data-act="x-pflimit"]'); if (el) window.RafiqMore.handle(el, e, xCtx()); });
 
   const teamCtx = { rerender: () => render(), refreshOrg: async () => { const org = await store.myOrg(); if (org && !org.inactive) S.org = org; } };
 
@@ -375,6 +391,8 @@
     } catch (e) { set({ view: 'login', error: t('err_generic') }); }
   }
 
+  // كود الإحالة من رابط الدعوة يُحفظ حتى إنشاء الحساب
+  try { const rf = new URLSearchParams(location.search).get('ref'); if (rf && /^[a-z0-9]{6,12}$/i.test(rf)) localStorage.setItem('rafiq_ref', rf.toLowerCase()); } catch (x) {}
   render(); route(); store.onAuth(route);
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !store.isDemo) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
