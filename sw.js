@@ -1,10 +1,11 @@
 // تخزين مؤقت بسيط لتعمل الواجهة بسرعة؛ البيانات دائماً من الخادم
-const C = 'smartclinic-v14';
+// الشبكة أولاً (مع التحقق من الخادم) حتى تصل التحديثات فوراً، والنسخة المخزنة عند انقطاع الإنترنت فقط
+const C = 'smartclinic-v15';
 const FILES = ['./', 'index.html', 'style.css', 'config.js', 'ar.js', 'en.js', 'i18n.js', 'store.js', 'store2.js', 'growth.js', 'explain-data.js', 'pub.js', 'app.js'];
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES))));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))));
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).catch(() => {})); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request)));
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request)));
 });
