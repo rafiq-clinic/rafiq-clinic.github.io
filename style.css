@@ -382,3 +382,23 @@ a.brand{text-decoration:none;color:inherit}
 .k17 select:disabled{background:#F2F4F4;color:var(--muted)}
 html[dir=rtl] .k17 input[dir=ltr]{text-align:right}
 .k17 .row2{display:flex;gap:10px}
+
+/* ----- v18 ----- */
+.trialwarn{background:var(--warn);border:1px solid #F1D9A6}.trialwarn p{margin:6px 0 0}
+.setuphead{display:flex;justify-content:space-between;align-items:center;gap:10px}.setuphead h2{margin:0}
+.setup .bar{height:8px;background:#E6EEED;border-radius:8px;overflow:hidden;margin:12px 0}.setup .bar span{display:block;height:100%;background:var(--brand);border-radius:8px;transition:width .3s}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.steps li:last-child{border-bottom:0}
+.steps .tick{width:24px;height:24px;border-radius:50%;border:2px solid #CFDAD8;display:grid;place-items:center;font-size:13px;flex-shrink:0;color:#fff}
+.steps li.ok .tick{background:var(--brand);border-color:var(--brand)}.steps li.ok .stx{color:var(--muted);text-decoration:line-through}
+.steps .stx{flex:1;line-height:1.5}
+.setup.alldone{background:var(--brand-s);text-align:center}
+.afilt{display:flex;gap:8px;margin:10px 0}.afilt select{flex:1}
+.alist{list-style:none;margin:10px 0 0;padding:0}
+.arow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.arow .aw{min-width:92px;font-size:12px;color:var(--muted);display:flex;flex-direction:column}
+.arow .ab{flex:1;display:flex;flex-direction:column;gap:2px;line-height:1.6;min-width:0;word-break:break-word}
+.arow.a-delete .ab b{color:var(--err)}.arow.a-view .ab{color:#40504D}
+.arow code{font-size:12px;white-space:pre-wrap}
+.idlewarn{position:fixed;inset:0;background:rgba(10,25,24,.45);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+.idlewarn .sheet{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;text-align:center}

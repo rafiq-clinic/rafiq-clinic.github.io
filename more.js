@@ -69,7 +69,7 @@
     if (!isAdmin(org)) return '';
     const page = base() + 'clinic.html?s=' + org.booking_slug;
     const imp = X.imp;
-    return (window.RafiqLink ? window.RafiqLink.numbersCard(org, 'org') : '') + `<form data-act="x-clinic" class="card stack" novalidate>
+    return (window.RafiqLink ? window.RafiqLink.numbersCard(org, 'org') : '') + (window.RafiqExtra ? window.RafiqExtra.settingsBlock(org) : '') + `<form data-act="x-clinic" class="card stack" novalidate>
         <h2>${esc(t('cp_title'))}</h2><p class="small muted">${esc(t('cp_hint'))}</p>
         <div class="linkrow"><code dir="ltr">${esc(page)}</code><a class="btn small" href="${esc(page)}" target="_blank" rel="noopener">${esc(t('open'))}</a></div>
         <label class="field"><span>${esc(t('cp_phone'))}</span><input name="public_phone" type="tel" dir="ltr" maxlength="30" value="${esc(org.public_phone || '')}"></label>

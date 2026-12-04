@@ -176,6 +176,7 @@
       </div>
     </section>
     <main class="wrap">
+      ${window.RafiqExtra ? window.RafiqExtra.dashTop(o) : ''}
       ${admin ? `<div class="card">
         <h2>${esc(t('ready_for_you'))}</h2>
         <ul class="feats">${feats.map(f => `<li><span>${icon.check}</span>${esc(f)}</li>`).join('')}</ul>
@@ -261,7 +262,8 @@
     set({ view: 'patient', pid: id }); window.scrollTo(0, 0);
     window.RafiqPatients.loadFile(id, render);
   }
-  window.RafiqApp = { openPatient: (id) => openPatient(id), rerender: () => render() };
+  window.RafiqApp = { openPatient: (id) => openPatient(id), rerender: () => render(), org: () => S.org, view: () => S.view, logout: (m) => doLogout(m),
+    act: (a, v) => { const b = document.createElement('button'); b.dataset.act = a; if (v) b.dataset.v = v; b.hidden = true; root.appendChild(b); b.click(); b.remove(); } };
 
   function render() {
     let html = '';
@@ -290,6 +292,7 @@
     if ((e.target.dataset.act || '').startsWith('g-')) return window.RafiqGrowth.submit(e.target, gCtx());
     if ((e.target.dataset.act || '').startsWith('x-')) return window.RafiqMore.submit(e.target, xCtx());
     if ((e.target.dataset.act || '').startsWith('k-')) return window.RafiqLink.submit(e.target, { org: S.org });
+    if ((e.target.dataset.act || '').startsWith('e-')) return window.RafiqExtra.submit(e.target, { org: S.org });
     if ((e.target.dataset.act || '').startsWith('s-')) return window.RafiqSched.submit && window.RafiqSched.submit(e.target, S.org, render);
     if (e.target.dataset.act === 'join') {
       const name = String(new FormData(e.target).get('display') || '').trim();
@@ -325,6 +328,7 @@
     if (act.startsWith('g-')) return window.RafiqGrowth.handle(el, e, gCtx());
     if (act.startsWith('x-')) return window.RafiqMore.handle(el, e, xCtx());
     if (act.startsWith('k-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqLink.handle(el, e, { org: S.org }); }
+    if (act.startsWith('e-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqExtra.handle(el, e, { org: S.org }); }
     if (act.startsWith('a-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqAdmin.handle(el, e, render); }
     if (act === 'open-platform') { set({ view: 'platform' }); window.scrollTo(0, 0); return window.RafiqAdmin.load(render); }
     if (act === 'open-team') { set({ view: 'team' }); window.scrollTo(0, 0); return window.RafiqTeam.load(S.org, render); }
@@ -359,7 +363,7 @@
       try { await navigator.clipboard.writeText(v); } catch (x) {}
       set({ copied: v }); setTimeout(() => set({ copied: false }), 1500);
     }
-    else if (act === 'logout') { await store.signOut(); Object.assign(window.RafiqPatients.state, { list: null, data: null, cnTpls: null, csTpls: null, portal: null }); if (window.RafiqSched) window.RafiqSched.state.loaded = false; if (window.RafiqMore) window.RafiqMore.state.dash.loaded = false; set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null }); }
+    else if (act === 'logout') await doLogout();
     else if (act === 'reset') { await store.resetAll(); location.reload(); }
   });
 
@@ -381,6 +385,12 @@
 
   const teamCtx = { rerender: () => render(), refreshOrg: async () => { const org = await store.myOrg(); if (org && !org.inactive) S.org = org; } };
 
+  async function doLogout(msg) {
+    await store.signOut(); Object.assign(window.RafiqPatients.state, { list: null, data: null, cnTpls: null, csTpls: null, portal: null });
+    if (window.RafiqSched) window.RafiqSched.state.loaded = false; if (window.RafiqMore) window.RafiqMore.state.dash.loaded = false;
+    if (window.RafiqExtra) window.RafiqExtra.reset();
+    set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null, error: msg || '' });
+  }
   async function route() {
     try {
       const user = await store.session();
