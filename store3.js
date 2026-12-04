@@ -50,7 +50,7 @@
     },
     async clinicPage(slug) {
       const o = this._o(); if (!o || o.booking_slug !== slug) return null; const rv = this._arr('reviews');
-      return { name: o.name, city: o.city, country: o.country, phone: o.public_phone, address: o.address, about: o.about, maps_url: o.maps_url, booking_slug: o.booking_slug, kind: o.kind,
+      return { name: o.name, city: o.city, country: o.country, phone: o.public_phone, address: o.address, about: o.about, maps_url: o.maps_url, booking_slug: o.booking_slug, kind: o.kind, whatsapp: o.wa_number || null,
         doctors: [{ name: o.me.display_name, specialty: (o.departments[0] || {}).specialty }], specialties: o.departments.map(d => d.specialty),
         services: (this._m().types || []).map(t => ({ name: t.name, minutes: t.minutes })),
         rating: { avg: rv.length ? Math.round(rv.reduce((s, r) => s + r.rating, 0) / rv.length * 10) / 10 : null, count: rv.length },

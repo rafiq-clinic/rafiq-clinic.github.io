@@ -20,6 +20,7 @@
     else body += `<div class="stack">${i.confirmed ? `<p class="note">${esc(t('cf_confirmed'))}</p>` : `<button class="btn primary block big" data-a="confirm" ${S.busy ? 'disabled' : ''}>${esc(t('cf_confirm'))}</button>`}
       <button class="btn ghost block" data-a="ask">${esc(t('cf_cancel'))}</button></div>`;
     if (S.err) body += `<p class="err" role="alert">${esc(S.err)}</p>`;
+    if (i.whatsapp) body += `<a class="btn block wa" href="https://wa.me/${esc(String(i.whatsapp).replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(t('cf_whatsapp'))}</a>`;
     return page(i.org, `<p class="muted">${esc(t('po_hello', { name: i.patient_first_name }))}</p>` + body);
   }
   const render = () => { root.innerHTML = view(); };

@@ -17,7 +17,7 @@
       const a = this._ap(token); if (!a) return null; const o = this._org();
       const ty = (this._m().types || []).find(t => t.id === a.type_id);
       return { org: o.name, doctor: o.me && o.me.display_name, booking_slug: o.booking_slug, patient_first_name: this._first(this._pt(a.patient_id)),
-        starts_at: a.starts_at, type: ty ? ty.name : null, status: a.status, confirmed: !!a.confirmed_at, can_change: a.status === 'booked' && new Date(a.starts_at) > new Date() };
+        starts_at: a.starts_at, type: ty ? ty.name : null, status: a.status, confirmed: !!a.confirmed_at, can_change: a.status === 'booked' && new Date(a.starts_at) > new Date(), whatsapp: (o.me && o.me.wa_number) || o.wa_number || null };
     },
     async apptRespond(token, action) {
       const a = this._ap(token); if (!a) throw E('الرابط غير صالح أو منتهي');

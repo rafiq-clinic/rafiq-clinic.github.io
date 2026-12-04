@@ -16,8 +16,9 @@
       ${(c.doctors || []).length ? `<section class="card"><h2>${esc(t('cl_doctors'))}</h2>${c.doctors.map(d => `<div class="kv"><span>${esc(dr(d.name))}</span><b>${esc(spec(d.specialty))}</b></div>`).join('')}</section>` : ''}
       ${(c.services || []).length ? `<section class="card"><h2>${esc(t('cl_services'))}</h2><div class="svc">${c.services.map(s => `<span class="tag soft">${esc(s.name)}</span>`).join('')}</div></section>` : ''}
       ${(c.reviews || []).length ? `<section class="card"><h2>${esc(t('cl_reviews'))}</h2>${c.reviews.map(r => `<div class="rvrow"><span class="stars">${stars(r.rating)}</span><p>«${esc(r.comment)}»</p><small class="muted">${esc(r.name)}</small></div>`).join('')}</section>` : ''}
-      ${c.phone || c.address || c.maps_url ? `<section class="card"><h2>${esc(t('cl_contact'))}</h2>
+      ${c.phone || c.address || c.maps_url || c.whatsapp ? `<section class="card"><h2>${esc(t('cl_contact'))}</h2>
         ${c.phone ? `<div class="kv"><span>${esc(t('cp_phone'))}</span><b><a href="tel:${esc(String(c.phone).replace(/[^\d+]/g, ''))}" dir="ltr">${esc(c.phone)}</a></b></div>` : ''}
+        ${c.whatsapp ? `<a class="btn block wa" href="https://wa.me/${esc(String(c.whatsapp).replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(t('cl_whatsapp'))}</a>` : ''}
         ${c.address ? `<div class="kv"><span>${esc(t('cp_address'))}</span><b>${esc(c.address)}</b></div>` : ''}
         ${c.maps_url ? `<a class="btn block" href="${esc(c.maps_url)}" target="_blank" rel="noopener">📍 ${esc(t('cl_map'))}</a>` : ''}</section>` : ''}
       <a class="btn primary" href="${esc(book)}">${esc(t('cl_book'))}</a>

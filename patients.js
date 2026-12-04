@@ -200,6 +200,7 @@
       <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
     </section>
     ${window.RafiqMore ? window.RafiqMore.blockCard(d, org) : ''}
+    ${window.RafiqLink ? window.RafiqLink.phone2Card(d) : ''}
     ${G() ? G().caseFileBtn(d, org) : ''}
     ${portalView(d, org)}
 

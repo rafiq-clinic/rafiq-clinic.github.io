@@ -190,13 +190,14 @@
 
   function view(org) {
     const isDoctor = roleOf(org, 'doctor'), admin = roleOf(org, 'admin');
-    const tabs = [['upcoming', 'tab_upcoming'], ['waitlist', 'tab_waitlist']].concat(isDoctor ? [['hours', 'tab_hours']] : []).concat(isDoctor || admin ? [['types', 'tab_types']] : []).concat([['qr', 'tab_qr']]);
+    const tabs = [['upcoming', 'tab_upcoming'], ['waitlist', 'tab_waitlist']].concat(isDoctor ? [['hours', 'tab_hours']] : []).concat(isDoctor || admin ? [['types', 'tab_types']] : []).concat([['qr', 'tab_qr']]).concat(window.RafiqLink && (isDoctor || admin) ? [['ext', 'tab_ext']] : []);
     if (!tabs.some(x => x[0] === M.tab)) M.tab = 'upcoming';
     let body = '';
     if (!M.loaded) body = `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>`;
     else if (M.tab === 'hours') body = viewHours();
     else if (M.tab === 'types') body = viewTypes();
     else if (M.tab === 'qr') body = viewQR(org);
+    else if (M.tab === 'ext') body = window.RafiqLink.extView(org, M.doctors, M.appts);
     else if (M.tab === 'waitlist') body = window.RafiqMore ? window.RafiqMore.waitlistView(org, M.doctors) : '';
     else body = (M.err ? `<p class="err">${esc(M.err)}</p>` : '') + viewUpcoming(org);
     return `<h1>${esc(t('sched_title'))}</h1>
@@ -219,7 +220,7 @@
       return rerender();
     }
     if (a === 's-nb-slot') { M.nb.slot = el.dataset.v; M.nb.err = ''; rerender(); const n = document.querySelector('form[data-act=s-nb] input[name=name]'); if (n) n.focus(); return; }
-    if (a === 's-tab') { M.tab = el.dataset.v; M.msg = ''; M.err = ''; return rerender(); }
+    if (a === 's-tab') { M.tab = el.dataset.v; M.msg = ''; M.err = ''; if (M.tab === 'ext' && window.RafiqLink) window.RafiqLink.state.links = null; return rerender(); }
     if (a === 's-day') { M.hours[i].on = el.checked; if (el.checked && !M.hours[i].periods.length) M.hours[i].periods = [{ start: '09:00', end: '13:00' }]; M.msg = ''; return rerender(); }
     if (a === 's-slot') { M.hours[i].slot = +el.value; M.msg = ''; return; }
     if (a === 's-time') { M.hours[i].periods[j][el.dataset.k] = el.value; M.msg = ''; return; }

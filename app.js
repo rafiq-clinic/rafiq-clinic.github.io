@@ -289,6 +289,7 @@
     if ((e.target.dataset.act || '').startsWith('t-')) return window.RafiqTeam.submit(e.target, S.org, teamCtx);
     if ((e.target.dataset.act || '').startsWith('g-')) return window.RafiqGrowth.submit(e.target, gCtx());
     if ((e.target.dataset.act || '').startsWith('x-')) return window.RafiqMore.submit(e.target, xCtx());
+    if ((e.target.dataset.act || '').startsWith('k-')) return window.RafiqLink.submit(e.target, { org: S.org });
     if ((e.target.dataset.act || '').startsWith('s-')) return window.RafiqSched.submit && window.RafiqSched.submit(e.target, S.org, render);
     if (e.target.dataset.act === 'join') {
       const name = String(new FormData(e.target).get('display') || '').trim();
@@ -323,6 +324,7 @@
     if (act.startsWith('t-')) { if (el.tagName === 'SELECT') return; return window.RafiqTeam.handle(el, e, S.org, teamCtx); }
     if (act.startsWith('g-')) return window.RafiqGrowth.handle(el, e, gCtx());
     if (act.startsWith('x-')) return window.RafiqMore.handle(el, e, xCtx());
+    if (act.startsWith('k-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqLink.handle(el, e, { org: S.org }); }
     if (act.startsWith('a-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqAdmin.handle(el, e, render); }
     if (act === 'open-platform') { set({ view: 'platform' }); window.scrollTo(0, 0); return window.RafiqAdmin.load(render); }
     if (act === 'open-team') { set({ view: 'team' }); window.scrollTo(0, 0); return window.RafiqTeam.load(S.org, render); }
