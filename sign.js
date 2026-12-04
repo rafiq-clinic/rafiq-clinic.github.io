@@ -1,10 +1,10 @@
 // صفحة توقيع الإقرار (برابط خاص يُرسل للمريض، بدون تسجيل دخول)
 (function () {
   const store = window.RafiqStore;
-  const L = window.RAFIQ_I18N.ar;
+  const L = window.RAFIQ_I18N.cur;
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fDT = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const fDT = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
   const root = document.getElementById('app');
   const token = new URLSearchParams(location.search).get('t') || '';
   const S = { info: undefined, err: '', busy: false, done: null, ack: [false, false, false], name: '', last4: '', inked: false, tried: false };
@@ -21,7 +21,7 @@
     if (!i.open) return head() + `<main class="wrap"><div class="card empty">${esc(t('sg_invalid'))}</div></main>`;
     const miss = (c) => S.tried && c ? 'missing' : '';
     return head() + `<main class="wrap">
-      <p class="small muted">${esc(t('sg_by', { org: i.org, doctor: i.doctor || '' }))}</p>
+      <p class="small muted">${esc(t('sg_by', { org: i.org, doctor: window.RAFIQ_I18N.dr(i.doctor) }))}</p>
       <h1>${esc(t('sg_title'))}</h1>
       <div class="card">
         <div class="kv"><span>${esc(t('cn_proc'))}</span><b>${esc(i.procedure)}${i.tooth ? ' · ' + esc(t('tooth_n', { n: i.tooth })) : ''}</b></div>
@@ -83,7 +83,7 @@
     if (!S.ack.every(Boolean) || S.name.trim().split(/\s+/).length < 2 || !/^\d{4}$/.test(S.last4) || !S.inked) { S.err = t('sg_need'); render(); return; }
     S.busy = true; const sig = exportSig(); render();
     try { S.done = await store.signConsent(token, { signature: sig, name: S.name.trim(), last4: S.last4, ack: { read: true, explained: true, agree: true } }) || {}; }
-    catch (err) { S.err = err.message || 'حدث خطأ'; }
+    catch (err) { S.err = window.RAFIQ_I18N.err(err.message) || t('err_generic'); }
     S.busy = false; render(); window.scrollTo(0, S.done ? 0 : document.body.scrollHeight);
   });
   // تغيّر العرض فقط (تدوير الشاشة)؛ ظهور لوحة المفاتيح يغيّر الارتفاع ولا يمسّ التوقيع

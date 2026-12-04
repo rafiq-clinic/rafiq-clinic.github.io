@@ -1,14 +1,14 @@
 // شاشة المواعيد والباركود: المواعيد القادمة، أوقات العمل، أنواع المواعيد، الباركود
 (function () {
   const store = window.RafiqStore;
-  const L = window.RAFIQ_I18N.ar;
+  const L = window.RAFIQ_I18N.cur;
   const showPhone = (p) => /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || '');
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
 
   const DEFAULT_TYPES = {
-    dental: [['كشف واستشارة', 15], ['حشو', 30], ['تنظيف', 30], ['علاج عصب', 60], ['خلع', 30], ['زراعة', 90]],
-    _: [['كشف', 20], ['متابعة', 15], ['استشارة', 30]]
+    dental: L.def_types_dental,
+    _: L.def_types_generic
   };
   const SLOT_OPTIONS = [10, 15, 20, 30, 45, 60];
 
@@ -46,8 +46,8 @@
   function fmt(org) {
     const tz = org.timezone || undefined;
     return {
-      time: new Intl.DateTimeFormat('ar', { hour: 'numeric', minute: '2-digit', timeZone: tz }),
-      day: new Intl.DateTimeFormat('ar', { weekday: 'long', day: 'numeric', month: 'long', timeZone: tz }),
+      time: new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { hour: 'numeric', minute: '2-digit', timeZone: tz }),
+      day: new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: tz }),
       key: new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: tz })
     };
   }
@@ -66,7 +66,7 @@
       M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
       M.doctors = await store.listDoctors().catch(() => []);
       M.loaded = true;
-    } catch (e) { M.err = e.message || t('err_generic'); M.loaded = true; }
+    } catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); M.loaded = true; }
     rerender();
     makeQR(org, rerender);
   }
@@ -89,7 +89,7 @@
     return `<div class="card nbform">
       <div class="shead"><h2>${esc(t('nb_title'))}</h2><button class="btn link small" data-act="s-nb-close">✕</button></div>
       ${M.doctors.length > 1 && seesAll(org) ? `<label class="field"><span>${esc(t('nb_doctor'))}</span><select data-act="s-nb-doc"><option value="">—</option>${M.doctors.map(d => `<option value="${esc(d.user_id)}" ${nb.doctor === d.user_id ? 'selected' : ''}>${esc(d.display_name)}</option>`).join('')}</select></label>` : ''}
-      ${nb.doctor ? `<div class="field"><span>${esc(t('b_day'))}</span><div class="days">${days.map((d, i) => `<button class="dayb ${nb.day && +nb.day === +d ? 'sel' : ''}" data-act="s-nb-day" data-i="${i}"><small>${esc(i === 0 ? t('today') : new Intl.DateTimeFormat('ar', { weekday: 'short' }).format(d))}</small><b>${esc(new Intl.DateTimeFormat('ar', { day: 'numeric' }).format(d))}</b></button>`).join('')}</div></div>` : ''}
+      ${nb.doctor ? `<div class="field"><span>${esc(t('b_day'))}</span><div class="days">${days.map((d, i) => `<button class="dayb ${nb.day && +nb.day === +d ? 'sel' : ''}" data-act="s-nb-day" data-i="${i}"><small>${esc(i === 0 ? t('today') : new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'short' }).format(d))}</small><b>${esc(new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric' }).format(d))}</b></button>`).join('')}</div></div>` : ''}
       ${nb.day ? (nb.slots === null ? `<p class="muted small">${esc(t('b_loading'))}</p>` : nb.slots.length ? `<div class="grid3">${nb.slots.map(x => `<button class="chip ${nb.slot === x ? 'sel' : ''}" data-act="s-nb-slot" data-v="${esc(x)}">${esc(f.time.format(new Date(x)))}</button>`).join('')}</div>` : `<p class="muted small">${esc(t('b_no_slots'))}</p>`) : ''}
       ${nb.slot ? `<form data-act="s-nb" class="stack">
         ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
@@ -105,6 +105,7 @@
     const all = seesAll(org), multi = M.doctors.length > 1;
     const canBook = all || roleOf(org, 'doctor');
     const top = (canBook && !M.nb ? `<button class="btn ok block" data-act="s-nb-open">${esc(t('nb_open'))}</button>` : '') + newBookingForm(org)
+      + (window.RafiqGrowth ? window.RafiqGrowth.remindBar(M.appts, org) : '')
       + (all && multi ? `<div class="chips filt"><button class="chip ${!M.fdoc ? 'sel' : ''}" data-act="s-fdoc" data-v="">${esc(t('all_doctors'))}</button>${M.doctors.map(d => `<button class="chip ${M.fdoc === d.user_id ? 'sel' : ''}" data-act="s-fdoc" data-v="${esc(d.user_id)}">${esc(d.display_name)}</button>`).join('')}</div>` : '');
     const list = M.appts.filter(a => !M.fdoc || a.doctor_id === M.fdoc);
     if (!list.length) return top + `<div class="card empty">${esc(t('no_appts'))}</div>`;
@@ -124,7 +125,7 @@
             <div class="who"><button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(showPhone(p.phone))}</small>
               ${a.booked_name && (a.booked_name.trim().split(/\s+/)[0] !== String(p.full_name || '').trim().split(/\s+/)[0]) ? `<small class="namewarn">${esc(t('name_mismatch', { n: a.booked_name }))}</small>` : ''}
               <small>${ty ? esc(ty.name) + ' · ' : ''}${a.source === 'qr' ? esc(t('src_qr')) : a.source === 'staff' ? esc(t('src_staff')) : ''}${all && multi && a.doctor_id ? ' · ' + esc(docName(a.doctor_id)) : ''}</small></div>
-            <div class="side"><span class="chip-st">${esc(t('st_' + a.status))}</span>
+            <div class="side"><span class="chip-st">${esc(t('st_' + a.status))}</span>${window.RafiqGrowth ? window.RafiqGrowth.rowBadges(a) + window.RafiqGrowth.rowActions(a, org) : ''}
               ${(a.status === 'booked' || a.status === 'arrived') && a.public_token && window.RafiqPatients ? `<a class="btn small wa" href="${esc(window.RafiqPatients.waIntake(a, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a>` : ''}
               ${acts.map(([s, l]) => `<button class="btn small ${s === 'cancelled' ? 'ghost' : ''}" data-act="s-status" data-id="${esc(a.id)}" data-v="${s}">${esc(t(l))}</button>`).join('')}</div>
           </div>`;
@@ -212,7 +213,7 @@
     if (a === 's-nb-day') {
       const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
       Object.assign(M.nb, { day: d, slots: null, slot: null, err: '' }); rerender();
-      try { M.nb.slots = await store.freeSlots(M.nb.doctor, store.localDate(d)); } catch (e) { M.nb.slots = []; M.nb.err = e.message; }
+      try { M.nb.slots = await store.freeSlots(M.nb.doctor, store.localDate(d)); } catch (e) { M.nb.slots = []; M.nb.err = window.RAFIQ_I18N.err(e.message); }
       return rerender();
     }
     if (a === 's-nb-slot') { M.nb.slot = el.dataset.v; M.nb.err = ''; rerender(); const n = document.querySelector('form[data-act=s-nb] input[name=name]'); if (n) n.focus(); return; }
@@ -234,13 +235,13 @@
           const list = M.types.filter(x => x.name.trim()).map(x => ({ ...x, name: x.name.trim() }));
           M.types = (await store.saveTypes(list)).map(x => ({ id: x.id, name: x.name, minutes: x.minutes })); M.typesSaved = true; M.msg = 'types';
         }
-      } catch (e) { M.err = e.message || t('err_generic'); }
+      } catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
       M.busy = false; return rerender();
     }
     if (a === 's-status') {
       el.disabled = true;
       try { await store.setAppointmentStatus(el.dataset.id, el.dataset.v); const x = M.appts.find(y => y.id === el.dataset.id); if (x) x.status = el.dataset.v; }
-      catch (e) { M.err = e.message || t('err_generic'); }
+      catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
       return rerender();
     }
   }
@@ -257,7 +258,7 @@
       nb.done = nb.name + ' · ' + f.day.format(new Date(nb.slot)) + ' · ' + f.time.format(new Date(nb.slot)) + (M.doctors.length > 1 ? ' · ' + docName(nb.doctor) : '');
       const from = new Date(); from.setHours(0, 0, 0, 0);
       M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
-    } catch (e) { nb.err = e.message || t('err_generic'); nb.slot = null; try { nb.slots = await store.freeSlots(nb.doctor, store.localDate(nb.day)); } catch (x) {} }
+    } catch (e) { nb.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); nb.slot = null; try { nb.slots = await store.freeSlots(nb.doctor, store.localDate(nb.day)); } catch (x) {} }
     nb.busy = false; rerender();
   }
 

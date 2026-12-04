@@ -1,10 +1,10 @@
 // فريق العمل: دعوة الأطباء وموظفي الاستقبال، وإدارة الأعضاء (للمدير فقط)
 (function () {
   const store = window.RafiqStore;
-  const L = window.RAFIQ_I18N.ar;
+  const L = window.RAFIQ_I18N.cur;
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
-  const fDate = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long' });
+  const fDate = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'long' });
 
   const T = { loaded: false, err: '', busy: false, members: [], invites: [], role: 'reception', dep: '', last: null, copied: '', selfDoc: false, selfDep: '', confirm: '' };
 
@@ -18,7 +18,7 @@
     T.role = org.kind === 'complex' ? 'doctor' : 'reception';
     T.dep = (org.departments[0] || {}).id || '';
     try { [T.members, T.invites] = await Promise.all([store.listMembers(), store.listInvites()]); }
-    catch (e) { T.err = e.message || t('err_generic'); }
+    catch (e) { T.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     T.loaded = true; rerender();
   }
 
@@ -97,14 +97,14 @@
     if (a === 't-revoke') {
       if (T.confirm !== 'inv' + el.dataset.id) { T.confirm = 'inv' + el.dataset.id; return ctx.rerender(); }
       T.confirm = ''; T.err = '';
-      try { await store.revokeInvite(el.dataset.id); T.invites = await store.listInvites(); if (T.last && T.last.id === el.dataset.id) T.last = null; } catch (e) { T.err = e.message; }
+      try { await store.revokeInvite(el.dataset.id); T.invites = await store.listInvites(); if (T.last && T.last.id === el.dataset.id) T.last = null; } catch (e) { T.err = window.RAFIQ_I18N.err(e.message); }
       return ctx.rerender();
     }
     if (a === 't-active') {
       const key = 'm' + el.dataset.id;
       if (el.dataset.v === '0' && T.confirm !== key) { T.confirm = key; return ctx.rerender(); }
       T.confirm = ''; T.err = '';
-      try { await store.updateMember(el.dataset.id, { active: el.dataset.v === '1' }); T.members = await store.listMembers(); } catch (e) { T.err = e.message; }
+      try { await store.updateMember(el.dataset.id, { active: el.dataset.v === '1' }); T.members = await store.listMembers(); } catch (e) { T.err = window.RAFIQ_I18N.err(e.message); }
       return ctx.rerender();
     }
     if (a === 't-selfdoc') { T.selfDoc = true; T.selfDep = T.selfDep || (org.departments[0] || {}).id || ''; return ctx.rerender(); }
@@ -114,7 +114,7 @@
       try {
         await store.updateMember(org.me.user_id, { roles: Array.from(new Set(org.me.roles.concat('doctor'))), department_id: T.selfDep });
         T.selfDoc = false; await ctx.refreshOrg(); T.members = await store.listMembers();
-      } catch (e) { T.err = e.message; }
+      } catch (e) { T.err = window.RAFIQ_I18N.err(e.message); }
       return ctx.rerender();
     }
   }
@@ -125,7 +125,7 @@
     try {
       T.last = await store.createInvite({ role: T.role, department_id: T.role === 'doctor' ? T.dep : null });
       T.invites = await store.listInvites();
-    } catch (e) { T.err = e.message || t('err_generic'); }
+    } catch (e) { T.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     T.busy = false; ctx.rerender();
   }
 

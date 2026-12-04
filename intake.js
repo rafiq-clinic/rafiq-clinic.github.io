@@ -1,7 +1,7 @@
 // استبيان المريض قبل الدخول (برابط الموعد، بدون تسجيل دخول)
 (function () {
   const store = window.RafiqStore;
-  const L = window.RAFIQ_I18N.ar;
+  const L = window.RAFIQ_I18N.cur;
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const root = document.getElementById('app');
@@ -48,7 +48,7 @@
       return;
     }
     const miss = S.tried ? missing() : [];
-    const when = new Intl.DateTimeFormat('ar', { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(i.starts_at));
+    const when = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(i.starts_at));
     let html = `<h1>${esc(t('in_hello', { name: i.patient_first_name }))}</h1>
       <p class="muted">${esc(t('in_sub'))}</p><p class="note small">${esc(t('in_appt', { when, doctor: i.doctor || '' }))}</p>`;
 
@@ -118,7 +118,7 @@
       if (showHistory()) answers.history = Object.assign({}, S.h, { allergy_text: S.allergy_text.trim(), meds: S.meds.trim() });
       if (showComplaint()) answers.complaint = dental() ? Object.assign({}, S.c, { notes: S.c.notes.trim(), text: undefined }) : { text: S.c.text.trim(), duration: S.c.duration };
       S.busy = true; S.err = ''; render();
-      try { await store.submitIntake(token, answers); S.done = true; } catch (err) { S.err = err.message || t('err_generic'); }
+      try { await store.submitIntake(token, answers); S.done = true; } catch (err) { S.err = window.RAFIQ_I18N.err(err.message) || t('err_generic'); }
       S.busy = false; render(); window.scrollTo(0, 0); return;
     }
     else return;

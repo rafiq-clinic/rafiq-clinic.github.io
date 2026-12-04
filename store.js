@@ -6,6 +6,7 @@
 
   const localDate = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
+  const DEMO_CONSENTS_EN = [['Tooth extraction', 'I confirm that the dentist explained the condition of the tooth, that the recommended treatment is extraction, the alternatives, and possible complications such as pain, swelling, bleeding, dry socket and numbness.']];
   const DEMO_CONSENTS = [["خلع سن", "أقرّ بأن الطبيب شرح لي حالة السن المذكور وأن العلاج المقترح هو خلعه، والبدائل، والمضاعفات المحتملة مثل الألم والتورم والنزيف والسنخ الجاف والتنميل."], ["زراعة سن", "أقرّ بأن الطبيب شرح لي مراحل الزراعة والبدائل والمضاعفات المحتملة ومنها عدم التحام الزرعة، وأن النجاح يعتمد على التزامي بالنظافة والمتابعة."], ["علاج عصب", "أقرّ بأن الطبيب شرح لي علاج العصب والبدائل والمضاعفات المحتملة، وأوصاني بتغطية السن بتاج عند الحاجة."]];
   const DEMO_CASES = [["زراعة سن", [["زراعة الدعامة", 0], ["فك الخياطة ومتابعة الجرح", 10], ["فترة الالتحام", 11], ["تركيب مشكّل اللثة", 90], ["أخذ المقاسات", 104], ["تركيب التاج النهائي", 118]]], ["علاج عصب وتاج", [["فتح العصب وتنظيف القنوات", 0], ["حشو القنوات", 7], ["تجهيز السن وأخذ المقاس", 14], ["تركيب التاج", 28]]]];
 
@@ -140,11 +141,11 @@
       try { save(mem); localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { mem.files.pop(); throw new Error('مساحة الوضع التجريبي ممتلئة'); }
     },
     // ----- الإقرارات وتتبع الحالة (تجريبي) -----
-    async listConsentTemplates() { return DEMO_CONSENTS.map((x, i) => ({ id: 'ct' + i, procedure_name: x[0], body: x[1] })); },
+    async listConsentTemplates() { return DEMO_CONSENTS.map((x, i) => ({ id: 'ct' + i, procedure_name: x[0], body: x[1], lang: 'ar' })).concat(DEMO_CONSENTS_EN.map((x, i) => ({ id: 'cte' + i, procedure_name: x[0], body: x[1], lang: 'en' }))); },
     async listCaseTemplates() { return DEMO_CASES.map((x, i) => ({ id: 'cs' + i, name: x[0], steps: x[1].map(([title, offset_days]) => ({ title, offset_days })) })); },
     async createConsent(patientId, c) {
       mem.consents = mem.consents || [];
-      const row = { id: rid(), patient_id: patientId, procedure_name: c.procedure_name, body_snapshot: c.body, tooth: c.tooth || null, doc_no: 'CN-' + new Date().getFullYear() + '-' + rid().slice(0, 6).toUpperCase(), sign_token: rid() + rid(), signed_at: null, created_at: new Date().toISOString(), sign_attempts: 0, sign_expires_at: new Date(Date.now() + 7 * 864e5).toISOString() };
+      const row = { id: rid(), patient_id: patientId, procedure_name: c.procedure_name, body_snapshot: c.body, tooth: c.tooth || null, lang: c.lang === 'en' ? 'en' : 'ar', doc_no: 'CN-' + new Date().getFullYear() + '-' + rid().slice(0, 6).toUpperCase(), sign_token: rid() + rid(), signed_at: null, created_at: new Date().toISOString(), sign_attempts: 0, sign_expires_at: new Date(Date.now() + 7 * 864e5).toISOString() };
       mem.consents.push(row); save(mem); return row;
     },
     async getConsent(id) {
@@ -323,7 +324,7 @@
     },
     async listAppointments(fromIso, toIso) {
       const { c, org } = await this._me();
-      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,patients(full_name,phone),appointment_types(name)')
+      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,confirmed_at,reminded_at,cancelled_by_patient,review_requested_at,patients(full_name,phone),appointment_types(name)')
         .eq('org_id', org.id).gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at');
       if (error) throw error; return data || [];
     },
@@ -354,7 +355,7 @@
         c.from('visit_notes').select('*').eq('patient_id', id).order('created_at', { ascending: false }),
         c.from('patient_files').select('*').eq('patient_id', id).order('created_at', { ascending: false }),
         c.from('appointments').select('id,starts_at,status,appointment_types(name)').eq('patient_id', id).order('starts_at', { ascending: false }),
-        c.from('consents').select('id,doc_no,sign_token,procedure_name,tooth,signed_at,signer_name,created_at,sign_expires_at,sign_attempts').eq('patient_id', id).order('created_at', { ascending: false }),
+        c.from('consents').select('id,doc_no,sign_token,procedure_name,tooth,signed_at,signer_name,created_at,sign_expires_at,sign_attempts,lang').eq('patient_id', id).order('created_at', { ascending: false }),
         c.from('cases').select('*, case_steps(*)').eq('patient_id', id).order('created_at', { ascending: false })
       ]);
       if (p.error) throw p.error; if (!p.data) return null;
@@ -383,17 +384,17 @@
     // ----- الإقرارات وتتبع الحالة -----
     async listConsentTemplates() {
       const { c, org } = await this._me(); const specs = org.departments.map(d => d.specialty);
-      const { data, error } = await c.from('consent_templates').select('id,procedure_name,body,specialty,org_id').eq('active', true).in('specialty', specs).order('procedure_name');
+      const { data, error } = await c.from('consent_templates').select('id,procedure_name,body,specialty,org_id,lang').eq('active', true).in('specialty', specs).order('procedure_name');
       if (error) throw error; return data || [];
     },
     async listCaseTemplates() {
       const { c, org } = await this._me(); const specs = org.departments.map(d => d.specialty);
-      const { data, error } = await c.from('case_templates').select('id,name,steps,specialty').in('specialty', specs).order('name');
+      const { data, error } = await c.from('case_templates').select('id,name,steps,specialty,lang').in('specialty', specs).order('name');
       if (error) throw error; return data || [];
     },
     async createConsent(patientId, x) {
       const { c, uid, org } = await this._me();
-      const { data, error } = await c.from('consents').insert({ org_id: org.id, patient_id: patientId, doctor_id: uid, template_id: x.template_id || null, procedure_name: x.procedure_name, body_snapshot: x.body, tooth: x.tooth || null }).select('id,doc_no,sign_token,procedure_name,tooth,signed_at,created_at').single();
+      const { data, error } = await c.from('consents').insert({ org_id: org.id, patient_id: patientId, doctor_id: uid, template_id: x.template_id || null, procedure_name: x.procedure_name, body_snapshot: x.body, tooth: x.tooth || null, lang: x.lang === 'en' ? 'en' : 'ar' }).select('id,doc_no,sign_token,procedure_name,tooth,signed_at,created_at').single();
       if (error) throw new Error(error.message); return data;
     },
     async getConsent(id) {
@@ -475,4 +476,6 @@
   };
 
   window.RafiqStore = Object.assign(isDemo ? Demo : Supa, { SPECIALTY_CODES, localDate });
+  // للملحقات (store2.js)
+  window.RafiqStore._int = { client, mem: () => mem, save: () => save(mem), rid, isDemo };
 })();

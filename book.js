@@ -1,16 +1,16 @@
 // صفحة حجز المريض (بدون تسجيل دخول) — تُفتح من الباركود
 (function () {
   const store = window.RafiqStore;
-  const L = window.RAFIQ_I18N.ar;
+  const L = window.RAFIQ_I18N.cur;
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const root = document.getElementById('app');
   const slug = new URLSearchParams(location.search).get('s') || '';
-  const fTime = new Intl.DateTimeFormat('ar', { hour: 'numeric', minute: '2-digit' });
-  const fDayName = new Intl.DateTimeFormat('ar', { weekday: 'short' });
-  const fDayNum = new Intl.DateTimeFormat('ar', { day: 'numeric' });
-  const fMonth = new Intl.DateTimeFormat('ar', { month: 'long' });
-  const fFull = new Intl.DateTimeFormat('ar', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+  const fTime = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { hour: 'numeric', minute: '2-digit' });
+  const fDayName = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'short' });
+  const fDayNum = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric' });
+  const fMonth = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { month: 'long' });
+  const fFull = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
 
   const S = { info: null, err: '', dept: null, doctor: null, type: null, day: null, slots: null, slot: null, name: '', phone: '', busy: false, done: null };
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
@@ -21,7 +21,7 @@
   async function loadSlots() {
     S.slots = null; S.slot = null; render();
     if (!S.doctor || !S.day) return;
-    try { S.slots = await store.freeSlots(S.doctor, store.localDate(S.day)); } catch (e) { S.slots = []; S.err = e.message; }
+    try { S.slots = await store.freeSlots(S.doctor, store.localDate(S.day)); } catch (e) { S.slots = []; S.err = window.RAFIQ_I18N.err(e.message); }
     render();
   }
 
@@ -88,7 +88,7 @@
       const res = await store.book({ slug, doctorId: S.doctor, startsAt: S.slot, name: S.name, phone: S.phone, typeId: S.type, marketing: S.mk });
       const doc = (S.info.doctors || []).find(d => d.id === S.doctor), ty = (S.info.types || []).find(x => x.id === S.type);
       S.done = { at: S.slot, doctor: doc ? doc.name : '', type: ty ? ty.name : '', token: res && res.token };
-    } catch (err) { S.err = err.message || t('err_generic'); await loadSlots(); }
+    } catch (err) { S.err = window.RAFIQ_I18N.err(err.message) || t('err_generic'); await loadSlots(); }
     S.busy = false; render(); window.scrollTo(0, 0);
   });
 

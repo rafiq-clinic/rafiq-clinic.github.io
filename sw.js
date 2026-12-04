@@ -1,6 +1,6 @@
 // تخزين مؤقت بسيط لتعمل الواجهة بسرعة؛ البيانات دائماً من الخادم
-const C = 'smartclinic-v11';
-const FILES = ['./', 'index.html', 'style.css', 'config.js', 'ar.js', 'store.js', 'app.js'];
+const C = 'smartclinic-v14';
+const FILES = ['./', 'index.html', 'style.css', 'config.js', 'ar.js', 'en.js', 'i18n.js', 'store.js', 'store2.js', 'growth.js', 'explain-data.js', 'pub.js', 'app.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))));
 self.addEventListener('fetch', e => {

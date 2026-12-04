@@ -1,23 +1,28 @@
 // لوحة مدير المنصة (لصاحب التطبيق فقط): إحصاءات مجمّعة، المنشآت، الإضافات، قائمة التسويق
 (function () {
   const store = window.RafiqStore;
-  const L = window.RAFIQ_I18N.ar;
+  const L = window.RAFIQ_I18N.cur;
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
-  const fDate = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'short', year: 'numeric' });
-  const nf = new Intl.NumberFormat('ar');
+  const fDate = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'short', year: 'numeric' });
+  const nf = new Intl.NumberFormat(window.RAFIQ_I18N.loc);
   const PLANS = ['trial', 'solo', 'complex', 'suspended'];
   const CUR = ['USD', 'SAR', 'EGP', 'AED', 'EUR'];
 
-  const A = { loaded: false, err: '', ov: null, addon: null, mk: null, busy: '', msg: '' };
+  const A = { loaded: false, err: '', ov: null, addons: {}, mk: null, busy: '', msg: '' };
+  const CODES = ['scribe', 'auto_reminders', 'xray_ai'];
 
   async function load(rerender) {
     A.loaded = false; A.err = ''; A.msg = '';
     try {
-      [A.ov, A.addon, A.mk] = await Promise.all([store.adminOverview(), store.addonInfo('scribe'), store.adminMarketingList()]);
-      A.addon = Object.assign({ active: false, trial_sessions: 5, plans: [] }, A.addon || {});
-      A.addon.plans = Array.isArray(A.addon.plans) ? A.addon.plans.map(x => ({ ...x })) : [];
-    } catch (e) { A.err = e.message || t('err_generic'); }
+      let cats;
+      [A.ov, A.mk, cats] = await Promise.all([store.adminOverview(), store.adminMarketingList(), Promise.all(CODES.map(c => store.addonInfo(c).catch(() => null)))]);
+      CODES.forEach((c, k) => {
+        const x = Object.assign({ active: false, trial_sessions: 0, plans: [] }, cats[k] || {});
+        x.plans = Array.isArray(x.plans) ? x.plans.map(y => ({ ...y })) : [];
+        A.addons[c] = x;
+      });
+    } catch (e) { A.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     A.loaded = true; rerender();
   }
 
@@ -49,21 +54,22 @@
       </div></div>`).join('');
   }
 
-  function addonCard() {
-    const a = A.addon;
-    return `<section class="card"><h2>${esc(t('pa_addons'))}: ${esc(t('pa_scribe'))}</h2>
-      <label class="check"><input type="checkbox" data-act="a-ad-active" ${a.active ? 'checked' : ''}><span>${esc(t('pa_active'))}</span></label>
-      <label class="field"><span>${esc(t('pa_trial_sessions'))}</span><input type="number" min="0" max="100" data-act="a-ad-trial" value="${esc(a.trial_sessions)}" dir="ltr"></label>
+  function addonCard(code) {
+    const a = A.addons[code]; if (!a) return '';
+    const unitLabel = t('ad_' + code + '_unit', { n: '' }).trim();
+    return `<section class="card"><h2>${esc(t('pa_addons'))}: ${esc(t('pa_' + code))}</h2>
+      <label class="check"><input type="checkbox" data-act="a-ad-active" data-code="${code}" ${a.active ? 'checked' : ''}><span>${esc(t('pa_active'))}</span></label>
+      <label class="field"><span>${esc(t('pa_trial_sessions'))} (${esc(unitLabel)})</span><input type="number" min="0" max="1000" data-act="a-ad-trial" data-code="${code}" value="${esc(a.trial_sessions)}" dir="ltr"></label>
       <p class="small"><b>${esc(t('pa_plans'))}</b></p>
       ${a.plans.map((p, i) => `<div class="planrow">
-        <input data-act="a-pl" data-i="${i}" data-k="name" value="${esc(p.name || '')}" placeholder="${esc(t('pa_plan_name'))}">
-        <input data-act="a-pl" data-i="${i}" data-k="price" type="number" min="0" value="${esc(p.price || '')}" placeholder="${esc(t('pa_price'))}" dir="ltr">
-        <select data-act="a-pl" data-i="${i}" data-k="currency">${CUR.map(c => `<option ${p.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
-        <select data-act="a-pl" data-i="${i}" data-k="period"><option value="month" ${p.period !== 'year' ? 'selected' : ''}>${esc(t('sc_per_month'))}</option><option value="year" ${p.period === 'year' ? 'selected' : ''}>${esc(t('sc_per_year'))}</option></select>
-        <input data-act="a-pl" data-i="${i}" data-k="sessions" type="number" min="0" value="${esc(p.sessions || '')}" placeholder="${esc(t('pa_sessions'))}" dir="ltr">
-        <button class="btn link danger small" data-act="a-pl-del" data-i="${i}">✕</button></div>`).join('')}
-      <button class="btn link small" data-act="a-pl-add">${esc(t('pa_add_plan'))}</button>
-      <button class="btn primary block" data-act="a-ad-save" ${A.busy === 'addon' ? 'disabled' : ''}>${esc(A.msg === 'addon' ? t('saved') + ' ✓' : t('save'))}</button>
+        <input data-act="a-pl" data-code="${code}" data-i="${i}" data-k="name" value="${esc(p.name || '')}" placeholder="${esc(t('pa_plan_name'))}">
+        <input data-act="a-pl" data-code="${code}" data-i="${i}" data-k="price" type="number" min="0" value="${esc(p.price || '')}" placeholder="${esc(t('pa_price'))}" dir="ltr">
+        <select data-act="a-pl" data-code="${code}" data-i="${i}" data-k="currency">${CUR.map(c => `<option ${p.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        <select data-act="a-pl" data-code="${code}" data-i="${i}" data-k="period"><option value="month" ${p.period !== 'year' ? 'selected' : ''}>${esc(t('sc_per_month'))}</option><option value="year" ${p.period === 'year' ? 'selected' : ''}>${esc(t('sc_per_year'))}</option></select>
+        <input data-act="a-pl" data-code="${code}" data-i="${i}" data-k="sessions" type="number" min="0" value="${esc(p.sessions || '')}" placeholder="${esc(unitLabel)}" dir="ltr">
+        <button class="btn link danger small" data-act="a-pl-del" data-code="${code}" data-i="${i}">✕</button></div>`).join('')}
+      <button class="btn link small" data-act="a-pl-add" data-code="${code}">${esc(t('pa_add_plan'))}</button>
+      <button class="btn primary block" data-act="a-ad-save" data-code="${code}" ${A.busy === 'addon' + code ? 'disabled' : ''}>${esc(A.msg === 'addon' + code ? t('saved') + ' ✓' : t('save'))}</button>
     </section>`;
   }
 
@@ -76,7 +82,7 @@
       <section class="card">${totals()}</section>
       <section class="card"><h2>${esc(t('pa_regions'))}</h2>${regions()}</section>
       <section class="card"><h2>${esc(t('pa_orgs'))}</h2>${orgs()}</section>
-      ${addonCard()}
+      ${CODES.map(addonCard).join('')}
       <section class="card"><h2>${esc(t('pa_marketing'))} <small class="muted">(${esc(nf.format((A.mk || []).length))})</small></h2>
         <p class="small muted">${esc(t('pa_marketing_hint'))}</p>
         <button class="btn" data-act="a-export" ${(A.mk || []).length ? '' : 'disabled'}>${esc(t('pa_export'))}</button></section>`;
@@ -92,22 +98,22 @@
   }
 
   async function handle(el, ev, rerender) {
-    const a = el.dataset.act, i = +el.dataset.i;
+    const a = el.dataset.act, i = +el.dataset.i, code = el.dataset.code, AD = A.addons[code];
     const reload = async () => { A.ov = await store.adminOverview(); };
-    if (a === 'a-extend') { A.busy = el.dataset.id; A.err = ''; rerender(); try { await store.adminUpdateOrg(el.dataset.id, { extendDays: 14 }); await reload(); } catch (e) { A.err = e.message; } A.busy = ''; return rerender(); }
-    if (a === 'a-plan' && ev.type === 'change') { A.err = ''; try { await store.adminUpdateOrg(el.dataset.id, { plan: el.value }); await reload(); } catch (e) { A.err = e.message; } return rerender(); }
-    if (a === 'a-ad-active' && ev.type === 'change') { A.addon.active = el.checked; A.msg = ''; return; }
-    if (a === 'a-ad-trial') { A.addon.trial_sessions = Math.max(0, Math.min(100, parseInt(el.value, 10) || 0)); A.msg = ''; return; }
-    if (a === 'a-pl') { const k = el.dataset.k; A.addon.plans[i][k] = (k === 'price' || k === 'sessions') ? (el.value === '' ? null : Number(el.value)) : el.value; A.msg = ''; return; }
-    if (a === 'a-pl-add') { A.addon.plans.push({ name: '', price: null, currency: 'USD', period: 'month', sessions: null }); return rerender(); }
-    if (a === 'a-pl-del') { A.addon.plans.splice(i, 1); return rerender(); }
+    if (a === 'a-extend') { A.busy = el.dataset.id; A.err = ''; rerender(); try { await store.adminUpdateOrg(el.dataset.id, { extendDays: 14 }); await reload(); } catch (e) { A.err = window.RAFIQ_I18N.err(e.message); } A.busy = ''; return rerender(); }
+    if (a === 'a-plan' && ev.type === 'change') { A.err = ''; try { await store.adminUpdateOrg(el.dataset.id, { plan: el.value }); await reload(); } catch (e) { A.err = window.RAFIQ_I18N.err(e.message); } return rerender(); }
+    if (a === 'a-ad-active' && ev.type === 'change') { AD.active = el.checked; A.msg = ''; return; }
+    if (a === 'a-ad-trial') { AD.trial_sessions = Math.max(0, Math.min(1000, parseInt(el.value, 10) || 0)); A.msg = ''; return; }
+    if (a === 'a-pl') { const k = el.dataset.k; AD.plans[i][k] = (k === 'price' || k === 'sessions') ? (el.value === '' ? null : Number(el.value)) : el.value; A.msg = ''; return; }
+    if (a === 'a-pl-add') { AD.plans.push({ name: '', price: null, currency: 'USD', period: 'month', sessions: null }); return rerender(); }
+    if (a === 'a-pl-del') { AD.plans.splice(i, 1); return rerender(); }
     if (a === 'a-ad-save') {
-      A.busy = 'addon'; A.err = ''; rerender();
+      A.busy = 'addon' + code; A.err = ''; rerender();
       try {
-        const plans = A.addon.plans.filter(p => String(p.name || '').trim() && p.price > 0).map(p => ({ name: String(p.name).trim(), price: Number(p.price), currency: p.currency || 'USD', period: p.period === 'year' ? 'year' : 'month', sessions: p.sessions ? Number(p.sessions) : null }));
-        await store.adminSaveAddon('scribe', { active: !!A.addon.active, trial_sessions: A.addon.trial_sessions, plans });
-        A.addon.plans = plans; A.msg = 'addon';
-      } catch (e) { A.err = e.message; }
+        const plans = AD.plans.filter(p => String(p.name || '').trim() && p.price > 0).map(p => ({ name: String(p.name).trim(), price: Number(p.price), currency: p.currency || 'USD', period: p.period === 'year' ? 'year' : 'month', sessions: p.sessions ? Number(p.sessions) : null }));
+        await store.adminSaveAddon(code, { active: !!AD.active, trial_sessions: AD.trial_sessions, plans });
+        AD.plans = plans; A.msg = 'addon' + code;
+      } catch (e) { A.err = window.RAFIQ_I18N.err(e.message); }
       A.busy = ''; return rerender();
     }
     if (a === 'a-export') return exportCsv();

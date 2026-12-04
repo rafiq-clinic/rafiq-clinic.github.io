@@ -12,7 +12,7 @@
   }
   // يعيد نص SVG قابل للتكبير والطباعة بدقة
   async function svg(text, opts) {
-    const o = Object.assign({ margin: 4, dark: '#0F1F1E', light: '#FFFFFF', label: 'باركود الحجز' }, opts || {});
+    const o = Object.assign({ margin: 4, dark: '#0F1F1E', light: '#FFFFFF', label: ((window.RAFIQ_I18N || {}).cur || {}).qr_label || 'QR' }, opts || {});
     const q = (await lib())(0, 'M'); q.addData(text, 'Byte'); q.make();
     const n = q.getModuleCount(), size = n + o.margin * 2;
     let d = '';

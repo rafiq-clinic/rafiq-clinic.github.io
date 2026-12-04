@@ -1,18 +1,19 @@
 // المرضى وملف المريض: البحث، التنبيهات الطبية، الشكوى، التاريخ المرضي، الأشعة، ملاحظات الجلسات
 (function () {
   const store = window.RafiqStore;
-  const L = window.RAFIQ_I18N.ar;
+  const L = window.RAFIQ_I18N.cur;
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
   const showPhone = (p) => /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || '');
   const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fDate = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long', year: 'numeric' });
-  const fDT = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const fDate = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'long', year: 'numeric' });
+  const fDT = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
   const P = { q: '', list: null, data: null, loading: false, err: '', upl: false, noteOpen: false, noteBusy: false, kind: 'xray',
-    cnOpen: false, cnTpls: null, cnSel: 0, cnBusy: false, csOpen: false, csTpls: null, csBusy: false, evFor: null, portal: null, resetAsk: false, scribe: false, scribeCat: null, scribeMsg: '' };
-  const EVENTS = ['فشل الزرعة', 'التهاب حول الزرعة', 'ترقيع عظمي', 'رفع جيب أنفي', 'إعادة الزراعة', 'مرحلة إضافية'];
+    cnOpen: false, cnTpls: null, cnSel: 0, cnLang: window.RAFIQ_I18N.lang, cnBusy: false, csOpen: false, csTpls: null, csBusy: false, evFor: null, portal: null, resetAsk: false, scribe: false, scribeCat: null, scribeMsg: '' };
+  const EVENTS = L.cs_events;
+  const G = () => window.RafiqGrowth;
 
-  const ALERT_LABEL = { diabetes: 'سكري', hypertension: 'ضغط مرتفع', heart: 'أمراض قلب', blood_thinners: 'يتناول أدوية سيولة', allergy: 'حساسية', pregnant: 'حامل', smoker: 'مدخن' };
+  const ALERT_LABEL = L.alert_label;
 
   // ---------- أدوات عامة (تُستخدم أيضاً من شاشة المواعيد) ----------
   function intlPhone(p) {
@@ -25,11 +26,17 @@
   }
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   function portalLink(token) { return base() + 'portal.html?k=' + encodeURIComponent(token); }
-  function signLink(token) { return base() + 'sign.html?t=' + encodeURIComponent(token); }
+  // نص بلغة معيّنة (لرسائل المريض بلغة الإقرار)
+  const tIn = (lang, k, v) => { const X = window.RAFIQ_I18N.pack(lang || 'ar'); let s = X[k] != null ? X[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  // قوالب الحالات بلغة الواجهة، وإن لم توجد فكل القوالب
+  const csTp = () => { const all = P.csTpls || [], mine = all.filter(x => (x.lang || 'ar') === window.RAFIQ_I18N.lang); return mine.length ? mine : all; };
+  function signLink(token, lang) { return base() + 'sign.html?t=' + encodeURIComponent(token) + '&lang=' + (lang || 'ar'); }
+  const cnTp = () => (P.cnTpls || []).filter(x => (x.lang || 'ar') === P.cnLang);
+  const LANGS = { ar: 'العربية', en: 'English' };
   function intakeLink(token) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'intake.html?t=' + encodeURIComponent(token); }
   function waIntake(appt, org) {
     const p = appt.patients || {};
-    const when = new Intl.DateTimeFormat('ar', { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(appt.starts_at));
+    const when = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(appt.starts_at));
     const msg = t('wa_msg', { name: (p.full_name || '').split(' ')[0], org: org.name, when, link: intakeLink(appt.public_token) });
     return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
   }
@@ -43,14 +50,14 @@
   }
   function complaintText(c) {
     if (!c) return '';
-    if (c.text != null && c.has_pain == null) return [c.text, c.duration && 'منذ ' + L.durations[c.duration]].filter(Boolean).join(' — ');
+    if (c.text != null && c.has_pain == null) return [c.text, c.duration && t('cp_since', { d: L.durations[c.duration] })].filter(Boolean).join(' — ');
     if (c.has_pain) return [
-      'ألم' + (c.severity ? ' شدته ' + c.severity + '/10' : ''),
-      c.area && L.areas[c.area], c.duration && 'منذ ' + L.durations[c.duration],
-      (c.triggers || []).length && 'يزيد ' + c.triggers.map(k => L.triggers[k]).join('، '),
-      c.swelling === true ? 'يوجد تورم' : c.swelling === false ? 'بدون تورم' : ''
+      t('cp_pain') + (c.severity ? ' ' + t('cp_sev', { n: c.severity }) : ''),
+      c.area && L.areas[c.area], c.duration && t('cp_since', { d: L.durations[c.duration] }),
+      (c.triggers || []).length && t('cp_worse', { x: c.triggers.map(k => L.triggers[k]).join(L.sep) }),
+      c.swelling === true ? t('cp_swell') : c.swelling === false ? t('cp_no_swell') : ''
     ].filter(Boolean).join(' — ');
-    return c.reason ? 'بدون ألم — ' + L.reasons[c.reason] : 'بدون ألم';
+    return c.reason ? t('cp_no_pain') + ' — ' + L.reasons[c.reason] : t('cp_no_pain');
   }
 
   // ضغط الصور الكبيرة قبل الرفع (أقصى ٢٤٠٠ بكسل)
@@ -74,7 +81,7 @@
         <b>${esc(t('sc_title'))}</b>
         <ul>${['sc_f1', 'sc_f2', 'sc_f3', 'sc_f4'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ul>
         <h3 class="sc_h">${esc(t('sc_prices'))}</h3>
-        ${plans.length ? `<div class="plans">${plans.map(p => `<div class="plan"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)} ${esc(!p.currency || p.currency === 'SAR' ? 'ريال' : p.currency)}</span><small>${esc(per(p))}${p.sessions ? ' · ' + esc(t('sc_sessions', { n: p.sessions })) : ''}</small></div>`).join('')}</div>`
+        ${plans.length ? `<div class="plans">${plans.map(p => `<div class="plan"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)} ${esc(!p.currency || p.currency === 'SAR' ? t('cur_sar') : p.currency)}</span><small>${esc(per(p))}${p.sessions ? ' · ' + esc(t('sc_sessions', { n: p.sessions })) : ''}</small></div>`).join('')}</div>`
           : `<p class="small muted">${esc(t('sc_prices_soon'))}</p>`}
         ${c.trial_sessions ? `<p class="small">${esc(t('sc_trial', { n: c.trial_sessions }))}</p>` : ''}
         ${c.active ? `<button class="btn ok block" data-act="p-scribe-start">${esc(t('sc_start'))}</button>${P.scribeMsg ? `<p class="small muted">${esc(P.scribeMsg)}</p>` : ''}`
@@ -100,37 +107,38 @@
 
   // ---------- الإقرارات ----------
   function consentsView(d, org) {
-    const tp = P.cnTpls || [], cur = tp[P.cnSel] || {};
+    const tp = cnTp(), cur = tp[P.cnSel] || {};
     const first = (d.patient.full_name || '').split(' ')[0];
     return `<section class="card" id="sec-consents">
       <div class="shead"><h2>${esc(t('cn_title'))}</h2>${!P.cnOpen ? `<button class="btn link small" data-act="p-cn-open">${esc(t('cn_new'))}</button>` : ''}</div>
       ${P.cnOpen ? (P.cnTpls === null ? `<p class="muted small">${esc(t('loading'))}</p>` : `<form data-act="p-cn" class="stack note-form">
+        <label class="field"><span>${esc(t('cn_lang'))}</span><select name="lang" data-act="p-cn-lang">${Object.keys(LANGS).map(l => `<option value="${l}" ${P.cnLang === l ? 'selected' : ''}>${LANGS[l]}</option>`).join('')}</select></label>
         <label class="field"><span>${esc(t('cn_proc'))}</span><select name="tpl" data-act="p-cn-tpl">${tp.map((x, i) => `<option value="${i}" ${i === P.cnSel ? 'selected' : ''}>${esc(x.procedure_name)}</option>`).join('')}<option value="-1" ${P.cnSel === -1 ? 'selected' : ''}>${esc(t('cn_custom'))}</option></select></label>
         ${P.cnSel === -1 ? `<label class="field"><span>${esc(t('cn_proc_name'))}</span><input name="pname" required></label>` : ''}
         <label class="field"><span>${esc(t('cn_tooth'))}</span><input name="tooth" inputmode="numeric" placeholder="${esc(t('cn_tooth_ph'))}"></label>
-        <label class="field"><span>${esc(t('cn_body'))}</span><textarea name="body" rows="7" required>${esc(P.cnSel === -1 ? '' : cur.body || '')}</textarea></label>
+        <label class="field"><span>${esc(t('cn_body'))}</span><textarea name="body" rows="7" required lang="${P.cnLang}" dir="${P.cnLang === 'ar' ? 'rtl' : 'ltr'}">${esc(P.cnSel === -1 ? '' : cur.body || '')}</textarea></label>
         <p class="small muted">${esc(t('cn_review'))}</p>
         <div class="btnrow"><button class="btn primary" ${P.cnBusy ? 'disabled' : ''}>${esc(P.cnBusy ? t('saving') : t('cn_create'))}</button><button type="button" class="btn" data-act="p-cn-close">${esc(t('back'))}</button></div>
       </form>`) : ''}
       ${d.consents.length ? d.consents.map(c => {
         const dead = !c.signed_at && ((c.sign_expires_at && new Date(c.sign_expires_at) < new Date()) || c.sign_attempts >= 5);
-        const wa = 'https://wa.me/' + intlPhone(d.patient.phone) + '?text=' + encodeURIComponent(t('wa_sign', { name: first, org: org.name, proc: c.procedure_name, link: signLink(c.sign_token) }));
+        const wa = 'https://wa.me/' + intlPhone(d.patient.phone) + '?text=' + encodeURIComponent(tIn(c.lang, 'wa_sign', { name: first, org: org.name, proc: c.procedure_name, link: signLink(c.sign_token, c.lang) }));
         return `<div class="cnitem">
           <div class="cnhead"><b>${esc(c.procedure_name)}${c.tooth ? ' · ' + esc(t('tooth_n', { n: c.tooth })) : ''}</b>
             <span class="pill ${c.signed_at ? 'ok' : dead ? 'dead' : 'pend'}">${esc(c.signed_at ? t('cn_signed') : dead ? t('cn_expired') : t('cn_pending'))}</span></div>
           <p class="small muted">${esc(c.doc_no || '')} · ${esc(fDT.format(new Date(c.signed_at || c.created_at)))}${c.signer_name ? ' · ' + esc(c.signer_name) : ''}</p>
           <div class="btnrow wrap">${c.signed_at
-            ? `<a class="btn small" href="consent-print.html?id=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">${esc(t('cn_print'))}</a>`
+            ? `<a class="btn small" href="consent-print.html?id=${encodeURIComponent(c.id)}&lang=${esc(c.lang || 'ar')}" target="_blank" rel="noopener">${esc(t('cn_print'))}</a>`
             : dead ? `<button class="btn small" data-act="p-cn-renew" data-id="${esc(c.id)}">${esc(t('cn_renew'))}</button>`
             : `<a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('cn_send_wa'))}</a>
-               <a class="btn small" href="${esc(signLink(c.sign_token))}" target="_blank" rel="noopener">${esc(t('cn_sign_here'))}</a>`}</div>
+               <a class="btn small" href="${esc(signLink(c.sign_token, c.lang))}" target="_blank" rel="noopener">${esc(t('cn_sign_here'))}</a>`}</div>
         </div>`; }).join('') : (!P.cnOpen ? `<p class="muted small">${esc(t('cn_none'))}</p>` : '')}
     </section>`;
   }
 
   // ---------- تتبع الحالات ----------
   function casesView(d) {
-    const tp = P.csTpls || [];
+    const tp = csTp();
     return `<section class="card" id="sec-cases">
       <div class="shead"><h2>${esc(t('cs_title'))}</h2>${!P.csOpen ? `<button class="btn link small" data-act="p-cs-open">${esc(t('cs_new'))}</button>` : ''}</div>
       ${P.csOpen ? (P.csTpls === null ? `<p class="muted small">${esc(t('loading'))}</p>` : `<form data-act="p-cs" class="stack note-form">
@@ -183,7 +191,7 @@
     const d = P.data;
     if (!d) return `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>${P.err ? `<p class="err">${esc(P.err)}</p>` : ''}`;
     const p = d.patient, al = alertsOf(d.intakes), cmp = latest(d.intakes, 'complaint');
-    const age = p.birth_year ? (new Date().getFullYear() - p.birth_year) + ' سنة · ' : '';
+    const age = p.birth_year ? t('age_years', { n: new Date().getFullYear() - p.birth_year }) : '';
     const hist = latest(d.intakes, 'history');
     const med = (org.me.roles || []).includes('doctor');
     return `
@@ -191,12 +199,13 @@
       <span class="av big">${esc((p.full_name || '?').trim().charAt(0))}</span>
       <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
     </section>
+    ${G() ? G().caseFileBtn(d, org) : ''}
     ${portalView(d, org)}
 
     ${med ? `<section class="alertbox ${al && al.list.length ? 'on' : ''}">
       <b>${esc(t('alerts'))}</b>
       <p>${al ? (al.list.length ? esc(al.list.join(' · ')) : esc(t('no_alerts'))) : esc(t('intake_none'))}</p>
-      ${al && al.meds ? `<p class="small">الأدوية: ${esc(al.meds)}</p>` : ''}
+      ${al && al.meds ? `<p class="small">${esc(t('meds_label'))}${esc(al.meds)}</p>` : ''}
       ${al ? `<p class="small muted2">${esc(t('from_intake', { when: fDate.format(new Date(al.at)) }))}</p>` : ''}
     </section>
 
@@ -210,13 +219,14 @@
     <section class="card">
       <div class="shead"><h2>${esc(t('files_title'))}</h2></div>
       <div class="uprow">
-        <select data-act="p-kind" aria-label="نوع الملف">${Object.keys(L.file_kind).map(k => `<option value="${k}" ${P.kind === k ? 'selected' : ''}>${esc(L.file_kind[k])}</option>`).join('')}</select>
+        <select data-act="p-kind" aria-label="${esc(t('file_kind_label'))}">${Object.keys(L.file_kind).map(k => `<option value="${k}" ${P.kind === k ? 'selected' : ''}>${esc(L.file_kind[k])}</option>`).join('')}</select>
         <label class="btn small upbtn ${P.upl ? 'dis' : ''}">${esc(P.upl ? t('uploading') : t('add_file'))}<input type="file" accept="image/*,application/pdf" data-act="p-upload" hidden ${P.upl ? 'disabled' : ''}></label>
       </div>
       ${d.files.length ? `<div class="thumbs">${d.files.map(f => {
         const isImg = (f.mime || f.storage_path || '').match(/image|\.(jpg|jpeg|png|webp)$/i);
         return `<a class="thumb" href="${esc(f.url || '#')}" target="_blank" rel="noopener">${isImg && f.url ? `<img src="${esc(f.url)}" alt="${esc(L.file_kind[f.kind] || '')}" loading="lazy">` : `<span class="pdf">PDF</span>`}<small>${esc(L.file_kind[f.kind] || '')}${f.tooth ? ' ' + esc(f.tooth) : ''} · ${esc(fDate.format(new Date(f.created_at)))}</small></a>`;
       }).join('')}</div>` : `<p class="muted small">${esc(t('no_files'))}</p>`}
+      ${G() ? G().xrayPanel(org) : ''}
     </section>
 
     <section class="card">
@@ -238,7 +248,10 @@
     </section>
 
     ${casesView(d)}
-    ${consentsView(d, org)}` : `<p class="note small">${esc(t('no_med_access'))}</p>`}
+    ${consentsView(d, org)}
+    ${G() ? G().medSections(d, org) : ''}` : `<p class="note small">${esc(t('no_med_access'))}</p>`}
+
+    ${G() ? G().paySection(d, org) : ''}
 
     ${d.appointments.length ? `<section class="card"><h2>${esc(t('appts_title'))}</h2>${d.appointments.map(a => `<div class="kv"><span>${esc(fDT.format(new Date(a.starts_at)))}${a.appointment_types ? ' · ' + esc(a.appointment_types.name) : ''}</span><b>${esc(t('st_' + a.status))}</b></div>`).join('')}</section>` : ''}`;
   }
@@ -246,21 +259,22 @@
   // ---------- التحميل والأحداث ----------
   async function loadList(rerender) {
     P.err = '';
-    try { P.list = await store.listPatients(P.q); } catch (e) { P.list = []; P.err = e.message || t('err_generic'); }
+    try { P.list = await store.listPatients(P.q); } catch (e) { P.list = []; P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     rerender();
   }
   async function loadFile(id, rerender) {
     P.data = null; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; P.scribe = false; P.scribeMsg = ''; rerender();
-    try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { P.portal = await store.portalLink(id).catch(() => null); P.scribeCat = await store.addonInfo('scribe').catch(() => null); } } catch (e) { P.err = e.message || t('err_generic'); }
+    if (G()) G().loadFile(id, rerender);
+    try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { P.portal = await store.portalLink(id).catch(() => null); P.scribeCat = await store.addonInfo('scribe').catch(() => null); } } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     rerender();
   }
 
   async function refresh(ctx) {
     const y = window.scrollY;
-    try { P.data = await store.getPatient(P.data.patient.id); } catch (e) { P.err = e.message || t('err_generic'); }
+    try { P.data = await store.getPatient(P.data.patient.id); } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     ctx.rerender(); window.scrollTo(0, y);
   }
-  async function guard(ctx, fn) { P.err = ''; try { await fn(); } catch (e) { P.err = e.message || t('err_generic'); } await refresh(ctx); }
+  async function guard(ctx, fn) { P.err = ''; try { await fn(); } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); } await refresh(ctx); }
 
   async function handle(el, ev, ctx) {
     const a = el.dataset.act;
@@ -273,14 +287,15 @@
     if (a === 'p-portal-reset') {
       if (!P.resetAsk) { P.resetAsk = true; return ctx.rerender(); }
       P.resetAsk = false; P.err = '';
-      try { P.portal = await store.resetPortalLink(P.data.patient.id); } catch (e) { P.err = e.message || t('err_generic'); }
+      try { P.portal = await store.resetPortalLink(P.data.patient.id); } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
       return ctx.rerender();
     }
-    if (a === 'p-cn-open') { P.cnOpen = true; ctx.rerender(); if (P.cnTpls === null) { try { P.cnTpls = await store.listConsentTemplates(); } catch (e) { P.cnTpls = []; P.err = e.message; } P.cnSel = P.cnTpls.length ? 0 : -1; ctx.rerender(); } return; }
+    if (a === 'p-cn-open') { P.cnOpen = true; ctx.rerender(); if (P.cnTpls === null) { try { P.cnTpls = await store.listConsentTemplates(); } catch (e) { P.cnTpls = []; P.err = window.RAFIQ_I18N.err(e.message); } P.cnSel = cnTp().length ? 0 : -1; ctx.rerender(); } return; }
+    if (a === 'p-cn-lang' && ev.type === 'change') { P.cnLang = el.value; P.cnSel = cnTp().length ? 0 : -1; return ctx.rerender(); }
     if (a === 'p-cn-renew') { el.disabled = true; return guard(ctx, () => store.renewConsentLink(el.dataset.id)); }
     if (a === 'p-cn-close') { P.cnOpen = false; return ctx.rerender(); }
     if (a === 'p-cn-tpl' && ev.type === 'change') { P.cnSel = Number(el.value); return ctx.rerender(); }
-    if (a === 'p-cs-open') { P.csOpen = true; ctx.rerender(); if (P.csTpls === null) { try { P.csTpls = await store.listCaseTemplates(); } catch (e) { P.csTpls = []; P.err = e.message; } ctx.rerender(); } return; }
+    if (a === 'p-cs-open') { P.csOpen = true; ctx.rerender(); if (P.csTpls === null) { try { P.csTpls = await store.listCaseTemplates(); } catch (e) { P.csTpls = []; P.err = window.RAFIQ_I18N.err(e.message); } ctx.rerender(); } return; }
     if (a === 'p-cs-close') { P.csOpen = false; return ctx.rerender(); }
     if (a === 'p-ev-open') { P.evFor = el.dataset.case; return ctx.rerender(); }
     if (a === 'p-ev-close') { P.evFor = null; return ctx.rerender(); }
@@ -289,7 +304,7 @@
     if (a === 'p-upload' && ev.type === 'change' && el.files && el.files[0]) {
       P.upl = true; P.err = ''; ctx.rerender();
       try { const blob = await shrink(el.files[0]); await store.uploadFile(P.data.patient.id, blob, { kind: P.kind }); await loadFile(P.data.patient.id, ctx.rerender); }
-      catch (e) { P.err = e.message || t('err_generic'); }
+      catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
       P.upl = false; return ctx.rerender();
     }
   }
@@ -297,15 +312,15 @@
     const a = form.dataset.act, fd = new FormData(form);
     if (a === 'p-search') { P.q = String(fd.get('q') || ''); P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
     if (a === 'p-cn') {
-      const tpl = P.cnSel >= 0 ? P.cnTpls[P.cnSel] : null;
-      const x = { template_id: tpl && !String(tpl.id).startsWith('ct') ? tpl.id : null, procedure_name: tpl ? tpl.procedure_name : String(fd.get('pname') || '').trim(), body: String(fd.get('body') || '').trim(), tooth: String(fd.get('tooth') || '').trim() };
+      const tpl = P.cnSel >= 0 ? cnTp()[P.cnSel] : null;
+      const x = { template_id: tpl && !String(tpl.id).startsWith('ct') ? tpl.id : null, procedure_name: tpl ? tpl.procedure_name : String(fd.get('pname') || '').trim(), body: String(fd.get('body') || '').trim(), tooth: String(fd.get('tooth') || '').trim(), lang: P.cnLang };
       if (!x.procedure_name || !x.body) return;
       P.cnBusy = true; ctx.rerender();
       await guard(ctx, async () => { await store.createConsent(P.data.patient.id, x); P.cnOpen = false; });
       P.cnBusy = false; return ctx.rerender();
     }
     if (a === 'p-cs') {
-      const tpl = P.csTpls[Number(fd.get('tpl'))]; if (!tpl) return;
+      const tpl = csTp()[Number(fd.get('tpl'))]; if (!tpl) return;
       P.csBusy = true; ctx.rerender();
       await guard(ctx, async () => { await store.createCase(P.data.patient.id, { title: tpl.name, tooth: String(fd.get('tooth') || '').trim(), steps: tpl.steps, shared: !!fd.get('shared') }); P.csOpen = false; });
       P.csBusy = false; return ctx.rerender();
@@ -326,9 +341,9 @@
       n.share_with_patient = !!fd.get('share');
       P.noteBusy = true; ctx.rerender();
       try { await store.addNote(P.data.patient.id, n); P.noteBusy = false; await loadFile(P.data.patient.id, ctx.rerender); }
-      catch (e) { P.err = e.message || t('err_generic'); P.noteBusy = false; ctx.rerender(); }
+      catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); P.noteBusy = false; ctx.rerender(); }
     }
   }
 
-  window.RafiqPatients = { viewList, viewFile, loadList, loadFile, handle, submit, waIntake, state: P };
+  window.RafiqPatients = { viewList, viewFile, loadList, loadFile, handle, submit, waIntake, intlPhone, state: P };
 })();

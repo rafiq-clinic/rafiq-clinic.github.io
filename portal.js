@@ -1,12 +1,12 @@
 // بوابة المريض: رابط خاص لكل مريض + تفعيل الجهاز بآخر ٤ أرقام من الجوال
 (function () {
   const store = window.RafiqStore;
-  const L = window.RAFIQ_I18N.ar;
+  const L = window.RAFIQ_I18N.cur;
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fDay = new Intl.DateTimeFormat('ar', { weekday: 'long', day: 'numeric', month: 'long' });
-  const fTime = new Intl.DateTimeFormat('ar', { hour: 'numeric', minute: '2-digit' });
-  const fDate = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long', year: 'numeric' });
+  const fDay = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'long', day: 'numeric', month: 'long' });
+  const fTime = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { hour: 'numeric', minute: '2-digit' });
+  const fDate = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'long', year: 'numeric' });
   const root = document.getElementById('app');
   const token = new URLSearchParams(location.search).get('k') || '';
   const KEY = 'sc_portal';
@@ -20,7 +20,7 @@
   function loginView() {
     return head() + `<main class="wrap">
       <div class="card stack">
-        <h1>${esc(t('po_login_t', { org: S.data && S.data.org ? S.data.org.name : t('app_name') }).replace(' في ' + t('app_name'), ''))}</h1>
+        <h1>${esc(S.data && S.data.org ? t('po_login_t', { org: S.data.org.name }) : t('pt_title'))}</h1>
         <p class="muted">${esc(t('po_login_b'))}</p>
         <form id="lf" class="stack" novalidate>
           <label class="field"><span>${esc(t('sg_last4'))}</span><input id="l4" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="off" value="${esc(S.last4)}" autofocus></label>
@@ -35,7 +35,7 @@
     const intake = a.intake_token ? (a.intake_done ? `<p class="small okt">${esc(t('po_intake_done'))}</p>`
       : `<a class="btn small ok" href="intake.html?t=${encodeURIComponent(a.intake_token)}">${esc(t('po_intake'))}</a>`) : '';
     return big ? `<div class="nextap"><b>${esc(fDay.format(d))}</b><span class="tm">${esc(fTime.format(d))}</span>
-        <small>${esc([a.type, a.doctor && 'د. ' + a.doctor].filter(Boolean).join(' · '))}</small>${intake}</div>`
+        <small>${esc([a.type, a.doctor && window.RAFIQ_I18N.dr(a.doctor)].filter(Boolean).join(' · '))}</small>${intake}</div>`
       : `<div class="kv"><span>${esc(fDate.format(d))}${a.type ? ' · ' + esc(a.type) : ''}</span><b>${esc(t('st_' + a.status))}</b></div>`;
   }
 
@@ -66,7 +66,7 @@
           }).join('')}</ol></section>`; }).join('')}
 
       <section class="card"><h2>${esc(t('po_notes'))}</h2>
-        ${d.notes.length ? d.notes.map(n => `<div class="noteitem"><p class="small muted">${esc(fDate.format(new Date(n.created_at)))}${n.doctor ? ' · د. ' + esc(n.doctor) : ''}</p>
+        ${d.notes.length ? d.notes.map(n => `<div class="noteitem"><p class="small muted">${esc(fDate.format(new Date(n.created_at)))}${n.doctor ? ' · ' + esc(window.RAFIQ_I18N.dr(n.doctor)) : ''}</p>
           ${n.note ? `<p>${esc(n.note)}</p>` : ''}${n.next ? `<p><b>${esc(t('po_next_visit'))}:</b> ${esc(n.next)}</p>` : ''}</div>`).join('') : `<p class="muted small">${esc(t('po_no_notes'))}</p>`}
       </section>
 
@@ -93,7 +93,7 @@
   async function open() {
     S.state = 'loading'; render();
     try { S.data = await store.portalData(token, S.dev); S.mk = await store.portalMarketingStatus(token, S.dev).catch(() => false); S.state = 'home'; }
-    catch (e) { keep(null); S.dev = null; S.state = 'login'; S.err = e.message === 'portal_auth' ? '' : (e.message || ''); }
+    catch (e) { keep(null); S.dev = null; S.state = 'login'; S.err = e.message === 'portal_auth' ? '' : window.RAFIQ_I18N.err(e.message || ''); }
     render();
   }
 
@@ -103,7 +103,7 @@
     if (!/^\d{4}$/.test(S.last4)) { S.err = t('sg_last4'); return render(); }
     S.busy = true; S.err = ''; render();
     try { S.dev = await store.portalLogin(token, S.last4); keep(S.dev); S.busy = false; return open(); }
-    catch (err) { S.err = err.message || t('err_generic'); if (/إيقاف|غير صالح/.test(S.err)) S.state = 'invalid'; }
+    catch (err) { const raw = err.message || ''; S.err = window.RAFIQ_I18N.err(raw) || t('err_generic'); if (/إيقاف|غير صالح/.test(raw)) S.state = 'invalid'; }
     S.busy = false; render();
   });
   root.addEventListener('change', async (e) => {

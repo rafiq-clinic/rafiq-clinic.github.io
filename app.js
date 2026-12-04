@@ -2,8 +2,9 @@
 (function () {
   const store = window.RafiqStore;
   const cfg = window.RAFIQ_CONFIG || {};
-  const L = (window.RAFIQ_I18N || {})[localStorage.getItem('rafiq_locale') || cfg.DEFAULT_LOCALE || 'ar'] || window.RAFIQ_I18N.ar;
+  const L = window.RAFIQ_I18N.cur;
   const root = document.getElementById('app');
+  const BK = L.dir === 'rtl' ? '›' : '‹';
 
   document.documentElement.dir = L.dir;
   document.title = L.app_name;
@@ -13,6 +14,10 @@
   const t = (k, vars) => { let s = L[k] != null ? L[k] : k; if (vars && typeof s === 'string') for (const n in vars) s = s.split('{' + n + '}').join(vars[n]); return s; };
   const spec = (code) => (L.specialties && L.specialties[code]) || code;
   const icon = {
+    money: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>',
+    bell: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>',
+    lab: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
+    star: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
     check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>',
     lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
     clinic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M12 10v6M9 13h6"/></svg>',
@@ -48,7 +53,7 @@
   // ---------- الشاشات ----------
   function header(extra) {
     return `<header class="top">
-      <div class="brand"><span class="logo" aria-hidden="true"></span><span class="bname">${esc(t('app_name'))}<small dir="ltr">${esc(t('app_name_en'))}</small></span></div>
+      <div class="brand"><span class="logo" aria-hidden="true"></span><span class="bname">${esc(t('app_name'))}${t('app_name') !== t('app_name_en') ? `<small dir="ltr">${esc(t('app_name_en'))}</small>` : ''}</span></div>
       ${extra || ''}
     </header>${store.isDemo ? `<div class="demo">${esc(t('demo_badge'))}</div>` : ''}`;
   }
@@ -126,7 +131,7 @@
       body = `<h1>${esc(t('review_title'))}</h1>
       <div class="card">
         <div class="kv"><span>${esc(t('r_kind'))}</span><b>${esc(t('kind_' + S.kind))}</b></div>
-        <div class="kv"><span>${esc(t(clinic ? 'r_spec_clinic' : 'r_spec_complex'))}</span><b>${esc(S.specs.map(spec).join('، '))}</b></div>
+        <div class="kv"><span>${esc(t(clinic ? 'r_spec_clinic' : 'r_spec_complex'))}</span><b>${esc(S.specs.map(spec).join(L.sep))}</b></div>
         <div class="kv"><span>${esc(t('r_name'))}</span><b>${esc(S.f.name)}</b></div>
       </div>
       <div class="warn">${icon.lock} ${esc(t('lock_warning'))}</div>
@@ -135,7 +140,7 @@
       ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
       <button class="btn primary" data-act="create" ${S.agree && !S.busy ? '' : 'disabled'}>${esc(S.busy ? t('creating') : t('confirm_lock'))}</button>`;
     }
-    const back = S.step > 0 ? `<button class="btn ghost small" data-act="back">› ${esc(t('back'))}</button>` : `<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`;
+    const back = S.step > 0 ? `<button class="btn ghost small" data-act="back">${BK} ${esc(t('back'))}</button>` : `<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`;
     return `${header(back)}<main class="wrap narrow">${progress()}${body}</main>`;
   }
 
@@ -148,8 +153,11 @@
       : L.feat_complex.map(x => x.replace('{n}', deps.length));
     const link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.booking_slug;
     const admin = isRole('admin'), staffOnly = !admin;
-    const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin ? [['gear', 'm_settings']] : []);
-    const liveAct = { m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team' };
+    const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []);
+    const G = window.RafiqGrowth, gm = G ? G.modules(o) : [];
+    gm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
+    const liveAct = { m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open' };
+    const gv = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings' };
     const myLink = isRole('doctor') && !clinic && o.me.booking_slug ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.me.booking_slug : '';
     return `${header(`<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`)}
     <section class="hero">
@@ -179,7 +187,7 @@
       <h2 class="sec">${esc(t('modules'))}</h2>
       <div class="mods">
         ${mods.map(([ic, k]) => liveAct[k]
-          ? `<button class="mod live" data-act="${liveAct[k]}"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('open'))} ›</small></button>`
+          ? `<button class="mod live" data-act="${liveAct[k]}"${gv[k] ? ` data-v="${gv[k]}"` : ''}><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('open'))} ›</small></button>`
           : `<div class="mod"><span class="ic">${icon[ic]}</span><b>${esc(t(k))}</b><small>${esc(t('soon'))}</small></div>`).join('')}
       </div>
       ${store.isDemo ? `<button class="btn link danger" data-act="reset">${esc(t('reset_demo'))}</button>` : ''}
@@ -214,24 +222,29 @@
   }
 
   function viewPlatform() {
-    return `${header(`<button class="btn ghost small" data-act="home">› ${esc(t('back'))}</button>`)}
+    return `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}
     <main class="wrap">${window.RafiqAdmin.view()}</main>`;
   }
 
+  function viewGrowth() {
+    return `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}
+    <main class="wrap">${window.RafiqGrowth.view(S.org)}</main>`;
+  }
+
   function viewTeam() {
-    return `${header(`<button class="btn ghost small" data-act="home">› ${esc(t('back'))}</button>`)}
+    return `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}
     <main class="wrap">${window.RafiqTeam.view(S.org)}</main>`;
   }
 
   function viewSchedule() {
-    return `${header(`<button class="btn ghost small" data-act="home">› ${esc(t('back'))}</button>`)}
+    return `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}
     <main class="wrap">${window.RafiqSched.view(S.org)}</main>`;
   }
 
   function viewPatients() {
     const R = window.RafiqPatients;
     const back = S.view === 'patient' ? (S.backTo || 'patients') : 'dashboard';
-    return `${header(`<button class="btn ghost small" data-act="go" data-v="${back}">› ${esc(t('back'))}</button>`)}
+    return `${header(`<button class="btn ghost small" data-act="go" data-v="${back}">${BK} ${esc(t('back'))}</button>`)}
     <main class="wrap">${S.view === 'patient' ? R.viewFile(S.org) : R.viewList()}</main>`;
   }
   function openPatient(id, from) {
@@ -249,6 +262,7 @@
     else if (S.view === 'join') html = viewJoin();
     else if (S.view === 'inactive') html = viewInactive();
     else if (S.view === 'team') html = viewTeam();
+    else if (S.view === 'growth') html = viewGrowth();
     else if (S.view === 'platform') html = viewPlatform();
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
@@ -263,13 +277,14 @@
     e.preventDefault();
     if ((e.target.dataset.act || '').startsWith('p-')) return window.RafiqPatients.submit(e.target, { rerender: render, openPatient: (id) => openPatient(id) });
     if ((e.target.dataset.act || '').startsWith('t-')) return window.RafiqTeam.submit(e.target, S.org, teamCtx);
+    if ((e.target.dataset.act || '').startsWith('g-')) return window.RafiqGrowth.submit(e.target, gCtx());
     if ((e.target.dataset.act || '').startsWith('s-')) return window.RafiqSched.submit && window.RafiqSched.submit(e.target, S.org, render);
     if (e.target.dataset.act === 'join') {
       const name = String(new FormData(e.target).get('display') || '').trim();
       if (name.length < 2) return set({ error: t('err_required') });
       set({ busy: true, error: '', f: { ...S.f, display: name } });
       try { await store.acceptInvite(inviteToken(), name); clearInvite(); S.busy = false; return route(); }
-      catch (err) { return set({ busy: false, error: err.message || t('err_generic') }); }
+      catch (err) { return set({ busy: false, error: window.RAFIQ_I18N.err(err.message) || t('err_generic') }); }
     }
     const act = e.target.dataset.act, fd = new FormData(e.target);
     if (act === 'send') {
@@ -295,6 +310,7 @@
     const act = el.dataset.act, v = el.dataset.v;
     if (act.startsWith('p-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'FORM') return; return window.RafiqPatients.handle(el, e, { rerender: render, openPatient: (id) => openPatient(id) }); }
     if (act.startsWith('t-')) { if (el.tagName === 'SELECT') return; return window.RafiqTeam.handle(el, e, S.org, teamCtx); }
+    if (act.startsWith('g-')) return window.RafiqGrowth.handle(el, e, gCtx());
     if (act.startsWith('a-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqAdmin.handle(el, e, render); }
     if (act === 'open-platform') { set({ view: 'platform' }); window.scrollTo(0, 0); return window.RafiqAdmin.load(render); }
     if (act === 'open-team') { set({ view: 'team' }); window.scrollTo(0, 0); return window.RafiqTeam.load(S.org, render); }
@@ -322,7 +338,7 @@
       try {
         const org = await store.createOrganization({ kind: S.kind, name: S.f.name, specialties: S.specs, displayName: S.f.display, country: S.f.country, city: S.f.city, license: S.f.license });
         set({ busy: false, org, view: 'dashboard' });
-      } catch (err) { set({ busy: false, error: err.message || t('err_generic') }); }
+      } catch (err) { set({ busy: false, error: window.RAFIQ_I18N.err(err.message) || t('err_generic') }); }
     }
     else if (act === 'copy') {
       try { await navigator.clipboard.writeText(v); } catch (x) {}
@@ -339,6 +355,11 @@
   const onField = (e) => { const el = e.target.closest('[data-act^="s-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT') && el.type !== 'checkbox') window.RafiqSched.handle(el, e, S.org, render); };
   root.addEventListener('change', onField);
   root.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.act === 's-tname') onField(e); });
+
+  // سياق ميزات النمو
+  const gCtx = () => ({ org: S.org, rerender: render, inModule: S.view === 'growth', go: (v) => { set({ view: 'growth' }); window.scrollTo(0, 0); return window.RafiqGrowth.load(v, S.org, render); } });
+  root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="g-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) window.RafiqGrowth.handle(el, e, gCtx()); });
+  root.addEventListener('input', (e) => { const el = e.target.closest('[data-act="g-pe"]'); if (el) window.RafiqGrowth.handle(el, e, gCtx()); });
 
   const teamCtx = { rerender: () => render(), refreshOrg: async () => { const org = await store.myOrg(); if (org && !org.inactive) S.org = org; } };
 
