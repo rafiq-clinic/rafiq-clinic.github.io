@@ -48,6 +48,10 @@
     const q = new URLSearchParams(location.search), tok = q.get('invite');
     if (tok && /^[\w-]{8,64}$/.test(tok)) { try { localStorage.setItem(INV_KEY, tok); } catch (e) {} }
   })();
+  const CINV_KEY = 'sc_cinvite';
+  (function captureCInvite() { const tok = new URLSearchParams(location.search).get('cinvite'); if (tok && /^[\w-]{8,64}$/.test(tok)) { try { localStorage.setItem(CINV_KEY, tok); } catch (e) {} } })();
+  const cInviteToken = () => { try { return localStorage.getItem(CINV_KEY) || ''; } catch (e) { return ''; } };
+  const clearCInvite = () => { try { localStorage.removeItem(CINV_KEY); } catch (e) {} S.cinfo = null; };
   const inviteToken = () => { try { return localStorage.getItem(INV_KEY) || ''; } catch (e) { return ''; } };
   const clearInvite = () => { try { localStorage.removeItem(INV_KEY); } catch (e) {} S.invite = null; };
   const roles = () => (S.org && S.org.me && S.org.me.roles) || [];
@@ -149,11 +153,11 @@
   }
 
   // عناصر التنقل (تستخدم في الرئيسية والقائمة الجانبية على الكمبيوتر)
-  const LIVE_ACT = { m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open' };
+  const LIVE_ACT = { m_company: 'c-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open' };
   const GV = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
   function navItems(o) {
     const clinic = o.kind === 'clinic', admin = isRole('admin');
-    const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []);
+    const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat(o.company && (o.company.roles || []).length ? [['complex', 'm_company']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []);
     const gm = window.RafiqGrowth ? window.RafiqGrowth.modules(o) : [];
     gm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
     const xm = window.RafiqMore ? window.RafiqMore.modules(o) : [];
@@ -167,6 +171,7 @@
     if (v === 'patients' || v === 'patient') return 'm_patients';
     if (v === 'team') return S.org && S.org.kind === 'clinic' ? 'm_team_clinic' : 'm_team';
     if (v === 'platform') return 'm_platform';
+    if (v === 'company') return 'm_company';
     if (v === 'growth') { const g = window.RafiqGrowth && window.RafiqGrowth.state.view; return Object.keys(GV).find(k => GV[k] === g) || ''; }
     if (v === 'more') { const x = window.RafiqMore && window.RafiqMore.state.view; return Object.keys(GV).find(k => GV[k] === x) || ''; }
     return 'home';
@@ -175,7 +180,8 @@
     const act = activeKey();
     const item = (ic, k, a, v, label) => `<button class="sn${act === k ? ' on' : ''}" data-act="${a}"${v ? ` data-v="${v}"` : ''}${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic] || ''}</span><span>${esc(label || t(k))}</span></button>`;
     return `<nav class="sidenav" aria-label="${esc(t('nav_main'))}">
-      <div class="sbrand"><span class="logo" aria-hidden="true"></span><span><b>${esc(t('app_name'))}</b><small>${esc(o.name)}</small></span></div>
+      <div class="sbrand"><span class="logo" aria-hidden="true"></span><span><b>${esc(t('app_name'))}</b><small>${esc(o.company ? o.company.name : o.name)}</small></span></div>
+      ${window.RafiqCompany ? window.RafiqCompany.branchSwitch(o, 'side') : ''}
       <div class="snav">
         ${item('home', 'home', 'home', '', t('nav_home'))}
         ${navItems(o).filter(([, k]) => LIVE_ACT[k]).map(([ic, k]) => item(ic, k, LIVE_ACT[k], GV[k])).join('')}
@@ -206,6 +212,7 @@
         </div>
         ${o.plan === 'trial' && admin && daysLeft > 0 ? `<p class="trial">${esc(t('trial_left', { n: daysLeft }))}</p>` : ''}
         ${staffOnly ? `<p class="trial">${esc(roles().map(r => t('role_' + r)).join(' · '))}</p>` : ''}
+        ${window.RafiqCompany ? window.RafiqCompany.branchSwitch(o, 'hero') : ''}
       </div>
     </section>
     <main class="wrap dash">
@@ -254,6 +261,13 @@
     </main>`;
   }
 
+  function viewCompany() {
+    const back = S.org ? `<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>` : `<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`;
+    return `${header(back)}<main class="wrap cp">${window.RafiqCompany.view()}</main>`;
+  }
+  function viewCJoin() {
+    return `${header(`<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`)}<main class="wrap narrow">${window.RafiqCompany.joinView(S.cinfo, S)}</main>`;
+  }
   function viewInactive() {
     return `${header(`<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`)}
     <main class="wrap narrow"><div class="card empty">${esc(t('inactive_msg'))}</div></main>`;
@@ -302,7 +316,9 @@
     set({ view: 'patient', pid: id }); window.scrollTo(0, 0);
     window.RafiqPatients.loadFile(id, render);
   }
-  window.RafiqApp = { openPatient: (id) => openPatient(id), rerender: () => render(), org: () => S.org, view: () => S.view, logout: (m) => doLogout(m),
+  window.RafiqApp = { openPatient: (id) => openPatient(id), rerender: () => render(), org: () => S.org, co: () => S.co,
+    refresh: async () => { const o = await store.myOrg(); if (o && o.company_only) S.co = o; else if (o && !o.inactive) S.org = o; render(); },
+    cInviteToken: () => cInviteToken(), skipCInvite: () => { clearCInvite(); return route(); }, view: () => S.view, logout: (m) => doLogout(m),
     act: (a, v) => { const b = document.createElement('button'); b.dataset.act = a; if (v) b.dataset.v = v; b.hidden = true; root.appendChild(b); b.click(); b.remove(); } };
 
   if (window.matchMedia) { const mq = window.matchMedia('(min-width: 1000px)'); (mq.addEventListener ? mq.addEventListener('change', () => render()) : mq.addListener(() => render())); }
@@ -313,6 +329,8 @@
     else if (S.view === 'onboarding') html = viewOnboarding();
     else if (S.view === 'join') html = viewJoin();
     else if (S.view === 'inactive') html = viewInactive();
+    else if (S.view === 'company') html = viewCompany();
+    else if (S.view === 'cjoin') html = viewCJoin();
     else if (S.view === 'team') html = viewTeam();
     else if (S.view === 'growth') html = viewGrowth();
     else if (S.view === 'more') html = viewMore();
@@ -320,7 +338,7 @@
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
-    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div></div>`;
+    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div></div>`;
     root.innerHTML = html;
     const first = root.querySelector('input:not([type=checkbox])');
     if (first && (S.view === 'login' || S.step === 2) && !S._focused) { first.focus(); S._focused = true; }
@@ -337,6 +355,7 @@
     if ((e.target.dataset.act || '').startsWith('k-')) return window.RafiqLink.submit(e.target, { org: S.org });
     if ((e.target.dataset.act || '').startsWith('e-')) return window.RafiqExtra.submit(e.target, { org: S.org });
     if ((e.target.dataset.act || '').startsWith('b-')) return window.RafiqBoard.submit(e.target, S.org);
+    if ((e.target.dataset.act || '').startsWith('c-')) return window.RafiqCompany.submit(e.target, S);
     if ((e.target.dataset.act || '').startsWith('s-')) return window.RafiqSched.submit && window.RafiqSched.submit(e.target, S.org, render);
     if (e.target.dataset.act === 'join') {
       const name = String(new FormData(e.target).get('display') || '').trim();
@@ -373,6 +392,8 @@
     if (act.startsWith('x-')) return window.RafiqMore.handle(el, e, xCtx());
     if (act.startsWith('k-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqLink.handle(el, e, { org: S.org }); }
     if (act.startsWith('e-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqExtra.handle(el, e, { org: S.org }); }
+    if (act === 'c-open') { set({ view: 'company' }); window.scrollTo(0, 0); return window.RafiqCompany.open(); }
+    if (act.startsWith('c-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'FORM') return; return window.RafiqCompany.handle(el, e); }
     if (act.startsWith('b-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'FORM') return; return window.RafiqBoard.handle(el, e, S.org); }
     if (act.startsWith('a-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqAdmin.handle(el, e, render); }
     if (act === 'open-platform') { set({ view: 'platform' }); window.scrollTo(0, 0); return window.RafiqAdmin.load(render); }
@@ -437,14 +458,17 @@
     await store.signOut(); Object.assign(window.RafiqPatients.state, { list: null, data: null, cnTpls: null, csTpls: null, portal: null });
     if (window.RafiqSched) window.RafiqSched.state.loaded = false; if (window.RafiqMore) window.RafiqMore.state.dash.loaded = false;
     if (window.RafiqExtra) window.RafiqExtra.reset();
-    set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null, error: msg || '' });
+    if (store.dropOrgCache) store.dropOrgCache();
+    set({ view: 'login', codeSent: false, step: 0, kind: null, specs: [], org: null, co: null, error: msg || '' });
   }
   async function route() {
     try {
       const user = await store.session();
       if (!user) { set({ view: 'login' }); if (inviteToken() && !S.invite) { const info = await store.inviteInfo(inviteToken()).catch(() => null); if (info) set({ invite: info }); } return; }
+      if (cInviteToken()) { set({ view: 'cjoin', cinfo: null, error: '' }); const ci = await store.companyInviteInfo(cInviteToken()).catch(() => null); return set({ cinfo: ci || { valid: false } }); }
       const org = await store.myOrg();
       if (org && org.inactive) return set({ view: 'inactive' });
+      if (org && org.company_only) { set({ view: 'company', co: org, org: null }); return window.RafiqCompany.open(); }
       if (org) { if (inviteToken()) clearInvite(); return set({ view: 'dashboard', org }); }
       if (inviteToken()) { set({ view: 'join', invite: null, error: '' }); const info = await store.inviteInfo(inviteToken()); return set({ invite: info || { valid: false } }); }
       set({ view: 'onboarding', step: 0 });

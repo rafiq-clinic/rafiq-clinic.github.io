@@ -201,6 +201,7 @@
     </section>
     ${window.RafiqMore ? window.RafiqMore.blockCard(d, org) : ''}
     ${window.RafiqLink ? window.RafiqLink.phone2Card(d) : ''}
+    ${window.RafiqCompany ? window.RafiqCompany.historyCard(d) : ''}
     ${G() ? G().caseFileBtn(d, org) : ''}
     ${portalView(d, org)}
 
