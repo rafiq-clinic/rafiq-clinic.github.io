@@ -304,6 +304,8 @@
       return;
     }
     if (a === 'l-note') { Lb.notes[el.dataset.item] = el.value; return; }
+    if (!a && Lb.walk && el.closest('form[data-act=l-walk-save]')) { keepForm('form[data-act=l-walk-save]', Lb.walk); return; }
+    if (!a && Lb.ptOrder && el.closest('form[data-act=l-porder-save]')) { keepForm('form[data-act=l-porder-save]', Lb.ptOrder); return; }
     if (a === 'l-q') { Lb.q = el.value; clearTimeout(Lb._qt); Lb._qt = setTimeout(() => loadList(), 300); return; }
     if (a === 'l-cq') { Lb.catQ = el.value; return keepFocus('[data-act=l-cq]'); }
     if (a === 'l-pq') { const s = pickState(); if (!s) return; if (Lb.walk) keepForm('form[data-act=l-walk-save]', Lb.walk); else keepForm('form[data-act=l-porder-save]', Lb.ptOrder); s.q = el.value; return keepFocus('[data-act=l-pq]'); }

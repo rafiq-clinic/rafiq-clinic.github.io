@@ -343,6 +343,7 @@
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
     if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div></div>`;
+    if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
     root.innerHTML = html;
     const first = root.querySelector('input:not([type=checkbox])');
     if (first && (S.view === 'login' || S.step === 2) && !S._focused) { first.focus(); S._focused = true; }
@@ -359,6 +360,7 @@
     if ((e.target.dataset.act || '').startsWith('k-')) return window.RafiqLink.submit(e.target, { org: S.org });
     if ((e.target.dataset.act || '').startsWith('e-')) return window.RafiqExtra.submit(e.target, { org: S.org });
     if ((e.target.dataset.act || '').startsWith('b-')) return window.RafiqBoard.submit(e.target, S.org);
+    if ((e.target.dataset.act || '').startsWith('q-')) return window.RafiqAddons.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('l-')) return window.RafiqLab.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('v-')) return window.RafiqTpl.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('c-')) return window.RafiqCompany.submit(e.target, S);
@@ -398,6 +400,7 @@
     if (act.startsWith('x-')) return window.RafiqMore.handle(el, e, xCtx());
     if (act.startsWith('k-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqLink.handle(el, e, { org: S.org }); }
     if (act.startsWith('e-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqExtra.handle(el, e, { org: S.org }); }
+    if (act.startsWith('q-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAddons.handle(el, e); }
     if (act === 'l-open') { window.RafiqLab.open(); set({ view: 'lab' }); return window.scrollTo(0, 0); }
     if (act.startsWith('l-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqLab.handle(el, e); }
     if (act === 'v-open') { window.RafiqTpl.open(); set({ view: 'tpl' }); return window.scrollTo(0, 0); }
