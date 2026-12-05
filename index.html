@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>العيادة الذكية | إدارة عيادة الأسنان من جوالك - تجربة مجانية</title>
-<meta name="description" content="العيادة الذكية: مواعيد، ملفات مرضى، خطط علاج، موافقات إلكترونية ومختبر في مكان واحد. جرّبها مجانًا حتى 3 فبراير 2027.">
+<title data-en="Smart Clinic | Run your clinic from your phone - free trial">العيادة الذكية | إدارة عيادتك من جوالك - تجربة مجانية</title>
+<meta name="description" data-en="Smart Clinic: appointments, patient files, treatment plans, e-consents and lab orders in one place. Try it free until 3 February 2027." content="العيادة الذكية: مواعيد، ملفات مرضى، خطط علاج، موافقات إلكترونية ومختبر في مكان واحد. جرّبها مجانًا حتى 3 فبراير 2027.">
 <meta name="theme-color" content="#0F4C47">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
@@ -30,6 +30,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .phone{margin:34px auto 0;width:min(270px,70vw);border:8px solid var(--brand-d);border-radius:34px;overflow:hidden;box-shadow:0 18px 40px rgba(15,76,71,.25);background:#fff;max-height:430px}
 .phone{text-align:right}.pm-h{background:var(--brand-d);color:#fff;padding:18px 16px 16px}.pm-h small{display:block;opacity:.8;font-size:12px}.pm-h b{display:block;font-size:19px;margin:2px 0 6px}.pm-h span{display:inline-block;font-size:11px;background:rgba(255,255,255,.18);border-radius:999px;padding:1px 10px}.pm-b{background:var(--bg);padding:12px;height:260px}.pm-c{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;font-size:12px}.pm-c b{display:block;color:var(--brand-d);margin-bottom:6px}.pm-c i{display:block;height:6px;border-radius:4px;background:var(--brand-s);margin:5px 0}.pm-c i.s{width:60%}.pm-r{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.pm-r:before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
 .soon{display:inline-block;background:#FFF7E8;color:var(--gold);border:1px solid #F0D9A8;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;margin-inline-start:6px}
+.lang{margin-inline-start:auto;margin-inline-end:12px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;font:600 14px inherit;font-family:inherit;color:var(--brand-d);cursor:pointer}[dir=ltr] .phone{text-align:left}
 .btn.ghost{background:#fff;color:var(--brand-d);border:1.5px solid var(--brand)}
 .hero{background:linear-gradient(180deg,var(--brand-s),#fff);padding:56px 0 48px;text-align:center}
 .badge{display:inline-block;background:#fff;border:1px solid var(--brand);color:var(--brand-d);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600;margin-bottom:18px}
@@ -65,72 +66,80 @@ footer a{margin:0 8px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="./">🦷 العيادة الذكية</a><a class="btn sm" href="app.html">ابدأ مجانًا</a></div></header>
+<header><div class="wrap"><a class="logo" href="./" data-en="🩺 Smart Clinic">🩺 العيادة الذكية</a><button type="button" class="lang" id="lg" aria-label="Language">English</button><a class="btn sm" href="app.html" data-en="Start free">ابدأ مجانًا</a></div></header>
 
 <main>
 <div class="hero"><div class="wrap">
-  <span class="badge">تجربة مجانية بالكامل حتى 3 فبراير 2027</span>
-  <h1>أدر عيادة الأسنان كلها<br>من جوالك</h1>
-  <p class="lead">مواعيد، ملفات مرضى، خطط علاج، موافقات إلكترونية وطلبات مختبر، في تطبيق واحد باللغة العربية، يعمل على أي جهاز.</p>
-  <div class="cta"><a class="btn" href="app.html">ابدأ التجربة المجانية</a><a class="btn ghost" href="#features">شاهد المزايا</a></div>
-  <p class="note">لا حاجة لبطاقة بنكية. الدخول بالبريد الإلكتروني أو بالبصمة / Face ID.</p>
-  <div class="phone" aria-hidden="true"><div class="pm-h"><small>مرحباً</small><b>عيادة الابتسامة</b><span>تجربة مجانية · متبقٍ 61 يوم</span></div><div class="pm-b"><div class="pm-c"><b>🚀 نسخة تجريبية مجانية حتى 3 فبراير 2027</b><i></i><i class="s"></i></div><div class="pm-c"><b>🚀 ابدأ في 5 دقائق</b><div class="pm-r">حدد أوقات عملك ليظهر الحجز</div><div class="pm-r">أضف أنواع المواعيد</div><div class="pm-r">أضف أول مريض</div></div></div></div>
+  <span class="badge" data-en="Completely free trial until 3 February 2027">تجربة مجانية بالكامل حتى 3 فبراير 2027</span>
+  <h1 data-en="Run your whole clinic<br>from your phone">أدر عيادتك كلها<br>من جوالك</h1>
+  <p class="lead" data-en="Appointments, patient files, treatment plans, e-consents and lab orders in one app for every specialty: dental, dermatology, internal medicine, pediatrics, OB/GYN and more. In Arabic and English, on any device.">مواعيد، ملفات مرضى، خطط علاج، موافقات إلكترونية وطلبات مختبر، في تطبيق واحد لجميع التخصصات: أسنان، جلدية، باطنة، أطفال، نساء وولادة وغيرها. بالعربية والإنجليزية وعلى أي جهاز.</p>
+  <div class="cta"><a class="btn" href="app.html" data-en="Start the free trial">ابدأ التجربة المجانية</a><a class="btn ghost" href="#features" data-en="See features">شاهد المزايا</a></div>
+  <p class="note" data-en="No credit card needed. Sign in by email code or with fingerprint / Face ID.">لا حاجة لبطاقة بنكية. الدخول بالبريد الإلكتروني أو بالبصمة / Face ID.</p>
+  <div class="phone" aria-hidden="true"><div class="pm-h"><small data-en="Welcome">مرحباً</small><b data-en="Al-Shifa Clinic">عيادة الشفاء</b><span data-en="Free trial · 61 days left">تجربة مجانية · متبقٍ 61 يوم</span></div><div class="pm-b"><div class="pm-c"><b data-en="🚀 Free beta until 3 February 2027">🚀 نسخة تجريبية مجانية حتى 3 فبراير 2027</b><i></i><i class="s"></i></div><div class="pm-c"><b data-en="🚀 Get started in 5 minutes">🚀 ابدأ في 5 دقائق</b><div class="pm-r" data-en="Set your working hours">حدد أوقات عملك ليظهر الحجز</div><div class="pm-r" data-en="Add appointment types">أضف أنواع المواعيد</div><div class="pm-r" data-en="Add your first patient">أضف أول مريض</div></div></div></div>
 </div></div>
 
 <section id="features"><div class="wrap">
-  <h2>كل ما تحتاجه العيادة</h2>
-  <p class="sub">صُمم بواسطة طبيب أسنان يعمل في عيادة، ليخدم سير العمل اليومي الحقيقي.</p>
+  <h2 data-en="Everything your clinic needs">كل ما تحتاجه العيادة</h2>
+  <p class="sub" data-en="Designed by a practicing doctor around the real daily workflow of a clinic, across specialties.">صُمم بواسطة طبيب يعمل في عيادة، ليخدم سير العمل اليومي الحقيقي في مختلف التخصصات.</p>
   <div class="grid">
-    <div class="card"><div class="ico">📅</div><h3>المواعيد والحجز</h3><p>جدول واضح للمواعيد، ورابط حجز يرسله المريض بنفسه من جواله.</p></div>
-    <div class="card"><div class="ico">🗂️</div><h3>ملفات المرضى</h3><p>بيانات المريض وتاريخه وسجل زياراته في مكان واحد وسهل البحث.</p></div>
-    <div class="card"><div class="ico">🦷</div><h3>خطط العلاج</h3><p>اكتب خطة العلاج وشاركها مع المريض ليوافق عليها بوضوح.</p></div>
-    <div class="card"><div class="ico">✍️</div><h3>موافقات وتوقيع إلكتروني</h3><p>نماذج موافقة ونماذج استقبال يوقّعها المريض على الشاشة، وتطبعها عند الحاجة.</p></div>
-    <div class="card"><div class="ico">🧪</div><h3>طلبات المختبر</h3><p>أرسل طلبات المختبر وتابع حالتها دون مكالمات متكررة.</p></div>
-    <div class="card"><div class="ico">👥</div><h3>فريق العمل</h3><p>أضف الموظفين وحدد صلاحية كل واحد منهم.</p></div>
-    <div class="card"><div class="ico">🎙️</div><h3>كاتب الملاحظات الذكي <span class="soon">قريبًا</span></h3><p>يحوّل كلامك أثناء الفحص إلى ملاحظة سريرية منظمة توفّر وقت الكتابة. يُفتح بعد انتهاء التجربة المجانية.</p></div>
-    <div class="card"><div class="ico">🩻</div><h3>مساعدة قراءة الأشعة <span class="soon">قريبًا</span></h3><p>مساعد بالذكاء الاصطناعي يلفت انتباهك لما يستحق المراجعة في الأشعة، والقرار النهائي للطبيب دائمًا. يُفتح بعد التجربة.</p></div>
+    <div class="card"><div class="ico">📅</div><h3 data-en="Appointments and booking">المواعيد والحجز</h3><p data-en="A clear schedule, plus a booking link patients use themselves from their phone.">جدول واضح للمواعيد، ورابط حجز يرسله المريض بنفسه من جواله.</p></div>
+    <div class="card"><div class="ico">🗂️</div><h3 data-en="Patient files">ملفات المرضى</h3><p data-en="Patient details, history and visits in one searchable place.">بيانات المريض وتاريخه وسجل زياراته في مكان واحد وسهل البحث.</p></div>
+    <div class="card"><div class="ico">📋</div><h3 data-en="Treatment plans">خطط العلاج</h3><p data-en="Write the plan and share it with the patient for clear approval.">اكتب خطة العلاج وشاركها مع المريض ليوافق عليها بوضوح.</p></div>
+    <div class="card"><div class="ico">✍️</div><h3 data-en="Consents and e-signature">موافقات وتوقيع إلكتروني</h3><p data-en="Consent and intake forms signed on screen by the patient, printable when needed.">نماذج موافقة ونماذج استقبال يوقّعها المريض على الشاشة، وتطبعها عند الحاجة.</p></div>
+    <div class="card"><div class="ico">🧪</div><h3 data-en="Lab orders">طلبات المختبر</h3><p data-en="Send lab orders and track their status without repeated calls.">أرسل طلبات المختبر وتابع حالتها دون مكالمات متكررة.</p></div>
+    <div class="card"><div class="ico">👥</div><h3 data-en="Your team">فريق العمل</h3><p data-en="Add staff and set each person's permissions.">أضف الموظفين وحدد صلاحية كل واحد منهم.</p></div>
+    <div class="card"><div class="ico">🎙️</div><h3 data-en="AI note writer <span class=&quot;soon&quot;>Coming soon</span>">كاتب الملاحظات الذكي <span class="soon">قريبًا</span></h3><p data-en="Turns what you say during the exam into a structured clinical note and saves typing time. Unlocks after the free trial.">يحوّل كلامك أثناء الفحص إلى ملاحظة سريرية منظمة توفّر وقت الكتابة. يُفتح بعد انتهاء التجربة المجانية.</p></div>
+    <div class="card"><div class="ico">🩻</div><h3 data-en="X-ray reading assistant <span class=&quot;soon&quot;>Coming soon</span>">مساعدة قراءة الأشعة <span class="soon">قريبًا</span></h3><p data-en="An AI assistant that points out what deserves a second look on the X-ray. The final decision is always the doctor's. Unlocks after the trial.">مساعد بالذكاء الاصطناعي يلفت انتباهك لما يستحق المراجعة في الأشعة، والقرار النهائي للطبيب دائمًا. يُفتح بعد التجربة.</p></div>
   </div>
 </div></section>
 
 <section class="alt"><div class="wrap">
-  <h2>ابدأ في دقائق</h2>
-  <p class="sub">ثلاث خطوات فقط.</p>
+  <h2 data-en="Up and running in minutes">ابدأ في دقائق</h2>
+  <p class="sub" data-en="Just three steps.">ثلاث خطوات فقط.</p>
   <div class="steps">
-    <div class="step"><h3>سجّل بالبريد</h3><p>أدخل بريدك واستلم رمز الدخول. لا كلمة سر تحفظها.</p></div>
-    <div class="step"><h3>جهّز عيادتك</h3><p>أضف اسم العيادة والفريق والخدمات.</p></div>
-    <div class="step"><h3>استقبل مرضاك</h3><p>شارك رابط الحجز وابدأ تنظيم يومك.</p></div>
+    <div class="step"><h3 data-en="Sign up with email">سجّل بالبريد</h3><p data-en="Enter your email and get a sign-in code. No password to remember.">أدخل بريدك واستلم رمز الدخول. لا كلمة سر تحفظها.</p></div>
+    <div class="step"><h3 data-en="Set up your clinic">جهّز عيادتك</h3><p data-en="Add the clinic name, team and services.">أضف اسم العيادة والفريق والخدمات.</p></div>
+    <div class="step"><h3 data-en="Welcome your patients">استقبل مرضاك</h3><p data-en="Share your booking link and organize your day.">شارك رابط الحجز وابدأ تنظيم يومك.</p></div>
   </div>
 </div></section>
 
 <section><div class="wrap">
   <div class="offer">
-    <h2>عرض الإطلاق</h2>
-    <div class="big">مجانًا حتى 3 فبراير 2027</div>
-    <p>انضم الآن في فترة التجربة وتحصل على <b>خصم المؤسسين 30%</b> على السنة الأولى من الاشتراك إن انضممت قبل 3 فبراير 2027.</p>
-    <a class="btn" href="app.html">سجّل الآن</a>
-    <small>خلال التجربة قد تتغير بعض الميزات حسب ملاحظات المستخدمين.</small>
+    <h2 data-en="Launch offer">عرض الإطلاق</h2>
+    <div class="big" data-en="Free until 3 February 2027">مجانًا حتى 3 فبراير 2027</div>
+    <p data-en="Join during the trial and get a <b>30% founding discount</b> on your first year if you join before 3 February 2027.">انضم الآن في فترة التجربة وتحصل على <b>خصم المؤسسين 30%</b> على السنة الأولى من الاشتراك إن انضممت قبل 3 فبراير 2027.</p>
+    <a class="btn" href="app.html" data-en="Sign up now">سجّل الآن</a>
+    <small data-en="During the trial, some features may change based on user feedback.">خلال التجربة قد تتغير بعض الميزات حسب ملاحظات المستخدمين.</small>
   </div>
 </div></section>
 
 <section class="alt"><div class="wrap">
-  <h2>أسئلة شائعة</h2>
+  <h2 data-en="FAQ">أسئلة شائعة</h2>
   <p class="sub"></p>
   <div style="max-width:720px;margin:0 auto">
-    <details><summary>هل التجربة مجانية فعلًا؟</summary><p>نعم، مجانية بالكامل حتى 3 فبراير 2027 دون بطاقة بنكية.</p></details>
-    <details><summary>على أي جهاز يعمل؟</summary><p>يعمل من المتصفح على الجوال والكمبيوتر، ويمكن إضافته للشاشة الرئيسية كأنه تطبيق.</p></details>
-    <details><summary>هل بيانات مرضاي محمية؟</summary><p>الحسابات محمية بتسجيل دخول آمن، وبياناتك مرتبطة بحسابك فقط. اطلع على <a href="privacy.html">سياسة الخصوصية</a>.</p></details>
-    <details><summary>هل أستطيع حذف حسابي وبياناتي؟</summary><p>نعم، من الإعدادات يمكنك طلب حذف حسابك في أي وقت.</p></details>
-    <details><summary>ماذا يحدث بعد انتهاء التجربة؟</summary><p>سنخبرك مسبقًا بخطط الاشتراك، ويحصل المنضمون قبل 3 فبراير 2027 على خصم المؤسسين 30% على السنة الأولى. ميزتا الذكاء الاصطناعي تُفتحان بعد التجربة.</p></details>
+    <details><summary data-en="Is the trial really free?">هل التجربة مجانية فعلًا؟</summary><p data-en="Yes, completely free until 3 February 2027, with no credit card.">نعم، مجانية بالكامل حتى 3 فبراير 2027 دون بطاقة بنكية.</p></details>
+    <details><summary data-en="Which devices does it work on?">على أي جهاز يعمل؟</summary><p data-en="It runs in the browser on phones and computers, and can be added to your home screen like an app.">يعمل من المتصفح على الجوال والكمبيوتر، ويمكن إضافته للشاشة الرئيسية كأنه تطبيق.</p></details>
+    <details><summary data-en="Is my patients' data protected?">هل بيانات مرضاي محمية؟</summary><p data-en="Accounts are protected by secure sign-in, and your data is tied to your account only. See the <a href=&quot;privacy.html&quot;>Privacy Policy</a>.">الحسابات محمية بتسجيل دخول آمن، وبياناتك مرتبطة بحسابك فقط. اطلع على <a href="privacy.html">سياسة الخصوصية</a>.</p></details>
+    <details><summary data-en="Can I delete my account and data?">هل أستطيع حذف حسابي وبياناتي؟</summary><p data-en="Yes. From Settings you can request deletion of your account at any time.">نعم، من الإعدادات يمكنك طلب حذف حسابك في أي وقت.</p></details>
+    <details><summary data-en="What happens after the trial?">ماذا يحدث بعد انتهاء التجربة؟</summary><p data-en="We will tell you about subscription plans in advance. Those who join before 3 February 2027 get the 30% founding discount on the first year. The two AI features unlock after the trial.">سنخبرك مسبقًا بخطط الاشتراك، ويحصل المنضمون قبل 3 فبراير 2027 على خصم المؤسسين 30% على السنة الأولى. ميزتا الذكاء الاصطناعي تُفتحان بعد التجربة.</p></details>
   </div>
 </div></section>
 
 <section><div class="wrap" style="text-align:center">
-  <h2>جاهز لتنظيم عيادتك؟</h2>
-  <p class="sub">سجّل الآن وجرّب التطبيق مع مرضاك.</p>
-  <a class="btn" href="app.html">ابدأ مجانًا</a>
+  <h2 data-en="Ready to organize your clinic?">جاهز لتنظيم عيادتك؟</h2>
+  <p class="sub" data-en="Sign up now and try the app with your patients.">سجّل الآن وجرّب التطبيق مع مرضاك.</p>
+  <a class="btn" href="app.html" data-en="Start free">ابدأ مجانًا</a>
 </div></section>
 </main>
 
-<footer><div class="wrap"><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a> · <a href="app.html">دخول</a><p>© 2026 العيادة الذكية · smartclinichq.com</p></div></footer>
+<footer><div class="wrap"><a href="privacy.html" data-en="Privacy Policy">سياسة الخصوصية</a> · <a href="terms.html" data-en="Terms of Use">شروط الاستخدام</a> · <a href="app.html" data-en="Sign in">دخول</a><p>© 2026 العيادة الذكية · smartclinichq.com</p></div></footer>
+<script>
+(function(){var L="ar";function set(l){L=l;var d=document.documentElement;d.lang=l;d.dir=l==="ar"?"rtl":"ltr";var els=document.querySelectorAll("[data-en]");for(var i=0;i<els.length;i++){var e=els[i];if(e.tagName==="TITLE"){if(e.dataset.ar===undefined)e.dataset.ar=document.title;document.title=l==="en"?e.dataset.en:e.dataset.ar;continue}if(e.tagName==="META"){if(e.dataset.ar===undefined)e.dataset.ar=e.content;e.content=l==="en"?e.dataset.en:e.dataset.ar;continue}if(e.dataset.ar===undefined)e.dataset.ar=e.innerHTML;e.innerHTML=l==="en"?e.dataset.en:e.dataset.ar}var b=document.getElementById("lg");if(b)b.textContent=l==="en"?"العربية":"English";try{localStorage.setItem("lp_lang",l)}catch(x){}}
+var s=null;try{s=localStorage.getItem("lp_lang")}catch(x){}
+var q=/[?&]lang=(en|ar)/.exec(location.search);if(q)s=q[1];
+if(!s)s=/^ar/i.test(navigator.language||"ar")?"ar":"en";
+if(s==="en")set("en");
+document.getElementById("lg").addEventListener("click",function(){set(L==="ar"?"en":"ar")});})();
+</script>
 </body>
 </html>
