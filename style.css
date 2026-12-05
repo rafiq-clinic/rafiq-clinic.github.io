@@ -654,3 +654,7 @@ main.wrap.hrw{max-width:1100px}
 .btn.primary.accdanger{background:var(--err);border-color:var(--err)}.btn.primary.accdanger:disabled{opacity:.45}
 .acccard .btn.danger{border-color:#FECACA}
 @media (min-width:700px){.accsheet{align-items:center}.accsheet .sheet{border-radius:20px}}
+
+/* ----- v27: الدخول بالبصمة ----- */
+.pkor{text-align:center;margin:10px 0 6px}
+.pkrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line,#E5E7EB)}
