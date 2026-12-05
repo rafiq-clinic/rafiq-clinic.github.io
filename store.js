@@ -39,6 +39,7 @@
       mem.user = { id: mem.userId || (mem.userId = rid()), email }; save(mem); return mem.user;
     },
     async signOut() { delete mem.user; save(mem); },
+    passkeySupported() { return false; },
     async myOrg() { if (mem.org) mem.org.platform_admin = !!mem.platformAdmin; return mem.user && mem.org && mem.org.owner_id === mem.user.id ? mem.org : null; },
     async createOrganization({ kind, name, specialties, displayName, country, city, license }) {
       if (!mem.user) throw new Error('auth');
@@ -270,7 +271,7 @@
         s.onload = res; s.onerror = rej; document.head.appendChild(s);
       });
     }
-    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { experimental: { passkey: true } } });
     return sb;
   }
 
@@ -281,6 +282,12 @@
     async onAuth(cb) { const c = await client(); c.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN') cb(); }); },
     async verifyCode(email, code) { const c = await client(); const { data, error } = await c.auth.verifyOtp({ email, token: String(code).trim(), type: 'email' }); if (error) throw new Error('code'); return data.user; },
     async signOut() { const c = await client(); await c.auth.signOut(); },
+    // v27: الدخول بالبصمة / Face ID (Passkeys) — الرمز عبر البريد يبقى طريقة احتياطية
+    passkeySupported() { return !!(window.PublicKeyCredential && navigator.credentials && location.hostname.endsWith('smartclinichq.com')); },
+    async passkeySignIn() { const c = await client(); if (!c.auth.signInWithPasskey) throw new Error('pk'); const { data, error } = await c.auth.signInWithPasskey(); if (error) throw new Error('pk'); return data.user; },
+    async passkeyRegister() { const c = await client(); if (!c.auth.registerPasskey) throw new Error('pk'); const { error } = await c.auth.registerPasskey(); if (error) throw new Error('pk'); return true; },
+    async passkeyList() { const c = await client(); if (!c.auth.passkey || !c.auth.passkey.list) return []; const { data } = await c.auth.passkey.list(); return data || []; },
+    async passkeyDelete(id) { const c = await client(); const { error } = await c.auth.passkey.delete({ passkeyId: id }); if (error) throw new Error('pk'); return true; },
     async myOrg() {
       const c = await client();
       const { data: u } = await c.auth.getUser(); if (!u.user) return null;
