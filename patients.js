@@ -177,7 +177,7 @@
     if (P.list === null) body = `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>`;
     else if (!P.list.length) body = `<div class="card empty">${esc(t('no_patients'))}</div>`;
     else body = `<div class="card list">${P.list.map(p => `
-      <button class="prow" data-act="p-open" data-id="${esc(p.id)}">
+      <button class="prow${P.data && P.data.patient && P.data.patient.id === p.id ? ' on' : ''}" data-act="p-open" data-id="${esc(p.id)}">
         <span class="av">${esc((p.full_name || '?').trim().charAt(0))}</span>
         <span class="pw"><b>${esc(p.full_name)}${p.blocked_at ? ` <span class="pill bad">⛔ ${esc(t('bk_short'))}</span>` : ''}</b><small dir="ltr">${esc(showPhone(p.phone))}</small></span>
         <small class="fno">${esc(t('file_no', { n: p.file_no }))}</small>

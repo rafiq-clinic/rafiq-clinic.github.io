@@ -28,6 +28,7 @@
     track: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 8v8M8 6c6 0 10 2 10 4M8 18c6 0 10-2 10-4"/></svg>',
     doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
     team: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3 3.2-5 6-5s5.2 2 6 5M15 15c2.5 0 4.5 1.5 5.5 4"/></svg>',
+    home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
     chart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>'
   };
@@ -145,6 +146,42 @@
     return `${header(back)}<main class="wrap narrow">${progress()}${body}</main>`;
   }
 
+  // عناصر التنقل (تستخدم في الرئيسية والقائمة الجانبية على الكمبيوتر)
+  const LIVE_ACT = { m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open' };
+  const GV = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
+  function navItems(o) {
+    const clinic = o.kind === 'clinic', admin = isRole('admin');
+    const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []);
+    const gm = window.RafiqGrowth ? window.RafiqGrowth.modules(o) : [];
+    gm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
+    const xm = window.RafiqMore ? window.RafiqMore.modules(o) : [];
+    xm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
+    return mods;
+  }
+  const isDesk = () => window.matchMedia && window.matchMedia('(min-width: 1000px)').matches;
+  function activeKey() {
+    const v = S.view;
+    if (v === 'schedule') return 'm_schedule';
+    if (v === 'patients' || v === 'patient') return 'm_patients';
+    if (v === 'team') return S.org && S.org.kind === 'clinic' ? 'm_team_clinic' : 'm_team';
+    if (v === 'platform') return 'm_platform';
+    if (v === 'growth') { const g = window.RafiqGrowth && window.RafiqGrowth.state.view; return Object.keys(GV).find(k => GV[k] === g) || ''; }
+    if (v === 'more') { const x = window.RafiqMore && window.RafiqMore.state.view; return Object.keys(GV).find(k => GV[k] === x) || ''; }
+    return 'home';
+  }
+  function sidebar(o) {
+    const act = activeKey();
+    const item = (ic, k, a, v, label) => `<button class="sn${act === k ? ' on' : ''}" data-act="${a}"${v ? ` data-v="${v}"` : ''}${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic] || ''}</span><span>${esc(label || t(k))}</span></button>`;
+    return `<nav class="sidenav" aria-label="${esc(t('nav_main'))}">
+      <div class="sbrand"><span class="logo" aria-hidden="true"></span><span><b>${esc(t('app_name'))}</b><small>${esc(o.name)}</small></span></div>
+      <div class="snav">
+        ${item('home', 'home', 'home', '', t('nav_home'))}
+        ${navItems(o).filter(([, k]) => LIVE_ACT[k]).map(([ic, k]) => item(ic, k, LIVE_ACT[k], GV[k])).join('')}
+      </div>
+      <div class="sfoot"><small>${esc(o.me.display_name)}</small><button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button></div>
+    </nav>`;
+  }
+
   function viewDashboard() {
     const o = S.org, clinic = o.kind === 'clinic';
     const deps = o.departments || [];
@@ -154,13 +191,7 @@
       : L.feat_complex.map(x => x.replace('{n}', deps.length));
     const link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.booking_slug;
     const admin = isRole('admin'), staffOnly = !admin;
-    const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []);
-    const G = window.RafiqGrowth, gm = G ? G.modules(o) : [];
-    gm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
-    const xm = window.RafiqMore ? window.RafiqMore.modules(o) : [];
-    xm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
-    const liveAct = { m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open' };
-    const gv = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
+    const mods = navItems(o), liveAct = LIVE_ACT, gv = GV;
     const myLink = isRole('doctor') && !clinic && o.me.booking_slug ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.me.booking_slug : '';
     return `${header(`<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`)}
     <section class="hero">
@@ -175,7 +206,7 @@
         ${staffOnly ? `<p class="trial">${esc(roles().map(r => t('role_' + r)).join(' · '))}</p>` : ''}
       </div>
     </section>
-    <main class="wrap">
+    <main class="wrap dash">
       ${window.RafiqExtra ? window.RafiqExtra.dashTop(o) : ''}
       ${admin ? `<div class="card">
         <h2>${esc(t('ready_for_you'))}</h2>
@@ -254,6 +285,13 @@
   function viewPatients() {
     const R = window.RafiqPatients;
     const back = S.view === 'patient' ? (S.backTo || 'patients') : 'dashboard';
+    if (isDesk()) {
+      // على الكمبيوتر: القائمة بجانب الملف
+      if (R.state.list === null && !R.state._ld) { R.state._ld = true; R.loadList(() => { R.state._ld = false; render(); }); }
+      return `${header()}
+      <main class="wrap split"><aside class="plist">${R.viewList()}</aside>
+        <section class="pfile">${S.view === 'patient' ? R.viewFile(S.org) : `<div class="card empty pick">${icon.user}<p>${esc(t('pick_patient'))}</p></div>`}</section></main>`;
+    }
     return `${header(`<button class="btn ghost small" data-act="go" data-v="${back}">${BK} ${esc(t('back'))}</button>`)}
     <main class="wrap">${S.view === 'patient' ? R.viewFile(S.org) : R.viewList()}</main>`;
   }
@@ -265,6 +303,7 @@
   window.RafiqApp = { openPatient: (id) => openPatient(id), rerender: () => render(), org: () => S.org, view: () => S.view, logout: (m) => doLogout(m),
     act: (a, v) => { const b = document.createElement('button'); b.dataset.act = a; if (v) b.dataset.v = v; b.hidden = true; root.appendChild(b); b.click(); b.remove(); } };
 
+  if (window.matchMedia) { const mq = window.matchMedia('(min-width: 1000px)'); (mq.addEventListener ? mq.addEventListener('change', () => render()) : mq.addListener(() => render())); }
   function render() {
     let html = '';
     if (S.view === 'loading') html = `<div class="loading" aria-busy="true"><span class="logo big"></span></div>`;
@@ -279,6 +318,7 @@
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
+    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div></div>`;
     root.innerHTML = html;
     const first = root.querySelector('input:not([type=checkbox])');
     if (first && (S.view === 'login' || S.step === 2) && !S._focused) { first.focus(); S._focused = true; }

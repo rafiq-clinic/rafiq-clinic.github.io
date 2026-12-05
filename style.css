@@ -402,3 +402,38 @@ html[dir=rtl] .k17 input[dir=ltr]{text-align:right}
 .arow code{font-size:12px;white-space:pre-wrap}
 .idlewarn{position:fixed;inset:0;background:rgba(10,25,24,.45);display:flex;align-items:flex-end;justify-content:center;z-index:60}
 .idlewarn .sheet{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;text-align:center}
+
+/* ----- v19: شاشة الكمبيوتر — قائمة جانبية ومساحة أوسع ----- */
+.sidenav{display:none}
+.prow.on{background:var(--brand-s)}
+.nbdone{border:1px solid #BFE3DE;background:var(--brand-s)}.nbdone>b{color:var(--brand-d);font-size:16px}
+@media (min-width:1000px){
+  .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+  .sidenav{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;background:var(--card);border-inline-end:1px solid var(--line);padding:16px 12px;gap:12px;z-index:6}
+  .sbrand{display:flex;align-items:center;gap:10px;padding:4px 8px 12px;border-bottom:1px solid var(--line)}
+  .sbrand span:last-child{display:flex;flex-direction:column;min-width:0}.sbrand small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .snav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1}
+  .sn{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-size:15px;color:var(--ink);background:none;border:0;border-radius:12px;padding:10px 12px;cursor:pointer;text-align:start;min-height:44px}
+  .sn .ic{display:grid;place-items:center;color:var(--muted)}.sn .ic svg{width:20px;height:20px}
+  .sn:hover{background:var(--bg)}
+  .sn.on{background:var(--brand-s);color:var(--brand-d);font-weight:700}.sn.on .ic{color:var(--brand)}
+  .sn:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+  .sfoot{border-top:1px solid var(--line);padding:12px 8px 0;display:flex;flex-direction:column;gap:8px}.sfoot small{color:var(--muted)}
+  .shellmain{min-width:0}
+  .shellmain .top{justify-content:flex-end}.shellmain .top .brand,.shellmain .top [data-act=logout]{display:none}
+  .shellmain .wrap{max-width:1200px;padding:24px 32px}
+  .shellmain .hero .wrap{padding:28px 32px}
+  .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .dash>*{margin:0}
+  .dash>.sec,.dash>.mods,.dash>.trialwarn,.dash>.btn,.dash>.setup{grid-column:1/-1}
+  .dash .mods{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .split{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:24px;align-items:start}
+  .plist{position:sticky;top:72px;max-height:calc(100vh - 92px);overflow-y:auto;padding-inline-end:4px}
+  .plist h1{font-size:22px;margin-top:0}
+  .pfile>.card:first-child,.pfile>h1:first-child{margin-top:0}
+  .appt{grid-template-columns:90px minmax(0,1fr) auto;padding:14px 4px}
+  .appt .side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-end;max-width:520px}
+  .tabs{flex-wrap:wrap;overflow:visible}
+  .pick{display:flex;flex-direction:column;align-items:center;gap:8px;padding:64px 16px;color:var(--muted)}.pick svg{width:40px;height:40px}
+}
+@media (min-width:1400px){.dash{grid-template-columns:repeat(3,minmax(0,1fr))}}

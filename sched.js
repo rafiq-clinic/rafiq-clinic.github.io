@@ -85,7 +85,7 @@
     const nb = M.nb; if (!nb) return '';
     const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
     const f = fmt(org);
-    if (nb.done) return `<div class="card okc"><b>${esc(t('nb_done'))}</b><p class="small muted">${esc(nb.done)}</p>
+    if (nb.done) return `<div class="card nbdone" role="status"><b>${esc(t('nb_done'))}</b><p class="small muted">${esc(nb.done)}</p>
       <div class="btnrow start"><button class="btn small" data-act="s-nb-new">${esc(t('nb_another'))}</button><button class="btn small ghost" data-act="s-nb-close">${esc(t('back'))}</button></div></div>`;
     return `<div class="card nbform">
       <div class="shead"><h2>${esc(t('nb_title'))}</h2><button class="btn link small" data-act="s-nb-close">✕</button></div>

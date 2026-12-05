@@ -649,6 +649,7 @@ window.RAFIQ_I18N.en = {
   rc_booked_ok: "{name} booked at {at} — now on the doctor's schedule.", rc_closed_ok: "Time blocked", rc_cancelled: "Appointment cancelled", rc_reopened: "Time unblocked",
   rc_note_view: "This page refreshes every minute. It contains no medical data.",
   rc_note_manage: "Any booking or block here appears on the doctor's schedule instantly. You can only cancel what you booked. This page contains no medical data.",
+  nav_main: "Main menu", nav_home: "Home", pick_patient: "Pick a patient from the list to open their file",
   // ----- v18 -----
   ex_trial_n: "Your trial ends in {n} days", ex_trial_1: "Your trial ends tomorrow", ex_trial_2: "Your trial ends in 2 days", ex_trial_over: "Your trial has ended",
   ex_trial_body: "Your clinic then moves automatically to the free plan (a limited number of new patients per month). No data is deleted. Choose a plan to continue without limits.",
