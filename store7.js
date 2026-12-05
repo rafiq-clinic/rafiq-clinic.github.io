@@ -101,7 +101,7 @@
       const { data: cm } = await c.from('company_members').select('company_id, roles, display_name, branch_ids, active').eq('user_id', u.user.id).eq('active', true).limit(1).maybeSingle();
       let company = null;
       const coId = (cm && cm.company_id) || ((list.find(x => x.active && x.organizations && x.organizations.company_id) || {}).organizations || {}).company_id;
-      if (coId) { const { data: co } = await c.from('companies').select('id, name, patient_scope, owner_id').eq('id', coId).maybeSingle(); if (co) company = { ...co, roles: cm && cm.company_id === co.id ? cm.roles : [], branch_ids: cm ? cm.branch_ids : null, display_name: cm ? cm.display_name : null }; }
+      if (coId) { const { data: co } = await c.from('companies').select('id, name, patient_scope, owner_id, branch_templates').eq('id', coId).maybeSingle(); if (co) company = { ...co, roles: cm && cm.company_id === co.id ? cm.roles : [], branch_ids: cm ? cm.branch_ids : null, display_name: cm ? cm.display_name : null }; }
       const active = list.filter(x => x.active && x.organizations);
       if (!active.length) {
         if (company && company.roles.length) return { company_only: true, company, me: { user_id: u.user.id, display_name: company.display_name, roles: [] }, platform_admin: await S.amIPlatformAdmin() };

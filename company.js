@@ -46,7 +46,8 @@
   function tabs() {
     const list = [['overview', 'cp_tab_overview'], ['branches', 'cp_tab_branches']]
       .concat(isBoss() ? [['mgmt', 'cp_tab_mgmt']] : [])
-      .concat(has('owner', 'ceo', 'hr', 'supervisor') ? [['staff', 'cp_tab_staff']] : []);
+      .concat(has('owner', 'ceo', 'hr', 'supervisor') ? [['staff', 'cp_tab_staff']] : [])
+      .concat(isBoss() && window.RafiqTpl ? [['tpl', 'cp_tab_tpl']] : []);
     if (!list.some(x => x[0] === C.tab)) C.tab = 'overview';
     return `<div class="tabs" role="tablist">${list.map(([k, l]) => `<button role="tab" aria-selected="${C.tab === k}" class="${C.tab === k ? 'on' : ''}" data-act="c-tab" data-v="${k}">${esc(t(l))}</button>`).join('')}</div>`;
   }
@@ -56,6 +57,7 @@
     if (C.tab === 'branches') body = viewBranches();
     else if (C.tab === 'mgmt') body = viewMgmt();
     else if (C.tab === 'staff') body = viewStaff();
+    else if (C.tab === 'tpl') body = window.RafiqTpl.view('company');
     else body = viewOverview();
     return `<div class="cp-head"><h1>${esc(c.name)}</h1>
       <p class="muted small">${esc(myRoles().map(roleName).join(' · '))} · ${esc(t(c.patient_scope === 'shared' ? 'cp_scope_shared_s' : 'cp_scope_separate_s'))}</p></div>
@@ -218,7 +220,7 @@
   async function afterOrgChange() { const A = window.RafiqApp; if (A && A.refresh) await A.refresh(); }
   async function handle(el, ev) {
     const a = el.dataset.act, v = el.dataset.v; C.msg = '';
-    if (a === 'c-tab') { C.tab = v; C.err = ''; if (v === 'staff' || v === 'mgmt') C.staff = null; if (v === 'mgmt') C.invites = null; return rr(); }
+    if (a === 'c-tab') { C.tab = v; C.err = ''; if (v === 'tpl' && window.RafiqTpl) window.RafiqTpl.open(); if (v === 'staff' || v === 'mgmt') C.staff = null; if (v === 'mgmt') C.invites = null; return rr(); }
     if (a === 'c-period') { C.period = v; C.ovKey = ''; rr(); return loadOverview(true); }
     if (a === 'c-enter') { store.setBranch(v); return location.reload(); }
     if (a === 'c-add-open') { C.add = { kind: 'complex', name: '', city: '', specs: [], other: '', err: '' }; return rr(); }

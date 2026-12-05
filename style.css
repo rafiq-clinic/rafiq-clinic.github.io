@@ -519,3 +519,17 @@ html[dir=rtl] .k17 input[dir=ltr]{text-align:right}
 .brsw.hero{margin-top:10px;max-width:320px;color:inherit}.brsw.hero span{opacity:.8}
 .cp-hist h2{margin-bottom:2px}
 main.wrap.cp{max-width:1100px}
+/* ----- v22: القوالب ----- */
+.tp-kinds{margin:10px 0}
+.tp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.tp-tools .chips{display:flex;gap:6px;flex-wrap:wrap}
+.tp-q{flex:1;min-width:160px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.tp-row{align-items:center;flex-wrap:wrap}.tp-row .btnrow{display:flex;gap:4px;flex-wrap:wrap}
+.tp-badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#EEF2F2;color:var(--muted);vertical-align:middle}
+.tp-badge.s-branch{background:#E8F0FE;color:#1E40AF}.tp-badge.s-company{background:var(--brand-s);color:#0F4C47}
+.tp-body{white-space:normal;line-height:1.9;font-size:14px;background:#FAFCFC;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:60vh;overflow:auto}
+.tp-steps{margin:0;padding-inline-start:20px;line-height:2}
+.tp-step{display:flex;gap:6px;align-items:center}
+.tp-step input{flex:1;min-width:0}.tp-step input[type=number]{flex:0 0 90px}
+.k17 textarea{font:inherit;font-size:15px;line-height:1.8;color:var(--ink);border:1px solid #CFDAD8;border-radius:12px;padding:10px 12px;background:#fff;width:100%}
+.tp-policy{margin:10px 0}.tp-policy .cp-scope{margin-top:8px}
