@@ -14,6 +14,7 @@ window.RAFIQ_I18N.en = {
   login_sub: 'Enter your email and we will send you a 6-digit code.',
   email: 'Email',
   send_code: 'Send verification code',
+  pk_or: 'or', pk_login: 'Sign in with fingerprint or Face ID', pk_err: 'Passkey sign-in failed. Use the email code, or enable it first from Settings.',
   code: 'Verification code',
   code_sent: 'We sent the code to {email}',
   demo_code_hint: 'In demo mode: type 123456',
