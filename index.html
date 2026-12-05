@@ -1,50 +1,136 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>العيادة الذكية | إدارة عيادة الأسنان من جوالك - تجربة مجانية</title>
+<meta name="description" content="العيادة الذكية: مواعيد، ملفات مرضى، خطط علاج، موافقات إلكترونية ومختبر في مكان واحد. جرّبها مجانًا حتى 3 فبراير 2027.">
 <meta name="theme-color" content="#0F4C47">
-<title>العيادة الذكية</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=27">
+<script>
+// المستخدم الحالي أو الروابط الخاصة (دعوة، إحالة، رمز دخول) تذهب مباشرة إلى التطبيق
+(function(){try{var q=location.search,h=location.hash;var go=/[?&](invite|cinvite|ref|code|token_hash|type)=/.test(q)||/access_token|error_description|type=/.test(h);
+if(!go){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)||k==="rafiq_demo_v1"){go=true;break}}}
+if(!go&&window.matchMedia&&matchMedia("(display-mode: standalone)").matches)go=true;
+if(go)location.replace("app.html"+q+h)}catch(e){}})();
+</script>
+<style>
+:root{--ink:#13201F;--muted:#55625F;--line:#DDE5E4;--bg:#F4F7F7;--brand:#0F766E;--brand-d:#0F4C47;--brand-s:#E3F3F1;--gold:#B7791F}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:#fff;line-height:1.75;font-size:17px}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:700;color:var(--brand-d);text-decoration:none;font-size:19px}
+.btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:12px;border:0;font-size:17px}
+.btn:hover{background:var(--brand-d)}
+.btn.sm{padding:8px 16px;font-size:15px}
+.phone{margin:34px auto 0;width:min(270px,70vw);border:8px solid var(--brand-d);border-radius:34px;overflow:hidden;box-shadow:0 18px 40px rgba(15,76,71,.25);background:#fff;max-height:430px}
+.phone{text-align:right}.pm-h{background:var(--brand-d);color:#fff;padding:18px 16px 16px}.pm-h small{display:block;opacity:.8;font-size:12px}.pm-h b{display:block;font-size:19px;margin:2px 0 6px}.pm-h span{display:inline-block;font-size:11px;background:rgba(255,255,255,.18);border-radius:999px;padding:1px 10px}.pm-b{background:var(--bg);padding:12px;height:260px}.pm-c{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;font-size:12px}.pm-c b{display:block;color:var(--brand-d);margin-bottom:6px}.pm-c i{display:block;height:6px;border-radius:4px;background:var(--brand-s);margin:5px 0}.pm-c i.s{width:60%}.pm-r{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.pm-r:before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+.soon{display:inline-block;background:#FFF7E8;color:var(--gold);border:1px solid #F0D9A8;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;margin-inline-start:6px}
+.btn.ghost{background:#fff;color:var(--brand-d);border:1.5px solid var(--brand)}
+.hero{background:linear-gradient(180deg,var(--brand-s),#fff);padding:56px 0 48px;text-align:center}
+.badge{display:inline-block;background:#fff;border:1px solid var(--brand);color:var(--brand-d);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600;margin-bottom:18px}
+h1{font-size:clamp(28px,6vw,46px);line-height:1.35;margin:0 0 14px;color:var(--brand-d)}
+.lead{font-size:clamp(17px,3.4vw,21px);color:var(--muted);max-width:640px;margin:0 auto 26px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+section{padding:52px 0}
+section.alt{background:var(--bg)}
+h2{font-size:clamp(23px,4.6vw,32px);color:var(--brand-d);margin:0 0 8px;text-align:center}
+.sub{text-align:center;color:var(--muted);margin:0 auto 30px;max-width:560px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{margin:0 0 6px;font-size:19px;color:var(--brand-d)}
+.card p{margin:0;color:var(--muted);font-size:16px}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--brand-s);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:10px}
+.steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 20px 20px;position:relative}
+.step:before{counter-increment:s;content:counter(s);display:flex;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;align-items:center;justify-content:center;margin-bottom:8px}
+.step h3{margin:0 0 4px;font-size:18px}.step p{margin:0;color:var(--muted);font-size:16px}
+.offer{background:var(--brand-d);color:#fff;border-radius:22px;padding:34px 22px;text-align:center}
+.offer h2{color:#fff}
+.offer p{margin:6px auto;max-width:560px;color:#D6ECE9}
+.offer .big{font-size:clamp(34px,8vw,54px);font-weight:700;color:#fff;margin:6px 0}
+.offer .btn{background:#fff;color:var(--brand-d);margin-top:14px}
+.offer small{display:block;margin-top:10px;color:#B9DAD6}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;color:var(--brand-d)}
+details p{margin:8px 0 0;color:var(--muted);font-size:16px}
+footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:var(--muted);font-size:14px}
+footer a{margin:0 8px}
+@media (min-width:700px){.hero{padding:84px 0 70px}section{padding:70px 0}}
+</style>
 </head>
 <body>
-<div id="app"></div>
-<script src="config.js?v=27"></script>
-<script src="ar.js?v=27"></script>
-<script src="en.js?v=27"></script>
-<script src="i18n.js?v=27"></script>
-<script src="store.js?v=27"></script>
-<script src="store2.js?v=27"></script>
-<script src="store3.js?v=27"></script>
-<script src="store4.js?v=27"></script>
-<script src="store5.js?v=27"></script>
-<script src="store6.js?v=27"></script>
-<script src="store7.js?v=27"></script>
-<script src="store8.js?v=27"></script>
-<script src="store9.js?v=27"></script>
-<script src="store10.js?v=27"></script>
-<script src="store11.js?v=27"></script>
-<script src="explain-data.js?v=27"></script>
-<script src="qr.js?v=27"></script>
-<script src="sched.js?v=27"></script>
-<script src="patients.js?v=27"></script>
-<script src="team.js?v=27"></script>
-<script src="admin.js?v=27"></script>
-<script src="growth.js?v=27"></script>
-<script src="more.js?v=27"></script>
-<script src="link.js?v=27"></script>
-<script src="extra.js?v=27"></script>
-<script src="board.js?v=27"></script>
-<script src="company.js?v=27"></script>
-<script src="tpl.js?v=27"></script>
-<script src="labview.js?v=27"></script>
-<script src="lab.js?v=27"></script>
-<script src="addons.js?v=27"></script>
-<script src="hr.js?v=27"></script>
-<script src="account.js?v=27"></script>
-<script src="app.js?v=27"></script>
+<header><div class="wrap"><a class="logo" href="./">🦷 العيادة الذكية</a><a class="btn sm" href="app.html">ابدأ مجانًا</a></div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <span class="badge">تجربة مجانية بالكامل حتى 3 فبراير 2027</span>
+  <h1>أدر عيادة الأسنان كلها<br>من جوالك</h1>
+  <p class="lead">مواعيد، ملفات مرضى، خطط علاج، موافقات إلكترونية وطلبات مختبر، في تطبيق واحد باللغة العربية، يعمل على أي جهاز.</p>
+  <div class="cta"><a class="btn" href="app.html">ابدأ التجربة المجانية</a><a class="btn ghost" href="#features">شاهد المزايا</a></div>
+  <p class="note">لا حاجة لبطاقة بنكية. الدخول بالبريد الإلكتروني أو بالبصمة / Face ID.</p>
+  <div class="phone" aria-hidden="true"><div class="pm-h"><small>مرحباً</small><b>عيادة الابتسامة</b><span>تجربة مجانية · متبقٍ 61 يوم</span></div><div class="pm-b"><div class="pm-c"><b>🚀 نسخة تجريبية مجانية حتى 3 فبراير 2027</b><i></i><i class="s"></i></div><div class="pm-c"><b>🚀 ابدأ في 5 دقائق</b><div class="pm-r">حدد أوقات عملك ليظهر الحجز</div><div class="pm-r">أضف أنواع المواعيد</div><div class="pm-r">أضف أول مريض</div></div></div></div>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <h2>كل ما تحتاجه العيادة</h2>
+  <p class="sub">صُمم بواسطة طبيب أسنان يعمل في عيادة، ليخدم سير العمل اليومي الحقيقي.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">📅</div><h3>المواعيد والحجز</h3><p>جدول واضح للمواعيد، ورابط حجز يرسله المريض بنفسه من جواله.</p></div>
+    <div class="card"><div class="ico">🗂️</div><h3>ملفات المرضى</h3><p>بيانات المريض وتاريخه وسجل زياراته في مكان واحد وسهل البحث.</p></div>
+    <div class="card"><div class="ico">🦷</div><h3>خطط العلاج</h3><p>اكتب خطة العلاج وشاركها مع المريض ليوافق عليها بوضوح.</p></div>
+    <div class="card"><div class="ico">✍️</div><h3>موافقات وتوقيع إلكتروني</h3><p>نماذج موافقة ونماذج استقبال يوقّعها المريض على الشاشة، وتطبعها عند الحاجة.</p></div>
+    <div class="card"><div class="ico">🧪</div><h3>طلبات المختبر</h3><p>أرسل طلبات المختبر وتابع حالتها دون مكالمات متكررة.</p></div>
+    <div class="card"><div class="ico">👥</div><h3>فريق العمل</h3><p>أضف الموظفين وحدد صلاحية كل واحد منهم.</p></div>
+    <div class="card"><div class="ico">🎙️</div><h3>كاتب الملاحظات الذكي <span class="soon">قريبًا</span></h3><p>يحوّل كلامك أثناء الفحص إلى ملاحظة سريرية منظمة توفّر وقت الكتابة. يُفتح بعد انتهاء التجربة المجانية.</p></div>
+    <div class="card"><div class="ico">🩻</div><h3>مساعدة قراءة الأشعة <span class="soon">قريبًا</span></h3><p>مساعد بالذكاء الاصطناعي يلفت انتباهك لما يستحق المراجعة في الأشعة، والقرار النهائي للطبيب دائمًا. يُفتح بعد التجربة.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>ابدأ في دقائق</h2>
+  <p class="sub">ثلاث خطوات فقط.</p>
+  <div class="steps">
+    <div class="step"><h3>سجّل بالبريد</h3><p>أدخل بريدك واستلم رمز الدخول. لا كلمة سر تحفظها.</p></div>
+    <div class="step"><h3>جهّز عيادتك</h3><p>أضف اسم العيادة والفريق والخدمات.</p></div>
+    <div class="step"><h3>استقبل مرضاك</h3><p>شارك رابط الحجز وابدأ تنظيم يومك.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="offer">
+    <h2>عرض الإطلاق</h2>
+    <div class="big">مجانًا حتى 3 فبراير 2027</div>
+    <p>انضم الآن في فترة التجربة وتحصل على <b>خصم المؤسسين 30%</b> على السنة الأولى من الاشتراك إن انضممت قبل 3 فبراير 2027.</p>
+    <a class="btn" href="app.html">سجّل الآن</a>
+    <small>خلال التجربة قد تتغير بعض الميزات حسب ملاحظات المستخدمين.</small>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>أسئلة شائعة</h2>
+  <p class="sub"></p>
+  <div style="max-width:720px;margin:0 auto">
+    <details><summary>هل التجربة مجانية فعلًا؟</summary><p>نعم، مجانية بالكامل حتى 3 فبراير 2027 دون بطاقة بنكية.</p></details>
+    <details><summary>على أي جهاز يعمل؟</summary><p>يعمل من المتصفح على الجوال والكمبيوتر، ويمكن إضافته للشاشة الرئيسية كأنه تطبيق.</p></details>
+    <details><summary>هل بيانات مرضاي محمية؟</summary><p>الحسابات محمية بتسجيل دخول آمن، وبياناتك مرتبطة بحسابك فقط. اطلع على <a href="privacy.html">سياسة الخصوصية</a>.</p></details>
+    <details><summary>هل أستطيع حذف حسابي وبياناتي؟</summary><p>نعم، من الإعدادات يمكنك طلب حذف حسابك في أي وقت.</p></details>
+    <details><summary>ماذا يحدث بعد انتهاء التجربة؟</summary><p>سنخبرك مسبقًا بخطط الاشتراك، ويحصل المنضمون قبل 3 فبراير 2027 على خصم المؤسسين 30% على السنة الأولى. ميزتا الذكاء الاصطناعي تُفتحان بعد التجربة.</p></details>
+  </div>
+</div></section>
+
+<section><div class="wrap" style="text-align:center">
+  <h2>جاهز لتنظيم عيادتك؟</h2>
+  <p class="sub">سجّل الآن وجرّب التطبيق مع مرضاك.</p>
+  <a class="btn" href="app.html">ابدأ مجانًا</a>
+</div></section>
+</main>
+
+<footer><div class="wrap"><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a> · <a href="app.html">دخول</a><p>© 2026 العيادة الذكية · smartclinichq.com</p></div></footer>
 </body>
 </html>
