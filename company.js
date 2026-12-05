@@ -47,6 +47,7 @@
     const list = [['overview', 'cp_tab_overview'], ['branches', 'cp_tab_branches']]
       .concat(isBoss() ? [['mgmt', 'cp_tab_mgmt']] : [])
       .concat(has('owner', 'ceo', 'hr', 'supervisor') ? [['staff', 'cp_tab_staff']] : [])
+      .concat(has('owner', 'ceo', 'hr') && window.RafiqHR ? [['hr', 'cp_tab_hr']] : [])
       .concat(isBoss() && window.RafiqTpl ? [['tpl', 'cp_tab_tpl']] : []);
     if (!list.some(x => x[0] === C.tab)) C.tab = 'overview';
     return `<div class="tabs" role="tablist">${list.map(([k, l]) => `<button role="tab" aria-selected="${C.tab === k}" class="${C.tab === k ? 'on' : ''}" data-act="c-tab" data-v="${k}">${esc(t(l))}</button>`).join('')}</div>`;
@@ -58,6 +59,7 @@
     else if (C.tab === 'mgmt') body = viewMgmt();
     else if (C.tab === 'staff') body = viewStaff();
     else if (C.tab === 'tpl') body = window.RafiqTpl.view('company');
+    else if (C.tab === 'hr') body = window.RafiqHR.companyView();
     else body = viewOverview();
     return `<div class="cp-head"><h1>${esc(c.name)}</h1>
       <p class="muted small">${esc(myRoles().map(roleName).join(' · '))} · ${esc(t(c.patient_scope === 'shared' ? 'cp_scope_shared_s' : 'cp_scope_separate_s'))}</p></div>

@@ -46,7 +46,7 @@
         ${st[s[0]] ? `<small class="muted">${esc(t('ex_s_done'))}</small>` : `<button class="btn small" data-act="e-go" data-v="${esc(go)}" data-k="${s[0]}">${esc(t('ex_s_go'))}</button>`}</li>`; }).join('')}</ol>
       <button class="btn link small" data-act="e-setup-hide">${esc(t('ex_s_hide'))}</button></section>`;
   }
-  function dashTop(o) { return (window.RafiqAddons && o.me && o.me.roles.includes('admin') ? window.RafiqAddons.betaBanner(o) : '') + trialBanner(o) + setupCard(o); }
+  function dashTop(o) { return (window.RafiqAddons && o.me && o.me.roles.includes('admin') ? window.RafiqAddons.betaBanner(o) : '') + trialBanner(o) + (window.RafiqHR ? window.RafiqHR.myCard(o) : '') + setupCard(o); }
 
   // ================= الإعدادات: الخروج التلقائي + سجل النشاط =================
   const ACTS = ['view', 'insert', 'update', 'delete'];

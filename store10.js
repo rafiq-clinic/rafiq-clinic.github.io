@@ -3,7 +3,7 @@
   const S = window.RafiqStore, I = S._int;
   const E = (m) => new Error(m);
   const nowIso = () => new Date().toISOString();
-  const VER = '24';
+  const VER = '25';
   let betaP = null;
 
   // تمديد تاريخ التجربة حتى نهاية النسخة التجريبية العامة
