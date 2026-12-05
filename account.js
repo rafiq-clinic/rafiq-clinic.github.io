@@ -15,7 +15,10 @@
     acc_pending: 'حسابك مجدول للحذف النهائي في {date} — الأيام المتبقية: {d}.', acc_pending0: 'حسابك مجدول للحذف النهائي اليوم.',
     acc_cancel: 'إلغاء الحذف', acc_cancelled: 'تم إلغاء طلب الحذف ✓',
     acc_confirm_word: 'كلمة التأكيد غير صحيحة', acc_has_members: 'تملك منشأة فيها أعضاء آخرون؛ أخرجهم أو انقل الملكية أولاً',
-    acc_platform_admin: 'حساب مدير المنصة لا يُحذف من هنا', acc_err: 'تعذّر تنفيذ الطلب، حاول مرة أخرى'
+    acc_platform_admin: 'حساب مدير المنصة لا يُحذف من هنا', acc_err: 'تعذّر تنفيذ الطلب، حاول مرة أخرى',
+    pk_title: 'الدخول بالبصمة أو Face ID', pk_hint: 'فعّل البصمة على هذا الجهاز لتدخل بلمسة واحدة دون انتظار رمز البريد. رمز البريد يبقى طريقة احتياطية دائماً.',
+    pk_add: 'تفعيل البصمة على هذا الجهاز', pk_none: 'لا توجد أجهزة مفعّلة بعد', pk_added: 'تم تفعيل الدخول بالبصمة ✓', pk_del: 'إزالة', pk_dev: 'جهاز',
+    pk_err: 'تعذّر تفعيل البصمة. تأكد أن جهازك يدعمها وأنك تفتح الموقع من smartclinichq.com ثم حاول مرة أخرى.', pk_rm: 'إزالة هذا الجهاز من الدخول بالبصمة؟'
   };
   const EN = {
     acc_btn: 'Account', acc_title: 'My account', acc_delete: 'Delete account',
@@ -31,7 +34,10 @@
     acc_pending: 'Your account is scheduled for permanent deletion in {d} days ({date}).', acc_pending0: 'Your account is scheduled for permanent deletion today.',
     acc_cancel: 'Cancel deletion', acc_cancelled: 'Deletion request cancelled ✓',
     acc_confirm_word: 'The confirmation word is not correct', acc_has_members: 'You own a facility with other members; remove them or transfer ownership first',
-    acc_platform_admin: 'The platform admin account cannot be deleted here', acc_err: 'Could not complete the request, please try again'
+    acc_platform_admin: 'The platform admin account cannot be deleted here', acc_err: 'Could not complete the request, please try again',
+    pk_title: 'Sign in with fingerprint or Face ID', pk_hint: 'Enable it on this device to sign in with one touch, without waiting for an email code. The email code always stays as a backup.',
+    pk_add: 'Enable on this device', pk_none: 'No devices enabled yet', pk_added: 'Fingerprint sign-in enabled ✓', pk_del: 'Remove', pk_dev: 'Device',
+    pk_err: 'Could not enable it. Make sure your device supports it and that you opened the site from smartclinichq.com, then try again.', pk_rm: 'Remove this device from fingerprint sign-in?'
   };
   const L = I18.lang === 'en' ? EN : AR;
   const t = (k, v) => { let s = L[k] || k; if (v) for (const n in v) s = s.split('{' + n + '}').join(v[n]); return s; };
@@ -113,8 +119,22 @@
   async function openSheet() { A.open = true; A.err = ''; A.word = ''; drawSheet(); await refresh(); }
 
   // ---------- بطاقة في الإعدادات ----------
+  function pkCard() {
+    if (!(S.passkeySupported && S.passkeySupported())) return '';
+    return `<div class="card stack acccard pkcard"><h2>${esc(t('pk_title'))}</h2><p class="small muted">${esc(t('pk_hint'))}</p>
+      <div id="pklist" class="small"></div>
+      <button type="button" class="btn primary" data-acc="pk-add">${esc(t('pk_add'))}</button>
+      <p id="pkmsg" class="small" role="status"></p></div>`;
+  }
+  async function fillPk(force) {
+    const box = document.getElementById('pklist'); if (!box) return;
+    if (box.dataset.ld && !force) return; box.dataset.ld = '1';
+    let list = []; try { list = await S.passkeyList(); } catch (e) {}
+    const b2 = document.getElementById('pklist'); if (!b2) return;
+    b2.innerHTML = list.length ? list.map(p => `<div class="pkrow"><span>${esc(p.friendly_name || t('pk_dev'))} · ${esc(p.created_at ? fDate.format(new Date(p.created_at)) : '')}</span><button type="button" class="btn ghost small" data-acc="pk-del" data-id="${esc(p.id)}">${esc(t('pk_del'))}</button></div>`).join('') : `<p class="muted">${esc(t('pk_none'))}</p>`;
+  }
   function settingsCard() {
-    return `<div class="card stack acccard"><h2>${esc(t('acc_delete'))}</h2><p class="small muted">${esc(t('acc_card_hint'))}</p>
+    return pkCard() + `<div class="card stack acccard"><h2>${esc(t('acc_delete'))}</h2><p class="small muted">${esc(t('acc_card_hint'))}</p>
       <button type="button" class="btn danger" data-acc="open">${esc(t('acc_delete'))}</button></div>`;
   }
 
@@ -133,6 +153,17 @@
   document.addEventListener('click', async (e) => {
     const el = e.target.closest('[data-acc]'); if (!el) return;
     const a = el.dataset.acc;
+    if (a === 'pk-add') {
+      const m = document.getElementById('pkmsg'); el.disabled = true; if (m) m.textContent = '';
+      try { await S.passkeyRegister(); if (m) m.textContent = t('pk_added'); await fillPk(true); }
+      catch (x) { if (m) m.textContent = t('pk_err'); }
+      el.disabled = false; return;
+    }
+    if (a === 'pk-del') {
+      if (!window.confirm(t('pk_rm'))) return;
+      try { await S.passkeyDelete(el.dataset.id); } catch (x) {}
+      return fillPk(true);
+    }
     if (a === 'open') { e.preventDefault(); return openSheet(); }
     if (a === 'close') { A.open = false; A.err = ''; return drawSheet(); }
     if (a === 'confirm') {
@@ -159,7 +190,7 @@
   // يتحقق من الطلب عند الدخول، ويُخفي الشريط عند الخروج
   let lastUser = undefined;
   async function onChange() {
-    addLinks();
+    addLinks(); fillPk();
     let u = null; try { u = await S.session(); } catch (e) {}
     const id = u ? (u.id || u.email || 'demo') : null;
     if (id !== lastUser) { lastUser = id; if (id) refresh(); else { A.st = null; A.open = false; drawBar(); drawSheet(); } }
