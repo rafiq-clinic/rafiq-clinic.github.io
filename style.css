@@ -642,3 +642,15 @@ main.wrap.hrw{max-width:1100px}
 .hrmy .btnrow{display:flex;gap:6px;flex-wrap:wrap}
 .dash .hrmy{grid-column:1/-1}
 @media print{body.print-pay *{visibility:hidden}body.print-pay .hrpay-wrap,body.print-pay .hrpay-wrap *{visibility:visible}body.print-pay .hrpay-wrap{position:absolute;inset:0 0 auto 0;border:0}body.print-pay .hrpay input{border:0}}
+
+/* ----- v26: حذف الحساب ----- */
+.accbar{position:sticky;top:0;z-index:70;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FEF2F2;color:#7F1D1D;border-bottom:1px solid #FECACA;padding:10px 16px;font-size:14px;line-height:1.6}
+.accbar.ok{background:var(--brand-s);color:var(--brand-d);border-color:#BFE3DE}
+.accbar .btn{flex-shrink:0;border-color:#B91C1C;color:#B91C1C;background:#fff;font-weight:700}
+.accsheet{position:fixed;inset:0;background:rgba(10,25,24,.45);display:flex;align-items:flex-end;justify-content:center;z-index:80}
+.accsheet .sheet{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.accsheet h2{margin:0;font-size:19px}
+.accwhat{background:var(--warn);border-radius:12px;padding:12px;font-size:14px;line-height:1.7}.accwhat ul{margin:6px 0 0;padding-inline-start:18px}
+.btn.primary.accdanger{background:var(--err);border-color:var(--err)}.btn.primary.accdanger:disabled{opacity:.45}
+.acccard .btn.danger{border-color:#FECACA}
+@media (min-width:700px){.accsheet{align-items:center}.accsheet .sheet{border-radius:20px}}
