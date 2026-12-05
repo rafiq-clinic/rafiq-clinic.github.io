@@ -320,7 +320,8 @@
         ${G.err ? `<p class="err" role="alert">${esc(G.err)}</p>` : ''}
         <button class="btn primary" ${G.busy === 'st' ? 'disabled' : ''}>${esc(G.busy === 'st' ? t('saving') : G.msg === 'st' ? t('saved') + ' ✓' : t('save'))}</button>
       </form>
-      ${window.RafiqMore ? window.RafiqMore.settingsExtra(org) : ''}`;
+      ${window.RafiqMore ? window.RafiqMore.settingsExtra(org) : ''}
+      ${window.RafiqAccount ? window.RafiqAccount.settingsCard() : ''}`;
   }
   function view(org) {
     if (G.view === 'finance') return viewFinance(org);
