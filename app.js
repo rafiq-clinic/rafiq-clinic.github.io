@@ -77,7 +77,9 @@
             <input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" value="${esc(S.email)}" required></label>
           ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
           <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('send_code'))}</button>
-        </form>` : `
+        </form>
+        ${store.passkeySupported && store.passkeySupported() ? `<p class="pkor muted small">${esc(t('pk_or'))}</p>
+        <button type="button" class="btn" data-act="pk-login" ${S.busy ? 'disabled' : ''}>${esc(t('pk_login'))}</button>` : ''}` : `
         <form data-act="verify" class="stack" novalidate>
           <p class="note">${esc(t('code_sent', { email: S.email }))}<br><b>${esc(store.isDemo ? t('demo_code_hint') : t('link_sent_hint'))}</b></p>
           <label class="field"><span>${esc(t('code'))}</span>
@@ -397,6 +399,12 @@
   root.addEventListener('click', async (e) => {
     const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
     const act = el.dataset.act, v = el.dataset.v;
+    if (act === 'pk-login') {
+      set({ busy: true, error: '' });
+      try { S.user = await store.passkeySignIn(); S.busy = false; await route(); }
+      catch (err) { set({ busy: false, error: t('pk_err') }); }
+      return;
+    }
     if (act.startsWith('p-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'FORM') return; return window.RafiqPatients.handle(el, e, { rerender: render, openPatient: (id) => openPatient(id) }); }
     if (act.startsWith('t-')) { if (el.tagName === 'SELECT') return; return window.RafiqTeam.handle(el, e, S.org, teamCtx); }
     if (act.startsWith('g-')) return window.RafiqGrowth.handle(el, e, gCtx());
