@@ -13,6 +13,7 @@
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const t = (k, vars) => { let s = L[k] != null ? L[k] : k; if (vars && typeof s === 'string') for (const n in vars) s = s.split('{' + n + '}').join(vars[n]); return s; };
   const spec = (code) => (L.specialties && L.specialties[code]) || code;
+  const otherList = () => { const v = String(S.other || '').trim(); if (!v) return []; const arr = S.kind === 'clinic' ? [v] : v.split(/[,،\n]+/); return [...new Set(arr.map(x => x.trim()).filter(Boolean))].slice(0, 20); };
   const icon = {
     box: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>',
     money: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>',
@@ -113,6 +114,7 @@
       <div class="grid2">
         ${store.SPECIALTY_CODES.map(c => `<button class="chip ${S.specs.includes(c) ? 'sel' : ''}" data-act="spec" data-v="${c}" aria-pressed="${S.specs.includes(c)}">${esc(spec(c))}</button>`).join('')}
       </div>
+      ${S.specs.includes('other') ? `<label class="field other-in"><span>${esc(t(clinic ? 'ob_other_label' : 'ob_other_label_many'))} *</span><input data-act="other-name" value="${esc(S.other || '')}" maxlength="${clinic ? 60 : 400}" placeholder="${esc(t(clinic ? 'ob_other_ph' : 'ob_other_ph_many'))}" autocomplete="off"></label>` : ''}
       ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
       <button class="btn primary" data-act="next" ${S.specs.length ? '' : 'disabled'}>${esc(t('next'))}</button>`;
     } else if (S.step === 2) {
@@ -133,7 +135,7 @@
       body = `<h1>${esc(t('review_title'))}</h1>
       <div class="card">
         <div class="kv"><span>${esc(t('r_kind'))}</span><b>${esc(t('kind_' + S.kind))}</b></div>
-        <div class="kv"><span>${esc(t(clinic ? 'r_spec_clinic' : 'r_spec_complex'))}</span><b>${esc(S.specs.map(spec).join(L.sep))}</b></div>
+        <div class="kv"><span>${esc(t(clinic ? 'r_spec_clinic' : 'r_spec_complex'))}</span><b>${esc(S.specs.filter(x => x !== 'other').map(spec).concat(otherList()).join(L.sep))}</b></div>
         <div class="kv"><span>${esc(t('r_name'))}</span><b>${esc(S.f.name)}</b></div>
       </div>
       <div class="warn">${icon.lock} ${esc(t('lock_warning'))}</div>
@@ -187,7 +189,7 @@
     const deps = o.departments || [];
     const daysLeft = Math.max(0, Math.ceil((new Date(o.trial_ends_at) - Date.now()) / 864e5));
     const feats = clinic
-      ? (deps[0] && deps[0].specialty === 'dental' ? L.feat_dental : L.feat_generic.map(x => x.replace('{spec}', spec(deps[0] && deps[0].specialty))))
+      ? (deps[0] && deps[0].specialty === 'dental' ? L.feat_dental : L.feat_generic.map(x => x.replace('{spec}', store.depLabel ? store.depLabel(deps[0]) : spec(deps[0] && deps[0].specialty))))
       : L.feat_complex.map(x => x.replace('{n}', deps.length));
     const link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.booking_slug;
     const admin = isRole('admin'), staffOnly = !admin;
@@ -200,7 +202,7 @@
         <h1>${esc(o.name)}</h1>
         <div class="tags">
           <span class="tag">${icon.lock} ${esc(t('kind_' + o.kind))} · ${esc(t('locked_badge'))}</span>
-          ${deps.map(d => `<span class="tag soft">${esc(spec(d.specialty))}</span>`).join('')}
+          ${deps.map(d => `<span class="tag soft">${esc(store.depLabel ? store.depLabel(d) : spec(d.specialty))}</span>`).join('')}
         </div>
         ${o.plan === 'trial' && admin && daysLeft > 0 ? `<p class="trial">${esc(t('trial_left', { n: daysLeft }))}</p>` : ''}
         ${staffOnly ? `<p class="trial">${esc(roles().map(r => t('role_' + r)).join(' · '))}</p>` : ''}
@@ -325,6 +327,7 @@
   }
 
   // ---------- الأحداث ----------
+  root.addEventListener('input', (e) => { if (e.target && e.target.dataset && e.target.dataset.act === 'other-name') { S.other = e.target.value; if (S.error) { S.error = ''; const er = root.querySelector('main .err'); if (er) er.remove(); } } });
   root.addEventListener('submit', async (e) => {
     e.preventDefault();
     if ((e.target.dataset.act || '').startsWith('p-')) return window.RafiqPatients.submit(e.target, { rerender: render, openPatient: (id) => openPatient(id) });
@@ -333,6 +336,7 @@
     if ((e.target.dataset.act || '').startsWith('x-')) return window.RafiqMore.submit(e.target, xCtx());
     if ((e.target.dataset.act || '').startsWith('k-')) return window.RafiqLink.submit(e.target, { org: S.org });
     if ((e.target.dataset.act || '').startsWith('e-')) return window.RafiqExtra.submit(e.target, { org: S.org });
+    if ((e.target.dataset.act || '').startsWith('b-')) return window.RafiqBoard.submit(e.target, S.org);
     if ((e.target.dataset.act || '').startsWith('s-')) return window.RafiqSched.submit && window.RafiqSched.submit(e.target, S.org, render);
     if (e.target.dataset.act === 'join') {
       const name = String(new FormData(e.target).get('display') || '').trim();
@@ -369,6 +373,7 @@
     if (act.startsWith('x-')) return window.RafiqMore.handle(el, e, xCtx());
     if (act.startsWith('k-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqLink.handle(el, e, { org: S.org }); }
     if (act.startsWith('e-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqExtra.handle(el, e, { org: S.org }); }
+    if (act.startsWith('b-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'FORM') return; return window.RafiqBoard.handle(el, e, S.org); }
     if (act.startsWith('a-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqAdmin.handle(el, e, render); }
     if (act === 'open-platform') { set({ view: 'platform' }); window.scrollTo(0, 0); return window.RafiqAdmin.load(render); }
     if (act === 'open-team') { set({ view: 'team' }); window.scrollTo(0, 0); return window.RafiqTeam.load(S.org, render); }
@@ -387,14 +392,17 @@
       if (S.kind === 'clinic') set({ specs: [v], error: '' });
       else set({ specs: S.specs.includes(v) ? S.specs.filter(x => x !== v) : [...S.specs, v], error: '' });
     }
-    else if (act === 'next') set({ step: S.step + 1, error: '', _focused: false });
+    else if (act === 'next') {
+      if (S.step === 1 && S.specs.includes('other')) { const ol = otherList(); if (!ol.length || ol.some(n => n.length < 2)) return set({ error: t('ob_other_need') }); }
+      set({ step: S.step + 1, error: '', _focused: false });
+    }
     else if (act === 'back') set({ step: S.step - 1, error: '', agree: false });
     else if (act === 'agree') set({ agree: el.checked });
     else if (act === 'change-email') set({ codeSent: false, error: '' });
     else if (act === 'create') {
       set({ busy: true, error: '' });
       try {
-        const org = await store.createOrganization({ kind: S.kind, name: S.f.name, specialties: S.specs, displayName: S.f.display, country: S.f.country, city: S.f.city, license: S.f.license });
+        const org = await store.createOrganization({ kind: S.kind, name: S.f.name, specialties: S.specs.filter(x => x !== 'other').concat(S.specs.includes('other') ? otherList().map(n => 'other:' + n) : []), displayName: S.f.display, country: S.f.country, city: S.f.city, license: S.f.license });
         set({ busy: false, org, view: 'dashboard' });
         try { const rc = localStorage.getItem('rafiq_ref'); if (rc) { await store.setReferral(rc).catch(() => {}); localStorage.removeItem('rafiq_ref'); } } catch (x) {}
       } catch (err) { set({ busy: false, error: window.RAFIQ_I18N.err(err.message) || t('err_generic') }); }

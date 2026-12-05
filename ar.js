@@ -861,6 +861,22 @@ window.RAFIQ_I18N.ar = {
   specialties: {
     dental: 'الأسنان', dermatology: 'الجلدية', internal: 'الباطنة', pediatrics: 'الأطفال',
     obgyn: 'النساء والولادة', ophthalmology: 'العيون', ent: 'الأنف والأذن والحنجرة', orthopedics: 'العظام',
-    psychiatry: 'النفسية', nutrition: 'التغذية', physio: 'العلاج الطبيعي', other: 'تخصص آخر'
-  }
+    psychiatry: 'النفسية', nutrition: 'التغذية', physio: 'العلاج الطبيعي',
+    general: 'الطب العام', family: 'طب الأسرة', lab: 'المختبر والتحاليل', radiology: 'الأشعة', cardiology: 'القلب',
+    surgery: 'الجراحة العامة', urology: 'المسالك البولية', neurology: 'المخ والأعصاب', cosmetic: 'التجميل',
+    pharmacy: 'الصيدلية', emergency: 'الطوارئ', other: 'تخصص آخر'
+  },
+  // v20: الجدول المرئي وإدارة الأقسام
+  bd_no_hours: 'لم تُحدَّد ساعات العمل بعد، لذلك يظهر الجدول رمادياً.',
+  tab_board: 'الجدول', bd_day: 'اليوم لكل الأطباء', bd_week: 'أسبوع طبيب', bd_prev: 'السابق', bd_next: 'التالي',
+  bd_all_deps: 'كل الأقسام', bd_no_doctors: 'لا يوجد أطباء بعد. أضف الأطباء من «الفريق».', bd_closed: 'وقت مغلق',
+  bd_count: '{n} موعد', bd_off: 'لا دوام', bd_leg_work: 'دوام', bd_leg_off: 'خارج الدوام',
+  bd_tap_hint: 'اضغط على وقت فارغ داخل الدوام لحجز موعد، أو على الموعد لفتح ملف المريض.',
+  dp_title: 'الأقسام', dp_title_clinic: 'اسم التخصص', dp_hint: 'أضف أقسام المجمع أو غيّر أسماءها أو احذفها. القسم الذي فيه أعضاء يُنقلون منه أولاً.',
+  dp_hint_clinic: 'تخصص العيادة مثبّت، لكن يمكنك تغيير الاسم الذي يظهر للمرضى.', dp_name: 'اسم القسم', dp_rename: 'تعديل الاسم',
+  dp_members: '{n} عضو', dp_del_confirm: 'تأكيد الحذف', dp_delete: 'حذف', dp_spec: 'التخصص', dp_name_req: 'اسم القسم *',
+  dp_name_opt: 'اسم يظهر بدل اسم التخصص (اختياري)', dp_name_ph: 'مثال: الأشعة والسونار', dp_add: 'إضافة قسم', dp_cancel: 'إلغاء',
+  dp_deleted: 'تم حذف القسم', dp_added: 'تمت إضافة القسم', dp_pick: 'اختر التخصص',
+  ob_other_label: 'اكتب اسم التخصص', ob_other_label_many: 'اكتب أسماء الأقسام الأخرى', ob_other_ph: 'مثال: الطب البديل',
+  ob_other_ph_many: 'مثال: الحجامة، السمعيات، النطق والتخاطب', ob_other_need: 'اكتب اسم التخصص (حرفان على الأقل)'
 };

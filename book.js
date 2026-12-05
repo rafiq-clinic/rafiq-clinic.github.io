@@ -44,7 +44,7 @@
     }
     let n = 1, html = '';
     const deps = S.info.departments || [];
-    if (deps.length > 1) html += section(n++, t('b_dept'), `<div class="grid2">${deps.map(d => `<button class="chip ${S.dept === d.id ? 'sel' : ''}" data-act="dept" data-v="${esc(d.id)}">${esc((L.specialties || {})[d.specialty] || d.name || d.specialty)}</button>`).join('')}</div>`);
+    if (deps.length > 1) html += section(n++, t('b_dept'), `<div class="grid2">${deps.map(d => `<button class="chip ${S.dept === d.id ? 'sel' : ''}" data-act="dept" data-v="${esc(d.id)}">${esc(d.name && d.name !== ((window.RAFIQ_I18N.ar || {}).specialties || {})[d.specialty] ? d.name : ((L.specialties || {})[d.specialty] || d.name || d.specialty))}</button>`).join('')}</div>`);
     const docs = doctorsIn();
     if (docs.length > 1) html += section(n++, t('b_doctor'), `<div class="stack tight">${docs.map(d => `<button class="chip wide ${S.doctor === d.id ? 'sel' : ''}" data-act="doctor" data-v="${esc(d.id)}">${esc(d.name)}</button>`).join('')}</div>`);
     const types = typesIn();

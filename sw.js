@@ -1,7 +1,7 @@
 // تخزين مؤقت بسيط لتعمل الواجهة بسرعة؛ البيانات دائماً من الخادم
 // الشبكة أولاً (مع التحقق من الخادم) حتى تصل التحديثات فوراً، والنسخة المخزنة عند انقطاع الإنترنت فقط
-const C = 'smartclinic-v19';
-const FILES = ['./', 'index.html', 'style.css', 'config.js', 'ar.js', 'en.js', 'i18n.js', 'store.js', 'store2.js', 'growth.js', 'store3.js', 'more.js', 'store4.js', 'link.js', 'store5.js', 'extra.js', 'explain-data.js', 'pub.js', 'app.js'];
+const C = 'smartclinic-v20';
+const FILES = ['./', 'index.html', 'style.css', 'config.js', 'ar.js', 'en.js', 'i18n.js', 'store.js', 'store2.js', 'growth.js', 'store3.js', 'more.js', 'store4.js', 'link.js', 'store5.js', 'extra.js', 'store6.js', 'board.js', 'explain-data.js', 'pub.js', 'app.js'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

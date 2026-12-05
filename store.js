@@ -1,6 +1,6 @@
 // طبقة البيانات: نفس الواجهة للوضع التجريبي (على الجهاز) ولـ Supabase
 (function () {
-  const SPECIALTY_CODES = ['dental','dermatology','internal','pediatrics','obgyn','ophthalmology','ent','orthopedics','psychiatry','nutrition','physio','other'];
+  const SPECIALTY_CODES = ['dental','dermatology','internal','pediatrics','obgyn','ophthalmology','ent','orthopedics','psychiatry','nutrition','physio','general','family','lab','radiology','cardiology','surgery','urology','neurology','cosmetic','pharmacy','emergency','other'];
   const cfg = window.RAFIQ_CONFIG || {};
   const isDemo = !(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
 
@@ -43,13 +43,13 @@
     async createOrganization({ kind, name, specialties, displayName, country, city, license }) {
       if (!mem.user) throw new Error('auth');
       if (mem.org) throw new Error('لديك حساب مسجّل بالفعل');
-      if (kind === 'clinic' && specialties.length !== 1) throw new Error('العيادة لها تخصص واحد فقط');
+      if (kind === 'clinic' && specialties.length !== 1) throw new Error('العيادة لها تخصص واحد فقط'); if (specialties.some(x => x === 'other' || (String(x).startsWith('other:') && String(x).slice(6).trim().length < 2))) throw new Error('اكتب اسم التخصص');
       const now = Date.now();
       mem.org = {
         id: rid(), kind, name, country: country || 'SA', city, license_no: license, owner_id: mem.user.id,
         booking_slug: rid(), plan: 'trial', trial_ends_at: new Date(now + 14 * 864e5).toISOString(),
         locked_at: new Date(now).toISOString(),
-        departments: specialties.map(s => ({ id: rid(), specialty: s })),
+        departments: specialties.map(s => String(s).startsWith('other:') ? { id: rid(), specialty: 'other', name: s.slice(6).trim(), custom_name: s.slice(6).trim() } : { id: rid(), specialty: s }),
         me: { user_id: mem.user.id, display_name: displayName, roles: kind === 'clinic' ? ['admin','doctor'] : ['admin'] }
       };
       mem.org.me.booking_slug = mem.org.booking_slug; if (kind === 'clinic') mem.org.me.department_id = mem.org.departments[0].id;
@@ -71,7 +71,7 @@
     async bookingInfo(slug) {
       const o = mem.org; if (!o || o.booking_slug !== slug) return null;
       return { org: { id: o.id, name: o.name, city: o.city, kind: o.kind },
-        departments: o.departments.map(d => ({ id: d.id, specialty: d.specialty })),
+        departments: o.departments.map(d => ({ id: d.id, specialty: d.specialty, name: d.custom_name || d.name })),
         doctors: o.me.roles.includes('doctor') ? [{ id: mem.user ? mem.user.id : mem.userId, name: o.me.display_name, department_id: o.departments[0] && o.departments[0].id }] : [],
         types: (mem.types || []).map(t => ({ id: t.id, name: t.name, minutes: t.minutes })) };
     },
@@ -288,7 +288,7 @@
       if (!m) return null;
       if (!m.active) return { inactive: true };
       const { data: org } = await c.from('organizations').select('*').eq('id', m.org_id).single();
-      const { data: deps } = await c.from('departments').select('id, specialty').eq('org_id', m.org_id);
+      const { data: deps } = await c.from('departments').select('id, specialty, name, custom_name').order('created_at').eq('org_id', m.org_id);
       return { ...org, departments: deps || [], me: { user_id: u.user.id, display_name: m.display_name, roles: m.roles, department_id: m.department_id, booking_slug: m.booking_slug, wa_number: m.wa_number || null }, platform_admin: await this.amIPlatformAdmin() };
     },
     async createOrganization({ kind, name, specialties, displayName, country, city, license }) {

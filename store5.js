@@ -1,7 +1,7 @@
 // v18: سجل النشاط، رصد الأخطاء، وبيانات قائمة البداية
 (function () {
   const S = window.RafiqStore, I = S._int;
-  const VER = '18';
+  const VER = '20';
   const nowIso = () => new Date().toISOString();
 
   const Demo = {

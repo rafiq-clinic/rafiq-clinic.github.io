@@ -10,7 +10,7 @@
 
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   const inviteLink = (tok) => base() + 'index.html?invite=' + encodeURIComponent(tok);
-  const depName = (org, id) => { const d = (org.departments || []).find(x => x.id === id); return d ? (L.specialties[d.specialty] || d.name || d.specialty) : ''; };
+  const depName = (org, id) => { const d = (org.departments || []).find(x => x.id === id); return d ? (store.depLabel ? store.depLabel(d) : (L.specialties[d.specialty] || d.name || d.specialty)) : ''; };
   const roleNames = (roles) => roles.filter(r => r !== 'admin' || true).map(r => t('role_' + r)).join(' · ');
 
   async function load(org, rerender) {

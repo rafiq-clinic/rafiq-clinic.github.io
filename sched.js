@@ -190,10 +190,11 @@
 
   function view(org) {
     const isDoctor = roleOf(org, 'doctor'), admin = roleOf(org, 'admin');
-    const tabs = [['upcoming', 'tab_upcoming'], ['waitlist', 'tab_waitlist']].concat(isDoctor ? [['hours', 'tab_hours']] : []).concat(isDoctor || admin ? [['types', 'tab_types']] : []).concat([['qr', 'tab_qr']]).concat(window.RafiqLink && (isDoctor || admin) ? [['ext', 'tab_ext']] : []);
+    const tabs = [['upcoming', 'tab_upcoming']].concat(window.RafiqBoard && (seesAll(org) || isDoctor) ? [['board', 'tab_board']] : []).concat([['waitlist', 'tab_waitlist']]).concat(isDoctor ? [['hours', 'tab_hours']] : []).concat(isDoctor || admin ? [['types', 'tab_types']] : []).concat([['qr', 'tab_qr']]).concat(window.RafiqLink && (isDoctor || admin) ? [['ext', 'tab_ext']] : []);
     if (!tabs.some(x => x[0] === M.tab)) M.tab = 'upcoming';
     let body = '';
     if (!M.loaded) body = `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>`;
+    else if (M.tab === 'board') body = window.RafiqBoard.view(org, M.doctors);
     else if (M.tab === 'hours') body = viewHours();
     else if (M.tab === 'types') body = viewTypes();
     else if (M.tab === 'qr') body = viewQR(org);

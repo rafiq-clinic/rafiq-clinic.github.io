@@ -840,8 +840,23 @@ window.RAFIQ_I18N.en = {
   specialties: {
     dental: 'Dentistry', dermatology: 'Dermatology', internal: 'Internal medicine', pediatrics: 'Pediatrics',
     obgyn: 'Obstetrics & gynecology', ophthalmology: 'Ophthalmology', ent: 'ENT', orthopedics: 'Orthopedics',
-    psychiatry: 'Psychiatry', nutrition: 'Nutrition', physio: 'Physiotherapy', other: 'Other specialty'
+    psychiatry: 'Psychiatry', nutrition: 'Nutrition', physio: 'Physiotherapy',
+    general: 'General practice', family: 'Family medicine', lab: 'Laboratory & tests', radiology: 'Radiology', cardiology: 'Cardiology',
+    surgery: 'General surgery', urology: 'Urology', neurology: 'Neurology', cosmetic: 'Cosmetics',
+    pharmacy: 'Pharmacy', emergency: 'Emergency', other: 'Other specialty'
   },
+  bd_no_hours: 'Working hours are not set yet, so the board is grey.',
+  tab_board: 'Board', bd_day: 'Day · all doctors', bd_week: 'Doctor week', bd_prev: 'Previous', bd_next: 'Next',
+  bd_all_deps: 'All departments', bd_no_doctors: 'No doctors yet. Add doctors from “Team”.', bd_closed: 'Blocked time',
+  bd_count: 'Appts: {n}', bd_off: 'Off', bd_leg_work: 'Working hours', bd_leg_off: 'Off hours',
+  bd_tap_hint: 'Tap an empty time within working hours to book, or an appointment to open the patient file.',
+  dp_title: 'Departments', dp_title_clinic: 'Specialty name', dp_hint: 'Add, rename or delete departments. Move members out of a department before deleting it.',
+  dp_hint_clinic: 'The clinic specialty is locked, but you can change the name patients see.', dp_name: 'Department name', dp_rename: 'Rename',
+  dp_members: 'Members: {n}', dp_del_confirm: 'Confirm delete', dp_delete: 'Delete', dp_spec: 'Specialty', dp_name_req: 'Department name *',
+  dp_name_opt: 'Name shown instead of the specialty (optional)', dp_name_ph: 'e.g. Radiology & ultrasound', dp_add: 'Add department', dp_cancel: 'Cancel',
+  dp_deleted: 'Department deleted', dp_added: 'Department added', dp_pick: 'Choose a specialty',
+  ob_other_label: 'Type the specialty name', ob_other_label_many: 'Type the other department names', ob_other_ph: 'e.g. Alternative medicine',
+  ob_other_ph_many: 'e.g. Cupping, Audiology, Speech therapy', ob_other_need: 'Type the specialty name (at least 2 letters)',
   // Text pieces formerly hard-coded in the screens
   alert_label: { diabetes: 'Diabetes', hypertension: 'High blood pressure', heart: 'Heart disease', blood_thinners: 'Takes blood thinners', allergy: 'Allergy', pregnant: 'Pregnant', smoker: 'Smoker' },
   cp_since: 'for {d}',
@@ -862,6 +877,17 @@ window.RAFIQ_I18N.en = {
   def_types_generic: [['Exam', 20], ['Follow-up', 15], ['Consultation', 30]],
   // Messages from the server (Arabic → English)
   server_errors: {
+    "هذه العملية للمدير فقط": "Admins only",
+    "اكتب اسم التخصص": "Type the specialty name",
+    "عدد الأقسام كبير جداً": "Too many departments",
+    "اسم القسم طويل جداً": "Department name is too long",
+    "تخصص غير معروف": "Unknown specialty",
+    "اسم القسم بين حرفين و٦٠ حرفاً": "Department name must be 2–60 characters",
+    "القسم غير موجود": "Department not found",
+    "هذا القسم موجود بالفعل": "This department already exists",
+    "لا يمكن حذف القسم الوحيد": "You can't delete the only department",
+    "انقل أعضاء القسم إلى قسم آخر أولاً": "Move the department's members to another department first",
+    "في القسم مواعيد قادمة": "This department has upcoming appointments",
     "يجب تأكيد أن الرقم سيكون الرقم الرسمي": "Please confirm this will be the official number",
     "رقم الجوال غير صحيح": "Invalid mobile number",
     "اكتب اسماً للرابط": "Enter a name for the link",
