@@ -279,7 +279,8 @@
   }
 
   function viewPlatform() {
-    return `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}
+    const x = S.org ? `<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>` : `<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`;
+    return `${header(x)}
     <main class="wrap">${window.RafiqAdmin.view()}</main>`;
   }
 
@@ -497,6 +498,7 @@
       if (org && org.company_only) { set({ view: 'company', co: org, org: null }); return window.RafiqCompany.open(); }
       if (org) { if (inviteToken()) clearInvite(); return set({ view: 'dashboard', org }); }
       if (inviteToken()) { set({ view: 'join', invite: null, error: '' }); const info = await store.inviteInfo(inviteToken()); return set({ invite: info || { valid: false } }); }
+      if (!inviteToken() && await store.amIPlatformAdmin().catch(() => false)) { set({ view: 'platform', org: null, co: null }); return window.RafiqAdmin.load(render); }
       set({ view: 'onboarding', step: 0 });
     } catch (e) { set({ view: 'login', error: t('err_generic') }); }
   }
