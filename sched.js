@@ -128,6 +128,7 @@
               <small>${ty ? esc(ty.name) + ' · ' : ''}${a.source === 'qr' ? esc(t('src_qr')) : a.source === 'staff' ? esc(t('src_staff')) : ''}${all && multi && a.doctor_id ? ' · ' + esc(docName(a.doctor_id)) : ''}</small></div>
             <div class="side"><span class="chip-st">${esc(t('st_' + a.status))}</span>${window.RafiqGrowth ? window.RafiqGrowth.rowBadges(a) + window.RafiqGrowth.rowActions(a, org) : ''}
               ${(a.status === 'booked' || a.status === 'arrived') && a.public_token && window.RafiqPatients ? `<a class="btn small wa" href="${esc(window.RafiqPatients.waIntake(a, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a>` : ''}
+              ${a.status === 'cancelled' && org.booking_slug && p.phone && window.RafiqPatients ? `<a class="btn small wa" href="${esc(window.RafiqPatients.waBook(p, org, true))}" target="_blank" rel="noopener">${esc(t('send_rebook'))}</a>` : ''}
               ${acts.map(([s, l]) => `<button class="btn small ${s === 'cancelled' ? 'ghost' : ''}" data-act="s-status" data-id="${esc(a.id)}" data-v="${s}">${esc(t(l))}</button>`).join('')}</div>
           </div>`;
         }).join('')}
