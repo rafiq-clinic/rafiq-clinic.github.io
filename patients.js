@@ -41,6 +41,13 @@
     return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
   }
 
+  // رابط حجز العيادة للمريض عبر واتساب (حجز جديد، أو بديل بعد إلغاء الموعد)
+  function waBook(patient, org, rebook) {
+    const p = patient || {};
+    const msg = t(rebook ? 'wa_rebook' : 'wa_book', { name: (p.full_name || '').split(' ')[0], org: org.name, link: base() + 'book.html?s=' + encodeURIComponent(org.booking_slug) });
+    return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
+  }
+
   function latest(intakes, key) { return (intakes || []).find(i => i.answers && i.answers[key]); }
   function alertsOf(intakes) {
     const h = latest(intakes, 'history'); if (!h) return null;
@@ -199,6 +206,7 @@
       <span class="av big">${esc((p.full_name || '?').trim().charAt(0))}</span>
       <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
     </section>
+    ${org.booking_slug && p.phone ? `<div class="btnrow wrap start"><a class="btn small wa" href="${esc(waBook(p, org, false))}" target="_blank" rel="noopener">${esc(t('send_book'))}</a></div>` : ''}
     ${window.RafiqMore ? window.RafiqMore.blockCard(d, org) : ''}
     ${window.RafiqLink ? window.RafiqLink.phone2Card(d) : ''}
     ${window.RafiqCompany ? window.RafiqCompany.historyCard(d) : ''}
@@ -351,5 +359,5 @@
     }
   }
 
-  window.RafiqPatients = { viewList, viewFile, loadList, loadFile, handle, submit, waIntake, intlPhone, state: P };
+  window.RafiqPatients = { viewList, viewFile, loadList, loadFile, handle, submit, waIntake, waBook, intlPhone, state: P };
 })();
