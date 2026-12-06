@@ -4,7 +4,7 @@
   const I = window.RAFIQ_I18N, store = window.RafiqStore, root = document.getElementById('app'), token = qs('t');
   const fD = new Intl.DateTimeFormat(I.loc, { day: 'numeric', month: 'long', year: 'numeric' });
   const money = (n, c) => new Intl.NumberFormat(I.loc, { maximumFractionDigits: 2 }).format(Number(n || 0)) + ' ' + (!c || c === 'SAR' ? t('cur_sar') : c);
-  const S = { info: undefined, agree: false, name: '', last4: '', inked: false, tried: false, busy: false, err: '', done: false };
+  const S = { hist: [], info: undefined, agree: false, name: '', last4: '', inked: false, tried: false, busy: false, err: '', done: false };
   let pad = null, ctx = null, drawing = false, last = null, padW = 0;
 
   function table(i) {
@@ -23,7 +23,8 @@
     if (!i) return msg('', t('pp_invalid'));
     const top = `<p class="small muted">${esc(i.org)} · ${esc(dr(i.doctor))}</p><h1>${esc(t('pp_title'))}</h1><p class="muted">${esc(t('po_hello', { name: i.patient_first_name }))} — <b>${esc(i.title)}</b></p>`;
     if (S.done) return page(i.org, `<div class="card donebox"><div class="bigtick" aria-hidden="true">✓</div><h1>${esc(t('pp_done'))}</h1><p class="muted">${esc(t('pp_done_b'))}</p></div>` + table(i));
-    if (i.accepted) return page(i.org, top + `<p class="note">${esc(t('pp_accepted', { d: fD.format(new Date(i.accepted_at)) }))}</p>` + table(i));
+    const hist = S.hist && S.hist.length ? `<div class="card"><h2>${esc(t('pc_hist_title'))}</h2><ul class="small">${S.hist.map(h => `<li>${esc(t('pc_hist_row', { d: fD.format(new Date(h.decided_at)), a: money(h.old_total, i.currency), b: money(h.new_total, i.currency) }))}</li>`).join('')}</ul></div>` : '';
+    if (i.accepted) return page(i.org, top + `<p class="note">${esc(t('pp_accepted', { d: fD.format(new Date(i.accepted_at)) }))}</p>` + table(i) + hist);
     if (!i.open) return msg(i.org, t('pp_invalid'));
     const miss = (c) => S.tried && c ? 'missing' : '';
     return page(i.org, top + table(i) + `<form id="pf" class="stack" novalidate>
@@ -69,5 +70,5 @@
     S.busy = false; render(); window.scrollTo(0, S.done ? 0 : document.body.scrollHeight);
   });
   window.addEventListener('resize', () => { if (pad && document.body.contains(pad) && pad.clientWidth && pad.clientWidth !== padW) sizePad(S.inked ? pad.toDataURL('image/png') : null); });
-  (async () => { try { S.info = token ? await store.planInfo(token) : null; } catch (e) { S.info = null; } render(); })();
+  (async () => { try { S.info = token ? await store.planInfo(token) : null; if (S.info && S.info.accepted) S.hist = await store.planHistory(token).catch(() => []); } catch (e) { S.info = null; } render(); })();
 })();
