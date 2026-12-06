@@ -419,6 +419,9 @@ window.RAFIQ_I18N.en = {
   pa_marketing_hint: 'Only patients who explicitly opted in; anyone who withdrew is excluded. Use it only for what the consent text says: platform messages and offers.',
   pa_export: 'Export CSV',
   pa_none: 'None yet.',
+  pa_del: 'Delete account', pa_del_why_req: 'The owner requested deletion', pa_del_why_empty: 'No patient data on it',
+  pa_del_blocked: 'Cannot delete: it has patient data and the owner has not requested deletion.',
+  pa_del_warn: 'The account “{n}” and all its facilities will be permanently deleted. This cannot be undone.', pa_del_word: 'DELETE', pa_del_type: 'To confirm, type “{w}”', pa_del_do: 'Delete permanently',
   // ----- ميزات النمو (v12) -----
   m_finance: "Finance",
   m_recall: "Patient recall",
@@ -1412,6 +1415,7 @@ window.RAFIQ_I18N.en = {
   def_types_generic: [['Exam', 20], ['Follow-up', 15], ['Consultation', 30]],
   // Messages from the server (Arabic → English)
   server_errors: {
+    acc_has_patient_data: 'It has patient data and the owner has not requested deletion', acc_has_members: 'It has other active members', acc_platform_admin: 'A platform admin cannot be deleted', acc_self: 'You cannot delete your own account', acc_confirm_word: 'The confirmation word is not correct', not_admin: 'Not authorized', acc_not_found: 'Account not found', acc_demo: 'Not available in the demo',
     "هذه الصفحة للموارد البشرية أو المدير": "This page is for HR or admins",
     "مسير الرواتب للموارد البشرية أو المالية": "Payroll is for HR or finance",
     "اكتب اسم الموظف": "Enter the employee name",
