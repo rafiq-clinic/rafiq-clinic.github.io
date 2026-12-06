@@ -194,6 +194,20 @@
       ${P.err ? `<p class="err">${esc(P.err)}</p>` : ''}${body}`;
   }
 
+  // بيانات إضافية مخصّصة (اسم الحقل + القيمة)
+  function extrasCard(d) {
+    const ex = P.extras;
+    if (ex === null || ex === undefined) return '';
+    return `<section class="card"><div class="shead"><h2>${esc(t('ex_title'))}</h2>${!P.exOpen ? `<button class="btn link small" data-act="p-ex-open">${esc(t('ex_add'))}</button>` : ''}</div>
+      ${ex.length ? ex.map(x => `<div class="kv"><span>${esc(x.label)}</span><b>${esc(x.value)} <button class="btn link small danger" data-act="p-ex-del" data-id="${esc(x.id)}" aria-label="${esc(t('ex_del'))}">✕</button></b></div>`).join('') : (P.exOpen ? '' : `<p class="muted small">${esc(t('ex_none'))}</p>`)}
+      ${P.exOpen ? `<form data-act="p-ex" class="stack note-form">
+        <label class="field"><span>${esc(t('ex_label'))}</span><input name="label" maxlength="60" required placeholder="${esc(t('ex_label_ph'))}"></label>
+        <label class="field"><span>${esc(t('ex_value'))}</span><input name="value" maxlength="500" required></label>
+        <div class="btnrow"><button class="btn primary">${esc(t('save'))}</button><button type="button" class="btn" data-act="p-ex-close">${esc(t('back'))}</button></div>
+      </form>` : ''}
+    </section>`;
+  }
+
   function viewFile(org) {
     const d = P.data;
     if (!d) return `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>${P.err ? `<p class="err">${esc(P.err)}</p>` : ''}`;
@@ -206,6 +220,7 @@
       <span class="av big">${esc((p.full_name || '?').trim().charAt(0))}</span>
       <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
     </section>
+    ${extrasCard(d)}
     ${org.booking_slug && p.phone ? `<div class="btnrow wrap start"><a class="btn small wa" href="${esc(waBook(p, org, false))}" target="_blank" rel="noopener">${esc(t('send_book'))}</a></div>` : ''}
     ${window.RafiqMore ? window.RafiqMore.blockCard(d, org) : ''}
     ${window.RafiqLink ? window.RafiqLink.phone2Card(d) : ''}
@@ -276,9 +291,10 @@
     rerender();
   }
   async function loadFile(id, rerender) {
-    P.data = null; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; P.scribe = false; P.scribeMsg = ''; rerender();
+    P.data = null; P.extras = null; P.exOpen = false; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; P.scribe = false; P.scribeMsg = ''; rerender();
     if (G()) G().loadFile(id, rerender);
     if (window.RafiqMore) window.RafiqMore.loadFile(id);
+    store.listExtras(id).then(r => { P.extras = r; rerender(); }).catch(() => { P.extras = null; });
     try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { P.portal = await store.portalLink(id).catch(() => null); P.scribeCat = await store.addonInfo('scribe').catch(() => null); } } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     rerender();
   }
@@ -296,6 +312,9 @@
     if (a === 'p-kind') { P.kind = el.value; return; }
     if (a === 'p-scribe') { P.scribe = !P.scribe; return ctx.rerender(); }
     if (a === 'p-scribe-start') { P.scribeMsg = t('sc_pay_soon'); return ctx.rerender(); }
+    if (a === 'p-ex-open') { P.exOpen = true; return ctx.rerender(); }
+    if (a === 'p-ex-close') { P.exOpen = false; return ctx.rerender(); }
+    if (a === 'p-ex-del') { try { await store.delExtra(el.dataset.id); P.extras = await store.listExtras(P.data.patient.id); } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); } return ctx.rerender(); }
     if (a === 'p-note-open') { P.noteOpen = true; return ctx.rerender(); }
     if (a === 'p-note-close') { P.noteOpen = false; return ctx.rerender(); }
     if (a === 'p-portal-reset') {
@@ -348,6 +367,11 @@
       const position = after.length ? (lastDone + Math.min(...after)) / 2 : lastDone + 1;
       P.evFor = null;
       return guard(ctx, () => store.addCaseStep(cs.id, { title: String(fd.get('title')), kind: asStep ? 'step' : 'event', position, note: String(fd.get('note') || '').trim() }));
+    }
+    if (a === 'p-ex') {
+      try { await store.addExtra(P.data.patient.id, fd.get('label'), fd.get('value')); P.exOpen = false; P.extras = await store.listExtras(P.data.patient.id); }
+      catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
+      return ctx.rerender();
     }
     if (a === 'p-note') {
       const n = {}; ['complaint', 'findings', 'plan', 'note_for_patient', 'next_session_note'].forEach(k => { const v = String(fd.get(k) || '').trim(); if (v) n[k] = v; });
