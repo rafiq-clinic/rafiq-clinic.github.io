@@ -102,6 +102,8 @@ window.RAFIQ_I18N.en = {
   no_appts: 'No appointments in this period',
   today: 'Today',
   next7: 'Upcoming days',
+  st_pending: 'Awaiting approval', pend_bar: '{n} booking request(s) awaiting your approval', pend_len: 'Appointment length', pend_ok: 'Approve', pend_no: 'Decline', pend_send_ok: 'Send confirmation', bk_appr: 'Bookings from the link need clinic approval', bk_appr_hint: 'When on, patient bookings arrive as awaiting approval and hold the slot; you approve them with a length, or decline.', cf_pending: 'Your request is awaiting clinic approval', cf_pending_sub: 'We will contact you to confirm or suggest another time.', b_pending: 'Booking request received', b_pending_sub: 'The clinic will confirm after reviewing, or suggest another time.',
+  wa_approved: "Hello {name}, your appointment at {org} {when} is confirmed.",
   st_booked: 'Booked', st_arrived: 'Arrived', st_ready: 'Ready', st_in_room: 'With doctor', st_done: 'Done', st_cancelled: 'Cancelled', st_no_show: 'No-show',
   act_arrived: 'Arrived', act_in_room: 'Call in', act_done: 'Done', act_cancel: 'Cancel',
   src_qr: 'Booked via QR',
