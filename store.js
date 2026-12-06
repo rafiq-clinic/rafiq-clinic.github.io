@@ -223,6 +223,8 @@
         orgs: [{ id: o.id, name: o.name, kind: o.kind, country: o.country, city: o.city, plan: o.plan, trial_ends_at: o.trial_ends_at, created_at: o.locked_at, members: 1, doctors: docs, patients: pats.length, appts_month: aps.length, last_activity: o.locked_at, owner_email: (mem.user || {}).email }]
       };
     },
+    async adminDeletable() { return []; },
+    async adminDeleteAccount() { throw new Error('acc_demo'); },
     async adminUpdateOrg(id, { plan, extendDays }) { const o = mem.org; if (plan) o.plan = plan; if (extendDays) o.trial_ends_at = new Date(Math.max(Date.now(), new Date(o.trial_ends_at).getTime()) + extendDays * 864e5).toISOString(); save(mem); },
     async adminSaveAddon(code, patch) { mem.addons = mem.addons || {}; mem.addons[code] = Object.assign({ code, active: false, trial_sessions: 5, plans: [] }, mem.addons[code] || {}, patch); save(mem); },
     async adminMarketingList() { const seen = new Set(); return (mem.marketing || []).filter(m => !m.withdrawn_at && !seen.has(m.phone) && seen.add(m.phone)); },
@@ -466,6 +468,8 @@
     // ----- مدير المنصة -----
     async amIPlatformAdmin() { const c = await client(); const { data, error } = await c.rpc('am_i_platform_admin'); return !error && !!data; },
     async adminOverview() { const c = await client(); const { data, error } = await c.rpc('admin_overview'); if (error) throw new Error(error.message); return data; },
+    async adminDeletable() { const c = await client(); const { data, error } = await c.rpc('admin_deletable_accounts'); if (error) throw new Error(error.message); return data || []; },
+    async adminDeleteAccount(orgId, word) { const c = await client(); const { data, error } = await c.rpc('admin_delete_account', { p_org: orgId, p_confirm: word }); if (error) throw new Error(error.message); return data; },
     async adminUpdateOrg(id, { plan, extendDays }) { const c = await client(); const { error } = await c.rpc('admin_update_org', { p_org: id, p_plan: plan || null, p_extend_days: extendDays || null }); if (error) throw new Error(error.message); },
     async adminSaveAddon(code, patch) { const c = await client(); const { error } = await c.from('addon_catalog').update({ ...patch, updated_at: new Date().toISOString() }).eq('code', code); if (error) throw new Error(error.message); },
     async adminMarketingList() { const c = await client(); const { data, error } = await c.rpc('admin_marketing_list'); if (error) throw new Error(error.message); return data || []; },
