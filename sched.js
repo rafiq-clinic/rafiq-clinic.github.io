@@ -110,11 +110,14 @@
       + (window.RafiqGrowth ? window.RafiqGrowth.remindBar(M.appts, org) : '') + (window.RafiqMore ? window.RafiqMore.followBar(org) : '')
       + (all && multi ? `<div class="chips filt"><button class="chip ${!M.fdoc ? 'sel' : ''}" data-act="s-fdoc" data-v="">${esc(t('all_doctors'))}</button>${M.doctors.map(d => `<button class="chip ${M.fdoc === d.user_id ? 'sel' : ''}" data-act="s-fdoc" data-v="${esc(d.user_id)}">${esc(d.display_name)}</button>`).join('')}</div>` : '');
     const list = M.appts.filter(a => !M.fdoc || a.doctor_id === M.fdoc);
+    const npend = list.filter(a => a.status === 'pending').length;
+    const pendBar = npend ? `<div class="note warn" role="status"><b>${esc(t('pend_bar', { n: npend }))}</b></div>` : '';
     if (!list.length) return top + `<div class="card empty">${esc(t('no_appts'))}</div>`;
+    // طلبات الحجز بانتظار الموافقة تظهر أولاً
     const f = fmt(org); const todayKey = f.key.format(new Date());
     const groups = {};
     for (const a of list) { const k = f.key.format(new Date(a.starts_at)); (groups[k] = groups[k] || []).push(a); }
-    return top + Object.keys(groups).map(k => `
+    return top + pendBar + Object.keys(groups).map(k => `
       <h3 class="dayh">${k === todayKey ? esc(t('today')) + ' · ' : ''}${esc(f.day.format(new Date(groups[k][0].starts_at)))}</h3>
       <div class="card list">
         ${groups[k].map(a => {
@@ -131,10 +134,20 @@
             <div class="side"><span class="chip-st">${esc(t('st_' + a.status))}</span>${window.RafiqGrowth ? window.RafiqGrowth.rowBadges(a) + window.RafiqGrowth.rowActions(a, org) : ''}
               ${(a.status === 'booked' || a.status === 'arrived') && a.public_token && window.RafiqPatients ? `<a class="btn small wa" href="${esc(window.RafiqPatients.waIntake(a, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a>` : ''}
               ${a.status === 'cancelled' && org.booking_slug && p.phone && window.RafiqPatients ? `<a class="btn small wa" href="${esc(window.RafiqPatients.waBook(p, org, true))}" target="_blank" rel="noopener">${esc(t('send_rebook'))}</a>` : ''}
+              ${a.status === 'pending' ? `<select class="durpick" aria-label="${esc(t('pend_len'))}" data-act="s-dur" data-id="${esc(a.id)}">${[10, 15, 20, 30, 45, 60, 90, 120].map(m => `<option value="${m}" ${m === durOf(a) ? 'selected' : ''}>${m} ${esc(t('minutes'))}</option>`).join('')}</select><button class="btn small ok" data-act="s-approve" data-id="${esc(a.id)}">${esc(t('pend_ok'))}</button><button class="btn small ghost" data-act="s-status" data-id="${esc(a.id)}" data-v="cancelled">${esc(t('pend_no'))}</button>` : ''}
+              ${a.status === 'booked' && M.appr && M.appr[a.id] && p.phone ? `<a class="btn small wa" href="${esc(apprLink(a, p, org, f))}" target="_blank" rel="noopener">${esc(t('pend_send_ok'))}</a>` : ''}
               ${acts.map(([s, l]) => `<button class="btn small ${s === 'cancelled' ? 'ghost' : ''}" data-act="s-status" data-id="${esc(a.id)}" data-v="${s}">${esc(t(l))}</button>`).join('')}</div>
           </div>`;
         }).join('')}
       </div>`).join('');
+  }
+
+  // مدة الموعد بالدقائق (الافتراضي المقترح لطلب الموافقة)
+  const durOf = (a) => { const m = Math.round((new Date(a.ends_at) - new Date(a.starts_at)) / 6e4); return [10, 15, 20, 30, 45, 60, 90, 120].includes(m) ? m : 30; };
+  function apprLink(a, p, org, f) {
+    const when = f.day.format(new Date(a.starts_at)) + ' ' + f.time.format(new Date(a.starts_at));
+    const msg = t('wa_approved', { name: String(p.full_name || '').split(' ')[0], org: org.name, when });
+    return 'https://wa.me/' + window.RafiqPatients.intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
   }
 
   // ملاحظة خاصة بالموعد: لطبيب الموعد فقط
@@ -189,6 +202,7 @@
         ${pick}
         <p class="muted">${esc(t(d ? 'qr_doc_hint' : 'qr_hint'))}</p>
         <div class="qrbox">${M.qr || '<div class="qrph"></div>'}</div>
+        ${roleOf(org, 'admin') ? `<div class="apprbox"><label class="switch"><input type="checkbox" data-act="s-bk-appr" data-v="${org.booking_approval ? '0' : '1'}" ${org.booking_approval ? 'checked' : ''}><b>${esc(t('bk_appr'))}</b></label><p class="muted small">${esc(t('bk_appr_hint'))}</p>${M.err ? `<p class="err" role="alert">${esc(M.err)}</p>` : ''}</div>` : ''}
         ${!M.hoursSaved && org.me.roles.includes('doctor') ? `<p class="warn small">${esc(t('qr_needs_hours'))}</p>` : ''}
         <div class="linkrow"><code dir="ltr">${esc(link)}</code><button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(t('copy'))}</button></div>
         <div class="btnrow">
@@ -220,6 +234,19 @@
   async function handle(el, ev, org, rerender) {
     const a = el.dataset.act, i = +el.dataset.i, j = +el.dataset.j;
     if (a === 's-openp') { return window.RafiqApp.openPatient(el.dataset.id); }
+    if (a === 's-dur') { M.dur = M.dur || {}; M.dur[el.dataset.id] = +el.value; return; }
+    if (a === 's-approve') {
+      el.disabled = true;
+      try { const mins = (M.dur || {})[el.dataset.id] || durOf(M.appts.find(y => y.id === el.dataset.id) || {}); await store.approveAppointment(el.dataset.id, mins); const x = M.appts.find(y => y.id === el.dataset.id); if (x) { x.status = 'booked'; x.ends_at = new Date(new Date(x.starts_at).getTime() + mins * 6e4).toISOString(); } M.appr = M.appr || {}; M.appr[el.dataset.id] = true; }
+      catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
+      return rerender();
+    }
+    if (a === 's-bk-appr') {
+      el.disabled = true;
+      try { await store.setBookingApproval(el.dataset.v === '1'); org.booking_approval = el.dataset.v === '1'; }
+      catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
+      return rerender();
+    }
     if (a === 's-an-open') { M.anOpen = el.dataset.id; return rerender(); }
     if (a === 's-an-close') { M.anOpen = null; return rerender(); }
     if (a === 's-fdoc') { M.fdoc = el.dataset.v; return rerender(); }
