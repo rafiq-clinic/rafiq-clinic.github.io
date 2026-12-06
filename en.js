@@ -181,7 +181,7 @@ window.RAFIQ_I18N.en = {
   b_intake_now: 'Fill in the questionnaire now (one minute)',
   // Patient file
   m_patients_title: 'Patients',
-  search_ph: 'Search by name, mobile or file number',
+  search_ph: 'Search by name, mobile, file number or procedure',
   no_patients: 'No patients yet. Patients appear here when they book via the QR code.',
   file_no: 'File #{n}',
   alerts: 'Medical alerts',
@@ -202,6 +202,8 @@ window.RAFIQ_I18N.en = {
   n_share: 'Show the note and next session to the patient',
   no_notes: 'No notes yet',
   appts_title: 'Appointments',
+  ex_title: 'Additional data', ex_add: '+ Add item', ex_none: 'No additional data', ex_label: 'Field name', ex_label_ph: 'e.g. National ID, employer, city', ex_value: 'Value', ex_del: 'Delete',
+  an_add: 'Private note', an_edit: 'Edit note', an_ph: 'Your note on this appointment', an_hint: 'Only you (the appointment doctor) can see this.',
   send_intake: 'Send questionnaire', send_book: 'Send booking link', send_rebook: 'Send new booking link',
   open_file: 'Open file',
   shared: 'Shared with patient',
