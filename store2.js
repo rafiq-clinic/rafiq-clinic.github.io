@@ -49,6 +49,36 @@
     async setPlanStatus(id, status) { const pl = (this._m().plans || []).find(p => p.id === id); if (!pl) return; if (pl.accepted_at && status !== 'cancelled') throw E('الخطة الموقّعة لا يمكن تعديلها'); pl.status = status; I.save(); },
     async setPlanItemDone(id, idx, done) { const pl = (this._m().plans || []).find(p => p.id === id); if (pl && pl.items[idx]) { pl.items[idx].done = !!done; I.save(); } },
     async deletePlan(id) { const m = this._m(); const pl = (m.plans || []).find(p => p.id === id); if (pl && pl.accepted_at) throw E('الخطة الموقّعة لا يمكن تعديلها'); m.plans = (m.plans || []).filter(p => p.id !== id); I.save(); },
+    async proposePlanChange(planId, x) {
+      const m = this._m(); m.planChanges = m.planChanges || [];
+      const pl = (m.plans || []).find(p => p.id === planId); if (!pl || !pl.accepted_at || pl.status !== 'accepted') throw E('تعديل الخطة بموافقة المريض متاح للخطط الموقّعة فقط');
+      const items = (x.items || []).map(e => ({ tooth: String(e.tooth || ''), procedure: e.procedure, price: num(e.price), qty: Math.max(1, parseInt(e.qty, 10) || 1), done: !!e.done }));
+      if (!items.length || items.some(e => !e.procedure || e.price < 0)) throw E('بند غير صحيح في الخطة');
+      m.planChanges.forEach(c => { if (c.plan_id === planId && c.status === 'pending') c.status = 'cancelled'; });
+      const nt = Math.max(0, num(items.reduce((s, e) => s + e.price * e.qty, 0) - num(x.discount)));
+      const c = { id: I.rid(), plan_id: planId, patient_id: pl.patient_id, token: I.rid() + I.rid(), status: 'pending', old_items: pl.items.map(e => ({ ...e })), old_discount: pl.discount, old_total: pl.total, old_notes: pl.notes, old_installments: pl.installments,
+        new_items: items, new_discount: num(x.discount), new_total: nt, new_notes: x.notes || null, new_installments: x.installments || null, reason: x.reason || null, attempts: 0, created_at: nowIso(), decided_at: null, signer_name: null };
+      m.planChanges.push(c); I.save(); return { id: c.id, token: c.token, new_total: nt };
+    },
+    async cancelPlanChange(id) { const c = (this._m().planChanges || []).find(x => x.id === id); if (c && c.status === 'pending') { c.status = 'cancelled'; I.save(); } },
+    async listPlanChanges(pid) { return (this._m().planChanges || []).filter(x => x.patient_id === pid).sort((a, b) => b.created_at.localeCompare(a.created_at)); },
+    async planChangeInfo(token) {
+      const c = (this._m().planChanges || []).find(x => x.token === token); if (!c) return null; const pl = (this._m().plans || []).find(p => p.id === c.plan_id);
+      return { org: this._org().name, patient_first_name: this._first(this._pt(c.patient_id)), title: pl.title, currency: pl.currency, lang: pl.lang, reason: c.reason, status: c.status, open: c.status === 'pending' && c.attempts < 5,
+        old_items: c.old_items, old_discount: c.old_discount, old_total: c.old_total, new_items: c.new_items, new_discount: c.new_discount, new_total: c.new_total, new_installments: c.new_installments, new_notes: c.new_notes, decided_at: c.decided_at };
+    },
+    async decidePlanChange(token, approve, name, last4) {
+      const c = (this._m().planChanges || []).find(x => x.token === token); if (!c || c.status !== 'pending') throw E('انتهت صلاحية هذا الطلب');
+      const ph = String(this._pt(c.patient_id).phone).replace(/\D/g, '');
+      if (String(name || '').trim().length < 3 || ph.slice(-4) !== String(last4 || '')) { c.attempts++; I.save(); throw E('تحقق من الاسم وآخر ٤ أرقام من جوالك'); }
+      if (approve) { const pl = (this._m().plans || []).find(p => p.id === c.plan_id); Object.assign(pl, { items: c.new_items.map(e => ({ ...e })), discount: c.new_discount, total: c.new_total, notes: c.new_notes, installments: c.new_installments }); }
+      Object.assign(c, { status: approve ? 'approved' : 'rejected', decided_at: nowIso(), signer_name: name.trim() }); I.save(); return { ok: true, status: c.status };
+    },
+    async planHistory(token) { const pl = (this._m().plans || []).find(p => p.token === token); if (!pl) return []; return (this._m().planChanges || []).filter(c => c.plan_id === pl.id && c.status === 'approved').sort((a, b) => a.decided_at.localeCompare(b.decided_at)); },
+    async getPlanDoc(id) {
+      const m = this._m(), pl = (m.plans || []).find(p => p.id === id); if (!pl) return null;
+      return { plan: pl, changes: (m.planChanges || []).filter(c => c.plan_id === id && c.status === 'approved').sort((a, b) => a.decided_at.localeCompare(b.decided_at)), patient: this._pt(pl.patient_id), org: this._org() };
+    },
     async getPlan(id) { return (this._m().plans || []).find(p => p.id === id) || null; },
     async planInfo(token) {
       const pl = (this._m().plans || []).find(p => p.token === token && ['sent', 'accepted'].includes(p.status)); if (!pl) return null; const o = this._org();
@@ -149,6 +179,26 @@
       ok(await c.from('treatment_plans').update({ items }).eq('id', id));
     },
     async deletePlan(id) { const c = await I.client(); ok(await c.from('treatment_plans').delete().eq('id', id)); },
+    async proposePlanChange(planId, x) {
+      const c = await I.client();
+      return ok(await c.rpc('propose_plan_change', { p_plan: planId, p_items: x.items, p_discount: num(x.discount), p_notes: x.notes || null, p_installments: x.installments || null, p_reason: x.reason || null }));
+    },
+    async cancelPlanChange(id) { const c = await I.client(); ok(await c.rpc('cancel_plan_change', { p_id: id })); },
+    async listPlanChanges(pid) { const c = await I.client(); return ok(await c.from('plan_changes').select('*').eq('patient_id', pid).order('created_at', { ascending: false })) || []; },
+    async planChangeInfo(token) { const c = await I.client(); return ok(await c.rpc('public_plan_change_info', { p_token: token })); },
+    async decidePlanChange(token, approve, name, last4) {
+      const c = await I.client(); const d = ok(await c.rpc('public_decide_plan_change', { p_token: token, p_approve: !!approve, p_name: name, p_last4: last4 }));
+      if (d && d.error) throw E(d.error); return d;
+    },
+    async planHistory(token) { const c = await I.client(); return ok(await c.rpc('public_plan_history', { p_token: token })) || []; },
+    async getPlanDoc(id) {
+      const c = await I.client(); const plan = ok(await c.from('treatment_plans').select('*').eq('id', id).maybeSingle()); if (!plan) return null;
+      const [changes, patient, org] = await Promise.all([
+        c.from('plan_changes').select('*').eq('plan_id', id).eq('status', 'approved').order('decided_at', { ascending: true }).then(ok),
+        c.from('patients').select('full_name,phone,birth_year').eq('id', plan.patient_id).maybeSingle().then(ok),
+        c.from('organizations').select('name,city,address,public_phone').eq('id', plan.org_id).maybeSingle().then(ok)]);
+      return { plan, changes: changes || [], patient: patient || {}, org: org || {} };
+    },
     async getPlan(id) { const c = await I.client(); return ok(await c.from('treatment_plans').select('*').eq('id', id).maybeSingle()); },
     async planInfo(token) { const c = await I.client(); return ok(await c.rpc('public_plan_info', { p_token: token })); },
     async acceptPlan(token, { signature, name, last4 }) {
