@@ -62,10 +62,11 @@
 
   // ---------------- ملف المريض ----------------
   async function loadFile(pid, rerender) {
-    Object.assign(G.f, { pid, plans: null, pays: null, bal: null, labs: null, pe: null, payOpen: false, labOpen: false });
+    Object.assign(G.f, { pid, changes: [], plans: null, pays: null, bal: null, labs: null, pe: null, payOpen: false, labOpen: false });
     G.err = ''; G.ask = '';
     await Promise.all([
       store.listPlans(pid).then(x => { G.f.plans = x; }).catch(() => { G.f.plans = []; }),
+      store.listPlanChanges(pid).then(x => { G.f.changes = x; }).catch(() => { G.f.changes = []; }),
       store.listPayments(pid).then(x => { G.f.pays = x; }).catch(() => { G.f.pays = []; }),
       store.balance(pid).then(x => { G.f.bal = x; }).catch(() => { G.f.bal = null; }),
       store.listLab(pid).then(x => { G.f.labs = x; }).catch(() => { G.f.labs = []; }),
@@ -84,11 +85,11 @@
     const e = G.f.pe;
     const sub = e.items.reduce((s, x) => s + (Number(x.price) || 0) * (Number(x.qty) || 1), 0);
     return `<form data-act="g-plan" class="stack note-form" novalidate>
-      <label class="field"><span>${esc(t('tp_name'))}</span><input name="title" data-act="g-pe" data-k="title" value="${esc(e.title)}" placeholder="${esc(t('tp_name_ph'))}" required></label>
-      <div class="frow2">
+      ${e.change ? `<p class="note">${esc(e.title)}</p>` : `<label class="field"><span>${esc(t('tp_name'))}</span><input name="title" data-act="g-pe" data-k="title" value="${esc(e.title)}" placeholder="${esc(t('tp_name_ph'))}" required></label>`}
+      ${e.change ? '' : `<div class="frow2">
         <label class="field"><span>${esc(t('tp_lang'))}</span><select data-act="g-pe" data-k="lang">${Object.keys(LANGS).map(l => `<option value="${l}" ${e.lang === l ? 'selected' : ''}>${LANGS[l]}</option>`).join('')}</select></label>
         <label class="field"><span>${esc(t('tp_currency'))}</span><select data-act="g-pe" data-k="currency">${CURS.map(c => `<option ${e.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
-      </div>
+      </div>`}
       <datalist id="gprocs">${(I18.pack(e.lang).tp_procs || []).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <div class="pitems">
         <div class="pitem phead2"><span>${esc(t('tp_tooth'))}</span><span>${esc(t('tp_proc'))}</span><span>${esc(t('tp_price'))}</span><span>${esc(t('tp_qty'))}</span><span></span></div>
@@ -106,10 +107,12 @@
       </div>
       <label class="field"><span>${esc(t('tp_install'))}</span><input data-act="g-pe" data-k="installments" value="${esc(e.installments || '')}" placeholder="${esc(t('tp_install_ph'))}"></label>
       <label class="field"><span>${esc(t('tp_notes'))}</span><textarea data-act="g-pe" data-k="notes" rows="2">${esc(e.notes || '')}</textarea></label>
+      ${e.change ? `<label class="field"><span>${esc(t('pc_reason'))}</span><input data-act="g-pe" data-k="reason" maxlength="300" value="${esc(e.reason || '')}" placeholder="${esc(t('pc_reason_ph'))}"></label>` : ''}
       ${G.err ? `<p class="err" role="alert">${esc(G.err)}</p>` : ''}
-      <div class="btnrow"><button class="btn primary" ${G.busy === 'plan' ? 'disabled' : ''}>${esc(G.busy === 'plan' ? t('saving') : t('tp_save'))}</button><button type="button" class="btn" data-act="g-pe-close">${esc(t('back'))}</button></div>
+      <div class="btnrow"><button class="btn primary" ${G.busy === 'plan' ? 'disabled' : ''}>${esc(G.busy === 'plan' ? t('saving') : t(e.change ? 'pc_submit' : 'tp_save'))}</button><button type="button" class="btn" data-act="g-pe-close">${esc(t('back'))}</button></div>
     </form>`;
   }
+  function changeLink(c, p) { return base() + 'plan-change.html?t=' + encodeURIComponent(c.token) + '&lang=' + (p.lang || 'ar'); }
   function planLink(p) { return base() + 'plan.html?t=' + encodeURIComponent(p.token) + '&lang=' + (p.lang || 'ar'); }
   function plansView(d, org) {
     const ps = G.f.plans;
@@ -120,14 +123,20 @@
       ${ps === null ? `<p class="muted small">${esc(t('loading'))}</p>` : !ps.length ? (!G.f.pe ? `<p class="muted small">${esc(t('tp_none'))}</p>` : '') : ps.map(p => {
         const done = p.items.filter(x => x.done).length;
         const msg = tIn(p.lang, 'wa_plan', { name: fn, org: org.name, link: planLink(p) });
+        const chs = (G.f.changes || []).filter(c => c.plan_id === p.id), pend = chs.find(c => c.status === 'pending'), decided = chs.filter(c => c.status === 'approved' || c.status === 'rejected');
         return `<div class="planitem st-${esc(p.status)}">
           <div class="cnhead"><b>${esc(p.title)}</b><span class="pill ${p.status === 'accepted' ? 'ok' : p.status === 'sent' ? 'wait' : ''}">${esc(t('tp_st_' + p.status))}</span></div>
           <p class="small muted">${esc(fDate.format(new Date(p.created_at)))} · <b class="money">${esc(money(p.total, p.currency))}</b>${p.status === 'accepted' ? ' · ' + esc(t('tp_items_done', { d: done, n: p.items.length })) : ''}</p>
           ${p.status === 'accepted' ? `<ul class="pchecks">${p.items.map((x, i) => `<li><label class="check"><input type="checkbox" data-act="g-pdone" data-id="${esc(p.id)}" data-i="${i}" ${x.done ? 'checked' : ''}><span>${x.tooth ? esc(t('tooth_n', { n: x.tooth })) + ' · ' : ''}${esc(x.procedure)}${x.qty > 1 ? ' ×' + esc(x.qty) : ''}</span></label></li>`).join('')}</ul>`
             : `<p class="small">${p.items.map(x => (x.tooth ? x.tooth + ' ' : '') + x.procedure).map(esc).join(L.sep)}</p>`}
+          ${pend ? `<div class="note"><b>${esc(t('pc_pending'))}</b><br><small>${esc(t('pc_new_total'))}: <b class="money">${esc(money(pend.new_total, p.currency))}</b>${pend.reason ? ' · ' + esc(pend.reason) : ''}</small>
+            <div class="btnrow wrap"><a class="btn small wa" href="${esc(wa(d.patient.phone, tIn(p.lang, 'wa_pchange', { name: fn, org: org.name, link: changeLink(pend, p) })))}" target="_blank" rel="noopener">${esc(t('pc_send'))}</a><button class="btn small link danger" data-act="g-pccancel" data-id="${esc(pend.id)}">${esc(t('pc_cancel'))}</button></div></div>` : ''}
+          ${decided.length ? `<details class="small"><summary>${esc(t('pc_hist'))} (${decided.length})</summary><ul>${decided.map(c => `<li>${esc(fDate.format(new Date(c.decided_at)))} · ${esc(money(c.old_total, p.currency))} ← ${esc(money(c.new_total, p.currency))}${c.status === 'rejected' ? ' · ' + esc(t('pc_rejected')) : ''}</li>`).join('')}</ul></details>` : ''}
           <div class="btnrow wrap">
             ${p.status === 'draft' || p.status === 'sent' ? `<a class="btn small wa" href="${esc(wa(d.patient.phone, msg))}" target="_blank" rel="noopener" data-act="g-psend" data-id="${esc(p.id)}">${esc(t('tp_send'))}</a>` : ''}
             ${p.status !== 'draft' ? `<a class="btn small" href="${esc(planLink(p))}" target="_blank" rel="noopener">${esc(t('tp_view'))}</a>` : ''}
+            ${p.status === 'accepted' && !pend ? `<button class="btn small ghost" data-act="g-pchg" data-id="${esc(p.id)}">${esc(t('pc_edit'))}</button>` : ''}
+            ${p.status === 'accepted' ? `<a class="btn small" href="plan-doc.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${esc(t('pc_print'))}</a>` : ''}
             ${p.status === 'draft' || p.status === 'sent' ? `<button class="btn small ghost" data-act="g-pedit" data-id="${esc(p.id)}">${esc(t('tp_edit'))}</button>` : ''}
             ${p.status === 'draft' ? `<button class="btn small link danger" data-act="g-pdel" data-id="${esc(p.id)}">${esc(G.ask === 'del' + p.id ? t('tp_confirm') : t('tp_delete'))}</button>` : ''}
             ${p.status === 'sent' ? `<button class="btn small link danger" data-act="g-pcancel" data-id="${esc(p.id)}">${esc(G.ask === 'can' + p.id ? t('tp_confirm') : t('tp_cancel'))}</button>` : ''}
@@ -368,6 +377,8 @@
     // خطة العلاج
     if (a === 'g-pe-new') { G.err = ''; G.f.pe = { title: '', items: [{ tooth: '', procedure: '', price: '', qty: 1 }], discount: '', currency: orgCur(org), installments: '', notes: '', lang: I18.lang }; rr(); const f = document.querySelector('form[data-act="g-plan"] input[name="title"]'); if (f) f.focus(); return; }
     if (a === 'g-pedit') { const p = (G.f.plans || []).find(x => x.id === id); if (!p) return; G.err = ''; G.f.pe = { id: p.id, title: p.title, items: p.items.map(x => ({ tooth: x.tooth || '', procedure: x.procedure, price: x.price, qty: x.qty || 1 })), discount: p.discount || '', currency: p.currency, installments: p.installments || '', notes: p.notes || '', lang: p.lang || 'ar' }; rr(); const s = document.getElementById('g-plans'); if (s) s.scrollIntoView({ block: 'start' }); return; }
+    if (a === 'g-pchg') { const p = (G.f.plans || []).find(x => x.id === id); if (!p) return; G.err = ''; G.f.pe = { id: p.id, change: true, title: p.title, items: p.items.map(x => ({ tooth: x.tooth || '', procedure: x.procedure, price: x.price, qty: x.qty || 1, done: !!x.done })), discount: p.discount || '', currency: p.currency, installments: p.installments || '', notes: p.notes || '', lang: p.lang || 'ar', reason: '' }; rr(); const s = document.getElementById('g-plans'); if (s) s.scrollIntoView({ block: 'start' }); return; }
+    if (a === 'g-pccancel') { try { await store.cancelPlanChange(id); } catch (e) { G.err = I18.err(e.message); } return reloadFile(rr); }
     if (a === 'g-pe-close') { G.f.pe = null; G.err = ''; return rr(); }
     if (a === 'g-pe-add') { G.f.pe.items.push({ tooth: '', procedure: '', price: '', qty: 1 }); return rr(); }
     if (a === 'g-pe-del') { G.f.pe.items.splice(+el.dataset.i, 1); if (!G.f.pe.items.length) G.f.pe.items.push({ tooth: '', procedure: '', price: '', qty: 1 }); return rr(); }
@@ -416,10 +427,10 @@
     if (a === 'g-plan') {
       const e = G.f.pe;
       const items = e.items.filter(x => String(x.procedure || '').trim() && x.price !== '' && Number(x.price) >= 0)
-        .map(x => ({ tooth: String(x.tooth || '').trim(), procedure: String(x.procedure).trim(), price: Number(x.price), qty: Math.max(1, parseInt(x.qty, 10) || 1) }));
+        .map(x => ({ tooth: String(x.tooth || '').trim(), procedure: String(x.procedure).trim(), price: Number(x.price), qty: Math.max(1, parseInt(x.qty, 10) || 1), ...(x.done ? { done: true } : {}) }));
       if (!String(e.title || '').trim() || !items.length) { G.err = t('tp_need'); return rr(); }
       G.busy = 'plan'; rr();
-      try { await store.savePlan(G.f.pid, { id: e.id, title: e.title.trim(), items, discount: Number(e.discount) || 0, currency: e.currency, installments: String(e.installments || '').trim(), notes: String(e.notes || '').trim(), lang: e.lang }); G.f.pe = null; }
+      try { if (e.change) await store.proposePlanChange(e.id, { items, discount: Number(e.discount) || 0, installments: String(e.installments || '').trim(), notes: String(e.notes || '').trim(), reason: String(e.reason || '').trim() }); else await store.savePlan(G.f.pid, { id: e.id, title: e.title.trim(), items, discount: Number(e.discount) || 0, currency: e.currency, installments: String(e.installments || '').trim(), notes: String(e.notes || '').trim(), lang: e.lang }); G.f.pe = null; }
       catch (x) { G.err = I18.err(x.message) || t('err_generic'); }
       G.busy = ''; if (!G.err) return reloadFile(rr); return rr();
     }
