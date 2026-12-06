@@ -11,7 +11,8 @@
     const book = i.booking_slug ? `<a class="btn block" href="book.html?s=${encodeURIComponent(i.booking_slug)}">${esc(t('cf_rebook'))}</a>` : '';
     let body = `<div class="card apptcard"><p class="small muted">${esc(t('cf_title'))}</p><h1>${esc(fW.format(new Date(i.starts_at)))}</h1>
       <p>${esc(dr(i.doctor))}${i.type ? ' · ' + esc(i.type) : ''}</p></div>`;
-    if (i.status === 'cancelled') body += `<div class="card donebox"><h2>${esc(t('cf_cancelled'))}</h2>${book}</div>`;
+    if (i.status === 'pending') body += `<div class="card donebox"><h2>${esc(t('cf_pending'))}</h2><p class="muted">${esc(t('cf_pending_sub'))}</p></div>`;
+    else if (i.status === 'cancelled') body += `<div class="card donebox"><h2>${esc(t('cf_cancelled'))}</h2>${book}</div>`;
     else if (i.confirmed && (S.last === 'confirm' || !i.can_change)) body += `<div class="card donebox"><div class="bigtick" aria-hidden="true">✓</div><p>${esc(t('cf_confirmed'))}</p></div>`;
     else if (!i.can_change) body += `<div class="card empty">${esc(t('cf_closed'))}</div>`;
     else if (S.ask) body += `<div class="card stack"><p>${esc(t('cf_cancel_sure'))}</p>
