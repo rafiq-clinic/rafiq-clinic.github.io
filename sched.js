@@ -65,6 +65,7 @@
       const from = new Date(); from.setHours(0, 0, 0, 0);
       M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
       M.doctors = await store.listDoctors().catch(() => []);
+      M.an = isDoctor ? await store.listApptNotes(M.appts.filter(a => a.doctor_id === org.me.user_id).map(a => a.id)).catch(() => ({})) : {};
       M.loaded = true;
       if (window.RafiqMore) window.RafiqMore.loadSched();
     } catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); M.loaded = true; }
@@ -126,6 +127,7 @@
             <div class="who"><button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(showPhone(p.phone))}</small>
               ${a.booked_name && (a.booked_name.trim().split(/\s+/)[0] !== String(p.full_name || '').trim().split(/\s+/)[0]) ? `<small class="namewarn">${esc(t('name_mismatch', { n: a.booked_name }))}</small>` : ''}
               <small>${ty ? esc(ty.name) + ' · ' : ''}${a.source === 'qr' ? esc(t('src_qr')) : a.source === 'staff' ? esc(t('src_staff')) : ''}${all && multi && a.doctor_id ? ' · ' + esc(docName(a.doctor_id)) : ''}</small></div>
+            ${mine(a, org) ? anoteBlock(a) : ''}
             <div class="side"><span class="chip-st">${esc(t('st_' + a.status))}</span>${window.RafiqGrowth ? window.RafiqGrowth.rowBadges(a) + window.RafiqGrowth.rowActions(a, org) : ''}
               ${(a.status === 'booked' || a.status === 'arrived') && a.public_token && window.RafiqPatients ? `<a class="btn small wa" href="${esc(window.RafiqPatients.waIntake(a, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a>` : ''}
               ${a.status === 'cancelled' && org.booking_slug && p.phone && window.RafiqPatients ? `<a class="btn small wa" href="${esc(window.RafiqPatients.waBook(p, org, true))}" target="_blank" rel="noopener">${esc(t('send_rebook'))}</a>` : ''}
@@ -133,6 +135,14 @@
           </div>`;
         }).join('')}
       </div>`).join('');
+  }
+
+  // ملاحظة خاصة بالموعد: لطبيب الموعد فقط
+  const mine = (a, org) => org.me.roles.includes('doctor') && a.doctor_id === org.me.user_id;
+  function anoteBlock(a) {
+    const n = (M.an || {})[a.id];
+    if (M.anOpen === a.id) return `<form class="anote" data-act="s-an-save" data-id="${esc(a.id)}"><textarea name="note" rows="3" maxlength="2000" placeholder="${esc(t('an_ph'))}">${esc(n || '')}</textarea><div class="btnrow"><button class="btn small primary">${esc(t('save'))}</button><button type="button" class="btn small" data-act="s-an-close">${esc(t('back'))}</button></div><small class="muted">${esc(t('an_hint'))}</small></form>`;
+    return `<div class="anote">${n ? `<p class="small">🔒 ${esc(n)}</p>` : ''}<button class="btn link small" data-act="s-an-open" data-id="${esc(a.id)}">${esc(n ? t('an_edit') : t('an_add'))}</button></div>`;
   }
 
   function viewHours() {
@@ -210,6 +220,8 @@
   async function handle(el, ev, org, rerender) {
     const a = el.dataset.act, i = +el.dataset.i, j = +el.dataset.j;
     if (a === 's-openp') { return window.RafiqApp.openPatient(el.dataset.id); }
+    if (a === 's-an-open') { M.anOpen = el.dataset.id; return rerender(); }
+    if (a === 's-an-close') { M.anOpen = null; return rerender(); }
     if (a === 's-fdoc') { M.fdoc = el.dataset.v; return rerender(); }
     if (a === 's-qrdoc') { M.qrDoc = el.dataset.v; rerender(); return makeQR(org, rerender); }
     if (a === 's-nb-open' || a === 's-nb-new') { M.nb = { doctor: M.doctors.length === 1 ? M.doctors[0].user_id : (roleOf(org, 'doctor') && !seesAll(org) ? org.me.user_id : (M.fdoc || '')), day: null, slots: null, slot: null }; return rerender(); }
@@ -252,6 +264,12 @@
   }
 
   async function submit(form, org, rerender) {
+    if (form.dataset.act === 's-an-save') {
+      const id = form.dataset.id, note = String(new FormData(form).get('note') || '').trim();
+      try { await store.saveApptNote(id, note); M.an = M.an || {}; if (note) M.an[id] = note; else delete M.an[id]; M.anOpen = null; M.err = ''; }
+      catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
+      return rerender();
+    }
     if (form.dataset.act !== 's-nb' || !M.nb || M.nb.busy) return;
     const fd = new FormData(form), nb = M.nb;
     nb.name = String(fd.get('name') || '').trim(); nb.phone = String(fd.get('phone') || '').trim();
