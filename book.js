@@ -34,10 +34,10 @@
     if (S.done) {
       root.innerHTML = `${head}<main class="wrap narrow center">
         <div class="okc">${'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>'}</div>
-        <h1>${esc(t('b_done'))}</h1>
+        <h1>${esc(S.done.pending ? t('b_pending') : t('b_done'))}</h1>
         <p class="big">${esc(fFull.format(new Date(S.done.at)))}</p>
         <p class="muted">${esc(S.done.doctor)}${S.done.type ? ' · ' + esc(S.done.type) : ''}</p>
-        <p class="note">${esc(t('b_done_sub'))}</p>
+        <p class="note">${esc(S.done.pending ? t('b_pending_sub') : t('b_done_sub'))}</p>
         ${S.done.token ? `<a class="btn primary" href="intake.html?t=${encodeURIComponent(S.done.token)}">${esc(t('b_intake_now'))}</a>` : ''}
         <button class="btn" data-act="again">${esc(t('b_again'))}</button></main>`;
       return;
@@ -107,7 +107,8 @@
     try {
       const res = await store.book({ slug, doctorId: S.doctor, startsAt: S.slot, name: S.name, phone: S.phone, typeId: S.type, marketing: S.mk });
       const doc = (S.info.doctors || []).find(d => d.id === S.doctor), ty = (S.info.types || []).find(x => x.id === S.type);
-      S.done = { at: S.slot, doctor: doc ? doc.name : '', type: ty ? ty.name : '', token: res && res.token };
+      let pending = false; try { const inf = res && res.token ? await store.apptInfo(res.token) : null; pending = !!inf && inf.status === 'pending'; } catch (e) { pending = false; }
+      S.done = { at: S.slot, doctor: doc ? doc.name : '', type: ty ? ty.name : '', token: res && res.token, pending };
     } catch (err) { S.err = window.RAFIQ_I18N.err(err.message) || t('err_generic'); await loadSlots(); }
     S.busy = false; render(); window.scrollTo(0, 0);
   });
