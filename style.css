@@ -658,3 +658,8 @@ main.wrap.hrw{max-width:1100px}
 /* ----- v27: الدخول بالبصمة ----- */
 .pkor{text-align:center;margin:10px 0 6px}
 .pkrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line,#E5E7EB)}
+
+/* ملاحظة الموعد الخاصة بالطبيب */
+.appt .anote { grid-column: 1 / -1; margin-top: .4rem; }
+.appt .anote textarea { width: 100%; box-sizing: border-box; }
+.appt .anote p { margin: 0 0 .2rem; }
