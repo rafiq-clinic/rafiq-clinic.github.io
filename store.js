@@ -69,6 +69,8 @@
         .map(a => ({ ...a, patients: (mem.patients || []).find(p => p.id === a.patient_id) || {}, appointment_types: (mem.types || []).find(t => t.id === a.type_id) || null }));
     },
     async setAppointmentStatus(id, status) { const a = (mem.appointments || []).find(x => x.id === id); if (a) { a.status = status; save(mem); } },
+    async approveAppointment(id, minutes) { const a = (mem.appointments || []).find(x => x.id === id); if (a) { a.status = 'booked'; a.ends_at = new Date(new Date(a.starts_at).getTime() + minutes * 6e4).toISOString(); save(mem); } },
+    async setBookingApproval(on) { mem.org.booking_approval = !!on; save(mem); },
     async bookingInfo(slug) {
       const o = mem.org; if (!o || o.booking_slug !== slug) return null;
       return { org: { id: o.id, name: o.name, city: o.city, kind: o.kind },
@@ -101,7 +103,7 @@
       else if (!_staff && mem.appointments.filter(a => a.patient_id === p.id && new Date(a.starts_at) > new Date() && ['booked', 'arrived', 'ready'].includes(a.status)).length >= 3) throw new Error('لديك ٣ مواعيد قادمة بالفعل. للمزيد تواصل مع العيادة');
       const t = (mem.types || []).find(x => x.id === typeId);
       const mins = t ? t.minutes : ((mem.availability || [])[0] || {}).slot_minutes || 30;
-      const a = { id: rid(), patient_id: p.id, type_id: typeId || null, starts_at: startsAt, ends_at: new Date(new Date(startsAt).getTime() + mins * 6e4).toISOString(), status: 'booked', source: _staff ? 'staff' : 'qr', doctor_id: doctorId, public_token: rid(), booked_name: name.trim() };
+      const a = { id: rid(), patient_id: p.id, type_id: typeId || null, starts_at: startsAt, ends_at: new Date(new Date(startsAt).getTime() + mins * 6e4).toISOString(), status: !_staff && mem.org.booking_approval ? 'pending' : 'booked', source: _staff ? 'staff' : 'qr', doctor_id: doctorId, public_token: rid(), booked_name: name.trim() };
       mem.appointments.push(a);
       if (marketing && !(mem.marketing || []).some(m => m.phone === ph && !m.withdrawn_at)) (mem.marketing = mem.marketing || []).push({ phone: ph, name: name.trim(), country: mem.org.country, granted_at: new Date().toISOString(), source: 'booking' });
       save(mem);
@@ -350,6 +352,15 @@
       if (error) throw error; return data || [];
     },
     async setAppointmentStatus(id, status) { const c = await client(); const { error } = await c.from('appointments').update({ status }).eq('id', id); if (error) throw error; },
+    async approveAppointment(id, minutes) {
+      const c = await client();
+      const { data: a, error: e1 } = await c.from('appointments').select('starts_at,status').eq('id', id).maybeSingle();
+      if (e1) throw e1; if (!a || a.status !== 'pending') throw new Error('err_generic');
+      const m = Math.min(Math.max(parseInt(minutes, 10) || 30, 5), 480);
+      const { error } = await c.from('appointments').update({ status: 'booked', ends_at: new Date(new Date(a.starts_at).getTime() + m * 6e4).toISOString() }).eq('id', id).eq('status', 'pending');
+      if (error) throw new Error(error.message);
+    },
+    async setBookingApproval(on) { const c = await client(); const { error } = await c.rpc('set_booking_approval', { p_on: !!on }); if (error) throw new Error(error.message); },
     async bookingInfo(slug) { const c = await client(); const { data, error } = await c.rpc('public_booking_info', { p_slug: slug }); if (error) throw error; return data; },
     async freeSlots(doctorId, dateStr) { const c = await client(); const { data, error } = await c.rpc('public_free_slots', { p_doctor: doctorId, p_date: dateStr }); if (error) throw error; return (data || []).map(x => new Date(x).toISOString()).sort(); },
     async book({ slug, doctorId, startsAt, name, phone, typeId, marketing }) {
