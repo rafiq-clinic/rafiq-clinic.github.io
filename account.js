@@ -110,7 +110,8 @@
   }
   function drawSheet() {
     let el = document.getElementById('accsheet');
-    if (!A.open) { if (el) el.remove(); return; }
+    if (!A.open) { if (el) el.remove(); if (A.navDismiss) { const d = A.navDismiss; A.navDismiss = null; d(); } return; }
+    if (!A.navDismiss && window.RafiqNav) A.navDismiss = window.RafiqNav.overlay(() => { A.open = false; drawSheet(); });
     if (!el) { el = document.createElement('div'); el.id = 'accsheet'; el.className = 'accsheet noprint'; document.body.appendChild(el); }
     const f = document.activeElement && document.activeElement.id, pos = f && document.activeElement.selectionStart;
     el.innerHTML = sheetHtml();

@@ -75,7 +75,8 @@
 
   // عند الضغط على زر واتساب لمريض له رقم ثانٍ: اختيار المستلم
   let chooser = null;
-  function closeChooser() { if (chooser) { chooser.remove(); chooser = null; } }
+  let chooserDismiss = null;
+  function closeChooser() { if (chooser) { chooser.remove(); chooser = null; } if (chooserDismiss) { const d = chooserDismiss; chooserDismiss = null; d(); } }
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href^="https://wa.me/"]');
     if (!a || a.dataset.p2 || !document.getElementById('app') || a.closest('.p2choose')) return;
@@ -96,6 +97,7 @@
       x.classList.add('sent');
     });
     document.body.appendChild(chooser);
+    chooserDismiss = window.RafiqNav ? window.RafiqNav.overlay(() => { if (chooser) { chooser.remove(); chooser = null; } chooserDismiss = null; }) : null;
     const f = chooser.querySelector('a'); if (f) f.focus();
   }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChooser(); });

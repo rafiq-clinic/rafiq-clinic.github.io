@@ -40,7 +40,61 @@
     step: 0, kind: null, specs: [], f: { name: '', display: '', country: '', city: '', license: '' }, agree: false,
     org: null, user: null, copied: false
   };
-  const set = (patch) => { Object.assign(S, patch); render(); };
+  // ---------- التنقل: مكدس شاشات مرتبط بزر الرجوع في المتصفح/الهاتف ----------
+  const NAV = { stack: [], ignore: 0, restoring: false };
+  const NO_PUSH = new Set(['loading', 'login', 'onboarding', 'join', 'cjoin', 'inactive']);
+  const RESET_TO = new Set(['dashboard', 'login', 'loading', 'onboarding', 'join', 'cjoin', 'inactive', 'platform']);
+  const snapView = () => ({ view: S.view, pid: S.pid, backTo: S.backTo });
+  // يعيد الشاشة المحفوظة مع تحميل بياناتها، دون أن يضيف مدخلاً جديداً للمكدس
+  const LOADERS = {
+    patients: () => window.RafiqPatients.loadList(render),
+    schedule: () => window.RafiqSched.load(S.org, render),
+    patient: () => window.RafiqPatients.loadFile(S.pid, render),
+    hr: () => { window.RafiqHR.setOrg(null); window.RafiqHR.open(); },
+    lab: () => window.RafiqLab.open(),
+    tpl: () => window.RafiqTpl.open(),
+    company: () => window.RafiqCompany.open(),
+    team: () => window.RafiqTeam.load(S.org, render),
+  };
+  function restoreView(s) {
+    NAV.restoring = true;
+    try { Object.assign(S, { pid: s.pid, backTo: s.backTo }); set({ view: s.view }); window.scrollTo(0, 0); }
+    finally { NAV.restoring = false; }
+    const load = LOADERS[s.view]; if (load) { try { load(); } catch (e) {} }
+  }
+  const set = (patch) => {
+    const prev = S.view;
+    if (patch.view && patch.view !== prev && !NAV.restoring) {
+      if (RESET_TO.has(patch.view)) {
+        // الوصول إلى شاشة رئيسية يُفرغ المكدس ويعود المتصفح إلى أصله
+        const n = NAV.stack.length; NAV.stack = [];
+        if (n) { NAV.ignore++; history.go(-n); }
+      } else if (!NO_PUSH.has(prev)) {
+        NAV.stack.push({ kind: 'view', s: { view: prev, pid: S.pid, backTo: S.backTo } });
+        history.pushState({ rafiqNav: NAV.stack.length }, '');
+      }
+    }
+    Object.assign(S, patch); render();
+  };
+  // رجوع داخل التطبيق: يمر عبر حدث popstate ليبقى المكدس والمتصفح متطابقين
+  function navBack() { if (NAV.stack.length) history.back(); else if (S.view !== 'dashboard') set({ view: 'dashboard' }); }
+  window.addEventListener('popstate', () => {
+    if (NAV.ignore > 0) { NAV.ignore--; return; }
+    const top = NAV.stack.pop(); if (!top) return;
+    if (top.kind === 'overlay') { if (!top.done) { top.done = true; top.close(); } return; }
+    restoreView(top.s);
+  });
+  // نافذة منبثقة تُغلق بزر الرجوع. يُرجع دالة إغلاق تستدعيها عند الإغلاق من الواجهة
+  window.RafiqNav = {
+    overlay(close) {
+      const entry = { kind: 'overlay', close, done: false };
+      NAV.stack.push(entry); history.pushState({ rafiqNav: NAV.stack.length }, '');
+      return function dismiss() {
+        if (entry.done) return; entry.done = true;
+        if (NAV.stack[NAV.stack.length - 1] === entry) { NAV.stack.pop(); NAV.ignore++; history.back(); }
+      };
+    },
+  };
 
   // رابط الدعوة: index.html?invite=TOKEN — يُحفظ حتى بعد تسجيل الدخول
   const INV_KEY = 'sc_invite';
@@ -267,7 +321,7 @@
   }
 
   function viewCompany() {
-    const back = S.org ? `<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>` : `<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`;
+    const back = S.org ? `<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>` : `<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`;
     return `${header(back)}<main class="wrap cp">${window.RafiqCompany.view()}</main>`;
   }
   function viewCJoin() {
@@ -279,28 +333,28 @@
   }
 
   function viewPlatform() {
-    const x = S.org ? `<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>` : `<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`;
+    const x = S.org ? `<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>` : `<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`;
     return `${header(x)}
     <main class="wrap">${window.RafiqAdmin.view()}</main>`;
   }
 
   function viewGrowth() {
-    return `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}
+    return `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}
     <main class="wrap">${window.RafiqGrowth.view(S.org)}</main>`;
   }
 
   function viewMore() {
-    return `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}
+    return `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}
     <main class="wrap">${window.RafiqMore.view(S.org)}</main>`;
   }
 
   function viewTeam() {
-    return `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}
+    return `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}
     <main class="wrap">${window.RafiqTeam.view(S.org)}</main>`;
   }
 
   function viewSchedule() {
-    return `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}
+    return `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}
     <main class="wrap">${window.RafiqSched.view(S.org)}</main>`;
   }
 
@@ -314,7 +368,7 @@
       <main class="wrap split"><aside class="plist">${R.viewList()}</aside>
         <section class="pfile">${S.view === 'patient' ? R.viewFile(S.org) : `<div class="card empty pick">${icon.user}<p>${esc(t('pick_patient'))}</p></div>`}</section></main>`;
     }
-    return `${header(`<button class="btn ghost small" data-act="go" data-v="${back}">${BK} ${esc(t('back'))}</button>`)}
+    return `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}
     <main class="wrap">${S.view === 'patient' ? R.viewFile(S.org) : R.viewList()}</main>`;
   }
   function openPatient(id, from) {
@@ -336,9 +390,9 @@
     else if (S.view === 'join') html = viewJoin();
     else if (S.view === 'inactive') html = viewInactive();
     else if (S.view === 'company') html = viewCompany();
-    else if (S.view === 'hr') html = `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}<main class="wrap hrw">${window.RafiqHR.view()}</main>`;
-    else if (S.view === 'lab') html = `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}<main class="wrap lbw">${window.RafiqLab.view()}</main>`;
-    else if (S.view === 'tpl') html = `${header(`<button class="btn ghost small" data-act="home">${BK} ${esc(t('back'))}</button>`)}<main class="wrap">${window.RafiqTpl.view('org')}</main>`;
+    else if (S.view === 'hr') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap hrw">${window.RafiqHR.view()}</main>`;
+    else if (S.view === 'lab') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap lbw">${window.RafiqLab.view()}</main>`;
+    else if (S.view === 'tpl') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap">${window.RafiqTpl.view('org')}</main>`;
     else if (S.view === 'cjoin') html = viewCJoin();
     else if (S.view === 'team') html = viewTeam();
     else if (S.view === 'growth') html = viewGrowth();
@@ -435,6 +489,7 @@
     if (act.startsWith('s-')) { if (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'checkbox')) return; return window.RafiqSched.handle(el, e, S.org, render); }
     if (act === 'open-sched') { set({ view: 'schedule' }); window.scrollTo(0, 0); return window.RafiqSched.load(S.org, render); }
     if (act === 'home') { set({ view: 'dashboard' }); return window.scrollTo(0, 0); }
+    if (act === 'nav-back') return navBack();
     if (act === 'kind') set({ kind: v, specs: S.kind === v ? S.specs : [] });
     else if (act === 'spec') {
       if (S.kind === 'clinic') set({ specs: [v], error: '' });
