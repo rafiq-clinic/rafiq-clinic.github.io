@@ -9,14 +9,15 @@
   const PLANS = ['trial', 'solo', 'complex', 'suspended'];
   const CUR = ['USD', 'SAR', 'EGP', 'AED', 'EUR'];
 
-  const A = { loaded: false, err: '', ov: null, addons: {}, mk: null, busy: '', msg: '' };
+  const A = { loaded: false, err: '', del: {}, delId: '', delWord: '', ov: null, addons: {}, mk: null, busy: '', msg: '' };
   const CODES = ['scribe', 'auto_reminders', 'xray_ai'];
 
   async function load(rerender) {
     A.loaded = false; A.err = ''; A.msg = '';
     try {
       let cats;
-      [A.ov, A.mk, cats] = await Promise.all([store.adminOverview(), store.adminMarketingList(), Promise.all(CODES.map(c => store.addonInfo(c).catch(() => null)))]);
+      let dl; [A.ov, A.mk, dl, cats] = await Promise.all([store.adminOverview(), store.adminMarketingList(), store.adminDeletable().catch(() => []), Promise.all(CODES.map(c => store.addonInfo(c).catch(() => null)))]);
+      A.del = {}; (dl || []).forEach(d => { A.del[d.org_id] = d; });
       CODES.forEach((c, k) => {
         const x = Object.assign({ active: false, trial_sessions: 0, plans: [] }, cats[k] || {});
         x.plans = Array.isArray(x.plans) ? x.plans.map(y => ({ ...y })) : [];
@@ -52,7 +53,18 @@
       <div class="btnrow wrap start">
         <button class="btn small" data-act="a-extend" data-id="${esc(o.id)}" ${A.busy === o.id ? 'disabled' : ''}>${esc(t('pa_extend'))}</button>
         <select data-act="a-plan" data-id="${esc(o.id)}" aria-label="${esc(t('pa_plan'))}">${PLANS.map(p => `<option value="${p}" ${o.plan === p ? 'selected' : ''}>${esc(t('plan_' + p))}</option>`).join('')}</select>
-      </div></div>`).join('');
+      </div>${delBox(o)}</div>`).join('');
+  }
+
+  function delBox(o) {
+    const d = A.del[o.id]; if (!d) return '';
+    if (!d.can) return d.has_data ? `<p class="small muted">${esc(t('pa_del_blocked'))}</p>` : '';
+    const why = d.requested ? t('pa_del_why_req') : t('pa_del_why_empty');
+    if (A.delId !== o.id) return `<div class="btnrow wrap start"><button class="btn small danger" data-act="a-del-open" data-id="${esc(o.id)}">${esc(t('pa_del'))}</button><span class="small muted">${esc(why)}</span></div>`;
+    return `<div class="delbox"><p class="small"><b>${esc(t('pa_del_warn', { n: o.name }))}</b></p>
+      <label class="field"><span>${esc(t('pa_del_type', { w: t('pa_del_word') }))}</span><input data-act="a-del-word" value="${esc(A.delWord)}" autocomplete="off"></label>
+      <div class="btnrow wrap start"><button class="btn small danger" data-act="a-del-do" data-id="${esc(o.id)}" ${A.busy === o.id ? 'disabled' : ''}>${esc(t('pa_del_do'))}</button>
+      <button class="btn small" data-act="a-del-cancel">${esc(t('act_cancel'))}</button></div></div>`;
   }
 
   function addonCard(code) {
@@ -105,6 +117,15 @@
     const a = el.dataset.act, i = +el.dataset.i, code = el.dataset.code, AD = A.addons[code];
     const reload = async () => { A.ov = await store.adminOverview(); };
     if (a === 'a-extend') { A.busy = el.dataset.id; A.err = ''; rerender(); try { await store.adminUpdateOrg(el.dataset.id, { extendDays: 14 }); await reload(); } catch (e) { A.err = window.RAFIQ_I18N.err(e.message); } A.busy = ''; return rerender(); }
+    if (a === 'a-del-open') { A.delId = el.dataset.id; A.delWord = ''; A.err = ''; return rerender(); }
+    if (a === 'a-del-cancel') { A.delId = ''; A.delWord = ''; return rerender(); }
+    if (a === 'a-del-word') { A.delWord = el.value; return; }
+    if (a === 'a-del-do') {
+      A.busy = el.dataset.id; A.err = ''; rerender();
+      try { await store.adminDeleteAccount(el.dataset.id, A.delWord); A.delId = ''; A.delWord = ''; A.ov = await store.adminOverview(); const dl = await store.adminDeletable().catch(() => []); A.del = {}; dl.forEach(d => { A.del[d.org_id] = d; }); }
+      catch (e) { A.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
+      A.busy = ''; return rerender();
+    }
     if (a === 'a-plan' && ev.type === 'change') { A.err = ''; try { await store.adminUpdateOrg(el.dataset.id, { plan: el.value }); await reload(); } catch (e) { A.err = window.RAFIQ_I18N.err(e.message); } return rerender(); }
     if (a === 'a-ad-active' && ev.type === 'change') { AD.active = el.checked; A.msg = ''; return; }
     if (a === 'a-ad-trial') { AD.trial_sessions = Math.max(0, Math.min(1000, parseInt(el.value, 10) || 0)); A.msg = ''; return; }
