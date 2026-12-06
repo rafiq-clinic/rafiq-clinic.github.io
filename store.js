@@ -127,7 +127,7 @@
     async listPatients(q) {
       q = (q || '').trim();
       return (mem.patients || []).map((p, i) => ({ ...p, file_no: p.file_no || i + 1 }))
-        .filter(p => !q || p.full_name.includes(q) || p.phone.includes(/^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q) || String(p.file_no) === q).reverse();
+        .filter(p => !q || p.full_name.includes(q) || p.phone.includes(/^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q) || String(p.file_no) === q || (mem.extras || []).some(x => x.patient_id === p.id && x.value.includes(q))).reverse();
     },
     async getPatient(id) {
       const ps = await this.listPatients(''); const p = ps.find(x => x.id === id); if (!p) return null;
@@ -136,6 +136,17 @@
         appointments: (mem.appointments || []).filter(a => a.patient_id === id).sort((a, b) => b.starts_at.localeCompare(a.starts_at)),
         consents: by(mem.consents), cases: by(mem.cases).map(c => ({ ...c, case_steps: c.case_steps.slice().sort((a, b) => a.position - b.position) })) };
     },
+    async listApptNotes(ids) { const m = mem.anotes || {}; const o = {}; (ids || []).forEach(i => { if (m[i]) o[i] = m[i]; }); return o; },
+    async saveApptNote(apptId, note) { mem.anotes = mem.anotes || {}; note = String(note || '').trim().slice(0, 2000); if (note) mem.anotes[apptId] = note; else delete mem.anotes[apptId]; save(mem); },
+    async listExtras(patientId) { return (mem.extras || []).filter(x => x.patient_id === patientId); },
+    async addExtra(patientId, label, value) {
+      label = String(label || '').trim(); value = String(value || '').trim();
+      if (!label || !value) throw new Error('extra_empty');
+      mem.extras = mem.extras || [];
+      if (mem.extras.filter(x => x.patient_id === patientId).length >= 20) throw new Error('extra_limit');
+      mem.extras.push({ id: rid(), patient_id: patientId, label: label.slice(0, 60), value: value.slice(0, 500), created_at: new Date().toISOString() }); save(mem);
+    },
+    async delExtra(id) { mem.extras = (mem.extras || []).filter(x => x.id !== id); save(mem); },
     async addNote(patientId, n) { mem.notes = mem.notes || []; mem.notes.push({ id: rid(), patient_id: patientId, ...n, created_at: new Date().toISOString() }); save(mem); },
     async uploadFile(patientId, blob, meta) {
       const data = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
@@ -354,7 +365,22 @@
       let qy = c.from('patients').select('id,file_no,full_name,phone,phone2,phone2_label,birth_year,sex,created_at,blocked_at').eq('org_id', org.id).order('created_at', { ascending: false }).limit(50);
       q = (q || '').trim().replace(/[,()%]/g, '');
       const qp = /^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q;
-      if (q) qy = /^\d+$/.test(q) && q.length < 7 ? qy.or(`file_no.eq.${q},phone.ilike.%${q}%`) : qy.or(`full_name.ilike.%${q}%,phone.ilike.%${qp}%`);
+      if (q) {
+        if (/^\d+$/.test(q) && q.length < 7) qy = qy.or(`file_no.eq.${q},phone.ilike.%${q}%`);
+        else {
+          // بحث موحّد: الاسم/الجوال + عناوين الحالات والإجراءات (تحترم صلاحيات القراءة؛ أي فشل يتجاهل)
+          let ids = [];
+          try {
+            const [a, b, x] = await Promise.all([
+              c.from('cases').select('patient_id').eq('org_id', org.id).ilike('title', `%${q}%`).limit(50),
+              c.from('consents').select('patient_id').eq('org_id', org.id).ilike('procedure_name', `%${q}%`).limit(50),
+              c.from('patient_extra').select('patient_id').eq('org_id', org.id).ilike('value', `%${q}%`).limit(50)
+            ]);
+            ids = [...new Set([...(a.data || []), ...(b.data || []), ...(x.data || [])].map(r => r.patient_id).filter(Boolean))];
+          } catch (e) { ids = []; }
+          qy = qy.or(`full_name.ilike.%${q}%,phone.ilike.%${qp}%` + (ids.length ? `,id.in.(${ids.join(',')})` : ''));
+        }
+      }
       const { data, error } = await qy; if (error) throw error; return data || [];
     },
     async getPatient(id) {
@@ -377,6 +403,31 @@
       return { patient: p.data, intakes: i.data || [], notes: n.data || [], files, appointments: a.data || [], consents: cn.data || [],
         cases: (cs.data || []).map(x => ({ ...x, case_steps: (x.case_steps || []).sort((u, v) => u.position - v.position) })) };
     },
+    async listApptNotes(ids) {
+      if (!ids || !ids.length) return {};
+      const c = await client();
+      const { data, error } = await c.from('appointment_notes').select('appointment_id,note').in('appointment_id', ids);
+      if (error) throw error; const o = {}; (data || []).forEach(r => { o[r.appointment_id] = r.note; }); return o;
+    },
+    async saveApptNote(apptId, note) {
+      const c = await client(); note = String(note || '').trim().slice(0, 2000);
+      if (!note) { const { error } = await c.from('appointment_notes').delete().eq('appointment_id', apptId); if (error) throw new Error(error.message); return; }
+      const { error } = await c.from('appointment_notes').upsert({ appointment_id: apptId, note }, { onConflict: 'appointment_id' });
+      if (error) throw new Error(error.message);
+    },
+    async listExtras(patientId) {
+      const c = await client();
+      const { data, error } = await c.from('patient_extra').select('id,patient_id,label,value,created_at').eq('patient_id', patientId).order('created_at', { ascending: true });
+      if (error) throw error; return data || [];
+    },
+    async addExtra(patientId, label, value) {
+      const { c, org } = await this._me();
+      label = String(label || '').trim(); value = String(value || '').trim();
+      if (!label || !value) throw new Error('extra_empty');
+      const { error } = await c.from('patient_extra').insert({ org_id: org.id, patient_id: patientId, label: label.slice(0, 60), value: value.slice(0, 500) });
+      if (error) throw new Error(error.message);
+    },
+    async delExtra(id) { const c = await client(); const { error } = await c.from('patient_extra').delete().eq('id', id); if (error) throw new Error(error.message); },
     async addNote(patientId, n) {
       const { c, uid, org } = await this._me();
       const { error } = await c.from('visit_notes').insert({ ...n, patient_id: patientId, org_id: org.id, doctor_id: uid });
