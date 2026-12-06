@@ -12,7 +12,7 @@
   const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const inDay = (iso, i) => { const s = dayDate(i), e = dayDate(i + 1); const x = new Date(iso); return x >= s && x < e; };
   const overlapsDay = (c, i) => new Date(c.starts_at) < dayDate(i + 1) && new Date(c.ends_at) > dayDate(i);
-  const ST = { booked: 'rc_st_booked', arrived: 'rc_st_arrived', ready: 'rc_st_arrived', in_room: 'rc_st_in', done: 'rc_st_done', no_show: 'rc_st_noshow' };
+  const ST = { pending: 'st_pending', booked: 'rc_st_booked', arrived: 'rc_st_arrived', ready: 'rc_st_arrived', in_room: 'rc_st_in', done: 'rc_st_done', no_show: 'rc_st_noshow' };
 
   function dayList(v, i) {
     const ap = v.appointments.filter(a => inDay(a.starts_at, i)).map(a => ({ k: 'a', at: a.starts_at, a }));
