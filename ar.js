@@ -1446,6 +1446,8 @@ window.RAFIQ_I18N.ar = {
   hr_pending_n: "{n} إجازة تنتظر",
   hr_exp_n: "{n} وثيقة تنتهي",
   hr_open_branch: "فتح",
+  unsaved_leave: 'لديك تغييرات لم تُحفظ. هل تريد المغادرة وتجاهلها؟', close_btn: 'إغلاق',
+  td_title: 'يومك', td_open: 'فتح الجدول', td_total: 'موعد اليوم', td_waiting: 'في الانتظار', td_done: 'تم', td_pending: 'بانتظار موافقتك', td_next: 'المواعيد القادمة', td_none_left: 'لا مواعيد متبقية اليوم.', td_empty: 'لا مواعيد اليوم.',
   tab_board: 'الجدول', bd_day: 'اليوم لكل الأطباء', bd_week: 'أسبوع طبيب', bd_prev: 'السابق', bd_next: 'التالي',
   bd_all_deps: 'كل الأقسام', bd_no_doctors: 'لا يوجد أطباء بعد. أضف الأطباء من «الفريق».', bd_closed: 'وقت مغلق',
   bd_count: '{n} موعد', bd_off: 'لا دوام', bd_leg_work: 'دوام', bd_leg_off: 'خارج الدوام',

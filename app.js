@@ -62,8 +62,23 @@
     finally { NAV.restoring = false; }
     const load = LOADERS[s.view]; if (load) { try { load(); } catch (e) {} }
   }
+  // حماية التغييرات غير المحفوظة: أي كتابة داخل نموذج تجعل الشاشة "متسخة" حتى الحفظ أو الإلغاء
+  const DIRTY = { on: false };
+  const TEXTY = 'input:not([type]),input[type=text],input[type=number],input[type=tel],input[type=email],input[type=date],input[type=time],input[type=url],textarea';
+  const guardable = (el) => el && el.closest && el.closest('main') && !el.closest('[data-noguard],[role="search"]') && el.type !== 'search' && el.type !== 'file'
+    && (el.form ? true : el.matches(TEXTY));
+  const markDirty = (e) => { if (guardable(e.target)) DIRTY.on = true; };
+  root.addEventListener('input', markDirty, true);
+  root.addEventListener('change', markDirty, true);
+  root.addEventListener('submit', () => { DIRTY.on = false; }, true);
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && /(-close|-x|-cancel|-save)$/.test(b.dataset.act)) DIRTY.on = false; else if (e.target.closest('main .btn.primary')) DIRTY.on = false; }, true);
+  window.addEventListener('beforeunload', (e) => { if (DIRTY.on) { e.preventDefault(); e.returnValue = ''; } });
+  function okToLeave() { if (!DIRTY.on) return true; if (window.confirm(t('unsaved_leave'))) { DIRTY.on = false; return true; } return false; }
+  window.RafiqDirty = { clear() { DIRTY.on = false; }, get on() { return DIRTY.on; }, okToLeave };
+
   const set = (patch) => {
     const prev = S.view;
+    if (patch.view && patch.view !== prev && !NAV.restoring && !okToLeave()) return;
     if (patch.view && patch.view !== prev && !NAV.restoring) {
       if (RESET_TO.has(patch.view)) {
         // الوصول إلى شاشة رئيسية يُفرغ المكدس ويعود المتصفح إلى أصله
@@ -81,6 +96,7 @@
   window.addEventListener('popstate', () => {
     if (NAV.ignore > 0) { NAV.ignore--; return; }
     const top = NAV.stack.pop(); if (!top) return;
+    if (top.kind === 'view' && DIRTY.on && !okToLeave()) { NAV.stack.push(top); history.pushState({ rafiqNav: NAV.stack.length }, ''); return; }
     if (top.kind === 'overlay') { if (!top.done) { top.done = true; top.close(); } return; }
     restoreView(top.s);
   });
@@ -406,7 +422,17 @@
     root.innerHTML = html;
     const first = root.querySelector('input:not([type=checkbox])');
     if (first && (S.view === 'login' || S.step === 2) && !S._focused) { first.focus(); S._focused = true; }
+    // يظهر التبويب المختار دائماً حتى في الشريط القابل للتمرير
+    showActiveTabs();
   }
+  function showActiveTabs() {
+    root.querySelectorAll('.tabs').forEach(tb => { const on = tb.querySelector('.on'); if (!on || tb.scrollWidth <= tb.clientWidth) return;
+      const a = tb.getBoundingClientRect(), r = on.getBoundingClientRect();
+      if (r.left < a.left + 8) tb.scrollLeft -= (a.left + 24 - r.left); else if (r.right > a.right - 8) tb.scrollLeft += (r.right - a.right + 24); });
+  }
+  // الوحدات الأخرى ترسم بنفسها أحياناً، فنراقب التغييرات لإظهار التبويب المختار
+  let tabRaf = 0;
+  new MutationObserver(() => { if (!tabRaf) tabRaf = requestAnimationFrame(() => { tabRaf = 0; showActiveTabs(); }); }).observe(root, { childList: true, subtree: true });
 
   // ---------- الأحداث ----------
   root.addEventListener('input', (e) => { if (e.target && e.target.dataset && e.target.dataset.act === 'other-name') { S.other = e.target.value; if (S.error) { S.error = ''; const er = root.querySelector('main .err'); if (er) er.remove(); } } });

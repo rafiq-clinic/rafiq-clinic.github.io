@@ -46,7 +46,35 @@
         ${st[s[0]] ? `<small class="muted">${esc(t('ex_s_done'))}</small>` : `<button class="btn small" data-act="e-go" data-v="${esc(go)}" data-k="${s[0]}">${esc(t('ex_s_go'))}</button>`}</li>`; }).join('')}</ol>
       <button class="btn link small" data-act="e-setup-hide">${esc(t('ex_s_hide'))}</button></section>`;
   }
-  function dashTop(o) { return (window.RafiqAddons && o.me && o.me.roles.includes('admin') ? window.RafiqAddons.betaBanner(o) : '') + trialBanner(o) + (window.RafiqHR ? window.RafiqHR.myCard(o) : '') + setupCard(o); }
+  // ================= v36: بطاقة «يومك» في اللوحة =================
+  const TD = { key: '', list: null, busy: false, at: 0 };
+  const fTime = new Intl.DateTimeFormat(I18.loc, { hour: 'numeric', minute: '2-digit' });
+  function todayCard(o) {
+    const r = roles(o); if (!(r.includes('admin') || r.includes('doctor') || r.includes('reception'))) return '';
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0); const key = o.id + d0.toDateString();
+    if ((TD.key !== key || Date.now() - TD.at > 60000) && !TD.busy) {
+      TD.busy = true; TD.at = Date.now(); if (TD.key !== key) TD.list = null; TD.key = key;
+      store.listAppointments(d0.toISOString(), new Date(d0.getTime() + 864e5).toISOString())
+        .then(l => { TD.list = Array.isArray(l) ? l : []; }).catch(() => { TD.list = false; }).finally(() => { TD.busy = false; rr(); });
+    }
+    if (TD.list === false) return '';
+    if (!TD.list) return `<section class="card today" aria-busy="true"><h2>${esc(t('td_title'))}</h2><p class="small muted">…</p></section>`;
+    const live = TD.list.filter(a => a.status !== 'cancelled');
+    const pend = live.filter(a => a.status === 'pending').length;
+    const waiting = live.filter(a => a.status === 'arrived' || a.status === 'ready').length;
+    const done = live.filter(a => a.status === 'done').length;
+    const now = Date.now();
+    const next = live.filter(a => a.status !== 'done' && a.status !== 'pending' && new Date(a.ends_at || a.starts_at).getTime() >= now).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)).slice(0, 3);
+    const stat = (n, k, cls) => `<div class="tdstat ${cls || ''}"><b>${n}</b><small>${esc(t(k))}</small></div>`;
+    return `<section class="card today"><div class="shead"><h2>${esc(t('td_title'))}</h2><button class="btn link small" data-act="open-sched">${esc(t('td_open'))}</button></div>
+      <div class="tdstats">${stat(live.length, 'td_total')}${stat(waiting, 'td_waiting', waiting ? 'hot' : '')}${stat(done, 'td_done')}${pend ? stat(pend, 'td_pending', 'warn') : ''}</div>
+      ${next.length ? `<h3 class="dayh">${esc(t('td_next'))}</h3><ul class="tdnext">${next.map(a => { const p = a.patients || {}, ty = a.appointment_types;
+        return `<li><span class="tdtime">${esc(fTime.format(new Date(a.starts_at)))}</span><button class="linkname" data-act="e-tp" data-id="${esc(a.patient_id)}">${esc(p.full_name || a.booked_name || '')}</button>${ty && ty.name ? `<small class="muted">${esc(ty.name)}</small>` : ''}<span class="pill">${esc(t('st_' + a.status))}</span></li>`; }).join('')}</ul>`
+        : `<p class="small muted">${esc(t(live.length ? 'td_none_left' : 'td_empty'))}</p>`}
+    </section>`;
+  }
+
+  function dashTop(o) { return todayCard(o) + (window.RafiqAddons && o.me && o.me.roles.includes('admin') ? window.RafiqAddons.betaBanner(o) : '') + trialBanner(o) + (window.RafiqHR ? window.RafiqHR.myCard(o) : '') + setupCard(o); }
 
   // ================= الإعدادات: الخروج التلقائي + سجل النشاط =================
   const ACTS = ['view', 'insert', 'update', 'delete'];
@@ -136,6 +164,7 @@
   // ================= الأحداث =================
   async function handle(el, ev, ctx) {
     const a = el.dataset.act, o = ctx.org;
+    if (a === 'e-tp') { const id = el.dataset.id; return id && window.RafiqApp ? window.RafiqApp.openPatient(id) : undefined; }
     if (a === 'e-setup-hide') { ls.set('rafiq_setup_done_' + o.id, '1'); return rr(); }
     if (a === 'e-go') {
       const v = el.dataset.v, A = window.RafiqApp;

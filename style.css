@@ -663,3 +663,23 @@ main.wrap.hrw{max-width:1100px}
 .appt .anote { grid-column: 1 / -1; margin-top: .4rem; }
 .appt .anote textarea { width: 100%; box-sizing: border-box; }
 .appt .anote p { margin: 0 0 .2rem; }
+/* ----- v36: تحسينات التجربة ----- */
+/* مساحة أسفل الصفحة حتى لا يغطي زر الملاحظات العائم آخر الأزرار */
+main.wrap{padding-bottom:96px}
+/* إشارة وجود تبويبات مخفية: ظل خفيف على الطرف القابل للتمرير */
+.tabs{background:
+  linear-gradient(to right,var(--bg) 30%,rgba(244,247,247,0)) left center/28px 100% no-repeat local,
+  linear-gradient(to left,var(--bg) 30%,rgba(244,247,247,0)) right center/28px 100% no-repeat local,
+  radial-gradient(farthest-side at 0 50%,rgba(15,40,38,.22),transparent) left center/12px 100% no-repeat scroll,
+  radial-gradient(farthest-side at 100% 50%,rgba(15,40,38,.22),transparent) right center/12px 100% no-repeat scroll}
+/* زر الحفظ يبقى ظاهراً أسفل الشاشة في النماذج الطويلة */
+main form.stack>.btn.primary:last-child,main form>.btn.primary:last-child,main form .formfoot{position:sticky;bottom:12px;z-index:3;box-shadow:0 6px 18px rgba(15,40,38,.22)}
+@media (min-width:900px){.tabs{background:none}}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.today .tdstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin:6px 0}
+.tdstat{background:var(--bg);border-radius:12px;padding:10px;text-align:center}.tdstat b{display:block;font-size:22px}.tdstat small{color:var(--muted);font-size:12px}
+.tdstat.hot{background:var(--brand-s)}.tdstat.hot b{color:var(--brand-d)}.tdstat.warn{background:var(--warn)}
+.tdnext{list-style:none;margin:0;padding:0}.tdnext li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.tdnext li:first-child{border-top:0}.tdtime{font-weight:700;min-width:64px}.tdnext .pill{margin-inline-start:auto}
+.top .btn{white-space:nowrap}
+@media (max-width:400px){.top .btn.small{padding:0 10px;font-size:13px}}

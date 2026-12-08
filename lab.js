@@ -97,10 +97,10 @@
     if (r.status === 'completed') {
       b.push(`<button class="btn small primary" data-act="l-report" data-id="${esc(r.id)}">${esc(t('lx_view_report'))}</button>`);
       b.push(`<a class="btn small wa" target="_blank" rel="noopener" href="${esc(waLink(r))}">${esc(t('lx_send_wa'))}</a>`);
-      if (canSetup()) b.push(Lb.reopen === r.id ? `<span class="lb-inline"><input data-act="l-reason" placeholder="${esc(t('lx_reopen_reason'))}" maxlength="200"><button class="btn small danger" data-act="l-reopenok" data-id="${esc(r.id)}">${esc(t('lx_reopen'))}</button><button class="btn small ghost" data-act="l-x">✕</button></span>` : `<button class="btn small ghost" data-act="l-reopen" data-id="${esc(r.id)}">${esc(t('lx_reopen'))}</button>`);
+      if (canSetup()) b.push(Lb.reopen === r.id ? `<span class="lb-inline"><input data-act="l-reason" placeholder="${esc(t('lx_reopen_reason'))}" maxlength="200"><button class="btn small danger" data-act="l-reopenok" data-id="${esc(r.id)}">${esc(t('lx_reopen'))}</button><button class="btn small ghost" data-act="l-x" aria-label="${esc(t('close_btn'))}">✕</button></span>` : `<button class="btn small ghost" data-act="l-reopen" data-id="${esc(r.id)}">${esc(t('lx_reopen'))}</button>`);
     }
     if (['requested', 'collected', 'in_progress'].includes(r.status) && (has('admin', 'lab', 'reception') || has('doctor'))) {
-      b.push(Lb.cancel === r.id ? `<span class="lb-inline"><input data-act="l-reason" placeholder="${esc(t('lx_cancel_reason'))}" maxlength="200"><button class="btn small danger" data-act="l-cancelok" data-id="${esc(r.id)}">${esc(t('lx_cancel'))}</button><button class="btn small ghost" data-act="l-x">✕</button></span>` : `<button class="btn small ghost" data-act="l-cancel" data-id="${esc(r.id)}">${esc(t('lx_cancel'))}</button>`);
+      b.push(Lb.cancel === r.id ? `<span class="lb-inline"><input data-act="l-reason" placeholder="${esc(t('lx_cancel_reason'))}" maxlength="200"><button class="btn small danger" data-act="l-cancelok" data-id="${esc(r.id)}">${esc(t('lx_cancel'))}</button><button class="btn small ghost" data-act="l-x" aria-label="${esc(t('close_btn'))}">✕</button></span>` : `<button class="btn small ghost" data-act="l-cancel" data-id="${esc(r.id)}">${esc(t('lx_cancel'))}</button>`);
     }
     if (r.status === 'cancelled' && r.cancel_reason) b.push(`<small class="muted">${esc(r.cancel_reason)}</small>`);
     if ((r.amendments || []).length) b.push(`<small class="muted">${esc(t('lx_amended', { n: r.amendments.length }))}</small>`);
@@ -191,7 +191,7 @@
           <select data-ck="t" ${own ? '' : 'disabled'}>${['num', 'choice', 'text'].map(x => `<option value="${x}" ${(c.t || 'num') === x ? 'selected' : ''}>${esc(t('lxt_' + x))}</option>`).join('')}</select>
           ${(c.t || 'num') === 'num' ? `<input data-ck="lo" type="number" step="any" value="${esc(c.lo ?? '')}"><input data-ck="hi" type="number" step="any" value="${esc(c.hi ?? '')}"><input data-ck="lo_f" type="number" step="any" value="${esc(c.lo_f ?? '')}" title="${esc(t('lx_low_f'))}"><input data-ck="hi_f" type="number" step="any" value="${esc(c.hi_f ?? '')}" title="${esc(t('lx_high_f'))}"><span class="lb-crit2"><input data-ck="cl" type="number" step="any" value="${esc(c.cl ?? '')}" placeholder="↓"><input data-ck="ch" type="number" step="any" value="${esc(c.ch ?? '')}" placeholder="↑"></span>`
             : c.t === 'choice' ? `<input data-ck="opts" class="span3" value="${esc((c.opts || []).join(', '))}" placeholder="${esc(t('lx_opts_ph'))}" dir="ltr" ${own ? '' : 'readonly'}><input data-ck="ref" value="${esc(c.ref || '')}" placeholder="${esc(t('lx_ref_choice'))}" dir="ltr"><span></span>` : `<span class="span5"></span>`}
-          ${own ? `<button type="button" class="btn small ghost" data-act="l-cdel" data-i="${i}">✕</button>` : '<span></span>'}
+          ${own ? `<button type="button" class="btn small ghost" data-act="l-cdel" data-i="${i}" aria-label="${esc(t('remove'))}">✕</button>` : '<span></span>'}
         </div>`).join('')}
         ${own ? `<button type="button" class="btn small" data-act="l-cadd">+ ${esc(t('lx_add_comp'))}</button>` : ''}
         <p class="small muted">${esc(t('lx_sexnote2'))}</p></div>

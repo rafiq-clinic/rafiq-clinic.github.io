@@ -84,7 +84,7 @@
     const e = H.edit, d = H.data, linkOpts = (d.unlinked_members || []).concat(e.user_id && !(d.unlinked_members || []).some(m => m.user_id === e.user_id) ? [{ user_id: e.user_id, name: e.full_name }] : []);
     const f = (name, label, attrs) => `<label><span>${esc(t(label))}</span><input name="${name}" value="${esc(e[name] ?? '')}" ${attrs || ''}></label>`;
     return `<form class="card stack k17" data-act="h-save" novalidate>
-      <div class="shead"><h2>${esc(e.id ? e.full_name : t('hr_new'))}</h2><button type="button" class="btn link small" data-act="h-x">✕</button></div>
+      <div class="shead"><h2>${esc(e.id ? e.full_name : t('hr_new'))}</h2><button type="button" class="btn link small" data-act="h-x" aria-label="${esc(t('close_btn'))}">✕</button></div>
       <h3 class="dayh">${esc(t('hr_sec_basic'))}</h3>
       <div class="row2">${f('full_name', 'hr_f_name', 'maxlength="100" required')}${f('job_title', 'hr_f_title', 'maxlength="80"')}</div>
       <div class="row2"><label><span>${esc(t('dp_title'))}</span><select name="department_id"><option value="">—</option>${deps().map(x => `<option value="${esc(x.id)}" ${e.department_id === x.id ? 'selected' : ''}>${esc(store.depLabel(x))}</option>`).join('')}</select></label>
@@ -112,7 +112,7 @@
     return `<section class="card stack k17"><div class="shead"><h2>${esc(t('hr_docs'))}</h2>${!dd ? `<button class="btn small" data-act="h-doc-new">+ ${esc(t('hr_doc_add'))}</button>` : ''}</div>
       ${(e.docs || []).length ? `<div class="list">${e.docs.map(x => { const n = x.expiry_date ? days(todayIso(), x.expiry_date) : null; return `<div class="kv"><span><b>${esc(t('hrd_' + x.kind))}</b>${x.number ? ` <small dir="ltr">${esc(x.number)}</small>` : ''}${x.note ? ` <small class="muted">· ${esc(x.note)}</small>` : ''}</span>
         <span class="btnrow">${x.expiry_date ? `<span class="hrdoc ${n < 0 ? 'bad' : n <= 60 ? 'warn' : 'ok'}">${esc(n < 0 ? t('hr_expired_on', { d: fD.format(new Date(x.expiry_date)) }) : t('hr_expires_on', { d: fD.format(new Date(x.expiry_date)) }))}</span>` : ''}
-          <button class="btn small ghost" data-act="h-doc-edit" data-id="${esc(x.id)}">${esc(t('cp_edit'))}</button><button class="btn small ghost" data-act="h-doc-del" data-id="${esc(x.id)}">✕</button></span></div>`; }).join('')}</div>` : `<p class="small muted">${esc(t('hr_no_docs'))}</p>`}
+          <button class="btn small ghost" data-act="h-doc-edit" data-id="${esc(x.id)}">${esc(t('cp_edit'))}</button><button class="btn small ghost" data-act="h-doc-del" data-id="${esc(x.id)}" aria-label="${esc(t('remove'))}">✕</button></span></div>`; }).join('')}</div>` : `<p class="small muted">${esc(t('hr_no_docs'))}</p>`}
       ${dd ? `<form class="stack" data-act="h-doc-save" novalidate><div class="row2"><label><span>${esc(t('hr_doc_kind'))}</span><select name="kind">${DOCS.map(k => `<option value="${k}" ${dd.kind === k ? 'selected' : ''}>${esc(t('hrd_' + k))}</option>`).join('')}</select></label>
           <label><span>${esc(t('hr_doc_no'))}</span><input name="number" dir="ltr" maxlength="40" value="${esc(dd.number || '')}"></label></div>
         <div class="row2"><label><span>${esc(t('hr_doc_issue'))}</span><input type="date" name="issue_date" value="${esc(dd.issue_date || '')}"></label><label><span>${esc(t('hr_doc_exp'))}</span><input type="date" name="expiry_date" value="${esc(dd.expiry_date || '')}"></label></div>

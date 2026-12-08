@@ -75,7 +75,7 @@
 
   function preview(scope, si) {
     const x = (T.list || []).find(y => y.id === T.view); if (!x) { T.view = null; return ''; }
-    return `<div class="card stack"><div class="shead"><h2>${esc(x.name)}</h2><button class="btn link small" data-act="v-back">✕</button></div>
+    return `<div class="card stack"><div class="shead"><h2>${esc(x.name)}</h2><button class="btn link small" data-act="v-back" aria-label="${esc(t('close_btn'))}">✕</button></div>
       <p class="small muted"><span class="tp-badge s-${esc(x.source)}">${esc(t('tp_src_' + x.source))}</span> · ${esc(spec(x.specialty))} · ${esc(x.lang === 'en' ? 'English' : 'العربية')}</p>
       ${T.kind === 'consent' ? `<div class="tp-body" dir="${x.lang === 'en' ? 'ltr' : 'rtl'}">${esc(x.body).replace(/\n/g, '<br>')}</div>`
         : `<ol class="tp-steps">${(x.steps || []).map(s => `<li>${esc(s.title)} <small class="muted">— ${esc(t('tp_day_n', { n: s.offset_days }))}</small></li>`).join('')}</ol>`}
@@ -101,7 +101,7 @@
   function typesView() {
     if (!T.types) T.types = [{ name: '', minutes: 30 }];
     return `<form class="card stack k17" data-act="v-push" novalidate><h2>${esc(t('tp_types_title'))}</h2><p class="small muted">${esc(t('tp_types_hint'))}</p>
-      ${T.types.map((x, i) => `<div class="tp-step"><input data-tk="name" data-i="${i}" value="${esc(x.name)}" placeholder="${esc(t('tp_type_ph'))}" aria-label="${esc(t('tp_type_ph'))}"><input type="number" min="5" max="480" data-tk="minutes" data-i="${i}" value="${esc(x.minutes)}" aria-label="${esc(t('tp_minutes'))}"><small>${esc(t('tp_minutes'))}</small><button type="button" class="btn small ghost" data-act="v-type-del" data-i="${i}">✕</button></div>`).join('')}
+      ${T.types.map((x, i) => `<div class="tp-step"><input data-tk="name" data-i="${i}" value="${esc(x.name)}" placeholder="${esc(t('tp_type_ph'))}" aria-label="${esc(t('tp_type_ph'))}"><input type="number" min="5" max="480" data-tk="minutes" data-i="${i}" value="${esc(x.minutes)}" aria-label="${esc(t('tp_minutes'))}"><small>${esc(t('tp_minutes'))}</small><button type="button" class="btn small ghost" data-act="v-type-del" data-i="${i}" aria-label="${esc(t('remove'))}">✕</button></div>`).join('')}
       <button type="button" class="btn small" data-act="v-type-add">+ ${esc(t('tp_add_type'))}</button>
       ${T.typesErr ? `<p class="err">${esc(T.typesErr)}</p>` : ''}${T.typesMsg ? `<p class="okmsg">${esc(T.typesMsg)}</p>` : ''}
       <button class="btn primary" ${T.busy ? 'disabled' : ''}>${esc(T.busy ? t('saving') : t('tp_push'))}</button></form>`;

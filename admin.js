@@ -80,7 +80,7 @@
         <select data-act="a-pl" data-code="${code}" data-i="${i}" data-k="currency">${CUR.map(c => `<option ${p.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
         <select data-act="a-pl" data-code="${code}" data-i="${i}" data-k="period"><option value="month" ${p.period !== 'year' ? 'selected' : ''}>${esc(t('sc_per_month'))}</option><option value="year" ${p.period === 'year' ? 'selected' : ''}>${esc(t('sc_per_year'))}</option></select>
         <input data-act="a-pl" data-code="${code}" data-i="${i}" data-k="sessions" type="number" min="0" value="${esc(p.sessions || '')}" placeholder="${esc(unitLabel)}" dir="ltr">
-        <button class="btn link danger small" data-act="a-pl-del" data-code="${code}" data-i="${i}">✕</button></div>`).join('')}
+        <button class="btn link danger small" data-act="a-pl-del" data-code="${code}" data-i="${i}" aria-label="${esc(t('remove'))}">✕</button></div>`).join('')}
       <button class="btn link small" data-act="a-pl-add" data-code="${code}">${esc(t('pa_add_plan'))}</button>
       <button class="btn primary block" data-act="a-ad-save" data-code="${code}" ${A.busy === 'addon' + code ? 'disabled' : ''}>${esc(A.msg === 'addon' + code ? t('saved') + ' ✓' : t('save'))}</button>
     </section>`;

@@ -1424,6 +1424,8 @@ window.RAFIQ_I18N.en = {
   hr_pending_n: "{n} leaves pending",
   hr_exp_n: "{n} docs expiring",
   hr_open_branch: "Open",
+  unsaved_leave: 'You have unsaved changes. Leave and discard them?', close_btn: 'Close',
+  td_title: 'Your day', td_open: 'Open schedule', td_total: 'Today', td_waiting: 'Waiting', td_done: 'Done', td_pending: 'Need approval', td_next: 'Coming up', td_none_left: 'No more appointments today.', td_empty: 'No appointments today.',
   tab_board: 'Board', bd_day: 'Day · all doctors', bd_week: 'Doctor week', bd_prev: 'Previous', bd_next: 'Next',
   bd_all_deps: 'All departments', bd_no_doctors: 'No doctors yet. Add doctors from “Team”.', bd_closed: 'Blocked time',
   bd_count: 'Appts: {n}', bd_off: 'Off', bd_leg_work: 'Working hours', bd_leg_off: 'Off hours',
