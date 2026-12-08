@@ -98,6 +98,7 @@
       ${CODES.map(addonCard).join('')}
       ${window.RafiqMore ? window.RafiqMore.adminExtra() : ''}
       ${window.RafiqAddons ? window.RafiqAddons.platformSection() : ''}
+      ${window.RafiqAcc ? window.RafiqAcc.platformSection() : ''}
       ${window.RafiqExtra ? window.RafiqExtra.platformErrors() : ''}
       <section class="card"><h2>${esc(t('pa_marketing'))} <small class="muted">(${esc(nf.format((A.mk || []).length))})</small></h2>
         <p class="small muted">${esc(t('pa_marketing_hint'))}</p>

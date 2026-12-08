@@ -51,6 +51,7 @@
     schedule: () => window.RafiqSched.load(S.org, render),
     patient: () => window.RafiqPatients.loadFile(S.pid, render),
     hr: () => { window.RafiqHR.setOrg(null); window.RafiqHR.open(); },
+    acc: () => window.RafiqAcc && window.RafiqAcc.open(null, ''),
     lab: () => window.RafiqLab.open(),
     tpl: () => window.RafiqTpl.open(),
     company: () => window.RafiqCompany.open(),
@@ -225,11 +226,11 @@
   }
 
   // عناصر التنقل (تستخدم في الرئيسية والقائمة الجانبية على الكمبيوتر)
-  const LIVE_ACT = { m_hr: 'h-open', m_company: 'c-open', m_templates: 'v-open', m_labtests: 'l-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open' };
+  const LIVE_ACT = { m_accounting: 'f-open', m_hr: 'h-open', m_company: 'c-open', m_templates: 'v-open', m_labtests: 'l-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open' };
   const GV = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
   function navItems(o) {
     const clinic = o.kind === 'clinic', admin = isRole('admin');
-    const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat(o.company && (o.company.roles || []).length ? [['complex', 'm_company']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin || isRole('hr') ? [['team', 'm_hr']] : []).concat(admin || isRole('doctor') ? [['doc', 'm_templates']] : []).concat(window.RafiqLab && window.RafiqLab.isOn(o) && (admin || isRole('doctor') || isRole('lab') || isRole('reception')) ? [['lab', 'm_labtests']] : []);
+    const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat(o.company && (o.company.roles || []).length ? [['complex', 'm_company']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin || isRole('hr') ? [['team', 'm_hr']] : []).concat(window.RafiqAcc && window.RafiqAcc.canAcc(o) ? [['money', 'm_accounting']] : []).concat(admin || isRole('doctor') ? [['doc', 'm_templates']] : []).concat(window.RafiqLab && window.RafiqLab.isOn(o) && (admin || isRole('doctor') || isRole('lab') || isRole('reception')) ? [['lab', 'm_labtests']] : []);
     const gm = window.RafiqGrowth ? window.RafiqGrowth.modules(o) : [];
     gm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
     const xm = window.RafiqMore ? window.RafiqMore.modules(o) : [];
@@ -247,6 +248,7 @@
     if (v === 'tpl') return 'm_templates';
     if (v === 'lab') return 'm_labtests';
     if (v === 'hr') return 'm_hr';
+    if (v === 'acc') return 'm_accounting';
     if (v === 'growth') { const g = window.RafiqGrowth && window.RafiqGrowth.state.view; return Object.keys(GV).find(k => GV[k] === g) || ''; }
     if (v === 'more') { const x = window.RafiqMore && window.RafiqMore.state.view; return Object.keys(GV).find(k => GV[k] === x) || ''; }
     return 'home';
@@ -407,6 +409,7 @@
     else if (S.view === 'inactive') html = viewInactive();
     else if (S.view === 'company') html = viewCompany();
     else if (S.view === 'hr') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap hrw">${window.RafiqHR.view()}</main>`;
+    else if (S.view === 'acc') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap accw-main">${window.RafiqAcc.view()}</main>`;
     else if (S.view === 'lab') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap lbw">${window.RafiqLab.view()}</main>`;
     else if (S.view === 'tpl') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap">${window.RafiqTpl.view('org')}</main>`;
     else if (S.view === 'cjoin') html = viewCJoin();
@@ -417,7 +420,7 @@
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
-    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div></div>`;
+    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div></div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
     root.innerHTML = html;
     const first = root.querySelector('input:not([type=checkbox])');
@@ -446,6 +449,7 @@
     if ((e.target.dataset.act || '').startsWith('e-')) return window.RafiqExtra.submit(e.target, { org: S.org });
     if ((e.target.dataset.act || '').startsWith('b-')) return window.RafiqBoard.submit(e.target, S.org);
     if ((e.target.dataset.act || '').startsWith('h-')) return window.RafiqHR.submit(e.target);
+    if (/^(f|fp)-/.test(e.target.dataset.act || '') && window.RafiqAcc) return window.RafiqAcc.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('q-')) return window.RafiqAddons.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('l-')) return window.RafiqLab.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('v-')) return window.RafiqTpl.submit(e.target);
@@ -493,6 +497,8 @@
     if (act.startsWith('k-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqLink.handle(el, e, { org: S.org }); }
     if (act.startsWith('e-')) { if (el.tagName === 'SELECT' || el.tagName === 'INPUT') return; return window.RafiqExtra.handle(el, e, { org: S.org }); }
     if (act === 'h-open') { window.RafiqHR.setOrg(null); window.RafiqHR.open(); set({ view: 'hr' }); return window.scrollTo(0, 0); }
+    if (act === 'f-open') { window.RafiqAcc.open(null, ''); set({ view: 'acc' }); return window.scrollTo(0, 0); }
+    if (/^(f|fp)-/.test(act) && window.RafiqAcc) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAcc.handle(el, e); }
     if (act.startsWith('h-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqHR.handle(el, e); }
     if (act.startsWith('q-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAddons.handle(el, e); }
     if (act === 'l-open') { window.RafiqLab.open(); set({ view: 'lab' }); return window.scrollTo(0, 0); }
@@ -544,6 +550,7 @@
     else if (act === 'reset') { await store.resetAll(); location.reload(); }
   });
 
+  root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="f-"]'); if (el && (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && (el.type === 'file' || el.type === 'checkbox'))) && window.RafiqAcc) window.RafiqAcc.change(el); });
   root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="a-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT')) window.RafiqAdmin.handle(el, e, render); });
   root.addEventListener('input', (e) => { const el = e.target.closest('[data-act^="a-"]'); if (el && el.tagName === 'INPUT' && el.type !== 'checkbox') window.RafiqAdmin.handle(el, e, render); });
   root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="t-"]'); if (el && el.tagName === 'SELECT') window.RafiqTeam.handle(el, e, S.org, teamCtx); });

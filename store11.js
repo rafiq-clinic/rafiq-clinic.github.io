@@ -51,6 +51,8 @@
     async hrDocSave(emp, id, p) { this._can(); const h = this._h(); let d = id && h.docs.find(x => x.id === id); if (!d) { d = { id: I.rid(), employee_id: emp }; h.docs.push(d); } Object.assign(d, { kind: p.kind || 'other', number: p.number || null, issue_date: p.issue_date || null, expiry_date: p.expiry_date || null, note: p.note || null }); I.save(); return d.id; },
     async hrDocDelete(id) { this._can(); const h = this._h(); h.docs = h.docs.filter(d => d.id !== id); I.save(); },
     async hrExpiring(days) { this._can(); const h = this._h(); return h.docs.filter(d => d.expiry_date && dayDiff(today(), d.expiry_date) <= (days || 60)).map(d => ({ ...d, name: (h.emps.find(e => e.id === d.employee_id) || {}).full_name, days_left: dayDiff(today(), d.expiry_date) })).sort((a, b) => a.days_left - b.days_left); },
+    async hrTracks() { return { rules: false, tracks: {}, options: [] }; },
+    async hrSetTrack() {}, async hrRulesMode() {},
     async hrSaveSettings(s) { this._can(); Object.assign(this._h().set, { gosi_saudi_pct: +s.gosi_saudi_pct || 0, gosi_nonsaudi_pct: +s.gosi_nonsaudi_pct || 0, checkin_grace_min: +s.checkin_grace_min || 0 }); I.save(); },
     _myEmp() { const uid = this._m().org.me.user_id; return this._h().emps.find(e => e.user_id === uid && e.status === 'active'); },
     async hrCheck(kind) {
@@ -118,6 +120,9 @@
     async hrDocSave(emp, did, p) { const { c, id } = await this._ho(); return ok(await c.rpc('hr_doc_save', { p_org: id, p_emp: emp, p_id: did || null, p })); },
     async hrDocDelete(did) { const { c, id } = await this._ho(); ok(await c.rpc('hr_doc_delete', { p_org: id, p_id: did })); },
     async hrExpiring(days) { const { c, id } = await this._ho(); return ok(await c.rpc('hr_expiring', { p_org: id, p_days: days || 60 })) || []; },
+    async hrTracks() { const { c, id } = await this._ho(); return ok(await c.rpc('hr_tracks', { p_org: id })); },
+    async hrSetTrack(emp, track) { const { c, id } = await this._ho(); ok(await c.rpc('hr_set_track', { p_org: id, p_emp: emp, p_track: track || null })); },
+    async hrRulesMode(on) { const { c, id } = await this._ho(); ok(await c.rpc('hr_rules_mode', { p_org: id, p_on: !!on })); },
     async hrSaveSettings(s) { const { c, id } = await this._ho(); ok(await c.rpc('hr_save_settings', { p_org: id, p_gosi_s: +s.gosi_saudi_pct || 0, p_gosi_n: +s.gosi_nonsaudi_pct || 0, p_grace: +s.checkin_grace_min || 0 })); },
     async hrCheck(kind) { const x = await S._me(); return ok(await x.c.rpc('hr_check', { p_org: x.org.id, p_kind: kind })); },
     async hrAttendance(from, to) { const { c, id } = await this._ho(); return ok(await c.rpc('hr_attendance', { p_org: id, p_from: from, p_to: to })) || []; },

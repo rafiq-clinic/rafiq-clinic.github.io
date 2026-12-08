@@ -31,6 +31,7 @@
     H.my = undefined;
     const k = (H.orgId || (org() || {}).id || '');
     if (!force && H.key === k && H.data) return; H.key = k;
+    store.hrTracks && store.hrTracks().then(x => { H.tr = x; rr(); }).catch(() => { H.tr = null; });
     try { H.data = await store.hrList(); } catch (e) { H.err = errOf(e); H.data = { employees: [], unlinked_members: [], settings: {} }; }
     rr();
   }
@@ -92,6 +93,7 @@
       <div class="row2">${f('phone', 'b_phone', 'type="tel" dir="ltr"')}${f('email', 'hr_f_email', 'type="email" dir="ltr"')}</div>
       <div class="row2">${f('nationality', 'hr_f_nat', 'maxlength="40"')}${f('id_number', 'hr_f_idno', 'dir="ltr" maxlength="20"')}</div>
       <label class="chk"><input type="checkbox" name="is_saudi" ${e.is_saudi ? 'checked' : ''}> ${esc(t('hr_f_saudi'))}</label>
+      ${H.tr && H.tr.rules ? `<label><span>${esc(t('hr_f_track'))}</span><select name="social_track">${[...new Set(['default'].concat(H.tr.options || []))].map(o => `<option value="${esc(o)}" ${((H.tr.tracks || {})[e.id] || 'default') === o ? 'selected' : ''}>${esc(o === 'default' ? t('hr_track_default') : o === 'new' ? t('hr_track_new') : o)}</option>`).join('')}</select><small class="muted">${esc(t('hr_track_hint'))}</small></label>` : ''}
       <h3 class="dayh">${esc(t('hr_sec_contract'))}</h3>
       <div class="row2">${f('hire_date', 'hr_f_hire', 'type="date"')}<label><span>${esc(t('hr_f_ctype'))}</span><select name="contract_type">${['full', 'part', 'locum', 'training'].map(c => `<option value="${c}" ${e.contract_type === c ? 'selected' : ''}>${esc(t('hr_ct_' + c))}</option>`).join('')}</select></label></div>
       <div class="row2">${f('contract_end', 'hr_f_cend', 'type="date"')}${f('annual_leave_days', 'hr_f_leave', 'type="number" min="0" max="60"')}</div>
@@ -207,8 +209,11 @@
   }
   function setView() {
     const s = (H.data || {}).settings || {};
+    const rulesOn = H.tr ? H.tr.rules : true;
     return `<form class="card stack k17" data-act="h-setsave" novalidate><h2>${esc(t('hr_t_set'))}</h2>
-      <div class="row2"><label><span>${esc(t('hr_gosi_s'))}</span><input type="number" step="0.01" min="0" max="30" name="gosi_saudi_pct" value="${esc(s.gosi_saudi_pct ?? 0)}"></label>
+      <label class="chk"><input type="checkbox" name="use_rules" ${rulesOn ? 'checked' : ''}> ${esc(t('hr_use_rules'))}</label>
+      <p class="small muted">${esc(t('hr_use_rules_hint'))}</p>
+      <div class="row2" ${rulesOn ? 'hidden' : ''}><label><span>${esc(t('hr_gosi_s'))}</span><input type="number" step="0.01" min="0" max="30" name="gosi_saudi_pct" value="${esc(s.gosi_saudi_pct ?? 0)}"></label>
         <label><span>${esc(t('hr_gosi_n'))}</span><input type="number" step="0.01" min="0" max="30" name="gosi_nonsaudi_pct" value="${esc(s.gosi_nonsaudi_pct ?? 0)}"></label></div>
       <label><span>${esc(t('hr_grace'))}</span><input type="number" min="0" max="180" name="checkin_grace_min" value="${esc(s.checkin_grace_min ?? 15)}"></label>
       <p class="small muted">${esc(t('hr_gosi_note'))}</p>
@@ -295,7 +300,7 @@
       Object.assign(e, p); e.err = '';
       if (p.full_name.trim().length < 2) { e.err = t('hr_err_name'); return rr(); }
       H.busy = true; rr();
-      try { const nid = await store.hrSaveEmployee(e.id || null, p); H.msg = t('saved'); await load(true); const ne = emps().find(x => x.id === (e.id || nid)); H.edit = ne ? JSON.parse(JSON.stringify(ne)) : null; }
+      try { const nid = await store.hrSaveEmployee(e.id || null, p); if (H.tr && H.tr.rules && fd.get('social_track') != null) { await store.hrSetTrack(e.id || nid, String(fd.get('social_track'))).catch(() => {}); H.tr = null; } H.msg = t('saved'); await load(true); const ne = emps().find(x => x.id === (e.id || nid)); H.edit = ne ? JSON.parse(JSON.stringify(ne)) : null; }
       catch (x) { e.err = errOf(x); }
       H.busy = false; return rr();
     }
@@ -308,7 +313,7 @@
       if (!fd.get('from') || !fd.get('to') || fd.get('to') < fd.get('from')) { n.err = t('hr_err_dates'); return rr(); }
       return run(async () => { await store.hrLeaveRequest(fd.get('emp'), fd.get('type'), fd.get('from'), fd.get('to'), fd.get('note')); H.lvNew = null; H.leaves = null; await load(true); }, 'saved');
     }
-    if (a === 'h-setsave') return run(async () => { await store.hrSaveSettings({ gosi_saudi_pct: fd.get('gosi_saudi_pct'), gosi_nonsaudi_pct: fd.get('gosi_nonsaudi_pct'), checkin_grace_min: fd.get('checkin_grace_min') }); await load(true); }, 'saved');
+    if (a === 'h-setsave') return run(async () => { const on = fd.get('use_rules') != null; if (!H.tr || H.tr.rules !== on) { await store.hrRulesMode(on); H.tr = null; } await store.hrSaveSettings({ gosi_saudi_pct: fd.get('gosi_saudi_pct'), gosi_nonsaudi_pct: fd.get('gosi_nonsaudi_pct'), checkin_grace_min: fd.get('checkin_grace_min') }); await load(true); }, 'saved');
     if (a === 'h-mylvsave') {
       H.myErr = '';
       if (!fd.get('from') || !fd.get('to') || fd.get('to') < fd.get('from')) { H.myErr = t('hr_err_dates'); return rr(); }

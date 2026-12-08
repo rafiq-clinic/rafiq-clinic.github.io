@@ -227,6 +227,7 @@
     ${window.RafiqCompany ? window.RafiqCompany.historyCard(d) : ''}
     ${window.RafiqLab ? window.RafiqLab.patientCard(d) : ''}
     ${G() ? G().caseFileBtn(d, org) : ''}
+    ${window.RafiqAcc ? window.RafiqAcc.patientCard(d, org) : ''}
     ${portalView(d, org)}
 
     ${med ? `<section class="alertbox ${al && al.list.length ? 'on' : ''}">
