@@ -718,3 +718,5 @@ html.accprint body>*:not(#accprint){display:none!important}
 .ktable td.acn,.ktable th{white-space:nowrap}.ovx{width:100%}.ovx>.ktable{min-width:100%}
 .stack>.ovx{align-self:stretch}
 .pinv .pqr{width:140px;margin:12px auto 0}.pinv .pqr svg{width:140px;height:140px}
+/* لوحة مدير المنصة على الكمبيوتر: عرض كامل */
+@media (min-width:1000px){ main.wrap.pa-wide{max-width:1280px;padding:24px 32px} }

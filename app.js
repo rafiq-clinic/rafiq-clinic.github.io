@@ -353,7 +353,7 @@
   function viewPlatform() {
     const x = S.org ? `<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>` : `<button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button>`;
     return `${header(x)}
-    <main class="wrap">${window.RafiqAdmin.view()}</main>`;
+    <main class="wrap pa-wide">${window.RafiqAdmin.view()}</main>`;
   }
 
   function viewGrowth() {
