@@ -710,3 +710,4 @@ html.accprint body>*:not(#accprint){display:none!important}
 .pinv .kv{display:flex;justify-content:space-between}.pinv .void{color:#b00;font-size:28px;font-weight:700;text-align:center}
 .ktable td.acn,.ktable th{white-space:nowrap}.ovx{width:100%}.ovx>.ktable{min-width:100%}
 .stack>.ovx{align-self:stretch}
+.pinv .pqr{width:140px;margin:12px auto 0}.pinv .pqr svg{width:140px;height:140px}

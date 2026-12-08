@@ -143,7 +143,7 @@
     return `<div class="shead"><h2>${esc(t('ac_t_invoices'))}</h2><button class="btn small primary-s" data-act="f-inv-new">+ ${esc(t('ac_new_invoice'))}</button></div>
       ${s.revenue_basis !== 'invoice' ? `<p class="note small">${esc(t('ac_inv_cash_note'))}</p>` : ''}
       ${!A.inv ? `<div class="loading small"><span class="logo big"></span></div>` : A.inv.length ? `<div class="card list">${A.inv.map(i => `<div class="kv">
-        <span><b>${esc(i.number || t('ac_draft'))}</b> · ${esc(i.full_name)} <small class="muted">${esc(dshow(i.issue_date || i.created_at))}</small></span>
+        <span><b>${esc(i.number || t('ac_draft'))}</b>${i.kind === 'credit' ? ` <span class="pill">${esc(t('ac_credit_note'))}</span>` : ''} · ${esc(i.full_name)} <small class="muted">${esc(dshow(i.issue_date || i.created_at))}</small>${+i.credited_total ? ` <small class="muted">· ${esc(t('ac_credited'))}</small>` : ''}</span>
         <span class="btnrow"><span class="pill ${i.status === 'issued' ? 'ok' : i.status === 'void' ? 'bad' : ''}">${esc(t('ac_st_' + i.status))}</span><b>${esc(money(i.total, i.currency))}</b>
         <button class="btn small ghost" data-act="f-inv-open" data-id="${esc(i.id)}">${esc(t('ac_open'))}</button></span></div>`).join('')}</div>`
         : `<div class="card empty">${esc(t('ac_no_invoices'))}</div>`}`;
@@ -190,31 +190,52 @@
       <div class="kv big"><span>${esc(t('ac_total_due'))}</span><b>${esc(money(i.total, i.currency))}</b></div></div>`;
   }
   function invShow(i, ctx) {
+    const taxReg = () => !!((i.org || {}).tax_registered);
     return `<section class="card" id="acinv">
       <div class="shead"><h2>${esc(i.number || t('ac_draft'))} <span class="pill ${i.status === 'issued' ? 'ok' : 'bad'}">${esc(t('ac_st_' + i.status))}</span></h2><button type="button" class="btn link small" data-act="${ctx}-inv-close" aria-label="${esc(t('close_btn'))}">✕</button></div>
-      <p class="small">${esc((i.patient || {}).full_name || '')} · ${esc(dshow(i.issue_date))}${i.void_reason ? ' · ' + esc(i.void_reason) : ''}</p>
+      <p class="small">${i.kind === 'credit' ? `<b>${esc(t('ac_credit_note'))}</b> ${esc(t('ac_for_invoice', { n: (i.ref || {}).number || '' }))} · ${esc(i.ref_reason || '')}<br>` : ''}${esc((i.patient || {}).full_name || '')} · ${esc(dshow(i.issue_date))}${i.void_reason ? ' · ' + esc(i.void_reason) : ''}${+i.credited_total ? ' · ' + esc(t('ac_credited')) : ''}</p>
+      ${i.zatca_status && i.zatca_status !== 'none' ? `<p class="small"><span class="pill ${i.zatca_status === 'reported' ? 'ok' : i.zatca_status === 'pending' ? 'wait' : 'bad'}">${esc(t('ac_z_' + i.zatca_status))}</span></p>` : ''}
       <table class="ktable"><thead><tr><th>${esc(t('ac_item'))}</th><th>${esc(t('ac_qty'))}</th><th>${esc(t('ac_net'))}</th><th>${esc(taxLabel())}</th></tr></thead><tbody>
       ${(i.lines || []).map(l => `<tr><td>${esc(l.description)} <small class="muted">${esc(t('ac_k_' + l.kind))}</small></td><td>${esc(pf.format(l.qty))}</td><td>${esc(money(l.net))}</td><td><small>${esc(taxText(l, i.currency))}</small></td></tr>`).join('')}</tbody></table>
       ${totalsBox(i)}
       <div class="btnrow wrap start">
         <button type="button" class="btn small" data-act="${ctx}-inv-print">🖨 ${esc(t('ac_print'))}</button>
-        ${i.status === 'issued' && canAcc() ? (A.voidAsk === i.id ? `<input class="acreason" data-noguard id="acvr" placeholder="${esc(t('ac_void_reason'))}" maxlength="200"><button type="button" class="btn small danger" data-act="${ctx}-inv-void">${esc(t('ac_confirm_void'))}</button>`
-          : `<button type="button" class="btn small ghost danger" data-act="${ctx}-inv-voidask">${esc(t('ac_void'))}</button>`) : ''}
+        ${i.status === 'issued' && i.kind === 'invoice' && !(+i.credited_total) && canAcc() ? (A.voidAsk === i.id ? `<input class="acreason" data-noguard id="acvr" placeholder="${esc(t(taxReg() ? 'ac_credit_reason' : 'ac_void_reason'))}" maxlength="200"><button type="button" class="btn small danger" data-act="${ctx}-inv-${taxReg() ? 'credit' : 'void'}">${esc(t(taxReg() ? 'ac_confirm_credit' : 'ac_confirm_void'))}</button>`
+          : `<button type="button" class="btn small ghost danger" data-act="${ctx}-inv-voidask">${esc(t(taxReg() ? 'ac_issue_credit' : 'ac_void'))}</button>`) : ''}
       </div></section>`;
   }
-  function printInvoice(i) {
+  // رمز QR للمرحلة الأولى: TLV (اسم البائع، الرقم الضريبي، الوقت، الإجمالي شامل الضريبة، الضريبة) بترميز Base64
+  function tlv(vals) {
+    const enc = new TextEncoder(), parts = [];
+    vals.forEach((v, k) => { const b = enc.encode(String(v)); parts.push(Uint8Array.of(k + 1, b.length), b); });
+    const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; });
+    let s = ''; all.forEach(c => { s += String.fromCharCode(c); }); return btoa(s);
+  }
+  function zatcaQr(i) {
+    const o = i.org || {}; if (!o.tax_registered || !o.tax_number || i.status !== 'issued') return '';
+    if (i.qr) return i.qr;   // رمز المرحلة الثانية الموقّع إن وُجد
+    const vat = (+i.tax_total || 0) + (+i.state_tax || 0), tot = (+i.subtotal || 0) + vat;
+    const ts = new Date(i.issued_at || (i.issue_date + 'T12:00:00')).toISOString().replace(/\.\d{3}Z$/, 'Z');
+    return tlv([o.name || '', o.tax_number, ts, tot.toFixed(2), vat.toFixed(2)]);
+  }
+  async function printInvoice(i) {
     const o = i.org || {}, cu = i.currency;
+    const q = zatcaQr(i); let qrSvg = '';
+    if (q && window.RafiqQR) { try { qrSvg = await window.RafiqQR.svg(q, { label: 'ZATCA QR' }); } catch (e) { qrSvg = ''; } }
     const html = `<div class="pinv" dir="${L.dir}"><h1>${esc(o.name || '')}</h1>${o.address ? `<p>${esc(o.address)}</p>` : ''}
       ${o.tax_number ? `<p>${esc(AR ? o.tax_id_label_ar : o.tax_id_label_en)}: <b dir="ltr">${esc(o.tax_number)}</b></p>` : ''}
-      <h2>${esc(o.tax_registered ? t('ac_tax_invoice') : t('ac_invoice'))} ${esc(i.number || '')}</h2>
+      ${o.cr_number ? `<p>${esc(t('ac_cr'))}: <b dir="ltr">${esc(o.cr_number)}</b></p>` : ''}
+      <h2>${esc(i.kind === 'credit' ? t('ac_credit_note') : o.tax_registered ? t('ac_tax_invoice_s') : t('ac_invoice'))} ${esc(i.number || '')}</h2>
+      ${i.kind === 'credit' ? `<p>${esc(t('ac_for_invoice', { n: (i.ref || {}).number || '' }))} · ${esc(t('ac_reason'))}: ${esc(i.ref_reason || '')}</p>` : ''}
       <p>${esc(t('ac_date'))}: ${esc(dshow(i.issue_date))} · ${esc(t('ac_patient'))}: ${esc((i.patient || {}).full_name || '')}</p>
       <table><thead><tr><th>${esc(t('ac_item'))}</th><th>${esc(t('ac_qty'))}</th><th>${esc(t('ac_price'))}</th><th>${esc(t('ac_discount'))}</th><th>${esc(t('ac_net'))}</th><th>${esc(AR ? o.tax_label_ar : o.tax_label_en)}</th></tr></thead><tbody>
       ${(i.lines || []).map(l => `<tr><td>${esc(l.description)}</td><td>${esc(pf.format(l.qty))}</td><td>${esc(money(l.unit_price))}</td><td>${esc(money(l.discount))}</td><td>${esc(money(l.net))}</td><td>${esc(taxText(l, cu))}</td></tr>`).join('')}</tbody></table>
-      ${totalsBox(i)}${i.note ? `<p>${esc(i.note)}</p>` : ''}${i.status === 'void' ? `<p class="void">${esc(t('ac_st_void'))}</p>` : ''}</div>`;
+      ${totalsBox(i)}${i.note ? `<p>${esc(i.note)}</p>` : ''}${i.status === 'void' ? `<p class="void">${esc(t('ac_st_void'))}</p>` : ''}
+      ${qrSvg ? `<div class="pqr">${qrSvg}</div>` : ''}</div>`;
     let box = document.getElementById('accprint'); if (!box) { box = document.createElement('div'); box.id = 'accprint'; document.body.appendChild(box); }
     box.innerHTML = html; document.documentElement.classList.add('accprint');
     const done = () => { document.documentElement.classList.remove('accprint'); box.innerHTML = ''; window.removeEventListener('afterprint', done); };
-    window.addEventListener('afterprint', done); window.print(); setTimeout(done, 60000);
+    window.addEventListener('afterprint', done); window.print(); setTimeout(done, 3000);
   }
   function readInv(form, ed) {
     if (!form) return;
@@ -236,6 +257,11 @@
       busy(true);
       try { const s = await store.accInvoiceSave(ed.saved.org_id, ed.saved.id, ed.patient.id, ed.saved.plan_id, payloadLines(ed), ed.note); ed.saved = await store.accInvoiceIssue(s.id); ok(t('ac_issued_ok')); if (window.RafiqDirty) window.RafiqDirty.clear(); after && after(); }
       catch (e) { fail(e); } return busy(false);
+    }
+    if (a === 'inv-credit') {
+      const reason = (document.getElementById('acvr') || {}).value || '';
+      busy(true);
+      try { ed.saved = await store.accInvoiceCredit(ed.saved.id, reason); A.voidAsk = null; ok(t('ac_credit_ok')); after && after(); } catch (e) { fail(e); } return busy(false);
     }
     if (a === 'inv-void') {
       const reason = (document.getElementById('acvr') || {}).value || '';
@@ -639,6 +665,16 @@
       </div>
       <p class="small muted">${esc(t('ac_lock_hint'))}</p>
       <button class="btn primary" ${A.busy ? 'disabled' : ''}>${esc(t('save'))}</button></form>
+      <form class="card stack" data-act="f-seller-save"><h2>${esc(t('ac_seller'))}</h2><p class="small muted">${esc(t('ac_seller_h'))}</p>
+        <label class="field"><span>${esc(t('ac_legal_name'))}</span><input name="legal_name" value="${esc(s.legal_name || '')}" maxlength="200"></label>
+        <div class="acrow"><label class="field"><span>${esc(t('ac_cr'))}</span><input name="cr_number" value="${esc(s.cr_number || '')}" maxlength="20" dir="ltr"></label>
+          <label class="field"><span>${esc(t('ac_bno'))}</span><input name="building_no" value="${esc(s.building_no || '')}" pattern="[0-9]{4}" maxlength="4" dir="ltr"></label></div>
+        <div class="acrow"><label class="field"><span>${esc(t('ac_street'))}</span><input name="street" value="${esc(s.street || '')}" maxlength="120"></label>
+          <label class="field"><span>${esc(t('ac_district'))}</span><input name="district" value="${esc(s.district || '')}" maxlength="80"></label></div>
+        <div class="acrow"><label class="field"><span>${esc(t('ac_city'))}</span><input name="city" value="${esc(s.city || '')}" maxlength="80"></label>
+          <label class="field"><span>${esc(t('ac_postal'))}</span><input name="postal_code" value="${esc(s.postal_code || '')}" pattern="[0-9]{5}" maxlength="5" dir="ltr"></label>
+          <label class="field"><span>${esc(t('ac_addno'))}</span><input name="additional_no" value="${esc(s.additional_no || '')}" pattern="[0-9]{4}" maxlength="4" dir="ltr"></label></div>
+        <button class="btn primary" ${A.busy ? 'disabled' : ''}>${esc(t('save'))}</button></form>
       <section class="card"><div class="shead"><h2>${esc(t('ac_chart'))}</h2>${!A.acctNew ? `<button class="btn link small" data-act="f-acct-new">+ ${esc(t('ac_add_account'))}</button>` : ''}</div>
         ${A.acctNew ? `<form class="stack" data-act="f-acct-save"><div class="acrow">
           <label class="field"><span>${esc(t('ac_code'))}</span><input name="code" pattern="[0-9]{3,8}" required dir="ltr"></label>
@@ -729,6 +765,9 @@
       const p = { tax_registered: fd.get('tax_registered') != null, tax_number: String(fd.get('tax_number') || ''), prices_include_tax: fd.get('prices_include_tax') != null,
         revenue_basis: String(fd.get('revenue_basis') || 'invoice'), invoice_prefix: String(fd.get('invoice_prefix') || ''), lock_until: String(fd.get('lock_until') || '') };
       busy(true); try { await store.accSettingsSave(oid(), p); await boot(true); A.plKey = ''; ok(); } catch (e) { fail(e); } return busy(false);
+    }
+    if (a === 'f-seller-save') {
+      busy(true); try { await store.accSellerSave(oid(), Object.fromEntries(fd.entries())); await boot(true); ok(); } catch (e) { fail(e); } return busy(false);
     }
     if (a === 'f-acct-save') {
       busy(true); try { await store.accAccountSave(oid(), null, Object.fromEntries(fd.entries())); A.acctNew = false; await boot(true); ok(); } catch (e) { fail(e); } return busy(false);
