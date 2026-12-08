@@ -8,7 +8,7 @@
   const fDate = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'long', year: 'numeric' });
   const fDT = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-  const P = { q: '', list: null, data: null, loading: false, err: '', upl: false, noteOpen: false, noteBusy: false, kind: 'xray',
+  const P = { q: '', ai: false, aiSum: '', adding: false, addErr: '', addBusy: false, list: null, data: null, loading: false, err: '', upl: false, noteOpen: false, noteBusy: false, kind: 'xray',
     cnOpen: false, cnTpls: null, cnSel: 0, cnLang: window.RAFIQ_I18N.lang, cnBusy: false, csOpen: false, csTpls: null, csBusy: false, evFor: null, portal: null, resetAsk: false, scribe: false, scribeCat: null, scribeMsg: '' };
   const EVENTS = L.cs_events;
   const G = () => window.RafiqGrowth;
@@ -190,7 +190,20 @@
         <small class="fno">${esc(t('file_no', { n: p.file_no }))}</small>
       </button>`).join('')}</div>`;
     return `<h1>${esc(t('m_patients_title'))}</h1>
-      <form data-act="p-search" class="search" role="search"><input name="q" type="search" value="${esc(P.q)}" placeholder="${esc(t('search_ph'))}" aria-label="${esc(t('search_ph'))}"></form>
+      ${P.adding ? `<form data-act="p-add-save" class="card stack pm-add" data-noguard>
+        <h2>${esc(t('pm_new'))}</h2>
+        <label class="field"><span>${esc(t('pm_name'))}</span><input name="full_name" required maxlength="120" autocomplete="off"></label>
+        <label class="field"><span>${esc(t('pm_phone'))}</span><input name="phone" required inputmode="tel" dir="ltr" maxlength="20" autocomplete="off"></label>
+        <div class="row2"><label class="field"><span>${esc(t('pm_sex'))}</span><select name="sex"><option value="">—</option><option value="m">${esc(t('pm_male'))}</option><option value="f">${esc(t('pm_female'))}</option></select></label>
+        <label class="field"><span>${esc(t('pm_birth'))}</span><input name="birth_year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" dir="ltr" placeholder="1985"></label></div>
+        ${P.addErr ? `<p class="err" role="alert">${esc(P.addErr)}</p>` : ''}
+        <div class="btnrow start"><button class="btn primary" ${P.addBusy ? 'disabled' : ''}>${esc(t('pm_save'))}</button>
+          <button type="button" class="btn ghost" data-act="p-add-cancel">${esc(t('pm_cancel'))}</button></div>
+      </form>` : `<div class="btnrow start"><button type="button" class="btn primary small" data-act="p-add-open">+ ${esc(t('pm_new'))}</button></div>`}
+      <form data-act="p-search" class="search" role="search"><input name="q" type="search" value="${esc(P.q)}" placeholder="${esc(P.ai ? t('ai_ph') : t('search_ph'))}" aria-label="${esc(P.ai ? t('ai_ph') : t('search_ph'))}">
+        <button type="button" class="chip ${P.ai ? 'sel' : ''}" data-act="p-ai" aria-pressed="${P.ai ? 'true' : 'false'}" title="${esc(t('ai_hint'))}">✨ ${esc(t('ai_search'))}</button></form>
+      ${P.ai && P.aiSum ? `<p class="aisum small" role="status">✨ ${esc(t('ai_understood'))}: ${esc(P.aiSum)}</p>` : ''}
+      ${P.ai && !P.q.trim() ? `<p class="muted small">${esc(t('ai_hint'))}</p>` : ''}
       ${P.err ? `<p class="err">${esc(P.err)}</p>` : ''}${body}`;
   }
 
@@ -288,7 +301,15 @@
   // ---------- التحميل والأحداث ----------
   async function loadList(rerender) {
     P.err = '';
-    try { P.list = await store.listPatients(P.q); } catch (e) { P.list = []; P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
+    P.aiSum = '';
+    try {
+      if (P.ai && P.q.trim()) { const r = await store.aiSearch(P.q.trim()); P.list = r.rows || []; P.aiSum = r.summary || ''; }
+      else P.list = await store.listPatients(P.q);
+    } catch (e) {
+      P.list = [];
+      const k = e.message === 'ai_off' ? 'ai_off' : e.message === 'ai_fail' ? 'ai_fail' : '';
+      P.err = k ? t(k) : (window.RAFIQ_I18N.err(e.message) || t('err_generic'));
+    }
     rerender();
   }
   async function loadFile(id, rerender) {
@@ -310,6 +331,9 @@
   async function handle(el, ev, ctx) {
     const a = el.dataset.act;
     if (a === 'p-open') return ctx.openPatient(el.dataset.id);
+    if (a === 'p-ai') { P.ai = !P.ai; P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
+    if (a === 'p-add-open') { P.adding = true; P.addErr = ''; return ctx.rerender(); }
+    if (a === 'p-add-cancel') { P.adding = false; P.addErr = ''; return ctx.rerender(); }
     if (a === 'p-kind') { P.kind = el.value; return; }
     if (a === 'p-scribe') { P.scribe = !P.scribe; return ctx.rerender(); }
     if (a === 'p-scribe-start') { P.scribeMsg = t('sc_pay_soon'); return ctx.rerender(); }
@@ -345,6 +369,23 @@
   async function submit(form, ctx) {
     const a = form.dataset.act, fd = new FormData(form);
     if (a === 'p-search') { P.q = String(fd.get('q') || ''); P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
+    if (a === 'p-add-save') {
+      const full_name = String(fd.get('full_name') || '').trim(), phone = String(fd.get('phone') || '').replace(/\s/g, '');
+      const by = String(fd.get('birth_year') || '').trim(), sex = String(fd.get('sex') || '') || null;
+      if (!full_name || phone.length < 7) { P.addErr = t('pm_need'); ctx.rerender(); return; }
+      if (by && (!/^\d{4}$/.test(by) || +by < 1900 || +by > new Date().getFullYear())) { P.addErr = t('pm_birth_bad'); ctx.rerender(); return; }
+      P.addErr = ''; P.addBusy = true; ctx.rerender();
+      try {
+        const row = await store.patientAdd({ full_name, phone, sex, birth_year: by ? +by : null });
+        P.addBusy = false; P.adding = false; P.q = ''; P.list = null; ctx.rerender();
+        await loadList(ctx.rerender);
+        return ctx.openPatient(row.id);
+      } catch (e) {
+        P.addBusy = false; P.addErr = e.message === 'pm_dup' || e.message === 'pm_limit' || e.message === 'acc_demo' ? t(e.message === 'acc_demo' ? 'pm_demo' : e.message) : t('pm_fail');
+        ctx.rerender();
+      }
+      return;
+    }
     if (a === 'p-cn') {
       const tpl = P.cnSel >= 0 ? cnTp()[P.cnSel] : null;
       const x = { template_id: tpl && !String(tpl.id).startsWith('ct') ? tpl.id : null, procedure_name: tpl ? tpl.procedure_name : String(fd.get('pname') || '').trim(), body: String(fd.get('body') || '').trim(), tooth: String(fd.get('tooth') || '').trim(), lang: P.cnLang };

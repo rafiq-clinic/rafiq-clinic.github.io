@@ -36,6 +36,26 @@
     accFxSave: (company, cur, rate) => rpc('acc_fx_save', { p_company: company, p_currency: cur, p_rate: rate }),
     accCompanyReport: (company, from, to, base) => rpc('acc_company_report', { p_company: company, p_from: from, p_to: to, p_base: base || 'SAR' }),
     patientSetNationality: (pid, nat, verified, nid) => rpc('patient_set_nationality', { p_patient: pid, p_nationality: nat || null, p_verified: !!verified, p_national_id: nid == null ? null : String(nid) }),
+    async patientAdd(d) {
+      const o = await window.RafiqStore.myOrg();
+      if (!o || !o.id) throw E('pm_fail');
+      const c = await I.client();
+      const phone = String(d.phone || '').replace(/\s/g, '');
+      const { data: dup } = await c.from('patients').select('id').eq('org_id', o.id).eq('phone', phone).limit(1);
+      if (dup && dup.length) throw E('pm_dup');
+      const { data, error } = await c.from('patients').insert({ org_id: o.id, full_name: d.full_name, phone, sex: d.sex || null, birth_year: d.birth_year || null }).select('id,full_name,phone,file_no').single();
+      if (error) { if (/limit|plan|حد/i.test(error.message || '')) throw E('pm_limit'); console.warn('patientAdd', error.message); throw E('pm_fail'); }
+      return data;
+    },
+    async aiSearch(query) {
+      const o = await window.RafiqStore.myOrg();
+      if (!o || !o.id) throw E('ai_fail');
+      const c = await I.client();
+      const { data, error } = await c.functions.invoke('ai-search', { body: { org_id: o.id, query } });
+      if (error) { let k = 'ai_fail'; try { const j = await error.context.json(); if (j.error === 'ai_not_configured') k = 'ai_off'; } catch (e) { } throw E(k); }
+      if (!data || data.error) throw E(data && data.error === 'ai_not_configured' ? 'ai_off' : 'ai_fail');
+      return data;
+    },
     zatcaStatus: (org) => rpc('zatca_status', { p_org: org }),
     zatcaDisable: (org) => rpc('zatca_disable', { p_org: org }),
     async zatcaCall(body) {
@@ -80,8 +100,9 @@
     async accCompanyReport(c, f, t, base) { return { base: base || 'SAR', branches: [], accounts: [], fx: {} }; },
     accSettingsSave: demoOnly, accAccountSave: demoOnly, accInvoiceSave: demoOnly, accInvoiceGet: demoOnly, accInvoiceIssue: demoOnly, accInvoiceVoid: demoOnly, accInvoiceCredit: demoOnly, accSellerSave: demoOnly,
     accExpenseSave: demoOnly, accExpenseDelete: demoOnly, accManualEntry: demoOnly, accEntryReverse: demoOnly, accRuleSave: demoOnly, accRuleDelete: demoOnly,
-    accCountrySave: demoOnly, accFxSave: demoOnly, patientSetNationality: demoOnly, zatcaDisable: demoOnly, zatcaOnboard: demoOnly, zatcaProcess: demoOnly,
+    accCountrySave: demoOnly, accFxSave: demoOnly, patientSetNationality: demoOnly, zatcaDisable: demoOnly, zatcaOnboard: demoOnly, zatcaProcess: demoOnly, patientAdd: demoOnly,
     async zatcaStatus() { return { mode: 'off', egs: null, counts: {}, recent: [] }; },
+    async aiSearch(query) { return { filters: {}, summary: '', rows: await window.RafiqStore.listPatients(query) }; },
     accImportOpening: demoOnly, accImportReceivables: demoOnly, accImportHistory: demoOnly, accHistoryClear: demoOnly,
     async accYearly() { return []; }, async accImportsList() { return { imports: [], history: [] }; }
   };
