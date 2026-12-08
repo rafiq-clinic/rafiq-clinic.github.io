@@ -437,6 +437,13 @@ html[dir=rtl] .k17 input[dir=ltr]{text-align:right}
   .pick{display:flex;flex-direction:column;align-items:center;gap:8px;padding:64px 16px;color:var(--muted)}.pick svg{width:40px;height:40px}
 }
 @media (min-width:1400px){.dash{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* لوحة التحكم على الكمبيوتر: عرض كامل بدل عمود الهاتف الضيق */
+@media (min-width:1000px){
+  .hero .wrap,main.wrap.dash{max-width:1280px;margin-inline:auto}
+  main.wrap.dash{padding:24px 32px}
+  .hero .wrap{padding:28px 32px}
+  .dash{gap:20px}
+}
 /* ----- v20: الجدول المرئي + الأقسام ----- */
 .bd-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 4px}
 .bd-seg{display:inline-flex;background:#E9EFEE;border-radius:12px;padding:3px;gap:2px}

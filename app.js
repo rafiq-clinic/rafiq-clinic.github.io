@@ -593,6 +593,6 @@
 
   // كود الإحالة من رابط الدعوة يُحفظ حتى إنشاء الحساب
   try { const rf = new URLSearchParams(location.search).get('ref'); if (rf && /^[a-z0-9]{6,12}$/i.test(rf)) localStorage.setItem('rafiq_ref', rf.toLowerCase()); } catch (x) {}
-  render(); route(); store.onAuth(route);
+  render(); route(); store.onAuth(() => { if (!S.org && S.view !== 'platform' && S.view !== 'company') route(); });
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !store.isDemo) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
