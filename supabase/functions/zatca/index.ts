@@ -486,11 +486,19 @@ async function processOrg(admin, org, limit = 25) {
   return out;
 }
 
+function firstKey(name) {
+  const v = Deno.env.get(name); if (!v) return '';
+  try { const j = JSON.parse(v); if (typeof j === 'string') return j; if (Array.isArray(j)) return j[0] || ''; return Object.values(j)[0] || ''; } catch { return v.split(',')[0].trim(); }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
     const authz = req.headers.get('Authorization') || '';
-    const url = Deno.env.get('SUPABASE_URL'), anon = Deno.env.get('SUPABASE_ANON_KEY'), service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const url = Deno.env.get('SUPABASE_URL');
+    const anon = Deno.env.get('SUPABASE_ANON_KEY') || firstKey('SUPABASE_PUBLISHABLE_KEYS');
+    const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || firstKey('SUPABASE_SECRET_KEYS');
+    if (!url || !anon || !service) return json({ error: 'server keys' }, 500);
     const user = createClient(url, anon, { global: { headers: { Authorization: authz } } });
     const admin = createClient(url, service);
     const body = await req.json().catch(() => ({}));
