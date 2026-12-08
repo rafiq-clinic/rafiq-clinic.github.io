@@ -34,6 +34,7 @@
     co: { period: 'month', base: 'SAR', data: null, key: '', branch: null },
     pa: { list: null, code: '', data: null, re: null, newCountry: false },
     pt: { pid: null, inv: null, ed: null, natOpen: false, msg: '', err: '' },
+    z: { key: '', data: null, msg: '', err: '', env: 'sandbox', offAsk: false },
     im: { kind: 'opening', text: '', file: '', rows: null, cols: null, asOf: '', plug: false, lock: true, create: true, result: null, list: null, listKey: '' },
     yr: null, yrKey: '' };
 
@@ -76,7 +77,7 @@
     rr();
   }
   function open(id, name) {
-    if ((id || null) !== A.orgId) { Object.assign(A, { boot: null, bootKey: '', pl: null, plKey: '', inv: null, invKey: '', exp: null, expKey: '', jr: null, jrKey: '', repData: null, repKey: '' }); }
+    if ((id || null) !== A.orgId) { Object.assign(A, { z: { key: '', data: null, msg: '', err: '', env: 'sandbox', offAsk: false }, boot: null, bootKey: '', pl: null, plKey: '', inv: null, invKey: '', exp: null, expKey: '', jr: null, jrKey: '', repData: null, repKey: '' }); }
     A.orgId = id || null; A.orgName = name || ''; A.msg = ''; A.err = ''; A.ed = null; A.xe = null; A.je = null; A.re = null;
     boot(true);
   }
@@ -255,13 +256,13 @@
     if (a === 'inv-voidask') { A.voidAsk = ed.saved.id; return rr(); }
     if (a === 'inv-issue') {
       busy(true);
-      try { const s = await store.accInvoiceSave(ed.saved.org_id, ed.saved.id, ed.patient.id, ed.saved.plan_id, payloadLines(ed), ed.note); ed.saved = await store.accInvoiceIssue(s.id); ok(t('ac_issued_ok')); if (window.RafiqDirty) window.RafiqDirty.clear(); after && after(); }
+      try { const s = await store.accInvoiceSave(ed.saved.org_id, ed.saved.id, ed.patient.id, ed.saved.plan_id, payloadLines(ed), ed.note); ed.saved = await store.accInvoiceIssue(s.id); ok(t('ac_issued_ok')); zatcaKick(ed.saved); if (window.RafiqDirty) window.RafiqDirty.clear(); after && after(); }
       catch (e) { fail(e); } return busy(false);
     }
     if (a === 'inv-credit') {
       const reason = (document.getElementById('acvr') || {}).value || '';
       busy(true);
-      try { ed.saved = await store.accInvoiceCredit(ed.saved.id, reason); A.voidAsk = null; ok(t('ac_credit_ok')); after && after(); } catch (e) { fail(e); } return busy(false);
+      try { ed.saved = await store.accInvoiceCredit(ed.saved.id, reason); A.voidAsk = null; ok(t('ac_credit_ok')); zatcaKick(ed.saved); after && after(); } catch (e) { fail(e); } return busy(false);
     }
     if (a === 'inv-void') {
       const reason = (document.getElementById('acvr') || {}).value || '';
@@ -645,6 +646,45 @@
     }
   }
 
+  // ---------- الربط مع هيئة الزكاة (المرحلة الثانية) ----------
+  function zatcaCard(s) {
+    if (String(ctry().code || '').toUpperCase() !== 'SA' || A.boot.demo || !canAcc()) return '';
+    const Z = A.z, key = oid();
+    lazy(key, Z.key, async () => { Z.key = key; Z.data = null; try { Z.data = await store.zatcaStatus(key); } catch (e) { Z.data = { error: errOf(e) }; } rr(); });
+    const d = Z.data, egs = (d && d.egs) || {}, mode = (d && d.mode) || s.zatca_mode || 'off', on = mode !== 'off' && egs.status === 'active';
+    const cnt = (d && d.counts) || {};
+    const envName = (e) => t('ac_zenv_' + e);
+    return `<section class="card stack" id="aczatca"><div class="shead"><h2>${esc(t('ac_zatca'))}</h2>${on ? `<span class="pill ${mode === 'production' ? 'ok' : 'wait'}">${esc(envName(mode))}</span>` : ''}</div>
+      ${Z.msg ? `<p class="okmsg">${esc(Z.msg)}</p>` : ''}${Z.err ? `<p class="err" role="alert">${esc(Z.err)}</p>` : ''}
+      ${!d ? `<div class="loading small"><span class="logo big"></span></div>` : d.error ? `<p class="err">${esc(d.error)}</p>` : on ? `
+        <p class="small muted">${esc(t('ac_zatca_on_h'))}</p>
+        <div class="kv"><span>${esc(t('ac_z_pending'))}</span><b>${esc(String(cnt.pending || 0))}</b></div>
+        <div class="kv"><span>${esc(t('ac_z_reported'))}</span><b>${esc(String((+cnt.reported || 0) + (+cnt.warning || 0)))}</b></div>
+        ${+cnt.rejected || +cnt.error ? `<div class="kv"><span>${esc(t('ac_z_rejected'))} / ${esc(t('ac_z_error'))}</span><b>${esc(String((+cnt.rejected || 0) + (+cnt.error || 0)))}</b></div>` : ''}
+        ${(d.recent || []).length ? `<details><summary class="small">${esc(t('ac_zatca_issues'))}</summary>${d.recent.map(x => `<div class="kv"><span><b>${esc(x.number)}</b> <span class="pill ${x.zatca_status === 'warning' ? 'wait' : 'bad'}">${esc(t('ac_z_' + x.zatca_status))}</span>
+            <small class="muted d" dir="ltr">${esc(zMsgs(x.results))}</small></span></div>`).join('')}</details>` : ''}
+        <div class="btnrow start"><button class="btn small primary-s" data-act="f-z-send" ${A.busy ? 'disabled' : ''}>${esc(t('ac_zatca_send'))}</button>
+          <button class="btn small ghost" data-act="f-z-refresh">${esc(t('ac_zatca_refresh'))}</button>
+          ${Z.offAsk ? `<button class="btn small danger" data-act="f-z-off">${esc(t('ac_zatca_off_yes'))}</button>` : `<button class="btn small ghost" data-act="f-z-offask">${esc(t('ac_zatca_off'))}</button>`}</div>
+        ${mode !== 'production' ? `<p class="small muted">${esc(t('ac_zatca_test_h'))}</p>` : ''}` : `
+        <p class="small muted">${esc(t('ac_zatca_h'))}</p>
+        ${!s.tax_registered ? `<p class="warnbox small">${esc(t('ac_zatca_need_tax'))}</p>` : ''}
+        ${egs.status === 'failed' ? `<p class="err small">${esc(t('ac_zatca_failed'))}: <span dir="auto">${esc(egs.error || '')}</span></p>${(egs.checks || []).filter(c => (c.errors || []).length).map(c => `<p class="small muted" dir="ltr">${esc(c.kind)}: ${esc(c.errors.slice(0, 3).join(' | '))}</p>`).join('')}` : ''}
+        <form class="stack" data-act="f-z-onboard" data-noguard>
+          <label class="field"><span>${esc(t('ac_zatca_env'))}</span><select name="env">${['sandbox', 'simulation', 'production'].map(e => `<option value="${e}" ${(Z.env || 'sandbox') === e ? 'selected' : ''}>${esc(envName(e))}</option>`).join('')}</select></label>
+          <label class="field"><span>${esc(t('ac_zatca_otp'))}</span><input name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" dir="ltr"></label>
+          <p class="small muted">${esc(t('ac_zatca_otp_h'))}</p>
+          <button class="btn primary" ${A.busy || !s.tax_registered ? 'disabled' : ''}>${esc(A.busy ? t('ac_zatca_working') : t('ac_zatca_connect'))}</button></form>`}
+    </section>`;
+  }
+  const zMsgs = (r) => { r = r || {}; return [].concat(r.errorMessages || [], r.warningMessages || []).slice(0, 3).map(m => (m.code || '') + ': ' + (m.message || '')).join(' | '); };
+  // إرسال الفواتير المعلقة في الخلفية بعد الإصدار
+  function zatcaKick(inv) {
+    const orgId = inv && inv.org_id;
+    if (!orgId || inv.zatca_status !== 'pending') return;
+    store.zatcaProcess(orgId).then(() => { A.z.key = ''; A.invKey = ''; if (A.pt.pid) ptLoad(orgId); else rr(); }).catch(() => { A.z.key = ''; });
+  }
+
   // ---------- الإعدادات ----------
   function settingsView() {
     const s = (A.boot || {}).settings || {};
@@ -675,6 +715,7 @@
           <label class="field"><span>${esc(t('ac_postal'))}</span><input name="postal_code" value="${esc(s.postal_code || '')}" pattern="[0-9]{5}" maxlength="5" dir="ltr"></label>
           <label class="field"><span>${esc(t('ac_addno'))}</span><input name="additional_no" value="${esc(s.additional_no || '')}" pattern="[0-9]{4}" maxlength="4" dir="ltr"></label></div>
         <button class="btn primary" ${A.busy ? 'disabled' : ''}>${esc(t('save'))}</button></form>
+      ${zatcaCard(s)}
       <section class="card"><div class="shead"><h2>${esc(t('ac_chart'))}</h2>${!A.acctNew ? `<button class="btn link small" data-act="f-acct-new">+ ${esc(t('ac_add_account'))}</button>` : ''}</div>
         ${A.acctNew ? `<form class="stack" data-act="f-acct-save"><div class="acrow">
           <label class="field"><span>${esc(t('ac_code'))}</span><input name="code" pattern="[0-9]{3,8}" required dir="ltr"></label>
@@ -691,6 +732,14 @@
     if (a === 'f-open') { open(null, ''); return; }
     if (a === 'f-tab') { if (window.RafiqDirty) window.RafiqDirty.clear(); A.tab = v; A.msg = ''; A.err = ''; A.ed = null; A.xe = null; A.je = null; A.re = null; return rr(); }
     if (a === 'f-per') { A.period = v; return rr(); }
+    if (a === 'f-z-refresh') { A.z.key = ''; A.z.msg = ''; A.z.err = ''; return rr(); }
+    if (a === 'f-z-offask') { A.z.offAsk = true; return rr(); }
+    if (a === 'f-z-off') { A.z.offAsk = false; busy(true); try { await store.zatcaDisable(oid()); A.z.key = ''; A.z.msg = t('ac_zatca_off_ok'); await boot(true); } catch (e) { A.z.err = errOf(e); } return busy(false); }
+    if (a === 'f-z-send') {
+      A.z.msg = ''; A.z.err = ''; busy(true);
+      try { const r = await store.zatcaProcess(oid()); A.z.msg = r && r.busy ? t('ac_zatca_busy') : t('ac_zatca_sent', { n: (r && r.reported) || 0, r: ((r && r.rejected) || 0) + ((r && r.errors) || 0) }); A.z.key = ''; A.invKey = ''; } catch (e) { A.z.err = errOf(e); }
+      return busy(false);
+    }
     if (a === 'f-go') { A.tab = v; A.msg = ''; if (el.dataset.r) A.rep = el.dataset.r; if (el.dataset.new) { if (v === 'invoices') A.ed = blankInv(); if (v === 'expenses') A.xe = { method: 'cash' }; } return rr(); }
     if (a === 'f-rep') { A.rep = v; return rr(); }
     if (a === 'f-csv') return exportCsv(v);
@@ -765,6 +814,13 @@
       const p = { tax_registered: fd.get('tax_registered') != null, tax_number: String(fd.get('tax_number') || ''), prices_include_tax: fd.get('prices_include_tax') != null,
         revenue_basis: String(fd.get('revenue_basis') || 'invoice'), invoice_prefix: String(fd.get('invoice_prefix') || ''), lock_until: String(fd.get('lock_until') || '') };
       busy(true); try { await store.accSettingsSave(oid(), p); await boot(true); A.plKey = ''; ok(); } catch (e) { fail(e); } return busy(false);
+    }
+    if (a === 'f-z-onboard') {
+      const env = String(fd.get('env') || 'sandbox'), otp = String(fd.get('otp') || '').trim(); A.z.env = env; A.z.msg = ''; A.z.err = '';
+      if (env !== 'sandbox' && !/^[0-9]{6}$/.test(otp)) { A.z.err = t('ac_zatca_otp_need'); return rr(); }
+      busy(true);
+      try { await store.zatcaOnboard(oid(), env, otp); A.z.msg = t('ac_zatca_ok'); A.z.key = ''; await boot(true); } catch (e) { A.z.err = errOf(e); A.z.key = ''; }
+      return busy(false);
     }
     if (a === 'f-seller-save') {
       busy(true); try { await store.accSellerSave(oid(), Object.fromEntries(fd.entries())); await boot(true); ok(); } catch (e) { fail(e); } return busy(false);
@@ -872,11 +928,12 @@
       ${T.msg ? `<p class="okmsg">${esc(T.msg)}</p>` : ''}${T.err ? `<p class="err">${esc(T.err)}</p>` : ''}
       ${T.natOpen ? `<form class="acrow" data-act="fp-nat-save"><label class="field"><span>${esc(t('ac_nationality'))}</span><select name="nat"><option value="">—</option>${[...new Set([country].concat(NATS))].map(c => `<option value="${c}" ${p.nationality === c ? 'selected' : ''}>${esc(regionName(c))}</option>`).join('')}<option value="__" ${p.nationality && !NATS.includes(p.nationality) && p.nationality !== country ? 'selected' : ''}>${esc(t('ac_other'))}</option></select></label>
           <label class="field"><span>${esc(t('ac_other_code'))}</span><input name="code" maxlength="2" pattern="[A-Za-z]{2}" dir="ltr" value="${esc(p.nationality && !NATS.includes(p.nationality) ? p.nationality : '')}"></label>
+          <label class="field"><span>${esc(t('ac_nid'))}</span><input name="nid" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" dir="ltr" autocomplete="off" placeholder="${esc(p.national_id ? '••••••' + String(p.national_id).slice(-4) : '')}"></label>
           <label class="ckrow"><input type="checkbox" name="verified" ${p.id_verified_at ? 'checked' : ''}> ${esc(t('ac_id_verified'))}</label>
           <button class="btn small primary-s">${esc(t('save'))}</button><button type="button" class="btn small ghost" data-act="fp-nat-close">${esc(t('ac_cancel'))}</button></form>`
-        : `<div class="kv"><span>${esc(t('ac_nationality'))}: <b>${esc(natTxt)}</b>${citizen ? ` <span class="pill ok">${esc(t('ac_citizen'))}</span>` : ''}${p.id_verified_at ? ` <span class="pill ok">✓ ${esc(t('ac_id_verified'))}</span>` : (citizen ? ` <span class="pill wait">${esc(t('ac_id_not_verified'))}</span>` : '')}</span>
+        : `<div class="kv"><span>${esc(t('ac_nationality'))}: <b>${esc(natTxt)}</b>${citizen ? ` <span class="pill ok">${esc(t('ac_citizen'))}</span>` : ''}${p.id_verified_at ? ` <span class="pill ok">✓ ${esc(t('ac_id_verified'))}</span>` : (citizen ? ` <span class="pill wait">${esc(t('ac_id_not_verified'))}</span>` : '')}${p.national_id ? ` <small class="muted" dir="ltr">••••••${esc(String(p.national_id).slice(-4))}</small>` : ''}</span>
           <button class="btn small ghost" data-act="fp-nat-open">${esc(t('ac_edit'))}</button></div>
-          ${citizen && !p.id_verified_at ? `<p class="small muted">${esc(t('ac_verify_hint'))}</p>` : ''}`}
+          ${citizen && !p.id_verified_at ? `<p class="small muted">${esc(t('ac_verify_hint'))}</p>` : ''}${citizen && !p.national_id ? `<p class="small muted">${esc(t('ac_nid_hint'))}</p>` : ''}`}
       ${T.ed ? invEditor(T.ed, 'fp') : T.inv === null ? `<p class="small muted">…</p>` : T.inv.length ? `<div class="list">${T.inv.map(i => `<div class="kv"><span><b>${esc(i.number || t('ac_draft'))}</b> <small class="muted">${esc(dshow(i.issue_date || i.created_at))}</small></span>
           <span class="btnrow"><span class="pill ${i.status === 'issued' ? 'ok' : i.status === 'void' ? 'bad' : ''}">${esc(t('ac_st_' + i.status))}</span><b>${esc(money(i.total, i.currency))}</b><button class="btn small ghost" data-act="fp-inv-open" data-id="${esc(i.id)}">${esc(t('ac_open'))}</button></span></div>`).join('')}</div>`
         : `<p class="small muted">${esc(t('ac_no_invoices'))}</p>`}
@@ -903,8 +960,10 @@
     const a = form.dataset.act, fd = new FormData(form), T = A.pt, o = org();
     if (a === 'fp-nat-save') {
       let nat = String(fd.get('nat') || ''); if (nat === '__') nat = String(fd.get('code') || '').toUpperCase();
-      try { await store.patientSetNationality(T.pid, nat, fd.get('verified') != null); T.natOpen = false; T.msg = t('xl_saved');
-        const d = window.RafiqPatients && window.RafiqPatients.state && window.RafiqPatients.state.data; if (d && d.patient) { d.patient.nationality = nat || null; d.patient.id_verified_at = fd.get('verified') != null ? (d.patient.id_verified_at || new Date().toISOString()) : null; } }
+      const nid = String(fd.get('nid') || '').replace(/\D/g, '');
+      if (nid && (nid.length !== 10 || (nat === String(o.country || 'SA').toUpperCase() && nid[0] !== '1'))) { T.err = t('ac_nid_bad'); return rr(); }
+      try { await store.patientSetNationality(T.pid, nat, fd.get('verified') != null, nid || null); T.natOpen = false; T.msg = t('xl_saved');
+        const d = window.RafiqPatients && window.RafiqPatients.state && window.RafiqPatients.state.data; if (d && d.patient) { d.patient.nationality = nat || null; if (nid) d.patient.national_id = nid; d.patient.id_verified_at = fd.get('verified') != null ? (d.patient.id_verified_at || new Date().toISOString()) : null; } }
       catch (e) { T.err = errOf(e); }
       return rr();
     }

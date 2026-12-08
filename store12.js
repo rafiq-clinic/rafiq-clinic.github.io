@@ -35,7 +35,18 @@
     async accCountries() { const c = await I.client(); return ok(await c.from('acc_countries').select('*').order('code')) || []; },
     accFxSave: (company, cur, rate) => rpc('acc_fx_save', { p_company: company, p_currency: cur, p_rate: rate }),
     accCompanyReport: (company, from, to, base) => rpc('acc_company_report', { p_company: company, p_from: from, p_to: to, p_base: base || 'SAR' }),
-    patientSetNationality: (pid, nat, verified) => rpc('patient_set_nationality', { p_patient: pid, p_nationality: nat || null, p_verified: !!verified }),
+    patientSetNationality: (pid, nat, verified, nid) => rpc('patient_set_nationality', { p_patient: pid, p_nationality: nat || null, p_verified: !!verified, p_national_id: nid == null ? null : String(nid) }),
+    zatcaStatus: (org) => rpc('zatca_status', { p_org: org }),
+    zatcaDisable: (org) => rpc('zatca_disable', { p_org: org }),
+    async zatcaCall(body) {
+      const c = await I.client();
+      const { data, error } = await c.functions.invoke('zatca', { body });
+      if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; if (j.checks) m += ' — ' + j.checks.filter(x => (x.errors || []).length).map(x => x.kind + ': ' + x.errors[0]).join(' | '); } catch (e) { } throw E(m); }
+      if (data && data.error) { let m = data.error; if (data.checks) m += ' — ' + data.checks.filter(x => (x.errors || []).length).map(x => x.kind + ': ' + x.errors[0]).join(' | '); throw E(m); }
+      return data;
+    },
+    zatcaOnboard(org, env, otp) { return this.zatcaCall({ action: 'onboard', org_id: org, env, otp: otp || '' }); },
+    zatcaProcess(org) { return this.zatcaCall({ action: 'process', org_id: org }); },
     accImportOpening: (org, asOf, lines, plug, lock, file) => rpc('acc_import_opening', { p_org: org, p_as_of: asOf, p_lines: lines, p_plug: !!plug, p_lock: !!lock, p_file: file || null }),
     accImportReceivables: (org, asOf, rows, create, file) => rpc('acc_import_receivables', { p_org: org, p_as_of: asOf, p_rows: rows, p_create: !!create, p_file: file || null }),
     accImportHistory: (org, rows, file) => rpc('acc_import_history', { p_org: org, p_rows: rows, p_file: file || null }),
@@ -69,7 +80,8 @@
     async accCompanyReport(c, f, t, base) { return { base: base || 'SAR', branches: [], accounts: [], fx: {} }; },
     accSettingsSave: demoOnly, accAccountSave: demoOnly, accInvoiceSave: demoOnly, accInvoiceGet: demoOnly, accInvoiceIssue: demoOnly, accInvoiceVoid: demoOnly, accInvoiceCredit: demoOnly, accSellerSave: demoOnly,
     accExpenseSave: demoOnly, accExpenseDelete: demoOnly, accManualEntry: demoOnly, accEntryReverse: demoOnly, accRuleSave: demoOnly, accRuleDelete: demoOnly,
-    accCountrySave: demoOnly, accFxSave: demoOnly, patientSetNationality: demoOnly,
+    accCountrySave: demoOnly, accFxSave: demoOnly, patientSetNationality: demoOnly, zatcaDisable: demoOnly, zatcaOnboard: demoOnly, zatcaProcess: demoOnly,
+    async zatcaStatus() { return { mode: 'off', egs: null, counts: {}, recent: [] }; },
     accImportOpening: demoOnly, accImportReceivables: demoOnly, accImportHistory: demoOnly, accHistoryClear: demoOnly,
     async accYearly() { return []; }, async accImportsList() { return { imports: [], history: [] }; }
   };
