@@ -3957,6 +3957,19 @@ Object.assign(window.RAFIQ_I18N.en, {
 
 ;/* ---- i18n.js ---- */
 // اختيار اللغة: ?lang=en في الرابط (لهذه الصفحة فقط) ← اختيار المستخدم المحفوظ ← لغة الجهاز
+// v48: المظهر (فاتح / داكن / حسب الجهاز) يُطبَّق قبل رسم الصفحة. الافتراضي فاتح.
+(function () {
+  const apply = () => {
+    let th = 'light'; try { th = localStorage.getItem('sc_theme') || 'light'; } catch (e) {}
+    const dark = th === 'dark' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#0C1413' : '#0F4C47');
+    return th;
+  };
+  apply();
+  window.RafiqTheme = { get: () => { try { return localStorage.getItem('sc_theme') || 'light'; } catch (e) { return 'light'; } }, set: (v) => { try { if (v === 'light') localStorage.removeItem('sc_theme'); else localStorage.setItem('sc_theme', v); } catch (e) {} apply(); } };
+  if (window.matchMedia) { const q = window.matchMedia('(prefers-color-scheme: dark)'); (q.addEventListener ? q.addEventListener('change', apply) : q.addListener(apply)); }
+})();
 (function () {
   const I = window.RAFIQ_I18N = window.RAFIQ_I18N || {};
   const KEY = 'rafiq_locale';
@@ -10603,6 +10616,7 @@ window.RAFIQ_EXPLAIN = {
     as_q4: 'كيف أضيف موظف الاستقبال؟', as_a4: 'من «فريق العمل» أنشئ رابط دعوة بدور «استقبال» وأرسله للموظف.',
     ax_idle: 'الخروج التلقائي عند عدم الاستخدام', ax_idle_sub: 'يُضبط من الإعدادات، تبويب «الأمان»', ax_open_settings: 'فتح الإعدادات',
     ad_export: 'التصدير والاستيراد', ad_export_sub: 'من الإعدادات، تبويب «البيانات»',
+    am_theme: 'المظهر', am_theme_light: 'فاتح — اضغط للتبديل إلى الداكن', am_theme_dark: 'داكن — اضغط للتبديل إلى «حسب الجهاز»', am_theme_auto: 'حسب إعداد الجهاز — اضغط للتبديل إلى الفاتح',
     am_voice: 'الإملاء الصوتي', am_voice_on: 'مفعّل — زر الميكروفون يظهر عند الكتابة في حقول الملاحظات. اضغط للإيقاف', am_voice_off: 'متوقف — اضغط للتفعيل'
   };
   const EN = {
@@ -10638,6 +10652,7 @@ window.RAFIQ_EXPLAIN = {
     as_q4: 'How do I add a receptionist?', as_a4: 'In “Team” create an invite link with the “Reception” role and send it to them.',
     ax_idle: 'Auto sign-out when idle', ax_idle_sub: 'Set it in Settings, “Security” tab', ax_open_settings: 'Open settings',
     ad_export: 'Export and import', ad_export_sub: 'In Settings, “Data” tab',
+    am_theme: 'Appearance', am_theme_light: 'Light — tap to switch to dark', am_theme_dark: 'Dark — tap to follow the device', am_theme_auto: 'Following the device — tap to switch to light',
     am_voice: 'Voice dictation', am_voice_on: 'On — a microphone button appears when you type in note fields. Tap to turn off', am_voice_off: 'Off — tap to turn on'
   };
   const L = I18.lang === 'en' ? EN : AR;
@@ -10695,6 +10710,7 @@ window.RAFIQ_EXPLAIN = {
     lang: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/></svg>',
     data: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>',
     legal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
+    theme: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg>',
     voice: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     out: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>',
     del: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>'
@@ -10715,6 +10731,7 @@ window.RAFIQ_EXPLAIN = {
         ${row('support', t('am_support'), t('am_support_sub'), 'support')}
         ${row('security', t('am_security'), t('am_security_sub'), 'security')}
         ${row('lang', t('am_lang'), t('am_lang_sub'), 'lang')}
+        ${window.RafiqTheme ? row('theme', t('am_theme'), t('am_theme_' + window.RafiqTheme.get()), 'theme') : ''}
         ${window.RafiqVoice && window.RafiqVoice.supported ? row('voice', t('am_voice'), t(window.RafiqVoice.enabled() ? 'am_voice_on' : 'am_voice_off'), 'voice') : ''}
         ${o && isAdminO(o) && !o.company_only ? row('data', t('am_data'), t('am_data_sub'), 'data') : ''}
         ${row('legal', t('am_legal'), '', 'legal')}
@@ -10845,6 +10862,7 @@ window.RAFIQ_EXPLAIN = {
       const v = el.dataset.v, ap = app();
       const leave = () => { A.open = false; A.err = ''; drawSheet(); };
       if (v === 'lang') return I18.setLang(I18.other);
+      if (v === 'theme') { if (window.RafiqTheme) { const c = window.RafiqTheme.get(); window.RafiqTheme.set(c === 'light' ? 'dark' : c === 'dark' ? 'auto' : 'light'); } return drawSheet(); }
       if (v === 'voice') { if (window.RafiqVoice) window.RafiqVoice.setEnabled(!window.RafiqVoice.enabled()); return drawSheet(); }
       if (v === 'logout') { leave(); return ap && ap.act ? ap.act('logout') : null; }
       if (v === 'report') { leave(); return ap && ap.act ? ap.act('q-fb-open') : null; }
@@ -12005,6 +12023,72 @@ window.RAFIQ_EXPLAIN = {
     setEnabled(v) { ls.set(LS_OFF, v ? null : '1'); if (!v) { stop(); hide(); } },
     stopDictation: stop
   };
+})();
+
+;
+
+;/* ---- ui.js ---- */
+// v48: أيقونات موحّدة — الرموز التعبيرية (🚀 🔒 🔔 …) داخل التطبيق تُستبدل بأيقونات مرسومة بنفس أسلوب بقية الأيقونات.
+// الاستبدال في العرض فقط: النصوص نفسها (ورسائل واتساب والمطبوعات) لا تتغير.
+(function () {
+  const P = {
+    '⚠': '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+    '⛔': '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+    '🖨': '<path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v6H7z"/>',
+    '🔒': '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    '✨': '<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    '🚀': '<path d="M12 3c3 2 5 6 5 10l-2 3H9l-2-3c0-4 2-8 5-10z"/><circle cx="12" cy="10" r="1.7"/><path d="M9 16l-1 4 4-2 4 2-1-4"/>',
+    '⬇': '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+    '🏥': '<path d="M4 21V7l8-4 8 4v14M3 21h18"/><path d="M12 9v6M9 12h6"/>',
+    '📄': '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+    '💬': '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',
+    '👥': '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3 3.2-5 6-5s5.200 2 6 5M15 15c2.5 0 4.5 1.5 5.5 4"/>',
+    '🎉': '<path d="M4 20l4-11 7 7z"/><path d="M14 5l1 2M19 6l-2 2M20 11h-2M11 3v2"/>',
+    '🧾': '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    '🐞': '<rect x="8" y="8" width="8" height="11" rx="4"/><path d="M9 5l1.5 3M15 5l-1.5 3M4 13h4M16 13h4M5 19l3-2M19 19l-3-2M5 8l3 2M19 8l-3 2"/>',
+    '📍': '<path d="M12 21s7-6.5 7-11.5a7 7 0 0 0-14 0C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    '📝': '<path d="M5 4h10l4 4v12H5z"/><path d="M8 12h8M8 16h5"/>',
+    '🧪': '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
+    '🎁': '<rect x="4" y="10" width="16" height="10" rx="1"/><path d="M3 7h18v3H3zM12 7v13"/><path d="M12 7c-1.500-3-5-3-5-1s3 1 5 1zM12 7c1.500-3 5-3 5-1s-3 1-5 1z"/>',
+    '🩺': '<path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-1"/><circle cx="18" cy="13" r="2"/>',
+    '👍': '<path d="M7 11v9H4v-9z"/><path d="M7 11l4-8c1.500 0 2.500 1 2.500 2.500V9H19a2 2 0 0 1 2 2.300l-1 6.700a2 2 0 0 1-2 1.700H7"/>',
+    '🩻': '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v10M8.5 9.5h7M9 12.500h6M9.5 15.500h5"/>',
+    '🔔': '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+    '🤖': '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.500h5"/>',
+    '🕘': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l-3 2"/>',
+    '📱': '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+    '👁': '<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    '✍': '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+    '🎙': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'
+  };
+  const RE = new RegExp('(' + Object.keys(P).join('|') + ')\\uFE0F?', 'g');
+  const SKIP = 'textarea,option,select,title,script,style,code,pre,[contenteditable],.emi,[data-no-emi]';
+  const svg = (k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg>';
+  function fixText(n) {
+    const s = n.nodeValue; RE.lastIndex = 0; if (!s || !RE.test(s)) return;
+    const p = n.parentElement; if (!p || p.closest(SKIP)) return;
+    const frag = document.createDocumentFragment(); let last = 0, m; RE.lastIndex = 0;
+    while ((m = RE.exec(s))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+      const sp = document.createElement('span'); sp.className = 'emi'; sp.setAttribute('role', 'img'); sp.setAttribute('aria-label', m[1]); sp.innerHTML = svg(m[1]);
+      frag.appendChild(sp); last = m.index + m[0].length;
+    }
+    if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+    p.replaceChild(frag, n);
+  }
+  function fix(root) {
+    if (root.nodeType === 3) return fixText(root);
+    if (root.nodeType !== 1 || (root.closest && root.closest(SKIP))) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = []; while (w.nextNode()) list.push(w.currentNode);
+    list.forEach(fixText);
+  }
+  function start() {
+    fix(document.body);
+    // تعمل قبل الرسم (microtask)، فلا يظهر الرمز القديم ولو للحظة
+    new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(fix); } })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
 
 ;

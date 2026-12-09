@@ -1,4 +1,17 @@
 // اختيار اللغة: ?lang=en في الرابط (لهذه الصفحة فقط) ← اختيار المستخدم المحفوظ ← لغة الجهاز
+// v48: المظهر (فاتح / داكن / حسب الجهاز) يُطبَّق قبل رسم الصفحة. الافتراضي فاتح.
+(function () {
+  const apply = () => {
+    let th = 'light'; try { th = localStorage.getItem('sc_theme') || 'light'; } catch (e) {}
+    const dark = th === 'dark' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#0C1413' : '#0F4C47');
+    return th;
+  };
+  apply();
+  window.RafiqTheme = { get: () => { try { return localStorage.getItem('sc_theme') || 'light'; } catch (e) { return 'light'; } }, set: (v) => { try { if (v === 'light') localStorage.removeItem('sc_theme'); else localStorage.setItem('sc_theme', v); } catch (e) {} apply(); } };
+  if (window.matchMedia) { const q = window.matchMedia('(prefers-color-scheme: dark)'); (q.addEventListener ? q.addEventListener('change', apply) : q.addListener(apply)); }
+})();
 (function () {
   const I = window.RAFIQ_I18N = window.RAFIQ_I18N || {};
   const KEY = 'rafiq_locale';

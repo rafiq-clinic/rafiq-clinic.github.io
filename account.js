@@ -35,6 +35,7 @@
     as_q4: 'كيف أضيف موظف الاستقبال؟', as_a4: 'من «فريق العمل» أنشئ رابط دعوة بدور «استقبال» وأرسله للموظف.',
     ax_idle: 'الخروج التلقائي عند عدم الاستخدام', ax_idle_sub: 'يُضبط من الإعدادات، تبويب «الأمان»', ax_open_settings: 'فتح الإعدادات',
     ad_export: 'التصدير والاستيراد', ad_export_sub: 'من الإعدادات، تبويب «البيانات»',
+    am_theme: 'المظهر', am_theme_light: 'فاتح — اضغط للتبديل إلى الداكن', am_theme_dark: 'داكن — اضغط للتبديل إلى «حسب الجهاز»', am_theme_auto: 'حسب إعداد الجهاز — اضغط للتبديل إلى الفاتح',
     am_voice: 'الإملاء الصوتي', am_voice_on: 'مفعّل — زر الميكروفون يظهر عند الكتابة في حقول الملاحظات. اضغط للإيقاف', am_voice_off: 'متوقف — اضغط للتفعيل'
   };
   const EN = {
@@ -70,6 +71,7 @@
     as_q4: 'How do I add a receptionist?', as_a4: 'In “Team” create an invite link with the “Reception” role and send it to them.',
     ax_idle: 'Auto sign-out when idle', ax_idle_sub: 'Set it in Settings, “Security” tab', ax_open_settings: 'Open settings',
     ad_export: 'Export and import', ad_export_sub: 'In Settings, “Data” tab',
+    am_theme: 'Appearance', am_theme_light: 'Light — tap to switch to dark', am_theme_dark: 'Dark — tap to follow the device', am_theme_auto: 'Following the device — tap to switch to light',
     am_voice: 'Voice dictation', am_voice_on: 'On — a microphone button appears when you type in note fields. Tap to turn off', am_voice_off: 'Off — tap to turn on'
   };
   const L = I18.lang === 'en' ? EN : AR;
@@ -127,6 +129,7 @@
     lang: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/></svg>',
     data: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>',
     legal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
+    theme: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg>',
     voice: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     out: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>',
     del: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>'
@@ -147,6 +150,7 @@
         ${row('support', t('am_support'), t('am_support_sub'), 'support')}
         ${row('security', t('am_security'), t('am_security_sub'), 'security')}
         ${row('lang', t('am_lang'), t('am_lang_sub'), 'lang')}
+        ${window.RafiqTheme ? row('theme', t('am_theme'), t('am_theme_' + window.RafiqTheme.get()), 'theme') : ''}
         ${window.RafiqVoice && window.RafiqVoice.supported ? row('voice', t('am_voice'), t(window.RafiqVoice.enabled() ? 'am_voice_on' : 'am_voice_off'), 'voice') : ''}
         ${o && isAdminO(o) && !o.company_only ? row('data', t('am_data'), t('am_data_sub'), 'data') : ''}
         ${row('legal', t('am_legal'), '', 'legal')}
@@ -277,6 +281,7 @@
       const v = el.dataset.v, ap = app();
       const leave = () => { A.open = false; A.err = ''; drawSheet(); };
       if (v === 'lang') return I18.setLang(I18.other);
+      if (v === 'theme') { if (window.RafiqTheme) { const c = window.RafiqTheme.get(); window.RafiqTheme.set(c === 'light' ? 'dark' : c === 'dark' ? 'auto' : 'light'); } return drawSheet(); }
       if (v === 'voice') { if (window.RafiqVoice) window.RafiqVoice.setEnabled(!window.RafiqVoice.enabled()); return drawSheet(); }
       if (v === 'logout') { leave(); return ap && ap.act ? ap.act('logout') : null; }
       if (v === 'report') { leave(); return ap && ap.act ? ap.act('q-fb-open') : null; }
