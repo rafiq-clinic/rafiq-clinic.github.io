@@ -130,8 +130,10 @@
 
   // ---------- الشاشات ----------
   function header(extra) {
+    const inner = `<span class="logo" aria-hidden="true"></span><span class="bname">${esc(t('app_name'))}${t('app_name') !== t('app_name_en') ? `<small dir="ltr">${esc(t('app_name_en'))}</small>` : ''}</span>`;
+    const canHome = !!S.org && !NO_PUSH.has(S.view);
     return `<header class="top">
-      <div class="brand"><span class="logo" aria-hidden="true"></span><span class="bname">${esc(t('app_name'))}${t('app_name') !== t('app_name_en') ? `<small dir="ltr">${esc(t('app_name_en'))}</small>` : ''}</span></div>
+      ${canHome ? `<button type="button" class="brand brandbtn" data-act="home" title="${esc(t('nav_home'))}" aria-label="${esc(t('app_name'))} — ${esc(t('nav_home'))}">${inner}</button>` : `<div class="brand">${inner}</div>`}
       ${extra || ''}
     </header>${store.isDemo ? `<div class="demo">${esc(t('demo_badge'))}</div>` : ''}`;
   }
@@ -257,7 +259,7 @@
     const act = activeKey();
     const item = (ic, k, a, v, label) => `<button class="sn${act === k ? ' on' : ''}" data-act="${a}"${v ? ` data-v="${v}"` : ''}${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic] || ''}</span><span>${esc(label || t(k))}</span></button>`;
     return `<nav class="sidenav" aria-label="${esc(t('nav_main'))}">
-      <div class="sbrand"><span class="logo" aria-hidden="true"></span><span><b>${esc(t('app_name'))}</b><small>${esc(o.company ? o.company.name : o.name)}</small></span></div>
+      <button type="button" class="sbrand" data-act="home" title="${esc(t('nav_home'))}" aria-label="${esc(t('app_name'))} — ${esc(t('nav_home'))}"><span class="logo" aria-hidden="true"></span><span><b>${esc(t('app_name'))}</b><small>${esc(o.company ? o.company.name : o.name)}</small></span></button>
       ${window.RafiqCompany ? window.RafiqCompany.branchSwitch(o, 'side') : ''}
       <div class="snav">
         ${item('home', 'home', 'home', '', t('nav_home'))}

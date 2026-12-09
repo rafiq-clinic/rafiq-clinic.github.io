@@ -209,8 +209,8 @@
     async addPayment(pid, x) {
       if (!(num(x.amount) > 0)) throw E('اكتب المبلغ');
       const c = await I.client(); const { data: p } = await c.from('patients').select('org_id').eq('id', pid).single();
-      const { data: u } = await c.auth.getUser();
-      ok(await c.from('payments').insert({ org_id: p.org_id, patient_id: pid, plan_id: x.plan_id || null, amount: num(x.amount), method: x.method || 'cash', note: x.note || null, received_by: u.user.id }));
+      const { data: sd } = await c.auth.getSession(); const uid = sd && sd.session ? sd.session.user.id : null; if (!uid) throw E('auth');
+      ok(await c.from('payments').insert({ org_id: p.org_id, patient_id: pid, plan_id: x.plan_id || null, amount: num(x.amount), method: x.method || 'cash', note: x.note || null, received_by: uid }));
     },
     async deletePayment(id) { const c = await I.client(); ok(await c.from('payments').delete().eq('id', id)); },
     async balance(pid) { const c = await I.client(); return ok(await c.rpc('patient_balance', { p_patient: pid })); },

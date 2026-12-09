@@ -276,18 +276,24 @@
   };
 
   // ---------- Supabase ----------
-  let sb = null;
-  async function client() {
-    if (sb) return sb;
-    if (!window.supabase) {
-      await new Promise((res, rej) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-        s.onload = res; s.onerror = rej; document.head.appendChild(s);
-      });
-    }
-    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { experimental: { passkey: true } } });
-    return sb;
+  let sb = null, sbP = null;
+  // v44: وعد واحد مشترك حتى لا تُحمَّل المكتبة أو يُنشأ العميل مرتين عند تزامن الطلبات الأولى
+  function client() {
+    if (sb) return Promise.resolve(sb);
+    if (!sbP) sbP = (async () => {
+      if (!window.supabase) {
+        // إصدار مثبّت مع تحقق من سلامة الملف، ومصدر بديل إذا تعذّر الأول
+        const load = (src) => new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = src; s.integrity = 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV'; s.crossOrigin = 'anonymous';
+          s.onload = res; s.onerror = rej; document.head.appendChild(s);
+        });
+        await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js').catch(() => load('https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js'));
+      }
+      sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { experimental: { passkey: true } } });
+      return sb;
+    })().catch((e) => { sbP = null; throw e; });
+    return sbP;
   }
 
   const Supa = {

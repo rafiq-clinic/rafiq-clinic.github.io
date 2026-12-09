@@ -1,0 +1,11 @@
+# ملفات التطوير تبقى في المستودع ولا تُنشر مع الموقع
+exclude:
+  - "*.sql"
+  - "*.py"
+  - migration_v36_accounting.sql
+  - migration_v38_zatca_p1.sql
+  - migration_v39_zatca_p2.sql
+  - migration_v40_ai_search.sql
+  - supabase
+  - build.py
+  - smoke-test.js

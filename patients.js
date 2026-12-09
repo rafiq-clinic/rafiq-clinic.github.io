@@ -192,10 +192,10 @@
     return `<h1>${esc(t('m_patients_title'))}</h1>
       ${P.adding ? `<form data-act="p-add-save" class="card stack pm-add" data-noguard>
         <h2>${esc(t('pm_new'))}</h2>
-        <label class="field"><span>${esc(t('pm_name'))}</span><input name="full_name" required maxlength="120" autocomplete="off"></label>
-        <label class="field"><span>${esc(t('pm_phone'))}</span><input name="phone" required inputmode="tel" dir="ltr" maxlength="20" autocomplete="off"></label>
-        <div class="row2"><label class="field"><span>${esc(t('pm_sex'))}</span><select name="sex"><option value="">—</option><option value="m">${esc(t('pm_male'))}</option><option value="f">${esc(t('pm_female'))}</option></select></label>
-        <label class="field"><span>${esc(t('pm_birth'))}</span><input name="birth_year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" dir="ltr" placeholder="1985"></label></div>
+        <label class="field"><span>${esc(t('pm_name'))}</span><input name="full_name" required maxlength="120" autocomplete="off" value="${esc((P.addForm || {}).full_name || '')}"></label>
+        <label class="field"><span>${esc(t('pm_phone'))}</span><input name="phone" required inputmode="tel" dir="ltr" maxlength="20" autocomplete="off" value="${esc((P.addForm || {}).phone || '')}"></label>
+        <div class="row2"><label class="field"><span>${esc(t('pm_sex'))}</span><select name="sex"><option value="">—</option><option value="m" ${(P.addForm || {}).sex === 'm' ? 'selected' : ''}>${esc(t('pm_male'))}</option><option value="f" ${(P.addForm || {}).sex === 'f' ? 'selected' : ''}>${esc(t('pm_female'))}</option></select></label>
+        <label class="field"><span>${esc(t('pm_birth'))}</span><input name="birth_year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" dir="ltr" placeholder="1985" value="${esc((P.addForm || {}).birth_year || '')}"></label></div>
         ${P.addErr ? `<p class="err" role="alert">${esc(P.addErr)}</p>` : ''}
         <div class="btnrow start"><button class="btn primary" ${P.addBusy ? 'disabled' : ''}>${esc(t('pm_save'))}</button>
           <button type="button" class="btn ghost" data-act="p-add-cancel">${esc(t('pm_cancel'))}</button></div>
@@ -317,7 +317,7 @@
     if (G()) G().loadFile(id, rerender);
     if (window.RafiqMore) window.RafiqMore.loadFile(id);
     store.listExtras(id).then(r => { P.extras = r; rerender(); }).catch(() => { P.extras = null; });
-    try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { P.portal = await store.portalLink(id).catch(() => null); P.scribeCat = await store.addonInfo('scribe').catch(() => null); } } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
+    try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { const [pl, sc] = await Promise.all([P.data.patient && P.data.patient.portal_token ? Promise.resolve(P.data.patient.portal_token) : store.portalLink(id).catch(() => null), store.addonInfo('scribe').catch(() => null)]); P.portal = pl; P.scribeCat = sc; } } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     rerender();
   }
 
@@ -332,8 +332,8 @@
     const a = el.dataset.act;
     if (a === 'p-open') return ctx.openPatient(el.dataset.id);
     if (a === 'p-ai') { P.ai = !P.ai; P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
-    if (a === 'p-add-open') { P.adding = true; P.addErr = ''; return ctx.rerender(); }
-    if (a === 'p-add-cancel') { P.adding = false; P.addErr = ''; return ctx.rerender(); }
+    if (a === 'p-add-open') { P.adding = true; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
+    if (a === 'p-add-cancel') { P.adding = false; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-kind') { P.kind = el.value; return; }
     if (a === 'p-scribe') { P.scribe = !P.scribe; return ctx.rerender(); }
     if (a === 'p-scribe-start') { P.scribeMsg = t('sc_pay_soon'); return ctx.rerender(); }
@@ -372,12 +372,13 @@
     if (a === 'p-add-save') {
       const full_name = String(fd.get('full_name') || '').trim(), phone = String(fd.get('phone') || '').replace(/\s/g, '');
       const by = String(fd.get('birth_year') || '').trim(), sex = String(fd.get('sex') || '') || null;
+      P.addForm = { full_name: String(fd.get('full_name') || ''), phone: String(fd.get('phone') || ''), sex: sex || '', birth_year: by };
       if (!full_name || phone.length < 7) { P.addErr = t('pm_need'); ctx.rerender(); return; }
       if (by && (!/^\d{4}$/.test(by) || +by < 1900 || +by > new Date().getFullYear())) { P.addErr = t('pm_birth_bad'); ctx.rerender(); return; }
       P.addErr = ''; P.addBusy = true; ctx.rerender();
       try {
         const row = await store.patientAdd({ full_name, phone, sex, birth_year: by ? +by : null });
-        P.addBusy = false; P.adding = false; P.q = ''; P.list = null; ctx.rerender();
+        P.addBusy = false; P.adding = false; P.addForm = null; P.q = ''; P.list = null; ctx.rerender();
         await loadList(ctx.rerender);
         return ctx.openPatient(row.id);
       } catch (e) {

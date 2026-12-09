@@ -720,3 +720,9 @@ html.accprint body>*:not(#accprint){display:none!important}
 .pinv .pqr{width:140px;margin:12px auto 0}.pinv .pqr svg{width:140px;height:140px}
 /* لوحة مدير المنصة على الكمبيوتر: عرض كامل */
 @media (min-width:1000px){ main.wrap.pa-wide{max-width:1280px;padding:24px 32px} }
+
+/* v44: الشعار زر يعيد إلى الرئيسية */
+.brandbtn,button.sbrand{font:inherit;background:none;border:0;cursor:pointer;text-align:start;color:inherit}
+.brandbtn{padding:0;color:var(--brand-d)}
+button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
+.brandbtn:hover .logo,button.sbrand:hover .logo{filter:brightness(1.12)}

@@ -4259,18 +4259,24 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
   };
 
   // ---------- Supabase ----------
-  let sb = null;
-  async function client() {
-    if (sb) return sb;
-    if (!window.supabase) {
-      await new Promise((res, rej) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-        s.onload = res; s.onerror = rej; document.head.appendChild(s);
-      });
-    }
-    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { experimental: { passkey: true } } });
-    return sb;
+  let sb = null, sbP = null;
+  // v44: وعد واحد مشترك حتى لا تُحمَّل المكتبة أو يُنشأ العميل مرتين عند تزامن الطلبات الأولى
+  function client() {
+    if (sb) return Promise.resolve(sb);
+    if (!sbP) sbP = (async () => {
+      if (!window.supabase) {
+        // إصدار مثبّت مع تحقق من سلامة الملف، ومصدر بديل إذا تعذّر الأول
+        const load = (src) => new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = src; s.integrity = 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV'; s.crossOrigin = 'anonymous';
+          s.onload = res; s.onerror = rej; document.head.appendChild(s);
+        });
+        await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js').catch(() => load('https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js'));
+      }
+      sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { experimental: { passkey: true } } });
+      return sb;
+    })().catch((e) => { sbP = null; throw e; });
+    return sbP;
   }
 
   const Supa = {
@@ -4751,8 +4757,8 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async addPayment(pid, x) {
       if (!(num(x.amount) > 0)) throw E('اكتب المبلغ');
       const c = await I.client(); const { data: p } = await c.from('patients').select('org_id').eq('id', pid).single();
-      const { data: u } = await c.auth.getUser();
-      ok(await c.from('payments').insert({ org_id: p.org_id, patient_id: pid, plan_id: x.plan_id || null, amount: num(x.amount), method: x.method || 'cash', note: x.note || null, received_by: u.user.id }));
+      const { data: sd } = await c.auth.getSession(); const uid = sd && sd.session ? sd.session.user.id : null; if (!uid) throw E('auth');
+      ok(await c.from('payments').insert({ org_id: p.org_id, patient_id: pid, plan_id: x.plan_id || null, amount: num(x.amount), method: x.method || 'cash', note: x.note || null, received_by: uid }));
     },
     async deletePayment(id) { const c = await I.client(); ok(await c.from('payments').delete().eq('id', id)); },
     async balance(pid) { const c = await I.client(); return ok(await c.rpc('patient_balance', { p_patient: pid })); },
@@ -5356,45 +5362,63 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
   };
 
   // ---------------- النسخة الحقيقية ----------------
-  let cache = null; // نتيجة myOrg تُحفظ ثوانٍ قليلة لتقليل الطلبات
+  let cache = null; // نتيجة myOrg تبقى حتى الخروج أو تبديل الفرع، وتُحدَّث في الخلفية
   S.dropOrgCache = () => { cache = null; };
+  // v44: هوية المستخدم من الجلسة المحفوظة على الجهاز (بلا طلب شبكة)؛ قاعدة البيانات تتحقق من الصلاحية في كل طلب
+  const sessUser = async (c) => { const { data } = await c.auth.getSession(); return data && data.session ? data.session.user : null; };
+  S._sessUser = async () => sessUser(await I.client());
   const Supa = {
-    // myOrg دائماً حديث؛ والعمليات الداخلية (_me) تستخدم آخر نتيجة لمدة ٣٠ ثانية
+    // myOrg دائماً حديث؛ والعمليات الداخلية (_me) تستخدم آخر نتيجة فوراً وتحدّثها في الخلفية إن مرّت دقيقة
     async myOrg() {
       if (cache && cache.pending) return cache.p;
-      const p = this._myOrg(); cache = { t: Date.now(), p, pending: true };
-      p.then(() => { if (cache && cache.p === p) cache.pending = false; }, () => { cache = null; });
+      const prev = cache && !cache.pending ? cache : null;
+      const p = this._myOrg(); cache = { t: Date.now(), p, pending: true, prev };
+      p.then(() => { if (cache && cache.p === p) { cache.pending = false; cache.prev = null; } }, () => { if (cache && cache.p === p) cache = prev; });
       return p;
     },
     async _me() {
       const c = await I.client();
-      const o = cache && Date.now() - cache.t < 30000 ? await cache.p : await S.myOrg();
-      const { data } = await c.auth.getUser(); if (!data.user) throw E('auth');
+      const u = await sessUser(c); if (!u) throw E('auth');
+      let o;
+      if (cache && !cache.pending) { o = await cache.p; if (Date.now() - cache.t > 60000) S.myOrg().catch(() => {}); }
+      else if (cache && cache.pending && cache.prev) o = await cache.prev.p;
+      else o = await S.myOrg();
+      if (o && o.me && o.me.user_id && o.me.user_id !== u.id) { cache = null; o = await S.myOrg(); }
       if (!o || o.company_only) throw E('auth');
-      return { c, uid: data.user.id, org: o };
+      return { c, uid: u.id, org: o };
     },
     async _myOrg() {
       const c = await I.client();
-      const { data: u } = await c.auth.getUser(); if (!u.user) return null;
-      const { data: ms } = await c.from('org_members').select('roles, display_name, org_id, department_id, booking_slug, active, wa_number, via_company, organizations(name, city, kind, company_id)').eq('user_id', u.user.id);
-      const list = ms || [];
-      const { data: cm } = await c.from('company_members').select('company_id, roles, display_name, branch_ids, active').eq('user_id', u.user.id).eq('active', true).limit(1).maybeSingle();
-      let company = null;
+      const user = await sessUser(c); if (!user) return null;
+      const u = { user };
+      // v44: الطلبات المستقلة تعمل معاً بدل واحد بعد الآخر
+      const [mr, cmr, pa] = await Promise.all([
+        c.from('org_members').select('roles, display_name, org_id, department_id, booking_slug, active, wa_number, via_company, organizations(name, city, kind, company_id)').eq('user_id', u.user.id),
+        c.from('company_members').select('company_id, roles, display_name, branch_ids, active').eq('user_id', u.user.id).eq('active', true).limit(1).maybeSingle(),
+        S.amIPlatformAdmin().catch(() => false)
+      ]);
+      const list = mr.data || [], cm = cmr.data;
       const coId = (cm && cm.company_id) || ((list.find(x => x.active && x.organizations && x.organizations.company_id) || {}).organizations || {}).company_id;
-      if (coId) { const { data: co } = await c.from('companies').select('id, name, patient_scope, owner_id, branch_templates').eq('id', coId).maybeSingle(); if (co) company = { ...co, roles: cm && cm.company_id === co.id ? cm.roles : [], branch_ids: cm ? cm.branch_ids : null, display_name: cm ? cm.display_name : null }; }
+      const coP = coId ? c.from('companies').select('id, name, patient_scope, owner_id, branch_templates').eq('id', coId).maybeSingle() : Promise.resolve({ data: null });
+      const mkCompany = (co) => co ? { ...co, roles: cm && cm.company_id === co.id ? cm.roles : [], branch_ids: cm ? cm.branch_ids : null, display_name: cm ? cm.display_name : null } : null;
       const active = list.filter(x => x.active && x.organizations);
       if (!active.length) {
-        if (company && company.roles.length) return { company_only: true, company, me: { user_id: u.user.id, display_name: company.display_name, roles: [] }, platform_admin: await S.amIPlatformAdmin() };
+        const company = mkCompany((await coP).data);
+        if (company && company.roles.length) return { company_only: true, company, me: { user_id: u.user.id, display_name: company.display_name, roles: [] }, platform_admin: pa };
         if (list.length) return { inactive: true };
         return null;
       }
       const pref = ls.get(), m = active.find(x => x.org_id === pref) || active.find(x => !x.via_company) || active[0];
-      const { data: org } = await c.from('organizations').select('*').eq('id', m.org_id).single();
-      const { data: deps } = await c.from('departments').select('id, specialty, name, custom_name').order('created_at').eq('org_id', m.org_id);
+      const [coR, orgR, depR] = await Promise.all([
+        coP,
+        c.from('organizations').select('*').eq('id', m.org_id).single(),
+        c.from('departments').select('id, specialty, name, custom_name').order('created_at').eq('org_id', m.org_id)
+      ]);
+      const company = mkCompany(coR.data), org = orgR.data, deps = depR.data;
       return { ...org, departments: deps || [], company,
         branches: active.map(x => ({ org_id: x.org_id, name: x.organizations.name, city: x.organizations.city, kind: x.organizations.kind })).sort((a, b) => a.name.localeCompare(b.name)),
         me: { user_id: u.user.id, display_name: m.display_name, roles: m.roles, department_id: m.department_id, booking_slug: m.booking_slug, wa_number: m.wa_number || null, via_company: !!m.via_company },
-        platform_admin: await S.amIPlatformAdmin() };
+        platform_admin: pa };
     },
     async _co() { const o = await S.myOrg(); if (!o || !o.company) throw E('ليست لديك صلاحية على هذه الشركة'); return { c: await I.client(), co: o.company, org: o }; },
     async createCompany(name, scope) { const c = await I.client(); const { data, error } = await c.rpc('create_company', { p_name: name, p_scope: scope, p_display_name: null }); if (error) throw E(error.message); return data; },
@@ -6188,15 +6212,17 @@ window.RAFIQ_EXPLAIN = {
     M.loaded = false; M.err = '';
     try {
       const isDoctor = org.me.roles.includes('doctor');
-      const [rows, types] = await Promise.all([isDoctor ? store.getAvailability() : Promise.resolve([]), store.getTypes()]);
+      // v44: أربعة طلبات مستقلة تعمل معاً بدل ثلاث جولات متتالية
+      const from = new Date(); from.setHours(0, 0, 0, 0);
+      const [rows, types, appts, doctors] = await Promise.all([isDoctor ? store.getAvailability() : Promise.resolve([]), store.getTypes(),
+        store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString()), store.listDoctors().catch(() => [])]);
       M.hours = rowsToWeek(rows) || emptyWeek();
       M.hoursSaved = rows.length > 0;
       M.types = types.length ? types.map(x => ({ id: x.id, name: x.name, minutes: x.minutes }))
         : (DEFAULT_TYPES[(org.departments[0] || {}).specialty] || DEFAULT_TYPES._).map(([name, minutes]) => ({ name, minutes }));
       M.typesSaved = types.length > 0;
-      const from = new Date(); from.setHours(0, 0, 0, 0);
-      M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
-      M.doctors = await store.listDoctors().catch(() => []);
+      M.appts = appts;
+      M.doctors = doctors;
       M.an = isDoctor ? await store.listApptNotes(M.appts.filter(a => a.doctor_id === org.me.user_id).map(a => a.id)).catch(() => ({})) : {};
       M.loaded = true;
       if (window.RafiqMore) window.RafiqMore.loadSched();
@@ -6644,10 +6670,10 @@ window.RAFIQ_EXPLAIN = {
     return `<h1>${esc(t('m_patients_title'))}</h1>
       ${P.adding ? `<form data-act="p-add-save" class="card stack pm-add" data-noguard>
         <h2>${esc(t('pm_new'))}</h2>
-        <label class="field"><span>${esc(t('pm_name'))}</span><input name="full_name" required maxlength="120" autocomplete="off"></label>
-        <label class="field"><span>${esc(t('pm_phone'))}</span><input name="phone" required inputmode="tel" dir="ltr" maxlength="20" autocomplete="off"></label>
-        <div class="row2"><label class="field"><span>${esc(t('pm_sex'))}</span><select name="sex"><option value="">—</option><option value="m">${esc(t('pm_male'))}</option><option value="f">${esc(t('pm_female'))}</option></select></label>
-        <label class="field"><span>${esc(t('pm_birth'))}</span><input name="birth_year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" dir="ltr" placeholder="1985"></label></div>
+        <label class="field"><span>${esc(t('pm_name'))}</span><input name="full_name" required maxlength="120" autocomplete="off" value="${esc((P.addForm || {}).full_name || '')}"></label>
+        <label class="field"><span>${esc(t('pm_phone'))}</span><input name="phone" required inputmode="tel" dir="ltr" maxlength="20" autocomplete="off" value="${esc((P.addForm || {}).phone || '')}"></label>
+        <div class="row2"><label class="field"><span>${esc(t('pm_sex'))}</span><select name="sex"><option value="">—</option><option value="m" ${(P.addForm || {}).sex === 'm' ? 'selected' : ''}>${esc(t('pm_male'))}</option><option value="f" ${(P.addForm || {}).sex === 'f' ? 'selected' : ''}>${esc(t('pm_female'))}</option></select></label>
+        <label class="field"><span>${esc(t('pm_birth'))}</span><input name="birth_year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" dir="ltr" placeholder="1985" value="${esc((P.addForm || {}).birth_year || '')}"></label></div>
         ${P.addErr ? `<p class="err" role="alert">${esc(P.addErr)}</p>` : ''}
         <div class="btnrow start"><button class="btn primary" ${P.addBusy ? 'disabled' : ''}>${esc(t('pm_save'))}</button>
           <button type="button" class="btn ghost" data-act="p-add-cancel">${esc(t('pm_cancel'))}</button></div>
@@ -6769,7 +6795,7 @@ window.RAFIQ_EXPLAIN = {
     if (G()) G().loadFile(id, rerender);
     if (window.RafiqMore) window.RafiqMore.loadFile(id);
     store.listExtras(id).then(r => { P.extras = r; rerender(); }).catch(() => { P.extras = null; });
-    try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { P.portal = await store.portalLink(id).catch(() => null); P.scribeCat = await store.addonInfo('scribe').catch(() => null); } } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
+    try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { const [pl, sc] = await Promise.all([P.data.patient && P.data.patient.portal_token ? Promise.resolve(P.data.patient.portal_token) : store.portalLink(id).catch(() => null), store.addonInfo('scribe').catch(() => null)]); P.portal = pl; P.scribeCat = sc; } } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     rerender();
   }
 
@@ -6784,8 +6810,8 @@ window.RAFIQ_EXPLAIN = {
     const a = el.dataset.act;
     if (a === 'p-open') return ctx.openPatient(el.dataset.id);
     if (a === 'p-ai') { P.ai = !P.ai; P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
-    if (a === 'p-add-open') { P.adding = true; P.addErr = ''; return ctx.rerender(); }
-    if (a === 'p-add-cancel') { P.adding = false; P.addErr = ''; return ctx.rerender(); }
+    if (a === 'p-add-open') { P.adding = true; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
+    if (a === 'p-add-cancel') { P.adding = false; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-kind') { P.kind = el.value; return; }
     if (a === 'p-scribe') { P.scribe = !P.scribe; return ctx.rerender(); }
     if (a === 'p-scribe-start') { P.scribeMsg = t('sc_pay_soon'); return ctx.rerender(); }
@@ -6824,12 +6850,13 @@ window.RAFIQ_EXPLAIN = {
     if (a === 'p-add-save') {
       const full_name = String(fd.get('full_name') || '').trim(), phone = String(fd.get('phone') || '').replace(/\s/g, '');
       const by = String(fd.get('birth_year') || '').trim(), sex = String(fd.get('sex') || '') || null;
+      P.addForm = { full_name: String(fd.get('full_name') || ''), phone: String(fd.get('phone') || ''), sex: sex || '', birth_year: by };
       if (!full_name || phone.length < 7) { P.addErr = t('pm_need'); ctx.rerender(); return; }
       if (by && (!/^\d{4}$/.test(by) || +by < 1900 || +by > new Date().getFullYear())) { P.addErr = t('pm_birth_bad'); ctx.rerender(); return; }
       P.addErr = ''; P.addBusy = true; ctx.rerender();
       try {
         const row = await store.patientAdd({ full_name, phone, sex, birth_year: by ? +by : null });
-        P.addBusy = false; P.adding = false; P.q = ''; P.list = null; ctx.rerender();
+        P.addBusy = false; P.adding = false; P.addForm = null; P.q = ''; P.list = null; ctx.rerender();
         await loadList(ctx.rerender);
         return ctx.openPatient(row.id);
       } catch (e) {
@@ -11639,8 +11666,10 @@ window.RAFIQ_EXPLAIN = {
 
   // ---------- الشاشات ----------
   function header(extra) {
+    const inner = `<span class="logo" aria-hidden="true"></span><span class="bname">${esc(t('app_name'))}${t('app_name') !== t('app_name_en') ? `<small dir="ltr">${esc(t('app_name_en'))}</small>` : ''}</span>`;
+    const canHome = !!S.org && !NO_PUSH.has(S.view);
     return `<header class="top">
-      <div class="brand"><span class="logo" aria-hidden="true"></span><span class="bname">${esc(t('app_name'))}${t('app_name') !== t('app_name_en') ? `<small dir="ltr">${esc(t('app_name_en'))}</small>` : ''}</span></div>
+      ${canHome ? `<button type="button" class="brand brandbtn" data-act="home" title="${esc(t('nav_home'))}" aria-label="${esc(t('app_name'))} — ${esc(t('nav_home'))}">${inner}</button>` : `<div class="brand">${inner}</div>`}
       ${extra || ''}
     </header>${store.isDemo ? `<div class="demo">${esc(t('demo_badge'))}</div>` : ''}`;
   }
@@ -11766,7 +11795,7 @@ window.RAFIQ_EXPLAIN = {
     const act = activeKey();
     const item = (ic, k, a, v, label) => `<button class="sn${act === k ? ' on' : ''}" data-act="${a}"${v ? ` data-v="${v}"` : ''}${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic] || ''}</span><span>${esc(label || t(k))}</span></button>`;
     return `<nav class="sidenav" aria-label="${esc(t('nav_main'))}">
-      <div class="sbrand"><span class="logo" aria-hidden="true"></span><span><b>${esc(t('app_name'))}</b><small>${esc(o.company ? o.company.name : o.name)}</small></span></div>
+      <button type="button" class="sbrand" data-act="home" title="${esc(t('nav_home'))}" aria-label="${esc(t('app_name'))} — ${esc(t('nav_home'))}"><span class="logo" aria-hidden="true"></span><span><b>${esc(t('app_name'))}</b><small>${esc(o.company ? o.company.name : o.name)}</small></span></button>
       ${window.RafiqCompany ? window.RafiqCompany.branchSwitch(o, 'side') : ''}
       <div class="snav">
         ${item('home', 'home', 'home', '', t('nav_home'))}

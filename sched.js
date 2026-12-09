@@ -56,15 +56,17 @@
     M.loaded = false; M.err = '';
     try {
       const isDoctor = org.me.roles.includes('doctor');
-      const [rows, types] = await Promise.all([isDoctor ? store.getAvailability() : Promise.resolve([]), store.getTypes()]);
+      // v44: أربعة طلبات مستقلة تعمل معاً بدل ثلاث جولات متتالية
+      const from = new Date(); from.setHours(0, 0, 0, 0);
+      const [rows, types, appts, doctors] = await Promise.all([isDoctor ? store.getAvailability() : Promise.resolve([]), store.getTypes(),
+        store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString()), store.listDoctors().catch(() => [])]);
       M.hours = rowsToWeek(rows) || emptyWeek();
       M.hoursSaved = rows.length > 0;
       M.types = types.length ? types.map(x => ({ id: x.id, name: x.name, minutes: x.minutes }))
         : (DEFAULT_TYPES[(org.departments[0] || {}).specialty] || DEFAULT_TYPES._).map(([name, minutes]) => ({ name, minutes }));
       M.typesSaved = types.length > 0;
-      const from = new Date(); from.setHours(0, 0, 0, 0);
-      M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
-      M.doctors = await store.listDoctors().catch(() => []);
+      M.appts = appts;
+      M.doctors = doctors;
       M.an = isDoctor ? await store.listApptNotes(M.appts.filter(a => a.doctor_id === org.me.user_id).map(a => a.id)).catch(() => ({})) : {};
       M.loaded = true;
       if (window.RafiqMore) window.RafiqMore.loadSched();

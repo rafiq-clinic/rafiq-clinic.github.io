@@ -76,45 +76,63 @@
   };
 
   // ---------------- النسخة الحقيقية ----------------
-  let cache = null; // نتيجة myOrg تُحفظ ثوانٍ قليلة لتقليل الطلبات
+  let cache = null; // نتيجة myOrg تبقى حتى الخروج أو تبديل الفرع، وتُحدَّث في الخلفية
   S.dropOrgCache = () => { cache = null; };
+  // v44: هوية المستخدم من الجلسة المحفوظة على الجهاز (بلا طلب شبكة)؛ قاعدة البيانات تتحقق من الصلاحية في كل طلب
+  const sessUser = async (c) => { const { data } = await c.auth.getSession(); return data && data.session ? data.session.user : null; };
+  S._sessUser = async () => sessUser(await I.client());
   const Supa = {
-    // myOrg دائماً حديث؛ والعمليات الداخلية (_me) تستخدم آخر نتيجة لمدة ٣٠ ثانية
+    // myOrg دائماً حديث؛ والعمليات الداخلية (_me) تستخدم آخر نتيجة فوراً وتحدّثها في الخلفية إن مرّت دقيقة
     async myOrg() {
       if (cache && cache.pending) return cache.p;
-      const p = this._myOrg(); cache = { t: Date.now(), p, pending: true };
-      p.then(() => { if (cache && cache.p === p) cache.pending = false; }, () => { cache = null; });
+      const prev = cache && !cache.pending ? cache : null;
+      const p = this._myOrg(); cache = { t: Date.now(), p, pending: true, prev };
+      p.then(() => { if (cache && cache.p === p) { cache.pending = false; cache.prev = null; } }, () => { if (cache && cache.p === p) cache = prev; });
       return p;
     },
     async _me() {
       const c = await I.client();
-      const o = cache && Date.now() - cache.t < 30000 ? await cache.p : await S.myOrg();
-      const { data } = await c.auth.getUser(); if (!data.user) throw E('auth');
+      const u = await sessUser(c); if (!u) throw E('auth');
+      let o;
+      if (cache && !cache.pending) { o = await cache.p; if (Date.now() - cache.t > 60000) S.myOrg().catch(() => {}); }
+      else if (cache && cache.pending && cache.prev) o = await cache.prev.p;
+      else o = await S.myOrg();
+      if (o && o.me && o.me.user_id && o.me.user_id !== u.id) { cache = null; o = await S.myOrg(); }
       if (!o || o.company_only) throw E('auth');
-      return { c, uid: data.user.id, org: o };
+      return { c, uid: u.id, org: o };
     },
     async _myOrg() {
       const c = await I.client();
-      const { data: u } = await c.auth.getUser(); if (!u.user) return null;
-      const { data: ms } = await c.from('org_members').select('roles, display_name, org_id, department_id, booking_slug, active, wa_number, via_company, organizations(name, city, kind, company_id)').eq('user_id', u.user.id);
-      const list = ms || [];
-      const { data: cm } = await c.from('company_members').select('company_id, roles, display_name, branch_ids, active').eq('user_id', u.user.id).eq('active', true).limit(1).maybeSingle();
-      let company = null;
+      const user = await sessUser(c); if (!user) return null;
+      const u = { user };
+      // v44: الطلبات المستقلة تعمل معاً بدل واحد بعد الآخر
+      const [mr, cmr, pa] = await Promise.all([
+        c.from('org_members').select('roles, display_name, org_id, department_id, booking_slug, active, wa_number, via_company, organizations(name, city, kind, company_id)').eq('user_id', u.user.id),
+        c.from('company_members').select('company_id, roles, display_name, branch_ids, active').eq('user_id', u.user.id).eq('active', true).limit(1).maybeSingle(),
+        S.amIPlatformAdmin().catch(() => false)
+      ]);
+      const list = mr.data || [], cm = cmr.data;
       const coId = (cm && cm.company_id) || ((list.find(x => x.active && x.organizations && x.organizations.company_id) || {}).organizations || {}).company_id;
-      if (coId) { const { data: co } = await c.from('companies').select('id, name, patient_scope, owner_id, branch_templates').eq('id', coId).maybeSingle(); if (co) company = { ...co, roles: cm && cm.company_id === co.id ? cm.roles : [], branch_ids: cm ? cm.branch_ids : null, display_name: cm ? cm.display_name : null }; }
+      const coP = coId ? c.from('companies').select('id, name, patient_scope, owner_id, branch_templates').eq('id', coId).maybeSingle() : Promise.resolve({ data: null });
+      const mkCompany = (co) => co ? { ...co, roles: cm && cm.company_id === co.id ? cm.roles : [], branch_ids: cm ? cm.branch_ids : null, display_name: cm ? cm.display_name : null } : null;
       const active = list.filter(x => x.active && x.organizations);
       if (!active.length) {
-        if (company && company.roles.length) return { company_only: true, company, me: { user_id: u.user.id, display_name: company.display_name, roles: [] }, platform_admin: await S.amIPlatformAdmin() };
+        const company = mkCompany((await coP).data);
+        if (company && company.roles.length) return { company_only: true, company, me: { user_id: u.user.id, display_name: company.display_name, roles: [] }, platform_admin: pa };
         if (list.length) return { inactive: true };
         return null;
       }
       const pref = ls.get(), m = active.find(x => x.org_id === pref) || active.find(x => !x.via_company) || active[0];
-      const { data: org } = await c.from('organizations').select('*').eq('id', m.org_id).single();
-      const { data: deps } = await c.from('departments').select('id, specialty, name, custom_name').order('created_at').eq('org_id', m.org_id);
+      const [coR, orgR, depR] = await Promise.all([
+        coP,
+        c.from('organizations').select('*').eq('id', m.org_id).single(),
+        c.from('departments').select('id, specialty, name, custom_name').order('created_at').eq('org_id', m.org_id)
+      ]);
+      const company = mkCompany(coR.data), org = orgR.data, deps = depR.data;
       return { ...org, departments: deps || [], company,
         branches: active.map(x => ({ org_id: x.org_id, name: x.organizations.name, city: x.organizations.city, kind: x.organizations.kind })).sort((a, b) => a.name.localeCompare(b.name)),
         me: { user_id: u.user.id, display_name: m.display_name, roles: m.roles, department_id: m.department_id, booking_slug: m.booking_slug, wa_number: m.wa_number || null, via_company: !!m.via_company },
-        platform_admin: await S.amIPlatformAdmin() };
+        platform_admin: pa };
     },
     async _co() { const o = await S.myOrg(); if (!o || !o.company) throw E('ليست لديك صلاحية على هذه الشركة'); return { c: await I.client(), co: o.company, org: o }; },
     async createCompany(name, scope) { const c = await I.client(); const { data, error } = await c.rpc('create_company', { p_name: name, p_scope: scope, p_display_name: null }); if (error) throw E(error.message); return data; },
