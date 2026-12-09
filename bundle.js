@@ -10592,7 +10592,7 @@ window.RAFIQ_EXPLAIN = {
     pw_title: 'الدخول بكلمة سر', pw_hint: 'ادخل لاحقاً بالبريد أو برقم الجوال مع كلمة السر، دون انتظار رمز. رمز البريد والبصمة يبقيان متاحين.',
     pw_phone: 'رقم الجوال للدخول (اختياري)', pw_phone_ph: '05xxxxxxxx', pw_new: 'كلمة السر الجديدة (8 أحرف على الأقل)',
     pw_save: 'حفظ', pw_saved: 'تم الحفظ ✓', pw_short: 'كلمة السر 8 أحرف على الأقل', pw_bad_phone: 'رقم الجوال غير صحيح', pw_taken: 'هذا الرقم مستخدم في حساب آخر',
-    pw_err: 'تعذّر الحفظ، حاول مرة أخرى', pw_demo: 'غير متاح في النسخة التجريبية', pw_none: 'اكتب رقماً أو كلمة سر على الأقل',
+    pw_err: 'تعذّر الحفظ، حاول مرة أخرى', pw_weak: 'كلمة السر ضعيفة أو شائعة، اختر كلمة أطول وأصعب', pw_same: 'كلمة السر الجديدة مطابقة للحالية', pw_reauth: 'لأمانك: اخرج ثم ادخل برمز البريد وأعد المحاولة مباشرة', pw_pw_ok: 'حُفظت كلمة السر ✓ لكن تعذّر حفظ الرقم', pw_code: 'رمز الخطأ:', pw_demo: 'غير متاح في النسخة التجريبية', pw_none: 'اكتب رقماً أو كلمة سر على الأقل',
     ch_label: 'قناة إرسال الرسائل لهذا المريض', ch_whatsapp: 'واتساب', ch_sms: 'رسالة SMS', ch_telegram: 'تيليجرام',
     ch_hint_sms: 'يفتح تطبيق الرسائل في جوالك والنص جاهز، وتُحسب الرسالة من باقة شريحتك.',
     ch_hint_wa: 'يفتح واتساب على رقم المريض والنص جاهز.',
@@ -10606,7 +10606,7 @@ window.RAFIQ_EXPLAIN = {
     pw_title: 'Password sign-in', pw_hint: 'Sign in later with your email or mobile number and a password, no code needed. The emailed code and fingerprint still work.',
     pw_phone: 'Mobile number for sign-in (optional)', pw_phone_ph: '05xxxxxxxx', pw_new: 'New password (at least 8 characters)',
     pw_save: 'Save', pw_saved: 'Saved ✓', pw_short: 'The password needs at least 8 characters', pw_bad_phone: 'The mobile number is not valid', pw_taken: 'This number is used by another account',
-    pw_err: 'Could not save, please try again', pw_demo: 'Not available in the demo', pw_none: 'Enter a number or a password',
+    pw_err: 'Could not save, please try again', pw_weak: 'The password is too weak or common, choose a longer one', pw_same: 'The new password is the same as the current one', pw_reauth: 'For your security: sign out, sign in with the emailed code and try again right away', pw_pw_ok: 'Password saved ✓ but the number could not be saved', pw_code: 'Error code:', pw_demo: 'Not available in the demo', pw_none: 'Enter a number or a password',
     ch_label: 'Messaging channel for this patient', ch_whatsapp: 'WhatsApp', ch_sms: 'SMS', ch_telegram: 'Telegram',
     ch_hint_sms: 'Opens your phone’s messages app with the text ready; the SMS is billed by your SIM plan.',
     ch_hint_wa: 'Opens WhatsApp on the patient’s number with the text ready.',
@@ -10647,13 +10647,13 @@ window.RAFIQ_EXPLAIN = {
     if (error || !data.user) throw new Error('pw');
     return data.user;
   }
-  async function setPassword(pw) { const c = await I.client(); const { error } = await c.auth.updateUser({ password: pw }); if (error) throw new Error('pw'); try { localStorage.setItem('sc_haspw', '1'); } catch (e) {} }
+  async function setPassword(pw) { const c = await I.client(); const { error } = await c.auth.updateUser({ password: pw }); if (error) { const e = new Error('pwx'); e.code = error.code || error.message || 'unknown'; throw e; } try { localStorage.setItem('sc_haspw', '1'); } catch (e) {} }
   async function getLoginPhone() { if (I.isDemo) return ''; const c = await I.client(); const { data } = await c.from('login_phones').select('phone').maybeSingle(); return data ? data.phone : ''; }
   async function setLoginPhone(ph) {
     const c = await I.client(); const { data: u } = await c.auth.getUser(); if (!u.user) throw new Error('auth');
     if (!ph) { await c.from('login_phones').delete().eq('user_id', u.user.id); return; }
     const { error } = await c.from('login_phones').upsert({ user_id: u.user.id, phone: ph }, { onConflict: 'user_id' });
-    if (error) throw new Error(error.code === '23505' ? 'taken' : 'pw');
+    if (error) { const e = new Error(error.code === '23505' ? 'taken' : 'phx'); e.code = error.code || error.message || 'unknown'; throw e; }
   }
   Object.assign(S, { passwordSignIn, setPassword, getLoginPhone, setLoginPhone });
 
@@ -10678,11 +10678,19 @@ window.RAFIQ_EXPLAIN = {
     if (pw && pw.length < 8) return say('pw_short');
     if (rawPhone && !/^[0-9]{8,15}$/.test(ph)) return say('pw_bad_phone');
     const btn = f.querySelector('button'); if (btn) btn.disabled = true; if (msg) msg.textContent = '';
+    let pwDone = false;
     try {
-      if (pw) await setPassword(pw);
+      if (pw) { await setPassword(pw); pwDone = true; }
       if (rawPhone) await setLoginPhone(ph);
       f.querySelector('[name="pw"]').value = ''; say('pw_saved');
-    } catch (err) { say(err && err.message === 'taken' ? 'pw_taken' : 'pw_err'); }
+    } catch (err) {
+      const c = String(err && err.code || '');
+      if (err && err.message === 'taken') say(pwDone ? 'pw_pw_ok' : 'pw_taken');
+      else if (err && err.message === 'pwx') {
+        if (/weak_password|pwned/i.test(c)) say('pw_weak'); else if (/same_password/i.test(c)) say('pw_same'); else if (/reauth/i.test(c)) say('pw_reauth');
+        else if (msg) msg.textContent = t('pw_err') + ' (' + t('pw_code') + ' ' + c.slice(0, 60) + ')';
+      } else if (msg) msg.textContent = (pwDone ? t('pw_pw_ok') : t('pw_err')) + ' (' + t('pw_code') + ' ' + c.slice(0, 60) + ')';
+    }
     if (btn) btn.disabled = false;
   }, true);
 
