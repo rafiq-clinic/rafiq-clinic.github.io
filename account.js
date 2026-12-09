@@ -177,7 +177,7 @@
   }
   function securityHtml() {
     const o = org();
-    return `${head(t('am_security'))}${pkCard()}
+    return `${head(t('am_security'))}${window.RafiqChan ? window.RafiqChan.pwCard() : ''}${pkCard()}
       ${o && isAdminO(o) && !o.company_only ? `<div class="acclist">${row('security', t('ax_idle'), t('ax_idle_sub'), 'set-security')}</div>` : ''}
       <button type="button" class="btn" data-acc="go" data-v="logout">${esc(t('am_logout'))}</button>`;
   }
@@ -235,7 +235,7 @@
     const b2 = document.getElementById('pklist'); if (!b2) return;
     b2.innerHTML = list.length ? list.map(p => `<div class="pkrow"><span>${esc(p.friendly_name || t('pk_dev'))} · ${esc(p.created_at ? fDate.format(new Date(p.created_at)) : '')}</span><button type="button" class="btn ghost small" data-acc="pk-del" data-id="${esc(p.id)}">${esc(t('pk_del'))}</button></div>`).join('') : `<p class="muted">${esc(t('pk_none'))}</p>`;
   }
-  function settingsCard() { return pkCard(); }
+  function settingsCard() { return (window.RafiqChan ? window.RafiqChan.pwCard() : '') + pkCard(); }
 
   // زر «حسابي» بجانب كل زر «تسجيل الخروج» (يظهر في كل الشاشات للطبيب والاستقبال والمالك)
   const USER_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>';

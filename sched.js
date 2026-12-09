@@ -149,7 +149,7 @@
   function apprLink(a, p, org, f) {
     const when = f.day.format(new Date(a.starts_at)) + ' ' + f.time.format(new Date(a.starts_at));
     const msg = t('wa_approved', { name: String(p.full_name || '').split(' ')[0], org: org.name, when });
-    return 'https://wa.me/' + window.RafiqPatients.intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
+    return window.RafiqChan.url(p.phone, msg);
   }
 
   // ملاحظة خاصة بالموعد: لطبيب الموعد فقط

@@ -38,18 +38,18 @@
     const p = appt.patients || {};
     const when = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(appt.starts_at));
     const msg = t('wa_msg', { name: (p.full_name || '').split(' ')[0], org: org.name, when, link: intakeLink(appt.public_token) });
-    return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
+    return window.RafiqChan.url(p.phone, msg);
   }
 
   // v46: الاستبيان الصحي برابط المريض نفسه (لمن أُضيف يدوياً أو لتحديث بياناته بلا موعد)
   function intakeLinkP(p, org) { return base() + 'intake.html?p=' + encodeURIComponent(p.intake_token) + (org.me && org.me.department_id ? '&d=' + encodeURIComponent(org.me.department_id) : ''); }
-  function waIntakeP(p, org) { return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(t('wa_intake_p', { name: (p.full_name || '').split(' ')[0], org: org.name, link: intakeLinkP(p, org) })); }
+  function waIntakeP(p, org) { return window.RafiqChan.url(p.phone, t('wa_intake_p', { name: (p.full_name || '').split(' ')[0], org: org.name, link: intakeLinkP(p, org) })); }
 
   // رابط حجز العيادة للمريض عبر واتساب (حجز جديد، أو بديل بعد إلغاء الموعد)
   function waBook(patient, org, rebook) {
     const p = patient || {};
     const msg = t(rebook ? 'wa_rebook' : 'wa_book', { name: (p.full_name || '').split(' ')[0], org: org.name, link: base() + 'book.html?s=' + encodeURIComponent(org.booking_slug) });
-    return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
+    return window.RafiqChan.url(p.phone, msg);
   }
 
   function latest(intakes, key) { return (intakes || []).find(i => i.answers && i.answers[key]); }
@@ -154,10 +154,11 @@
   function portalView(d, org) {
     if (!P.portal) return '';
     const first = (d.patient.full_name || '').split(' ')[0];
-    const wa = 'https://wa.me/' + intlPhone(d.patient.phone) + '?text=' + encodeURIComponent(t('wa_portal', { name: first, org: org.name, link: portalLink(P.portal) }));
+    const wa = window.RafiqChan.url(d.patient.phone, t('wa_portal', { name: first, org: org.name, link: portalLink(P.portal) }));
     return `<section class="card portalcard">
       <div class="shead"><h2>${esc(t('pt_title'))}</h2></div>
       <p class="small muted">${esc(t('pt_desc'))}</p>
+      ${window.RafiqChan ? window.RafiqChan.picker(d.patient) : ''}
       <div class="btnrow wrap start">
         <a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('pt_send'))}</a>
         <button class="btn small ${P.resetAsk ? 'danger' : 'ghost'}" data-act="p-portal-reset">${esc(P.resetAsk ? t('pt_reset_confirm') : t('pt_reset'))}</button>
@@ -183,7 +184,7 @@
       </form>`) : ''}
       ${d.consents.length ? d.consents.map(c => {
         const dead = !c.signed_at && ((c.sign_expires_at && new Date(c.sign_expires_at) < new Date()) || c.sign_attempts >= 5);
-        const wa = 'https://wa.me/' + intlPhone(d.patient.phone) + '?text=' + encodeURIComponent(tIn(c.lang, 'wa_sign', { name: first, org: org.name, proc: c.procedure_name, link: signLink(c.sign_token, c.lang) }));
+        const wa = window.RafiqChan.url(d.patient.phone, tIn(c.lang, 'wa_sign', { name: first, org: org.name, proc: c.procedure_name, link: signLink(c.sign_token, c.lang) }));
         return `<div class="cnitem">
           <div class="cnhead"><b>${esc(c.procedure_name)}${c.tooth ? ' · ' + esc(t('tooth_n', { n: c.tooth })) : ''}</b>
             <span class="pill ${c.signed_at ? 'ok' : dead ? 'dead' : 'pend'}">${esc(c.signed_at ? t('cn_signed') : dead ? t('cn_expired') : t('cn_pending'))}</span></div>

@@ -141,21 +141,27 @@
     </header>${store.isDemo ? `<div class="demo">${esc(t('demo_badge'))}</div>` : ''}`;
   }
 
+  const lmode = () => S.lmode || (function () { try { return localStorage.getItem('sc_haspw') ? 'pw' : 'code'; } catch (e) { return 'code'; } })();
   function viewLogin() {
     return `${header()}
     <main class="wrap narrow">
       ${S.invite && S.invite.valid ? `<div class="invbanner">${esc(t('jn_banner', { org: S.invite.org, role: t('role_' + S.invite.role) }))}</div>` : ''}
       <h1>${esc(t('login_title'))}</h1>
       <p class="muted">${esc(t('login_sub'))}</p>
-      ${!S.codeSent ? `
-        <form data-act="send" class="stack" novalidate>
-          <label class="field"><span>${esc(t('email'))}</span>
-            <input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" value="${esc(S.email)}" required></label>
+      ${!S.codeSent && lmode() === 'pw' ? `
+        <form data-act="pwlogin" class="stack" novalidate>
+          <label class="field"><span>${esc(t('lg_id'))}</span>
+            <input name="id" type="text" inputmode="email" autocomplete="username" dir="ltr" value="${esc(S.email)}" required></label>
+          <label class="field"><span>${esc(t('lg_pass'))}</span>
+            <input name="pw" type="password" autocomplete="current-password" dir="ltr" required></label>
           ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
-          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('send_code'))}</button>
+          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('lg_enter'))}</button>
+          <button type="button" class="btn link" data-act="login-mode" data-v="code" data-f="1">${esc(t('lg_forgot'))}</button>
         </form>
+        <button type="button" class="btn link" data-act="login-mode" data-v="code">${esc(t('lg_use_code'))}</button>
         ${store.passkeySupported && store.passkeySupported() ? `<p class="pkor muted small">${esc(t('pk_or'))}</p>
-        <button type="button" class="btn" data-act="pk-login" ${S.busy ? 'disabled' : ''}>${esc(t('pk_login'))}</button>` : ''}` : `
+        <button type="button" class="btn" data-act="pk-login" ${S.busy ? 'disabled' : ''}>${esc(t('pk_login'))}</button>` : ''}` : ''}
+      ${S.codeSent ? `
         <form data-act="verify" class="stack" novalidate>
           <p class="note">${esc(t('code_sent', { email: S.email }))}<br><b>${esc(store.isDemo ? t('demo_code_hint') : t('link_sent_hint'))}</b></p>
           <label class="field"><span>${esc(t('code'))}</span>
@@ -163,7 +169,18 @@
           ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
           <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('verify'))}</button>
           <button type="button" class="btn link" data-act="change-email">${esc(t('change_email'))}</button>
-        </form>`}
+        </form>` : ''}
+      ${!S.codeSent && lmode() !== 'pw' ? `
+        ${S.forgot ? `<p class="note">${esc(t('lg_forgot_hint'))}</p>` : ''}
+        <form data-act="send" class="stack" novalidate>
+          <label class="field"><span>${esc(t('email'))}</span>
+            <input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" value="${esc(S.email)}" required></label>
+          ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
+          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('send_code'))}</button>
+        </form>
+        <button type="button" class="btn link" data-act="login-mode" data-v="pw">${esc(t('lg_use_pw'))}</button>
+        ${store.passkeySupported && store.passkeySupported() ? `<p class="pkor muted small">${esc(t('pk_or'))}</p>
+        <button type="button" class="btn" data-act="pk-login" ${S.busy ? 'disabled' : ''}>${esc(t('pk_login'))}</button>` : ''}` : ''}
       <p class="legallinks"><a href="privacy.html">${esc(t('lg_privacy'))}</a> · <a href="terms.html">${esc(t('lg_terms'))}</a></p>
     </main>`;
   }
@@ -526,6 +543,12 @@
       set({ busy: true, error: '' });
       try { await store.sendCode(email); set({ email, codeSent: true, busy: false, _focused: false }); }
       catch (err) { set({ busy: false, error: /rate|seconds/i.test(err && err.message || '') ? t('err_rate') : t('err_generic') }); }
+    } else if (act === 'pwlogin') {
+      const ident = String(fd.get('id') || '').trim(), pw = String(fd.get('pw') || '');
+      if (!ident || !pw) return set({ error: t('err_required') });
+      set({ busy: true, error: '', email: ident.includes('@') ? ident : S.email });
+      try { S.user = await store.passwordSignIn(ident, pw); try { localStorage.setItem('sc_haspw', '1'); } catch (x) {} S.busy = false; await route(); }
+      catch (err) { set({ busy: false, error: err && err.message === 'rate' ? t('err_rate') : t('pw_err') }); }
     } else if (act === 'verify') {
       set({ busy: true, error: '' });
       try { S.user = await store.verifyCode(S.email, fd.get('code')); S.busy = false; await route(); }
@@ -545,6 +568,7 @@
     if (act === 'more-menu') { S.moreOpen = !S.moreOpen; return render(); }
     if (act === 'more-close') { if (el.classList.contains('moresheet') && e.target.closest('.morepanel')) return; S.moreOpen = false; return render(); }
     if (S.moreOpen) S.moreOpen = false;
+    if (act === 'login-mode') { return set({ lmode: v, forgot: !!el.dataset.f, error: '' }); }
     if (act === 'pk-login') {
       set({ busy: true, error: '' });
       try { S.user = await store.passkeySignIn(); S.busy = false; await route(); }

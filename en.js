@@ -15,6 +15,7 @@ window.RAFIQ_I18N.en = {
   login_sub: 'Enter your email and we will send you a 6-digit code.',
   email: 'Email',
   send_code: 'Send verification code',
+  lg_id: 'Email or mobile number', lg_pass: 'Password', lg_enter: 'Sign in', lg_use_code: 'Sign in with an emailed code', lg_use_pw: 'Sign in with a password', lg_forgot: 'Forgot your password?', lg_forgot_hint: 'Sign in with the emailed code, then set a new password in “My account → Security”.', pw_err: 'The email, number or password is incorrect',
   pk_or: 'or', pk_login: 'Sign in with fingerprint or Face ID', pk_err: 'Passkey sign-in failed. Use the email code, or enable it first from Settings.',
   code: 'Verification code',
   code_sent: 'We sent the code to {email}',

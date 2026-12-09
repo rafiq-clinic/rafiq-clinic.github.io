@@ -11,7 +11,7 @@
   const fDT = new Intl.DateTimeFormat(I18.loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   const phoneOf = (p) => window.RafiqPatients && window.RafiqPatients.intlPhone ? window.RafiqPatients.intlPhone(p) : String(p || '').replace(/\D/g, '');
-  const wa = (phone, text) => 'https://wa.me/' + phoneOf(phone) + '?text=' + encodeURIComponent(text);
+  const wa = (phone, text) => window.RafiqChan.url(phone, text);
   const first = (n) => String(n || '').trim().split(/\s+/)[0];
   const roles = (org) => (org && org.me && org.me.roles) || [];
   const isDoc = (org) => roles(org).includes('doctor'), isAdmin = (org) => roles(org).includes('admin'), isRec = (org) => roles(org).includes('reception');

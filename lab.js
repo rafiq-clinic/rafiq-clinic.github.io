@@ -110,7 +110,7 @@
     const p = r.patient || {}, link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'lab.html?t=' + r.share_token;
     const msg = t('lx_wa_msg', { name: p.name || '', org: org().name || '' }) + '\n' + link;
     let ph = String(p.phone || '').replace(/\D/g, ''); if (ph.startsWith('00')) ph = ph.slice(2); if (/^0\d{9}$/.test(ph)) ph = '966' + ph.slice(1);
-    return 'https://wa.me/' + ph + '?text=' + encodeURIComponent(msg);
+    return window.RafiqChan ? window.RafiqChan.url(ph, msg) : 'https://wa.me/' + ph + '?text=' + encodeURIComponent(msg);
   }
   function reqBody(r) {
     const p = r.patient || {};
