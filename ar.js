@@ -1846,3 +1846,15 @@ Object.assign(window.RAFIQ_I18N.ar, {
   nav_account: 'حسابي', nav_sched: 'المواعيد', nav_more: 'المزيد',
   st_tab_general: 'عام', st_tab_comm: 'التواصل', st_tab_security: 'الأمان', st_tab_data: 'البيانات', st_tab_addons: 'الإضافات'
 });
+
+// v46: الاستبيان الصحي برابط المريض
+Object.assign(window.RAFIQ_I18N.ar, {
+  send_intake: 'أرسل الاستبيان الصحي', copy_intake: 'نسخ رابط الاستبيان',
+  wa_intake_p: 'مرحباً {name}، نرجو تعبئة الاستبيان الصحي لـ{org} قبل زيارتك، يستغرق دقيقة واحدة وتظهر إجاباتك لطبيبك فقط:\n{link}'
+});
+
+// v46: شعار العيادة
+Object.assign(window.RAFIQ_I18N.ar, {
+  lg2_title: 'شعار العيادة', lg2_hint: 'يظهر في صفحة الحجز وصفحة العيادة العامة وفي أعلى التطبيق. صورة PNG أو JPG، ويفضّل أن تكون مربعة.',
+  lg2_pick: 'رفع شعار', lg2_change: 'تغيير الشعار', lg2_remove: 'إزالة', lg2_bad: 'اختر صورة PNG أو JPG أو WebP أصغر من 8 ميغابايت', lg2_err: 'تعذّر حفظ الشعار، حاول مرة أخرى'
+});

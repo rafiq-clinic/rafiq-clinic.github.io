@@ -6,6 +6,7 @@
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const root = document.getElementById('app');
   const slug = new URLSearchParams(location.search).get('s') || '';
+  if (window.RafiqStore && window.RafiqStore.applyOrgLogo) window.RafiqStore.applyOrgLogo(slug);
   const fTime = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { hour: 'numeric', minute: '2-digit' });
   const fDayName = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'short' });
   const fDayNum = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric' });

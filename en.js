@@ -2040,3 +2040,15 @@ Object.assign(window.RAFIQ_I18N.en, {
   nav_account: 'My account', nav_sched: 'Appointments', nav_more: 'More',
   st_tab_general: 'General', st_tab_comm: 'Communication', st_tab_security: 'Security', st_tab_data: 'Data', st_tab_addons: 'Add-ons'
 });
+
+// v46: health form by patient link
+Object.assign(window.RAFIQ_I18N.en, {
+  send_intake: 'Send health form', copy_intake: 'Copy form link',
+  wa_intake_p: 'Hello {name}, please fill in the health form for {org} before your visit. It takes a minute and only your doctor sees your answers:\n{link}'
+});
+
+// v46: clinic logo
+Object.assign(window.RAFIQ_I18N.en, {
+  lg2_title: 'Clinic logo', lg2_hint: 'Shown on the booking page, the public clinic page and at the top of the app. PNG or JPG, ideally square.',
+  lg2_pick: 'Upload logo', lg2_change: 'Change logo', lg2_remove: 'Remove', lg2_bad: 'Choose a PNG, JPG or WebP image under 8 MB', lg2_err: 'Could not save the logo, please try again'
+});

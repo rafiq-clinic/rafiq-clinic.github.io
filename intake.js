@@ -5,7 +5,10 @@
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const root = document.getElementById('app');
-  const token = new URLSearchParams(location.search).get('t') || '';
+  const QS = new URLSearchParams(location.search);
+  const token = QS.get('t') || '';
+  // v46: رابط المريض نفسه (بلا موعد) للمرضى المضافين يدوياً
+  const ptoken = QS.get('p') || '', pdep = QS.get('d') || '';
   const HIST = ['diabetes', 'hypertension', 'heart', 'blood_thinners', 'allergy', 'pregnant', 'smoker'];
 
   const S = { info: null, err: '', busy: false, done: false,
@@ -48,9 +51,9 @@
       return;
     }
     const miss = S.tried ? missing() : [];
-    const when = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(i.starts_at));
+    const when = i.starts_at ? new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(i.starts_at)) : '';
     let html = `<h1>${esc(t('in_hello', { name: i.patient_first_name }))}</h1>
-      <p class="muted">${esc(t('in_sub'))}</p><p class="note small">${esc(t('in_appt', { when, doctor: i.doctor || '' }))}</p>`;
+      <p class="muted">${esc(t('in_sub'))}</p>${when ? `<p class="note small">${esc(t('in_appt', { when, doctor: i.doctor || '' }))}</p>` : ''}`;
 
     if (!i.first_visit) {
       html += `<section class="bsec"><h2>${esc(t('in_followup'))}</h2>
@@ -118,7 +121,7 @@
       if (showHistory()) answers.history = Object.assign({}, S.h, { allergy_text: S.allergy_text.trim(), meds: S.meds.trim() });
       if (showComplaint()) answers.complaint = dental() ? Object.assign({}, S.c, { notes: S.c.notes.trim(), text: undefined }) : { text: S.c.text.trim(), duration: S.c.duration };
       S.busy = true; S.err = ''; render();
-      try { await store.submitIntake(token, answers); S.done = true; } catch (err) { S.err = window.RAFIQ_I18N.err(err.message) || t('err_generic'); }
+      try { if (ptoken) await store.submitIntakeP(ptoken, answers); else await store.submitIntake(token, answers); S.done = true; } catch (err) { S.err = window.RAFIQ_I18N.err(err.message) || t('err_generic'); }
       S.busy = false; render(); window.scrollTo(0, 0); return;
     }
     else return;
@@ -128,7 +131,7 @@
 
   (async function init() {
     document.title = t('in_title') + ' — ' + t('app_name');
-    try { S.info = token ? await store.intakeInfo(token) : null; } catch (e) { S.info = null; }
+    try { S.info = ptoken ? await store.intakeInfoP(ptoken, pdep) : token ? await store.intakeInfo(token) : null; } catch (e) { S.info = null; }
     if (!S.info) { S.err = t('in_closed'); }
     render();
   })();

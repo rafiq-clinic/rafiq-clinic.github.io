@@ -2,6 +2,7 @@
 (function () {
   const { t, esc, loading, msg, qs, dr, L } = window.RafiqPub;
   const store = window.RafiqStore, root = document.getElementById('app'), slug = qs('s');
+  if (store && store.applyOrgLogo) store.applyOrgLogo(slug);
   const stars = (n) => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
   function view(c) {
     const book = 'book.html?s=' + encodeURIComponent(c.booking_slug);

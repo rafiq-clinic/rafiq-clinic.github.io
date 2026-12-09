@@ -74,7 +74,14 @@
     P.addons = window.RafiqAddons ? window.RafiqAddons.addonsCard(org) : '';
     P.comm = window.RafiqLink ? window.RafiqLink.numbersCard(org, 'org') : '';
     P.security = window.RafiqExtra ? window.RafiqExtra.settingsBlock(org) : '';
-    P.general = `<form data-act="x-clinic" class="card stack" novalidate>
+    const logoUrl = org.logo_path && store.logoUrl ? store.logoUrl(org.logo_path) : '';
+    P.general = (store.orgLogoSet ? `<section class="card stack logocard">
+        <h2>${esc(t('lg2_title'))}</h2><p class="small muted">${esc(t('lg2_hint'))}</p>
+        <div class="logorow">${logoUrl ? `<img class="orglogo" src="${esc(logoUrl)}" alt="">` : `<span class="logo big" aria-hidden="true"></span>`}
+          <label class="btn small upbtn">${esc(t(logoUrl ? 'lg2_change' : 'lg2_pick'))}<input type="file" accept="image/png,image/jpeg,image/webp" data-act="x-logofile" hidden></label>
+          ${logoUrl ? `<button type="button" class="btn small ghost danger" data-act="x-logodel">${esc(t('lg2_remove'))}</button>` : ''}</div>
+        ${X.busy === 'logo' ? `<p class="small muted" role="status">${esc(t('saving'))}</p>` : ''}${X.logoErr ? `<p class="err" role="alert">${esc(X.logoErr)}</p>` : ''}
+      </section>` : '') + `<form data-act="x-clinic" class="card stack" novalidate>
         <h2>${esc(t('cp_title'))}</h2><p class="small muted">${esc(t('cp_hint'))}</p>
         <div class="linkrow"><code dir="ltr">${esc(page)}</code><a class="btn small" href="${esc(page)}" target="_blank" rel="noopener">${esc(t('open'))}</a></div>
         <label class="field"><span>${esc(t('cp_phone'))}</span><input name="public_phone" type="tel" dir="ltr" maxlength="30" value="${esc(org.public_phone || '')}"></label>
@@ -99,6 +106,22 @@
           <button class="btn small" data-act="x-expcsv">${esc(t('ex2_csv'))}</button></div>
       </section>`;
     return tab ? (P[tab] || '') : P.addons + P.general + P.comm + P.security + P.data;
+  }
+  // v46: الشعار يُصغَّر إلى 512 بكسل كحد أقصى ويُحفظ PNG قبل الرفع
+  async function saveLogo(file, org, rr) {
+    X.logoErr = '';
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) { X.logoErr = t('lg2_bad'); return rr(); }
+    X.busy = 'logo'; rr();
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+      const k = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(img.src);
+      const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+      if (!blob || blob.size > 500 * 1024) throw new Error('big');
+      org.logo_path = await store.orgLogoSet(org.id, blob);
+      if (store.dropOrgCache) store.dropOrgCache();
+    } catch (e) { X.logoErr = t('lg2_err'); }
+    X.busy = ''; rr();
   }
   // قراءة ملف CSV / Excel
   function parseCSV(text) {
@@ -393,6 +416,8 @@
       return;
     }
     if (a === 'x-impfile') { if (ev.type === 'change' && el.files[0]) readImport(el.files[0]); return; }
+    if (a === 'x-logofile') { if (ev.type === 'change' && el.files[0]) saveLogo(el.files[0], org, rr); return; }
+    if (a === 'x-logodel') { if (ev.type !== 'click') return; X.busy = 'logo'; X.logoErr = ''; rr(); try { await store.orgLogoRemove(org.id); org.logo_path = null; if (store.dropOrgCache) store.dropOrgCache(); } catch (e) { X.logoErr = t('lg2_err'); } X.busy = ''; return rr(); }
     if (a === 'x-doclang') { if (ev.type === 'change') { X.f.docLang = el.value; rr(); } return; }
     if (a === 'x-futpl') {
       if (ev.type !== 'change') return;

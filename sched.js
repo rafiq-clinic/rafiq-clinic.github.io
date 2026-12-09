@@ -314,5 +314,16 @@
     nb.busy = false; rerender();
   }
 
-  window.RafiqSched = { view, load, handle, submit, state: M };
+  // v46: تحديث صامت لقائمة المواعيد عند وصول إشعار لحظي (بلا شاشة تحميل)
+  async function refreshAppts(org, rerender) {
+    if (!M.loaded || M.busy) return;
+    try {
+      const from = new Date(); from.setHours(0, 0, 0, 0);
+      const appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
+      M.appts = appts;
+      if (org.me.roles.includes('doctor')) M.an = await store.listApptNotes(appts.filter(a => a.doctor_id === org.me.user_id).map(a => a.id)).catch(() => M.an);
+      rerender();
+    } catch (e) {}
+  }
+  window.RafiqSched = { view, load, handle, submit, state: M, refreshAppts };
 })();

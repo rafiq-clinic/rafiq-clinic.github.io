@@ -319,7 +319,7 @@
     <section class="hero">
       <div class="wrap">
         <p class="muted-inv">${esc(t('welcome', { name: o.me.display_name }))}</p>
-        <h1>${esc(o.name)}</h1>
+        <h1>${o.logo_path && store.logoUrl ? `<img class="herologo" src="${esc(store.logoUrl(o.logo_path))}" alt="">` : ''}${esc(o.name)}</h1>
         <div class="tags">
           <span class="tag">${icon.lock} ${esc(t('kind_' + o.kind))} · ${esc(t('locked_badge'))}</span>
           ${deps.map(d => `<span class="tag soft">${esc(store.depLabel ? store.depLabel(d) : spec(d.specialty))}</span>`).join('')}
@@ -460,11 +460,31 @@
     if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
     root.innerHTML = html;
+    rtSync();
     const first = root.querySelector('input:not([type=checkbox])');
     if (first && (S.view === 'login' || S.step === 2) && !S._focused) { first.focus(); S._focused = true; }
     // يظهر التبويب المختار دائماً حتى في الشريط القابل للتمرير
     showActiveTabs();
   }
+  // v46: تحديث لحظي — عند أي تغيير في مواعيد المنشأة يُحدَّث «يومك» أو قائمة المواعيد، ما لم يكن المستخدم يكتب
+  const RT = { org: null, ch: null, timer: 0, pending: false };
+  function rtSync() {
+    const id = S.org && S.org.id ? S.org.id : null;
+    if (id === RT.org || !store.rtAppointments) return;
+    RT.org = id; const old = RT.ch; RT.ch = null;
+    if (old && store.rtOff) store.rtOff(old);
+    if (id) store.rtAppointments(id, rtPing).then(ch => { if (RT.org === id) RT.ch = ch; else if (ch && store.rtOff) store.rtOff(ch); }).catch(() => {});
+  }
+  function rtPing() { clearTimeout(RT.timer); RT.timer = setTimeout(rtApply, 900); }
+  function rtApply() {
+    if (!S.org) return;
+    const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    if (document.hidden || DIRTY.on || typing || document.querySelector('#accsheet, .fbsheet, .moresheet')) { RT.pending = true; return; }
+    RT.pending = false;
+    if (S.view === 'dashboard' && window.RafiqExtra && window.RafiqExtra.refreshToday) { window.RafiqExtra.refreshToday(); render(); }
+    else if (S.view === 'schedule' && window.RafiqSched && window.RafiqSched.refreshAppts && ['upcoming', 'waiting'].includes(window.RafiqSched.state.tab)) window.RafiqSched.refreshAppts(S.org, render);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && RT.pending) rtPing(); });
   function showActiveTabs() {
     root.querySelectorAll('.tabs').forEach(tb => { const on = tb.querySelector('.on'); if (!on || tb.scrollWidth <= tb.clientWidth) return;
       const a = tb.getBoundingClientRect(), r = on.getBoundingClientRect();

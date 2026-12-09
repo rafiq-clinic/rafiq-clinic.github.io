@@ -118,6 +118,18 @@
         specialty: (mem.org.departments[0] || {}).specialty, first_visit: !intakes.some(i => i.patient_id === p.id),
         already_done: intakes.some(i => i.appointment_id === a.id), open: ['booked', 'arrived'].includes(a.status) };
     },
+    async intakeInfoP(ptoken) {
+      const p = (mem.patients || []).find(x => x.intake_token === ptoken); if (!p || !mem.org) return null;
+      const intakes = mem.intakes || [];
+      return { org: mem.org.name, patient_first_name: (p.full_name || '').split(' ')[0], starts_at: null, doctor: null, specialty: (mem.org.departments[0] || {}).specialty,
+        first_visit: !intakes.some(i => i.patient_id === p.id), already_done: false, open: true };
+    },
+    async submitIntakeP(ptoken, answers) {
+      const p = (mem.patients || []).find(x => x.intake_token === ptoken); if (!p) throw new Error('الرابط غير صالح أو منتهي');
+      mem.intakes = mem.intakes || [];
+      mem.intakes.push({ id: rid(), org_id: mem.org.id, patient_id: p.id, appointment_id: null, kind: mem.intakes.some(i => i.patient_id === p.id) ? 'followup' : 'first', answers, created_at: new Date().toISOString() });
+      save(mem);
+    },
     async submitIntake(token, answers) {
       const a = (mem.appointments || []).find(x => x.public_token === token);
       if (!a || !['booked', 'arrived'].includes(a.status)) throw new Error('الرابط غير صالح أو منتهي');
@@ -377,6 +389,31 @@
     // ----- الاستبيان وملف المريض -----
     async intakeInfo(token) { const c = await client(); const { data, error } = await c.rpc('public_intake_info', { p_token: token }); if (error) throw error; return data; },
     async submitIntake(token, answers) { const c = await client(); const { error } = await c.rpc('public_submit_intake', { p_token: token, p_answers: answers }); if (error) throw new Error(error.message); },
+    // v46: تحديث لحظي للمواعيد — إشعار فقط، والبيانات تُجلب بالطلب العادي الخاضع للصلاحيات
+    async rtAppointments(orgId, cb) {
+      const c = await client(); if (!c.channel) return null;
+      return c.channel('appts-' + orgId).on('postgres_changes', { event: '*', schema: 'public', table: 'appointments', filter: 'org_id=eq.' + orgId }, () => { try { cb(); } catch (e) {} }).subscribe();
+    },
+    async rtOff(ch) { try { const c = await client(); await c.removeChannel(ch); } catch (e) {} },
+    // v46: شعار العيادة (يُصغَّر في المتصفح قبل الرفع، ويُخزَّن في مجلد المنشأة)
+    logoUrl(path) { return path ? cfg.SUPABASE_URL + '/storage/v1/object/public/org-logos/' + String(path).split('/').map(encodeURIComponent).join('/') : ''; },
+    async orgLogoSet(orgId, blob) {
+      const c = await client(); const path = orgId + '/logo-' + Date.now() + '.png';
+      const up = await c.storage.from('org-logos').upload(path, blob, { contentType: 'image/png', cacheControl: '31536000', upsert: false });
+      if (up.error) throw new Error(up.error.message);
+      const { data: old } = await c.from('organizations').select('logo_path').eq('id', orgId).maybeSingle();
+      const { error } = await c.rpc('org_set_logo', { p_org: orgId, p_path: path }); if (error) throw new Error(error.message);
+      if (old && old.logo_path && old.logo_path !== path) c.storage.from('org-logos').remove([old.logo_path]).catch(() => {});
+      return path;
+    },
+    async orgLogoRemove(orgId) {
+      const c = await client(); const { data: old } = await c.from('organizations').select('logo_path').eq('id', orgId).maybeSingle();
+      const { error } = await c.rpc('org_set_logo', { p_org: orgId, p_path: null }); if (error) throw new Error(error.message);
+      if (old && old.logo_path) c.storage.from('org-logos').remove([old.logo_path]).catch(() => {});
+    },
+    async orgBrand(slug) { const c = await client(); const { data, error } = await c.rpc('public_org_brand', { p_slug: slug }); if (error) return null; return data; },
+    async intakeInfoP(ptoken, dep) { const c = await client(); const a = { p_token: ptoken }; if (/^[0-9a-f-]{36}$/i.test(dep || '')) a.p_dep = dep; const { data, error } = await c.rpc('public_intake_info_p', a); if (error) throw error; return data; },
+    async submitIntakeP(ptoken, answers) { const c = await client(); const { error } = await c.rpc('public_submit_intake_p', { p_token: ptoken, p_answers: answers }); if (error) throw new Error(error.message); },
     async listPatients(q) {
       const { c, org } = await this._me();
       let qy = c.from('patients').select('id,file_no,full_name,phone,phone2,phone2_label,birth_year,sex,created_at,blocked_at').eq('org_id', org.id).order('created_at', { ascending: false }).limit(50);
@@ -558,4 +595,14 @@
   window.RafiqStore = Object.assign(isDemo ? Demo : Supa, { SPECIALTY_CODES, localDate });
   // للملحقات (store2.js)
   window.RafiqStore._int = { client, mem: () => mem, save: () => save(mem), rid, isDemo };
+  // v46: صفحات المريض العامة تعرض شعار العيادة نفسها إن رفعته (وإلا يبقى شعار المنصة)
+  window.RafiqStore.applyOrgLogo = async function (slug) {
+    try {
+      if (isDemo || !slug || !this.orgBrand) return;
+      const b = await this.orgBrand(slug); if (!b || !b.logo || !/^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/.test(b.logo)) return;
+      const st = document.createElement('style');
+      st.textContent = '.bhead .logo.big{background:#fff url("' + this.logoUrl(b.logo) + '") center/contain no-repeat;border-radius:14px}.bhead .logo.big::after{display:none}';
+      document.head.appendChild(st);
+    } catch (e) {}
+  };
 })();

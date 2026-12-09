@@ -1859,6 +1859,18 @@ Object.assign(window.RAFIQ_I18N.ar, {
   st_tab_general: 'عام', st_tab_comm: 'التواصل', st_tab_security: 'الأمان', st_tab_data: 'البيانات', st_tab_addons: 'الإضافات'
 });
 
+// v46: الاستبيان الصحي برابط المريض
+Object.assign(window.RAFIQ_I18N.ar, {
+  send_intake: 'أرسل الاستبيان الصحي', copy_intake: 'نسخ رابط الاستبيان',
+  wa_intake_p: 'مرحباً {name}، نرجو تعبئة الاستبيان الصحي لـ{org} قبل زيارتك، يستغرق دقيقة واحدة وتظهر إجاباتك لطبيبك فقط:\n{link}'
+});
+
+// v46: شعار العيادة
+Object.assign(window.RAFIQ_I18N.ar, {
+  lg2_title: 'شعار العيادة', lg2_hint: 'يظهر في صفحة الحجز وصفحة العيادة العامة وفي أعلى التطبيق. صورة PNG أو JPG، ويفضّل أن تكون مربعة.',
+  lg2_pick: 'رفع شعار', lg2_change: 'تغيير الشعار', lg2_remove: 'إزالة', lg2_bad: 'اختر صورة PNG أو JPG أو WebP أصغر من 8 ميغابايت', lg2_err: 'تعذّر حفظ الشعار، حاول مرة أخرى'
+});
+
 ;
 
 ;/* ---- en.js ---- */
@@ -3905,6 +3917,18 @@ Object.assign(window.RAFIQ_I18N.en, {
   st_tab_general: 'General', st_tab_comm: 'Communication', st_tab_security: 'Security', st_tab_data: 'Data', st_tab_addons: 'Add-ons'
 });
 
+// v46: health form by patient link
+Object.assign(window.RAFIQ_I18N.en, {
+  send_intake: 'Send health form', copy_intake: 'Copy form link',
+  wa_intake_p: 'Hello {name}, please fill in the health form for {org} before your visit. It takes a minute and only your doctor sees your answers:\n{link}'
+});
+
+// v46: clinic logo
+Object.assign(window.RAFIQ_I18N.en, {
+  lg2_title: 'Clinic logo', lg2_hint: 'Shown on the booking page, the public clinic page and at the top of the app. PNG or JPG, ideally square.',
+  lg2_pick: 'Upload logo', lg2_change: 'Change logo', lg2_remove: 'Remove', lg2_bad: 'Choose a PNG, JPG or WebP image under 8 MB', lg2_err: 'Could not save the logo, please try again'
+});
+
 ;
 
 ;/* ---- i18n.js ---- */
@@ -4114,6 +4138,18 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
       return { org: mem.org.name, patient_first_name: (a.booked_name || p.full_name || '').split(' ')[0], starts_at: a.starts_at, doctor: mem.org.me.display_name,
         specialty: (mem.org.departments[0] || {}).specialty, first_visit: !intakes.some(i => i.patient_id === p.id),
         already_done: intakes.some(i => i.appointment_id === a.id), open: ['booked', 'arrived'].includes(a.status) };
+    },
+    async intakeInfoP(ptoken) {
+      const p = (mem.patients || []).find(x => x.intake_token === ptoken); if (!p || !mem.org) return null;
+      const intakes = mem.intakes || [];
+      return { org: mem.org.name, patient_first_name: (p.full_name || '').split(' ')[0], starts_at: null, doctor: null, specialty: (mem.org.departments[0] || {}).specialty,
+        first_visit: !intakes.some(i => i.patient_id === p.id), already_done: false, open: true };
+    },
+    async submitIntakeP(ptoken, answers) {
+      const p = (mem.patients || []).find(x => x.intake_token === ptoken); if (!p) throw new Error('الرابط غير صالح أو منتهي');
+      mem.intakes = mem.intakes || [];
+      mem.intakes.push({ id: rid(), org_id: mem.org.id, patient_id: p.id, appointment_id: null, kind: mem.intakes.some(i => i.patient_id === p.id) ? 'followup' : 'first', answers, created_at: new Date().toISOString() });
+      save(mem);
     },
     async submitIntake(token, answers) {
       const a = (mem.appointments || []).find(x => x.public_token === token);
@@ -4374,6 +4410,31 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     // ----- الاستبيان وملف المريض -----
     async intakeInfo(token) { const c = await client(); const { data, error } = await c.rpc('public_intake_info', { p_token: token }); if (error) throw error; return data; },
     async submitIntake(token, answers) { const c = await client(); const { error } = await c.rpc('public_submit_intake', { p_token: token, p_answers: answers }); if (error) throw new Error(error.message); },
+    // v46: تحديث لحظي للمواعيد — إشعار فقط، والبيانات تُجلب بالطلب العادي الخاضع للصلاحيات
+    async rtAppointments(orgId, cb) {
+      const c = await client(); if (!c.channel) return null;
+      return c.channel('appts-' + orgId).on('postgres_changes', { event: '*', schema: 'public', table: 'appointments', filter: 'org_id=eq.' + orgId }, () => { try { cb(); } catch (e) {} }).subscribe();
+    },
+    async rtOff(ch) { try { const c = await client(); await c.removeChannel(ch); } catch (e) {} },
+    // v46: شعار العيادة (يُصغَّر في المتصفح قبل الرفع، ويُخزَّن في مجلد المنشأة)
+    logoUrl(path) { return path ? cfg.SUPABASE_URL + '/storage/v1/object/public/org-logos/' + String(path).split('/').map(encodeURIComponent).join('/') : ''; },
+    async orgLogoSet(orgId, blob) {
+      const c = await client(); const path = orgId + '/logo-' + Date.now() + '.png';
+      const up = await c.storage.from('org-logos').upload(path, blob, { contentType: 'image/png', cacheControl: '31536000', upsert: false });
+      if (up.error) throw new Error(up.error.message);
+      const { data: old } = await c.from('organizations').select('logo_path').eq('id', orgId).maybeSingle();
+      const { error } = await c.rpc('org_set_logo', { p_org: orgId, p_path: path }); if (error) throw new Error(error.message);
+      if (old && old.logo_path && old.logo_path !== path) c.storage.from('org-logos').remove([old.logo_path]).catch(() => {});
+      return path;
+    },
+    async orgLogoRemove(orgId) {
+      const c = await client(); const { data: old } = await c.from('organizations').select('logo_path').eq('id', orgId).maybeSingle();
+      const { error } = await c.rpc('org_set_logo', { p_org: orgId, p_path: null }); if (error) throw new Error(error.message);
+      if (old && old.logo_path) c.storage.from('org-logos').remove([old.logo_path]).catch(() => {});
+    },
+    async orgBrand(slug) { const c = await client(); const { data, error } = await c.rpc('public_org_brand', { p_slug: slug }); if (error) return null; return data; },
+    async intakeInfoP(ptoken, dep) { const c = await client(); const a = { p_token: ptoken }; if (/^[0-9a-f-]{36}$/i.test(dep || '')) a.p_dep = dep; const { data, error } = await c.rpc('public_intake_info_p', a); if (error) throw error; return data; },
+    async submitIntakeP(ptoken, answers) { const c = await client(); const { error } = await c.rpc('public_submit_intake_p', { p_token: ptoken, p_answers: answers }); if (error) throw new Error(error.message); },
     async listPatients(q) {
       const { c, org } = await this._me();
       let qy = c.from('patients').select('id,file_no,full_name,phone,phone2,phone2_label,birth_year,sex,created_at,blocked_at').eq('org_id', org.id).order('created_at', { ascending: false }).limit(50);
@@ -4555,6 +4616,16 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
   window.RafiqStore = Object.assign(isDemo ? Demo : Supa, { SPECIALTY_CODES, localDate });
   // للملحقات (store2.js)
   window.RafiqStore._int = { client, mem: () => mem, save: () => save(mem), rid, isDemo };
+  // v46: صفحات المريض العامة تعرض شعار العيادة نفسها إن رفعته (وإلا يبقى شعار المنصة)
+  window.RafiqStore.applyOrgLogo = async function (slug) {
+    try {
+      if (isDemo || !slug || !this.orgBrand) return;
+      const b = await this.orgBrand(slug); if (!b || !b.logo || !/^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/.test(b.logo)) return;
+      const st = document.createElement('style');
+      st.textContent = '.bhead .logo.big{background:#fff url("' + this.logoUrl(b.logo) + '") center/contain no-repeat;border-radius:14px}.bhead .logo.big::after{display:none}';
+      document.head.appendChild(st);
+    } catch (e) {}
+  };
 })();
 
 ;
@@ -6484,7 +6555,18 @@ window.RAFIQ_EXPLAIN = {
     nb.busy = false; rerender();
   }
 
-  window.RafiqSched = { view, load, handle, submit, state: M };
+  // v46: تحديث صامت لقائمة المواعيد عند وصول إشعار لحظي (بلا شاشة تحميل)
+  async function refreshAppts(org, rerender) {
+    if (!M.loaded || M.busy) return;
+    try {
+      const from = new Date(); from.setHours(0, 0, 0, 0);
+      const appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
+      M.appts = appts;
+      if (org.me.roles.includes('doctor')) M.an = await store.listApptNotes(appts.filter(a => a.doctor_id === org.me.user_id).map(a => a.id)).catch(() => M.an);
+      rerender();
+    } catch (e) {}
+  }
+  window.RafiqSched = { view, load, handle, submit, state: M, refreshAppts };
 })();
 
 ;
@@ -6532,6 +6614,10 @@ window.RAFIQ_EXPLAIN = {
     const msg = t('wa_msg', { name: (p.full_name || '').split(' ')[0], org: org.name, when, link: intakeLink(appt.public_token) });
     return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
   }
+
+  // v46: الاستبيان الصحي برابط المريض نفسه (لمن أُضيف يدوياً أو لتحديث بياناته بلا موعد)
+  function intakeLinkP(p, org) { return base() + 'intake.html?p=' + encodeURIComponent(p.intake_token) + (org.me && org.me.department_id ? '&d=' + encodeURIComponent(org.me.department_id) : ''); }
+  function waIntakeP(p, org) { return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(t('wa_intake_p', { name: (p.full_name || '').split(' ')[0], org: org.name, link: intakeLinkP(p, org) })); }
 
   // رابط حجز العيادة للمريض عبر واتساب (حجز جديد، أو بديل بعد إلغاء الموعد)
   function waBook(patient, org, rebook) {
@@ -6726,7 +6812,7 @@ window.RAFIQ_EXPLAIN = {
       <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
     </section>
     ${extrasCard(d)}
-    ${org.booking_slug && p.phone ? `<div class="btnrow wrap start"><a class="btn small wa" href="${esc(waBook(p, org, false))}" target="_blank" rel="noopener">${esc(t('send_book'))}</a></div>` : ''}
+    ${p.phone && (org.booking_slug || p.intake_token) ? `<div class="btnrow wrap start">${org.booking_slug ? `<a class="btn small wa" href="${esc(waBook(p, org, false))}" target="_blank" rel="noopener">${esc(t('send_book'))}</a>` : ''}${p.intake_token ? `<a class="btn small wa" href="${esc(waIntakeP(p, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a><button type="button" class="btn small ghost" data-act="p-intake-copy" data-v="${esc(intakeLinkP(p, org))}">${esc(P.copied === 'intake' ? t('copied') : t('copy_intake'))}</button>` : ''}</div>` : ''}
     ${window.RafiqMore ? window.RafiqMore.blockCard(d, org) : ''}
     ${window.RafiqLink ? window.RafiqLink.phone2Card(d) : ''}
     ${window.RafiqCompany ? window.RafiqCompany.historyCard(d) : ''}
@@ -6824,6 +6910,7 @@ window.RAFIQ_EXPLAIN = {
     const a = el.dataset.act;
     if (a === 'p-open') return ctx.openPatient(el.dataset.id);
     if (a === 'p-ai') { P.ai = !P.ai; P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
+    if (a === 'p-intake-copy') { try { await navigator.clipboard.writeText(el.dataset.v); P.copied = 'intake'; ctx.rerender(); setTimeout(() => { P.copied = ''; ctx.rerender(); }, 1800); } catch (e) {} return; }
     if (a === 'p-add-open') { P.adding = true; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-add-cancel') { P.adding = false; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-kind') { P.kind = el.value; return; }
@@ -7763,7 +7850,14 @@ window.RAFIQ_EXPLAIN = {
     P.addons = window.RafiqAddons ? window.RafiqAddons.addonsCard(org) : '';
     P.comm = window.RafiqLink ? window.RafiqLink.numbersCard(org, 'org') : '';
     P.security = window.RafiqExtra ? window.RafiqExtra.settingsBlock(org) : '';
-    P.general = `<form data-act="x-clinic" class="card stack" novalidate>
+    const logoUrl = org.logo_path && store.logoUrl ? store.logoUrl(org.logo_path) : '';
+    P.general = (store.orgLogoSet ? `<section class="card stack logocard">
+        <h2>${esc(t('lg2_title'))}</h2><p class="small muted">${esc(t('lg2_hint'))}</p>
+        <div class="logorow">${logoUrl ? `<img class="orglogo" src="${esc(logoUrl)}" alt="">` : `<span class="logo big" aria-hidden="true"></span>`}
+          <label class="btn small upbtn">${esc(t(logoUrl ? 'lg2_change' : 'lg2_pick'))}<input type="file" accept="image/png,image/jpeg,image/webp" data-act="x-logofile" hidden></label>
+          ${logoUrl ? `<button type="button" class="btn small ghost danger" data-act="x-logodel">${esc(t('lg2_remove'))}</button>` : ''}</div>
+        ${X.busy === 'logo' ? `<p class="small muted" role="status">${esc(t('saving'))}</p>` : ''}${X.logoErr ? `<p class="err" role="alert">${esc(X.logoErr)}</p>` : ''}
+      </section>` : '') + `<form data-act="x-clinic" class="card stack" novalidate>
         <h2>${esc(t('cp_title'))}</h2><p class="small muted">${esc(t('cp_hint'))}</p>
         <div class="linkrow"><code dir="ltr">${esc(page)}</code><a class="btn small" href="${esc(page)}" target="_blank" rel="noopener">${esc(t('open'))}</a></div>
         <label class="field"><span>${esc(t('cp_phone'))}</span><input name="public_phone" type="tel" dir="ltr" maxlength="30" value="${esc(org.public_phone || '')}"></label>
@@ -7788,6 +7882,22 @@ window.RAFIQ_EXPLAIN = {
           <button class="btn small" data-act="x-expcsv">${esc(t('ex2_csv'))}</button></div>
       </section>`;
     return tab ? (P[tab] || '') : P.addons + P.general + P.comm + P.security + P.data;
+  }
+  // v46: الشعار يُصغَّر إلى 512 بكسل كحد أقصى ويُحفظ PNG قبل الرفع
+  async function saveLogo(file, org, rr) {
+    X.logoErr = '';
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) { X.logoErr = t('lg2_bad'); return rr(); }
+    X.busy = 'logo'; rr();
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+      const k = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(img.src);
+      const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+      if (!blob || blob.size > 500 * 1024) throw new Error('big');
+      org.logo_path = await store.orgLogoSet(org.id, blob);
+      if (store.dropOrgCache) store.dropOrgCache();
+    } catch (e) { X.logoErr = t('lg2_err'); }
+    X.busy = ''; rr();
   }
   // قراءة ملف CSV / Excel
   function parseCSV(text) {
@@ -8082,6 +8192,8 @@ window.RAFIQ_EXPLAIN = {
       return;
     }
     if (a === 'x-impfile') { if (ev.type === 'change' && el.files[0]) readImport(el.files[0]); return; }
+    if (a === 'x-logofile') { if (ev.type === 'change' && el.files[0]) saveLogo(el.files[0], org, rr); return; }
+    if (a === 'x-logodel') { if (ev.type !== 'click') return; X.busy = 'logo'; X.logoErr = ''; rr(); try { await store.orgLogoRemove(org.id); org.logo_path = null; if (store.dropOrgCache) store.dropOrgCache(); } catch (e) { X.logoErr = t('lg2_err'); } X.busy = ''; return rr(); }
     if (a === 'x-doclang') { if (ev.type === 'change') { X.f.docLang = el.value; rr(); } return; }
     if (a === 'x-futpl') {
       if (ev.type !== 'change') return;
@@ -8633,7 +8745,7 @@ window.RAFIQ_EXPLAIN = {
   });
   async function submit() {}
 
-  window.RafiqExtra = { dashTop, settingsBlock, platformErrors, handle, submit, reset, state: E };
+  window.RafiqExtra = { dashTop, settingsBlock, platformErrors, handle, submit, reset, state: E, refreshToday: () => { TD.at = 0; } };
 })();
 
 ;
@@ -12002,7 +12114,7 @@ window.RAFIQ_EXPLAIN = {
     <section class="hero">
       <div class="wrap">
         <p class="muted-inv">${esc(t('welcome', { name: o.me.display_name }))}</p>
-        <h1>${esc(o.name)}</h1>
+        <h1>${o.logo_path && store.logoUrl ? `<img class="herologo" src="${esc(store.logoUrl(o.logo_path))}" alt="">` : ''}${esc(o.name)}</h1>
         <div class="tags">
           <span class="tag">${icon.lock} ${esc(t('kind_' + o.kind))} · ${esc(t('locked_badge'))}</span>
           ${deps.map(d => `<span class="tag soft">${esc(store.depLabel ? store.depLabel(d) : spec(d.specialty))}</span>`).join('')}
@@ -12143,11 +12255,31 @@ window.RAFIQ_EXPLAIN = {
     if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
     root.innerHTML = html;
+    rtSync();
     const first = root.querySelector('input:not([type=checkbox])');
     if (first && (S.view === 'login' || S.step === 2) && !S._focused) { first.focus(); S._focused = true; }
     // يظهر التبويب المختار دائماً حتى في الشريط القابل للتمرير
     showActiveTabs();
   }
+  // v46: تحديث لحظي — عند أي تغيير في مواعيد المنشأة يُحدَّث «يومك» أو قائمة المواعيد، ما لم يكن المستخدم يكتب
+  const RT = { org: null, ch: null, timer: 0, pending: false };
+  function rtSync() {
+    const id = S.org && S.org.id ? S.org.id : null;
+    if (id === RT.org || !store.rtAppointments) return;
+    RT.org = id; const old = RT.ch; RT.ch = null;
+    if (old && store.rtOff) store.rtOff(old);
+    if (id) store.rtAppointments(id, rtPing).then(ch => { if (RT.org === id) RT.ch = ch; else if (ch && store.rtOff) store.rtOff(ch); }).catch(() => {});
+  }
+  function rtPing() { clearTimeout(RT.timer); RT.timer = setTimeout(rtApply, 900); }
+  function rtApply() {
+    if (!S.org) return;
+    const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    if (document.hidden || DIRTY.on || typing || document.querySelector('#accsheet, .fbsheet, .moresheet')) { RT.pending = true; return; }
+    RT.pending = false;
+    if (S.view === 'dashboard' && window.RafiqExtra && window.RafiqExtra.refreshToday) { window.RafiqExtra.refreshToday(); render(); }
+    else if (S.view === 'schedule' && window.RafiqSched && window.RafiqSched.refreshAppts && ['upcoming', 'waiting'].includes(window.RafiqSched.state.tab)) window.RafiqSched.refreshAppts(S.org, render);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && RT.pending) rtPing(); });
   function showActiveTabs() {
     root.querySelectorAll('.tabs').forEach(tb => { const on = tb.querySelector('.on'); if (!on || tb.scrollWidth <= tb.clientWidth) return;
       const a = tb.getBoundingClientRect(), r = on.getBoundingClientRect();

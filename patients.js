@@ -41,6 +41,10 @@
     return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
   }
 
+  // v46: الاستبيان الصحي برابط المريض نفسه (لمن أُضيف يدوياً أو لتحديث بياناته بلا موعد)
+  function intakeLinkP(p, org) { return base() + 'intake.html?p=' + encodeURIComponent(p.intake_token) + (org.me && org.me.department_id ? '&d=' + encodeURIComponent(org.me.department_id) : ''); }
+  function waIntakeP(p, org) { return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(t('wa_intake_p', { name: (p.full_name || '').split(' ')[0], org: org.name, link: intakeLinkP(p, org) })); }
+
   // رابط حجز العيادة للمريض عبر واتساب (حجز جديد، أو بديل بعد إلغاء الموعد)
   function waBook(patient, org, rebook) {
     const p = patient || {};
@@ -234,7 +238,7 @@
       <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
     </section>
     ${extrasCard(d)}
-    ${org.booking_slug && p.phone ? `<div class="btnrow wrap start"><a class="btn small wa" href="${esc(waBook(p, org, false))}" target="_blank" rel="noopener">${esc(t('send_book'))}</a></div>` : ''}
+    ${p.phone && (org.booking_slug || p.intake_token) ? `<div class="btnrow wrap start">${org.booking_slug ? `<a class="btn small wa" href="${esc(waBook(p, org, false))}" target="_blank" rel="noopener">${esc(t('send_book'))}</a>` : ''}${p.intake_token ? `<a class="btn small wa" href="${esc(waIntakeP(p, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a><button type="button" class="btn small ghost" data-act="p-intake-copy" data-v="${esc(intakeLinkP(p, org))}">${esc(P.copied === 'intake' ? t('copied') : t('copy_intake'))}</button>` : ''}</div>` : ''}
     ${window.RafiqMore ? window.RafiqMore.blockCard(d, org) : ''}
     ${window.RafiqLink ? window.RafiqLink.phone2Card(d) : ''}
     ${window.RafiqCompany ? window.RafiqCompany.historyCard(d) : ''}
@@ -332,6 +336,7 @@
     const a = el.dataset.act;
     if (a === 'p-open') return ctx.openPatient(el.dataset.id);
     if (a === 'p-ai') { P.ai = !P.ai; P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
+    if (a === 'p-intake-copy') { try { await navigator.clipboard.writeText(el.dataset.v); P.copied = 'intake'; ctx.rerender(); setTimeout(() => { P.copied = ''; ctx.rerender(); }, 1800); } catch (e) {} return; }
     if (a === 'p-add-open') { P.adding = true; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-add-cancel') { P.adding = false; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-kind') { P.kind = el.value; return; }

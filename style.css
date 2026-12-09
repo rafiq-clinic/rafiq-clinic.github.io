@@ -787,3 +787,8 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
   .shellmain .top .accbtn{display:none}
   .stabs{margin-bottom:4px}
 }
+
+/* v46: شعار العيادة */
+.logorow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.orglogo{width:64px;height:64px;border-radius:14px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.herologo{width:40px;height:40px;border-radius:10px;object-fit:contain;background:#fff;vertical-align:middle;margin-inline-end:10px}

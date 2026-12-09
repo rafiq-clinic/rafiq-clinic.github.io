@@ -197,5 +197,5 @@
   });
   async function submit() {}
 
-  window.RafiqExtra = { dashTop, settingsBlock, platformErrors, handle, submit, reset, state: E };
+  window.RafiqExtra = { dashTop, settingsBlock, platformErrors, handle, submit, reset, state: E, refreshToday: () => { TD.at = 0; } };
 })();
