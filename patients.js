@@ -83,21 +83,71 @@
   }
 
   // ---------- المساعد الصوتي (إضافة مدفوعة؛ تُفتح تلقائياً عند تفعيلها من إدارة المنصة) ----------
+  // v47: كاتب الجلسة الذكي — يستمع للحوار، ثم يرتّب النص في حقول ملاحظة الزيارة ليراجعها الطبيب قبل الحفظ
+  const SCI = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  function scribeAllowed(c) {
+    const V = window.RafiqVoice, o = (window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org()) || {};
+    return !!(V && V.supported) && !!(o.me && (o.me.roles || []).includes('doctor')) && !!(c.active || o.platform_admin);
+  }
   function scribeView() {
     const c = P.scribeCat || { active: false, plans: [], trial_sessions: 0 };
     const plans = Array.isArray(c.plans) ? c.plans : [];
     const per = (p) => t(p.period === 'year' ? 'sc_per_year' : 'sc_per_month');
-    return `<button class="scribebtn ${c.active ? 'live' : ''}" data-act="p-scribe" aria-expanded="${P.scribe ? 'true' : 'false'}"><span class="mic" aria-hidden="true">🎙</span><span>${esc(t('sc_btn'))}</span>${c.active ? '' : `<span class="soon">🔒 ${esc(t('sc_soon'))}</span>`}</button>
-      ${P.scribe ? `<div class="scribeinfo">
+    const can = scribeAllowed(c), sc = P.sc || (P.sc = { st: 'idle', text: '', err: '', consent: false, t0: 0 });
+    const noSR = !(window.RafiqVoice && window.RafiqVoice.supported);
+    let work = '';
+    if (can) {
+      if (sc.st === 'rec') work = `<div class="sclive" id="sc-live" aria-live="polite"><span id="sc-final">${esc(sc.text)}</span> <i id="sc-interim"></i></div>
+          <p class="small muted"><span class="recdot" aria-hidden="true"></span> ${esc(t('sc_rec'))}</p>
+          <div class="btnrow wrap start"><button type="button" class="btn ok" data-act="p-sc-stop">${esc(t('sc_stop'))}</button><button type="button" class="btn ghost" data-act="p-sc-cancel">${esc(t('sc_cancel'))}</button></div>`;
+      else if (sc.st === 'busy') work = `<p class="note small" role="status">${esc(t('sc_working'))}</p>`;
+      else work = `${sc.err ? `<p class="err" role="alert">${esc(sc.err)}</p>` : ''}
+          <label class="check"><input type="checkbox" data-act="p-sc-consent" ${sc.consent ? 'checked' : ''}><span>${esc(t('sc_consent'))}</span></label>
+          <button type="button" class="btn ok block" data-act="p-sc-start" ${sc.consent ? '' : 'disabled'}>${SCI} ${esc(t('sc_begin'))}</button>
+          <p class="small muted">${esc(t('sc_privacy'))}</p>
+          ${!c.active ? `<p class="small muted2">${esc(t('sc_admin_test'))}</p>` : (c.trial_sessions ? `<p class="small">${esc(t('sc_trial', { n: c.trial_sessions }))}</p>` : '')}`;
+    }
+    return `<button class="scribebtn ${can ? 'live' : ''}" data-act="p-scribe" aria-expanded="${P.scribe || sc.st !== 'idle' ? 'true' : 'false'}"><span class="mic" aria-hidden="true">${SCI}</span><span>${esc(t('sc_btn'))}</span>${can ? '' : `<span class="soon">${esc(t('sc_soon'))}</span>`}</button>
+      ${P.scribe || sc.st !== 'idle' ? `<div class="scribeinfo">
         <b>${esc(t('sc_title'))}</b>
-        <ul>${['sc_f1', 'sc_f2', 'sc_f3', 'sc_f4'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ul>
+        ${can ? work : `<ul>${['sc_f1', 'sc_f2', 'sc_f3', 'sc_f4'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ul>
         <h3 class="sc_h">${esc(t('sc_prices'))}</h3>
         ${plans.length ? `<div class="plans">${plans.map(p => `<div class="plan"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)} ${esc(!p.currency || p.currency === 'SAR' ? t('cur_sar') : p.currency)}</span><small>${esc(per(p))}${p.sessions ? ' · ' + esc(t('sc_sessions', { n: p.sessions })) : ''}</small></div>`).join('')}</div>`
           : `<p class="small muted">${esc(t('sc_prices_soon'))}</p>`}
         ${c.trial_sessions ? `<p class="small">${esc(t('sc_trial', { n: c.trial_sessions }))}</p>` : ''}
-        ${c.active ? `<button class="btn ok block" data-act="p-scribe-start">${esc(t('sc_start'))}</button>${P.scribeMsg ? `<p class="small muted">${esc(P.scribeMsg)}</p>` : ''}`
-          : `<p class="small muted">${esc(t('sc_note'))}</p>`}
+        <p class="small muted">${esc(noSR && c.active ? t('sc_nosr') : t('sc_note'))}</p>`}
       </div>` : ''}`;
+  }
+  function scribeStop(silent) { if (P.scCtl) { const c = P.scCtl; P.scCtl = null; try { c.stop(); } catch (e) {} } if (!silent && P.sc) P.sc.st = 'idle'; }
+  function scribeStart(ctx) {
+    const sc = P.sc; if (!sc || !window.RafiqVoice) return;
+    if (window.RafiqVoice.stopDictation) window.RafiqVoice.stopDictation();
+    sc.st = 'rec'; sc.text = ''; sc.err = ''; sc.t0 = Date.now(); ctx.rerender();
+    P.scCtl = window.RafiqVoice.listen({
+      onFinal: (s) => { sc.text += (sc.text ? ' ' : '') + s; const f = document.getElementById('sc-final'), b = document.getElementById('sc-live'); if (f) f.textContent = sc.text; if (b) b.scrollTop = b.scrollHeight; },
+      onInterim: (s) => { const el = document.getElementById('sc-interim'); if (el) el.textContent = s; },
+      onState: (on) => { if (!on && sc.st === 'rec' && P.scCtl) { P.scCtl = null; scribeFinish(ctx); } },
+      onError: (c) => { P.scCtl = null; sc.st = 'idle'; sc.err = t(c === 'denied' ? 'sc_e_mic' : c === 'nomic' ? 'sc_e_nomic' : c === 'net' ? 'sc_e_net' : 'sc_e_other'); ctx.rerender(); }
+    });
+  }
+  async function scribeFinish(ctx) {
+    const sc = P.sc; if (!sc) return;
+    scribeStop(true);
+    const text = sc.text.trim();
+    if (text.length < 25) { sc.st = 'idle'; sc.err = t('sc_e_short'); return ctx.rerender(); }
+    sc.st = 'busy'; ctx.rerender();
+    try {
+      const o = (window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org()) || {};
+      const r = await store.aiScribe(text.slice(0, 12000), ((o.departments || [])[0] || {}).specialty || '');
+      const d = {}; ['complaint', 'findings', 'plan', 'note_for_patient', 'next_session_note'].forEach(k => { if (r && typeof r[k] === 'string' && r[k].trim()) d[k] = r[k].trim(); });
+      if (!Object.keys(d).length) throw new Error('empty');
+      P.noteDraft = d; P.noteOpen = true; sc.st = 'idle'; sc.text = ''; P.scribe = false;
+      if ((P.scribeCat || {}).active && store.addonConsume) store.addonConsume('scribe').catch(() => {});
+      ctx.rerender();
+      const f = document.querySelector('form.note-form'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } catch (e) {
+      sc.st = 'idle'; sc.err = t(e.message === 'ai_limit' ? 'sc_e_limit' : 'sc_e_ai'); ctx.rerender();
+    }
   }
 
   // ---------- رابط بوابة المريض ----------
@@ -278,7 +328,8 @@
       <div class="shead"><h2>${esc(t('notes_title'))}</h2>${!P.noteOpen ? `<button class="btn link small" data-act="p-note-open">${esc(t('add_note'))}</button>` : ''}</div>
       ${scribeView()}
       ${P.noteOpen ? `<form data-act="p-note" class="stack note-form">
-        ${['complaint', 'findings', 'plan', 'note_for_patient', 'next_session_note'].map(k => `<label class="field"><span>${esc(t('n_' + ({ note_for_patient: 'for_patient', next_session_note: 'next' }[k] || k)))}</span><textarea name="${k}" rows="2">${k === 'complaint' && cmp ? esc(complaintText(cmp.answers.complaint)) : ''}</textarea></label>`).join('')}
+        ${P.noteDraft ? `<p class="note small">${esc(t('sc_review'))}</p>` : ''}
+        ${['complaint', 'findings', 'plan', 'note_for_patient', 'next_session_note'].map(k => `<label class="field"><span>${esc(t('n_' + ({ note_for_patient: 'for_patient', next_session_note: 'next' }[k] || k)))}</span><textarea name="${k}" rows="${P.noteDraft && P.noteDraft[k] ? 4 : 2}">${P.noteDraft ? esc(P.noteDraft[k] || '') : (k === 'complaint' && cmp ? esc(complaintText(cmp.answers.complaint)) : '')}</textarea></label>`).join('')}
         <label class="check"><input type="checkbox" name="share"><span>${esc(t('n_share'))}</span></label>
         <div class="btnrow"><button class="btn primary" ${P.noteBusy ? 'disabled' : ''}>${esc(P.noteBusy ? t('saving') : t('save'))}</button><button type="button" class="btn" data-act="p-note-close">${esc(t('back'))}</button></div>
       </form>` : ''}
@@ -311,13 +362,13 @@
       else P.list = await store.listPatients(P.q);
     } catch (e) {
       P.list = [];
-      const k = e.message === 'ai_off' ? 'ai_off' : e.message === 'ai_fail' ? 'ai_fail' : '';
+      const k = e.message === 'ai_off' ? 'ai_off' : e.message === 'ai_fail' ? 'ai_fail' : e.message === 'ai_limit' ? 'ai_limit' : '';
       P.err = k ? t(k) : (window.RAFIQ_I18N.err(e.message) || t('err_generic'));
     }
     rerender();
   }
   async function loadFile(id, rerender) {
-    P.data = null; P.extras = null; P.exOpen = false; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; P.scribe = false; P.scribeMsg = ''; rerender();
+    P.data = null; P.extras = null; P.exOpen = false; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; P.scribe = false; P.scribeMsg = ''; scribeStop(true); P.sc = null; P.noteDraft = null; rerender();
     if (G()) G().loadFile(id, rerender);
     if (window.RafiqMore) window.RafiqMore.loadFile(id);
     store.listExtras(id).then(r => { P.extras = r; rerender(); }).catch(() => { P.extras = null; });
@@ -340,13 +391,16 @@
     if (a === 'p-add-open') { P.adding = true; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-add-cancel') { P.adding = false; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-kind') { P.kind = el.value; return; }
-    if (a === 'p-scribe') { P.scribe = !P.scribe; return ctx.rerender(); }
-    if (a === 'p-scribe-start') { P.scribeMsg = t('sc_pay_soon'); return ctx.rerender(); }
+    if (a === 'p-scribe') { if (P.sc && P.sc.st !== 'idle') return; P.scribe = !P.scribe; return ctx.rerender(); }
+    if (a === 'p-sc-consent') { if (P.sc) P.sc.consent = !!el.checked; return ctx.rerender(); }
+    if (a === 'p-sc-start') { if (ev.type !== 'click' || !P.sc || !P.sc.consent || P.sc.st !== 'idle') return; return scribeStart(ctx); }
+    if (a === 'p-sc-stop') { if (ev.type !== 'click') return; return scribeFinish(ctx); }
+    if (a === 'p-sc-cancel') { if (ev.type !== 'click') return; scribeStop(); if (P.sc) { P.sc.text = ''; P.sc.err = ''; } return ctx.rerender(); }
     if (a === 'p-ex-open') { P.exOpen = true; return ctx.rerender(); }
     if (a === 'p-ex-close') { P.exOpen = false; return ctx.rerender(); }
     if (a === 'p-ex-del') { try { await store.delExtra(el.dataset.id); P.extras = await store.listExtras(P.data.patient.id); } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); } return ctx.rerender(); }
     if (a === 'p-note-open') { P.noteOpen = true; return ctx.rerender(); }
-    if (a === 'p-note-close') { P.noteOpen = false; return ctx.rerender(); }
+    if (a === 'p-note-close') { P.noteOpen = false; P.noteDraft = null; return ctx.rerender(); }
     if (a === 'p-portal-reset') {
       if (!P.resetAsk) { P.resetAsk = true; return ctx.rerender(); }
       P.resetAsk = false; P.err = '';
@@ -426,7 +480,7 @@
       if (!Object.keys(n).length) return;
       n.share_with_patient = !!fd.get('share');
       P.noteBusy = true; ctx.rerender();
-      try { await store.addNote(P.data.patient.id, n); P.noteBusy = false; await loadFile(P.data.patient.id, ctx.rerender); }
+      try { await store.addNote(P.data.patient.id, n); P.noteBusy = false; P.noteDraft = null; await loadFile(P.data.patient.id, ctx.rerender); }
       catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); P.noteBusy = false; ctx.rerender(); }
     }
   }

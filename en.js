@@ -2052,3 +2052,15 @@ Object.assign(window.RAFIQ_I18N.en, {
   lg2_title: 'Clinic logo', lg2_hint: 'Shown on the booking page, the public clinic page and at the top of the app. PNG or JPG, ideally square.',
   lg2_pick: 'Upload logo', lg2_change: 'Change logo', lg2_remove: 'Remove', lg2_bad: 'Choose a PNG, JPG or WebP image under 8 MB', lg2_err: 'Could not save the logo, please try again'
 });
+
+// v47: voice
+Object.assign(window.RAFIQ_I18N.en, {
+  sc_btn: 'Smart session scribe: record the visit and turn it into a note', sc_begin: 'Start recording the session', sc_rec: 'Listening… talk naturally with the patient', sc_stop: 'Stop and organise the text', sc_cancel: 'Cancel',
+  sc_working: 'Organising the text into the note fields…', sc_consent: 'The patient has agreed to the conversation being recorded',
+  sc_privacy: 'Your browser turns the audio into text through its own speech recognition service, then only the text is sent to the AI service to be organised. No audio recording is stored in Smart Clinic.',
+  sc_admin_test: 'This add-on is not enabled for customers yet; you can try it because you are the platform admin.', sc_nosr: 'Your browser does not support speech recognition. Use Chrome, Edge or Safari.',
+  sc_review: 'Text organised automatically from the session recording — review and edit it before saving.',
+  sc_e_mic: 'Allow the browser to use the microphone, then try again.', sc_e_nomic: 'No microphone was found on this device.', sc_e_net: 'Could not reach the speech recognition service. Check your connection.',
+  sc_e_other: 'Recording stopped. Please try again.', sc_e_short: 'Not enough speech was captured. Record the conversation, then press “Stop and organise the text”.', sc_e_limit: 'You reached today\'s limit for the smart scribe. Try again tomorrow.',
+  sc_e_ai: 'Could not organise the text right now. Please try again shortly.', ai_limit: 'You reached today\'s limit for smart search. Use normal search or try again tomorrow.'
+});

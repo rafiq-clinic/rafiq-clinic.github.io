@@ -1871,6 +1871,18 @@ Object.assign(window.RAFIQ_I18N.ar, {
   lg2_pick: 'رفع شعار', lg2_change: 'تغيير الشعار', lg2_remove: 'إزالة', lg2_bad: 'اختر صورة PNG أو JPG أو WebP أصغر من 8 ميغابايت', lg2_err: 'تعذّر حفظ الشعار، حاول مرة أخرى'
 });
 
+// v47: النظام الصوتي
+Object.assign(window.RAFIQ_I18N.ar, {
+  sc_btn: 'كاتب الجلسة الذكي: سجّل الحوار ورتّبه كملاحظة', sc_begin: 'ابدأ تسجيل الجلسة', sc_rec: 'جارٍ الاستماع… تكلّم بشكل طبيعي مع المريض', sc_stop: 'إيقاف وترتيب النص', sc_cancel: 'إلغاء',
+  sc_working: 'جارٍ ترتيب النص في حقول الملاحظة…', sc_consent: 'أخذت موافقة المريض على تسجيل الحوار',
+  sc_privacy: 'يحوّل متصفحك الصوت إلى نص عبر خدمة التعرف على الكلام الخاصة به، ثم يُرسل النص فقط إلى خدمة الذكاء الاصطناعي لترتيبه. لا يُحفظ أي تسجيل صوتي في العيادة الذكية.',
+  sc_admin_test: 'الإضافة غير مفعّلة للعملاء بعد؛ تظهر لك للتجربة لأنك مدير المنصة.', sc_nosr: 'متصفحك لا يدعم التعرف على الكلام. استخدم Chrome أو Edge أو Safari.',
+  sc_review: 'نص مرتّب آلياً من تسجيل الجلسة — راجعه وعدّله قبل الحفظ.',
+  sc_e_mic: 'اسمح للمتصفح باستخدام الميكروفون ثم حاول مرة أخرى.', sc_e_nomic: 'لم يُعثر على ميكروفون في هذا الجهاز.', sc_e_net: 'تعذّر الاتصال بخدمة التعرف على الكلام. تحقق من الإنترنت.',
+  sc_e_other: 'توقف التسجيل. حاول مرة أخرى.', sc_e_short: 'لم يُلتقط كلام كافٍ. سجّل الحوار ثم اضغط «إيقاف وترتيب النص».', sc_e_limit: 'وصلت إلى الحد اليومي لاستخدام الكاتب الذكي. حاول غداً.',
+  sc_e_ai: 'تعذّر ترتيب النص الآن. حاول مرة أخرى بعد قليل.', ai_limit: 'وصلت إلى الحد اليومي للبحث الذكي. استخدم البحث العادي أو حاول غداً.'
+});
+
 ;
 
 ;/* ---- en.js ---- */
@@ -3927,6 +3939,18 @@ Object.assign(window.RAFIQ_I18N.en, {
 Object.assign(window.RAFIQ_I18N.en, {
   lg2_title: 'Clinic logo', lg2_hint: 'Shown on the booking page, the public clinic page and at the top of the app. PNG or JPG, ideally square.',
   lg2_pick: 'Upload logo', lg2_change: 'Change logo', lg2_remove: 'Remove', lg2_bad: 'Choose a PNG, JPG or WebP image under 8 MB', lg2_err: 'Could not save the logo, please try again'
+});
+
+// v47: voice
+Object.assign(window.RAFIQ_I18N.en, {
+  sc_btn: 'Smart session scribe: record the visit and turn it into a note', sc_begin: 'Start recording the session', sc_rec: 'Listening… talk naturally with the patient', sc_stop: 'Stop and organise the text', sc_cancel: 'Cancel',
+  sc_working: 'Organising the text into the note fields…', sc_consent: 'The patient has agreed to the conversation being recorded',
+  sc_privacy: 'Your browser turns the audio into text through its own speech recognition service, then only the text is sent to the AI service to be organised. No audio recording is stored in Smart Clinic.',
+  sc_admin_test: 'This add-on is not enabled for customers yet; you can try it because you are the platform admin.', sc_nosr: 'Your browser does not support speech recognition. Use Chrome, Edge or Safari.',
+  sc_review: 'Text organised automatically from the session recording — review and edit it before saving.',
+  sc_e_mic: 'Allow the browser to use the microphone, then try again.', sc_e_nomic: 'No microphone was found on this device.', sc_e_net: 'Could not reach the speech recognition service. Check your connection.',
+  sc_e_other: 'Recording stopped. Please try again.', sc_e_short: 'Not enough speech was captured. Record the conversation, then press “Stop and organise the text”.', sc_e_limit: 'You reached today\'s limit for the smart scribe. Try again tomorrow.',
+  sc_e_ai: 'Could not organise the text right now. Please try again shortly.', ai_limit: 'You reached today\'s limit for smart search. Use normal search or try again tomorrow.'
 });
 
 ;
@@ -6073,9 +6097,17 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
       if (!o || !o.id) throw E('ai_fail');
       const c = await I.client();
       const { data, error } = await c.functions.invoke('ai-search', { body: { org_id: o.id, query } });
-      if (error) { let k = 'ai_fail'; try { const j = await error.context.json(); if (j.error === 'ai_not_configured') k = 'ai_off'; } catch (e) { } throw E(k); }
-      if (!data || data.error) throw E(data && data.error === 'ai_not_configured' ? 'ai_off' : 'ai_fail');
+      if (error) { let k = 'ai_fail'; try { const j = await error.context.json(); if (j.error === 'ai_not_configured') k = 'ai_off'; if (j.error === 'ai_limit') k = 'ai_limit'; } catch (e) { } throw E(k); }
+      if (!data || data.error) throw E(data && data.error === 'ai_not_configured' ? 'ai_off' : data && data.error === 'ai_limit' ? 'ai_limit' : 'ai_fail');
       return data;
+    },
+    // v47: كاتب الجلسة — يرسل نص الحوار فقط (بلا صوت) ليُرتَّب في حقول ملاحظة الزيارة
+    async aiScribe(transcript, specialty) {
+      const c = await I.client();
+      const { data, error } = await c.functions.invoke('ai-scribe', { body: { transcript, specialty: specialty || '', lang: (window.RAFIQ_I18N || {}).lang === 'en' ? 'en' : 'ar' } });
+      if (error) { let k = 'ai_fail'; try { const j = await error.context.json(); if (j.error === 'ai_not_configured') k = 'ai_off'; if (j.error === 'ai_limit') k = 'ai_limit'; } catch (e) { } throw E(k); }
+      if (!data || data.error || !data.note) throw E(data && data.error === 'ai_limit' ? 'ai_limit' : 'ai_fail');
+      return data.note;
     },
     zatcaStatus: (org) => rpc('zatca_status', { p_org: org }),
     zatcaDisable: (org) => rpc('zatca_disable', { p_org: org }),
@@ -6124,6 +6156,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     accCountrySave: demoOnly, accFxSave: demoOnly, patientSetNationality: demoOnly, zatcaDisable: demoOnly, zatcaOnboard: demoOnly, zatcaProcess: demoOnly, patientAdd: demoOnly,
     async zatcaStatus() { return { mode: 'off', egs: null, counts: {}, recent: [] }; },
     async aiSearch(query) { return { filters: {}, summary: '', rows: await window.RafiqStore.listPatients(query) }; },
+    async aiScribe(transcript) { return { findings: String(transcript || '').slice(0, 600) }; },
     accImportOpening: demoOnly, accImportReceivables: demoOnly, accImportHistory: demoOnly, accHistoryClear: demoOnly,
     async accYearly() { return []; }, async accImportsList() { return { imports: [], history: [] }; }
   };
@@ -6657,21 +6690,71 @@ window.RAFIQ_EXPLAIN = {
   }
 
   // ---------- المساعد الصوتي (إضافة مدفوعة؛ تُفتح تلقائياً عند تفعيلها من إدارة المنصة) ----------
+  // v47: كاتب الجلسة الذكي — يستمع للحوار، ثم يرتّب النص في حقول ملاحظة الزيارة ليراجعها الطبيب قبل الحفظ
+  const SCI = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  function scribeAllowed(c) {
+    const V = window.RafiqVoice, o = (window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org()) || {};
+    return !!(V && V.supported) && !!(o.me && (o.me.roles || []).includes('doctor')) && !!(c.active || o.platform_admin);
+  }
   function scribeView() {
     const c = P.scribeCat || { active: false, plans: [], trial_sessions: 0 };
     const plans = Array.isArray(c.plans) ? c.plans : [];
     const per = (p) => t(p.period === 'year' ? 'sc_per_year' : 'sc_per_month');
-    return `<button class="scribebtn ${c.active ? 'live' : ''}" data-act="p-scribe" aria-expanded="${P.scribe ? 'true' : 'false'}"><span class="mic" aria-hidden="true">🎙</span><span>${esc(t('sc_btn'))}</span>${c.active ? '' : `<span class="soon">🔒 ${esc(t('sc_soon'))}</span>`}</button>
-      ${P.scribe ? `<div class="scribeinfo">
+    const can = scribeAllowed(c), sc = P.sc || (P.sc = { st: 'idle', text: '', err: '', consent: false, t0: 0 });
+    const noSR = !(window.RafiqVoice && window.RafiqVoice.supported);
+    let work = '';
+    if (can) {
+      if (sc.st === 'rec') work = `<div class="sclive" id="sc-live" aria-live="polite"><span id="sc-final">${esc(sc.text)}</span> <i id="sc-interim"></i></div>
+          <p class="small muted"><span class="recdot" aria-hidden="true"></span> ${esc(t('sc_rec'))}</p>
+          <div class="btnrow wrap start"><button type="button" class="btn ok" data-act="p-sc-stop">${esc(t('sc_stop'))}</button><button type="button" class="btn ghost" data-act="p-sc-cancel">${esc(t('sc_cancel'))}</button></div>`;
+      else if (sc.st === 'busy') work = `<p class="note small" role="status">${esc(t('sc_working'))}</p>`;
+      else work = `${sc.err ? `<p class="err" role="alert">${esc(sc.err)}</p>` : ''}
+          <label class="check"><input type="checkbox" data-act="p-sc-consent" ${sc.consent ? 'checked' : ''}><span>${esc(t('sc_consent'))}</span></label>
+          <button type="button" class="btn ok block" data-act="p-sc-start" ${sc.consent ? '' : 'disabled'}>${SCI} ${esc(t('sc_begin'))}</button>
+          <p class="small muted">${esc(t('sc_privacy'))}</p>
+          ${!c.active ? `<p class="small muted2">${esc(t('sc_admin_test'))}</p>` : (c.trial_sessions ? `<p class="small">${esc(t('sc_trial', { n: c.trial_sessions }))}</p>` : '')}`;
+    }
+    return `<button class="scribebtn ${can ? 'live' : ''}" data-act="p-scribe" aria-expanded="${P.scribe || sc.st !== 'idle' ? 'true' : 'false'}"><span class="mic" aria-hidden="true">${SCI}</span><span>${esc(t('sc_btn'))}</span>${can ? '' : `<span class="soon">${esc(t('sc_soon'))}</span>`}</button>
+      ${P.scribe || sc.st !== 'idle' ? `<div class="scribeinfo">
         <b>${esc(t('sc_title'))}</b>
-        <ul>${['sc_f1', 'sc_f2', 'sc_f3', 'sc_f4'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ul>
+        ${can ? work : `<ul>${['sc_f1', 'sc_f2', 'sc_f3', 'sc_f4'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ul>
         <h3 class="sc_h">${esc(t('sc_prices'))}</h3>
         ${plans.length ? `<div class="plans">${plans.map(p => `<div class="plan"><b>${esc(p.name)}</b><span class="pr">${esc(p.price)} ${esc(!p.currency || p.currency === 'SAR' ? t('cur_sar') : p.currency)}</span><small>${esc(per(p))}${p.sessions ? ' · ' + esc(t('sc_sessions', { n: p.sessions })) : ''}</small></div>`).join('')}</div>`
           : `<p class="small muted">${esc(t('sc_prices_soon'))}</p>`}
         ${c.trial_sessions ? `<p class="small">${esc(t('sc_trial', { n: c.trial_sessions }))}</p>` : ''}
-        ${c.active ? `<button class="btn ok block" data-act="p-scribe-start">${esc(t('sc_start'))}</button>${P.scribeMsg ? `<p class="small muted">${esc(P.scribeMsg)}</p>` : ''}`
-          : `<p class="small muted">${esc(t('sc_note'))}</p>`}
+        <p class="small muted">${esc(noSR && c.active ? t('sc_nosr') : t('sc_note'))}</p>`}
       </div>` : ''}`;
+  }
+  function scribeStop(silent) { if (P.scCtl) { const c = P.scCtl; P.scCtl = null; try { c.stop(); } catch (e) {} } if (!silent && P.sc) P.sc.st = 'idle'; }
+  function scribeStart(ctx) {
+    const sc = P.sc; if (!sc || !window.RafiqVoice) return;
+    if (window.RafiqVoice.stopDictation) window.RafiqVoice.stopDictation();
+    sc.st = 'rec'; sc.text = ''; sc.err = ''; sc.t0 = Date.now(); ctx.rerender();
+    P.scCtl = window.RafiqVoice.listen({
+      onFinal: (s) => { sc.text += (sc.text ? ' ' : '') + s; const f = document.getElementById('sc-final'), b = document.getElementById('sc-live'); if (f) f.textContent = sc.text; if (b) b.scrollTop = b.scrollHeight; },
+      onInterim: (s) => { const el = document.getElementById('sc-interim'); if (el) el.textContent = s; },
+      onState: (on) => { if (!on && sc.st === 'rec' && P.scCtl) { P.scCtl = null; scribeFinish(ctx); } },
+      onError: (c) => { P.scCtl = null; sc.st = 'idle'; sc.err = t(c === 'denied' ? 'sc_e_mic' : c === 'nomic' ? 'sc_e_nomic' : c === 'net' ? 'sc_e_net' : 'sc_e_other'); ctx.rerender(); }
+    });
+  }
+  async function scribeFinish(ctx) {
+    const sc = P.sc; if (!sc) return;
+    scribeStop(true);
+    const text = sc.text.trim();
+    if (text.length < 25) { sc.st = 'idle'; sc.err = t('sc_e_short'); return ctx.rerender(); }
+    sc.st = 'busy'; ctx.rerender();
+    try {
+      const o = (window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org()) || {};
+      const r = await store.aiScribe(text.slice(0, 12000), ((o.departments || [])[0] || {}).specialty || '');
+      const d = {}; ['complaint', 'findings', 'plan', 'note_for_patient', 'next_session_note'].forEach(k => { if (r && typeof r[k] === 'string' && r[k].trim()) d[k] = r[k].trim(); });
+      if (!Object.keys(d).length) throw new Error('empty');
+      P.noteDraft = d; P.noteOpen = true; sc.st = 'idle'; sc.text = ''; P.scribe = false;
+      if ((P.scribeCat || {}).active && store.addonConsume) store.addonConsume('scribe').catch(() => {});
+      ctx.rerender();
+      const f = document.querySelector('form.note-form'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } catch (e) {
+      sc.st = 'idle'; sc.err = t(e.message === 'ai_limit' ? 'sc_e_limit' : 'sc_e_ai'); ctx.rerender();
+    }
   }
 
   // ---------- رابط بوابة المريض ----------
@@ -6852,7 +6935,8 @@ window.RAFIQ_EXPLAIN = {
       <div class="shead"><h2>${esc(t('notes_title'))}</h2>${!P.noteOpen ? `<button class="btn link small" data-act="p-note-open">${esc(t('add_note'))}</button>` : ''}</div>
       ${scribeView()}
       ${P.noteOpen ? `<form data-act="p-note" class="stack note-form">
-        ${['complaint', 'findings', 'plan', 'note_for_patient', 'next_session_note'].map(k => `<label class="field"><span>${esc(t('n_' + ({ note_for_patient: 'for_patient', next_session_note: 'next' }[k] || k)))}</span><textarea name="${k}" rows="2">${k === 'complaint' && cmp ? esc(complaintText(cmp.answers.complaint)) : ''}</textarea></label>`).join('')}
+        ${P.noteDraft ? `<p class="note small">${esc(t('sc_review'))}</p>` : ''}
+        ${['complaint', 'findings', 'plan', 'note_for_patient', 'next_session_note'].map(k => `<label class="field"><span>${esc(t('n_' + ({ note_for_patient: 'for_patient', next_session_note: 'next' }[k] || k)))}</span><textarea name="${k}" rows="${P.noteDraft && P.noteDraft[k] ? 4 : 2}">${P.noteDraft ? esc(P.noteDraft[k] || '') : (k === 'complaint' && cmp ? esc(complaintText(cmp.answers.complaint)) : '')}</textarea></label>`).join('')}
         <label class="check"><input type="checkbox" name="share"><span>${esc(t('n_share'))}</span></label>
         <div class="btnrow"><button class="btn primary" ${P.noteBusy ? 'disabled' : ''}>${esc(P.noteBusy ? t('saving') : t('save'))}</button><button type="button" class="btn" data-act="p-note-close">${esc(t('back'))}</button></div>
       </form>` : ''}
@@ -6885,13 +6969,13 @@ window.RAFIQ_EXPLAIN = {
       else P.list = await store.listPatients(P.q);
     } catch (e) {
       P.list = [];
-      const k = e.message === 'ai_off' ? 'ai_off' : e.message === 'ai_fail' ? 'ai_fail' : '';
+      const k = e.message === 'ai_off' ? 'ai_off' : e.message === 'ai_fail' ? 'ai_fail' : e.message === 'ai_limit' ? 'ai_limit' : '';
       P.err = k ? t(k) : (window.RAFIQ_I18N.err(e.message) || t('err_generic'));
     }
     rerender();
   }
   async function loadFile(id, rerender) {
-    P.data = null; P.extras = null; P.exOpen = false; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; P.scribe = false; P.scribeMsg = ''; rerender();
+    P.data = null; P.extras = null; P.exOpen = false; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; P.scribe = false; P.scribeMsg = ''; scribeStop(true); P.sc = null; P.noteDraft = null; rerender();
     if (G()) G().loadFile(id, rerender);
     if (window.RafiqMore) window.RafiqMore.loadFile(id);
     store.listExtras(id).then(r => { P.extras = r; rerender(); }).catch(() => { P.extras = null; });
@@ -6914,13 +6998,16 @@ window.RAFIQ_EXPLAIN = {
     if (a === 'p-add-open') { P.adding = true; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-add-cancel') { P.adding = false; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-kind') { P.kind = el.value; return; }
-    if (a === 'p-scribe') { P.scribe = !P.scribe; return ctx.rerender(); }
-    if (a === 'p-scribe-start') { P.scribeMsg = t('sc_pay_soon'); return ctx.rerender(); }
+    if (a === 'p-scribe') { if (P.sc && P.sc.st !== 'idle') return; P.scribe = !P.scribe; return ctx.rerender(); }
+    if (a === 'p-sc-consent') { if (P.sc) P.sc.consent = !!el.checked; return ctx.rerender(); }
+    if (a === 'p-sc-start') { if (ev.type !== 'click' || !P.sc || !P.sc.consent || P.sc.st !== 'idle') return; return scribeStart(ctx); }
+    if (a === 'p-sc-stop') { if (ev.type !== 'click') return; return scribeFinish(ctx); }
+    if (a === 'p-sc-cancel') { if (ev.type !== 'click') return; scribeStop(); if (P.sc) { P.sc.text = ''; P.sc.err = ''; } return ctx.rerender(); }
     if (a === 'p-ex-open') { P.exOpen = true; return ctx.rerender(); }
     if (a === 'p-ex-close') { P.exOpen = false; return ctx.rerender(); }
     if (a === 'p-ex-del') { try { await store.delExtra(el.dataset.id); P.extras = await store.listExtras(P.data.patient.id); } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); } return ctx.rerender(); }
     if (a === 'p-note-open') { P.noteOpen = true; return ctx.rerender(); }
-    if (a === 'p-note-close') { P.noteOpen = false; return ctx.rerender(); }
+    if (a === 'p-note-close') { P.noteOpen = false; P.noteDraft = null; return ctx.rerender(); }
     if (a === 'p-portal-reset') {
       if (!P.resetAsk) { P.resetAsk = true; return ctx.rerender(); }
       P.resetAsk = false; P.err = '';
@@ -7000,7 +7087,7 @@ window.RAFIQ_EXPLAIN = {
       if (!Object.keys(n).length) return;
       n.share_with_patient = !!fd.get('share');
       P.noteBusy = true; ctx.rerender();
-      try { await store.addNote(P.data.patient.id, n); P.noteBusy = false; await loadFile(P.data.patient.id, ctx.rerender); }
+      try { await store.addNote(P.data.patient.id, n); P.noteBusy = false; P.noteDraft = null; await loadFile(P.data.patient.id, ctx.rerender); }
       catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); P.noteBusy = false; ctx.rerender(); }
     }
   }
@@ -10515,7 +10602,8 @@ window.RAFIQ_EXPLAIN = {
     as_q3: 'كيف أحدد أوقات عملي؟', as_a3: 'من «المواعيد» افتح تبويب «أوقاتي» وحدد الأيام والساعات ثم احفظ.',
     as_q4: 'كيف أضيف موظف الاستقبال؟', as_a4: 'من «فريق العمل» أنشئ رابط دعوة بدور «استقبال» وأرسله للموظف.',
     ax_idle: 'الخروج التلقائي عند عدم الاستخدام', ax_idle_sub: 'يُضبط من الإعدادات، تبويب «الأمان»', ax_open_settings: 'فتح الإعدادات',
-    ad_export: 'التصدير والاستيراد', ad_export_sub: 'من الإعدادات، تبويب «البيانات»'
+    ad_export: 'التصدير والاستيراد', ad_export_sub: 'من الإعدادات، تبويب «البيانات»',
+    am_voice: 'الإملاء الصوتي', am_voice_on: 'مفعّل — زر الميكروفون يظهر عند الكتابة في حقول الملاحظات. اضغط للإيقاف', am_voice_off: 'متوقف — اضغط للتفعيل'
   };
   const EN = {
     acc_btn: 'Account', acc_title: 'My account', acc_delete: 'Delete account',
@@ -10549,7 +10637,8 @@ window.RAFIQ_EXPLAIN = {
     as_q3: 'How do I set my working hours?', as_a3: 'In “Appointments” open the “My hours” tab, choose days and hours, then save.',
     as_q4: 'How do I add a receptionist?', as_a4: 'In “Team” create an invite link with the “Reception” role and send it to them.',
     ax_idle: 'Auto sign-out when idle', ax_idle_sub: 'Set it in Settings, “Security” tab', ax_open_settings: 'Open settings',
-    ad_export: 'Export and import', ad_export_sub: 'In Settings, “Data” tab'
+    ad_export: 'Export and import', ad_export_sub: 'In Settings, “Data” tab',
+    am_voice: 'Voice dictation', am_voice_on: 'On — a microphone button appears when you type in note fields. Tap to turn off', am_voice_off: 'Off — tap to turn on'
   };
   const L = I18.lang === 'en' ? EN : AR;
   const t = (k, v) => { let s = L[k] || k; if (v) for (const n in v) s = s.split('{' + n + '}').join(v[n]); return s; };
@@ -10606,6 +10695,7 @@ window.RAFIQ_EXPLAIN = {
     lang: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/></svg>',
     data: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>',
     legal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
+    voice: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     out: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>',
     del: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>'
   };
@@ -10625,6 +10715,7 @@ window.RAFIQ_EXPLAIN = {
         ${row('support', t('am_support'), t('am_support_sub'), 'support')}
         ${row('security', t('am_security'), t('am_security_sub'), 'security')}
         ${row('lang', t('am_lang'), t('am_lang_sub'), 'lang')}
+        ${window.RafiqVoice && window.RafiqVoice.supported ? row('voice', t('am_voice'), t(window.RafiqVoice.enabled() ? 'am_voice_on' : 'am_voice_off'), 'voice') : ''}
         ${o && isAdminO(o) && !o.company_only ? row('data', t('am_data'), t('am_data_sub'), 'data') : ''}
         ${row('legal', t('am_legal'), '', 'legal')}
         ${row('out', t('am_logout'), '', 'logout')}
@@ -10754,6 +10845,7 @@ window.RAFIQ_EXPLAIN = {
       const v = el.dataset.v, ap = app();
       const leave = () => { A.open = false; A.err = ''; drawSheet(); };
       if (v === 'lang') return I18.setLang(I18.other);
+      if (v === 'voice') { if (window.RafiqVoice) window.RafiqVoice.setEnabled(!window.RafiqVoice.enabled()); return drawSheet(); }
       if (v === 'logout') { leave(); return ap && ap.act ? ap.act('logout') : null; }
       if (v === 'report') { leave(); return ap && ap.act ? ap.act('q-fb-open') : null; }
       if (v === 'addons' || v === 'data' || v === 'set-security') { leave(); if (window.RafiqGrowth) window.RafiqGrowth.state.stab = v === 'addons' ? 'addons' : v === 'data' ? 'data' : 'security'; return ap && ap.act ? ap.act('g-open', 'settings') : null; }
@@ -11788,6 +11880,131 @@ window.RAFIQ_EXPLAIN = {
     return handle(el);
   }
   window.RafiqAcc = { view, open, handle: route, change, submit, companyView, platformSection, patientCard, canAcc, state: A };
+})();
+
+;
+
+;/* ---- voice.js ---- */
+// v47: النظام الصوتي
+// ١) الإملاء الصوتي: زر ميكروفون يظهر عند الكتابة في أي حقل نصي طويل، ويحوّل الكلام إلى نص في الحقل نفسه.
+// ٢) محرك استماع مشترك يستخدمه «كاتب الجلسة الذكي» في ملف المريض (patients.js).
+// يعتمد على خاصية التعرف على الكلام في المتصفح (Chrome / Edge / Safari). لا يُحفظ أي تسجيل صوتي في العيادة الذكية.
+(function () {
+  const I18 = window.RAFIQ_I18N || {}, AR = (I18.lang || 'ar') !== 'en';
+  const T = AR ? {
+    btn: 'إملاء', stop: 'إيقاف', listening: 'أستمع…', ok_title: 'الإملاء الصوتي',
+    ok_body: 'يحوّل كلامك إلى نص في الحقل الذي تكتب فيه. يعالج الصوتَ متصفحُك عبر خدمة التعرف على الكلام الخاصة به، ولا يُحفظ أي تسجيل في العيادة الذكية. يمكنك إيقاف الخاصية من «حسابي».',
+    ok_yes: 'تفعيل الإملاء', ok_no: 'ليس الآن', denied: 'اسمح للمتصفح باستخدام الميكروفون ثم حاول مرة أخرى.', net: 'تعذّر الاتصال بخدمة التعرف على الكلام. تحقق من الإنترنت.',
+    nomic: 'لم يُعثر على ميكروفون في هذا الجهاز.'
+  } : {
+    btn: 'Dictate', stop: 'Stop', listening: 'Listening…', ok_title: 'Voice dictation',
+    ok_body: 'Turns your speech into text in the field you are typing in. Your browser processes the audio through its own speech recognition service, and no recording is stored in Smart Clinic. You can turn this off under “My account”.',
+    ok_yes: 'Enable dictation', ok_no: 'Not now', denied: 'Allow the browser to use the microphone, then try again.', net: 'Could not reach the speech recognition service. Check your connection.',
+    nomic: 'No microphone was found on this device.'
+  };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const supported = !!SR;
+  const LS_OK = 'sc_voice_ok', LS_OFF = 'sc_voice_off';
+  const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} } };
+  const enabled = () => supported && ls.get(LS_OFF) !== '1';
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MIC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+  // ---------- محرك الاستماع المشترك ----------
+  // listen({ lang, onFinal(text), onInterim(text), onState(on), onError(code) }) → { stop() }
+  function listen(h) {
+    if (!supported) { if (h.onError) h.onError('unsupported'); return { stop() {} }; }
+    const android = /Android/i.test(navigator.userAgent);
+    let want = true, rec = null, restarts = 0;
+    const begin = () => {
+      rec = new SR();
+      rec.lang = h.lang || (AR ? 'ar-SA' : 'en-US');
+      rec.continuous = !android; // على أندرويد يكرر الوضع المتصل النص، فنعيد التشغيل بعد كل جملة
+      rec.interimResults = true; rec.maxAlternatives = 1;
+      const seen = new Set();
+      rec.onresult = (ev) => {
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const r = ev.results[i], tx = (r[0] && r[0].transcript) || '';
+          if (r.isFinal) { if (!seen.has(i)) { seen.add(i); const s = tx.trim(); if (s && h.onFinal) h.onFinal(s); } }
+          else interim += tx;
+        }
+        if (h.onInterim) h.onInterim(interim.trim());
+      };
+      rec.onerror = (ev) => {
+        const c = ev && ev.error;
+        if (c === 'no-speech' || c === 'aborted') return;
+        want = false; if (h.onError) h.onError(c === 'not-allowed' || c === 'service-not-allowed' ? 'denied' : c === 'audio-capture' ? 'nomic' : c === 'network' ? 'net' : 'other');
+      };
+      rec.onend = () => {
+        if (h.onInterim) h.onInterim('');
+        if (want && restarts < 200) { restarts++; try { begin(); return; } catch (e) {} }
+        want = false; if (h.onState) h.onState(false);
+      };
+      rec.start();
+    };
+    try { begin(); if (h.onState) h.onState(true); } catch (e) { want = false; if (h.onError) h.onError('other'); if (h.onState) h.onState(false); }
+    return { stop() { want = false; try { if (rec) rec.stop(); } catch (e) {} } };
+  }
+
+  // ---------- الإملاء في الحقول ----------
+  let target = null, ctl = null, on = false, fab = null, tip = null, hideT = 0;
+  const isField = (el) => !!el && el.tagName === 'TEXTAREA' && !el.readOnly && !el.disabled && !el.closest('[data-no-voice]');
+  function ui() {
+    if (fab) return;
+    fab = document.createElement('button'); fab.type = 'button'; fab.id = 'voicefab'; fab.className = 'voicefab noprint'; fab.hidden = true;
+    tip = document.createElement('div'); tip.id = 'voicetip'; tip.className = 'voicetip noprint'; tip.hidden = true; tip.setAttribute('aria-live', 'polite');
+    document.body.appendChild(tip); document.body.appendChild(fab);
+    // لا نأخذ التركيز من الحقل عند الضغط على الزر
+    fab.addEventListener('pointerdown', (e) => e.preventDefault());
+    fab.addEventListener('mousedown', (e) => e.preventDefault());
+    fab.addEventListener('click', () => (on ? stop() : ask()));
+    paint();
+  }
+  function paint() { if (!fab) return; fab.classList.toggle('on', on); fab.setAttribute('aria-pressed', on ? 'true' : 'false'); fab.innerHTML = MIC + '<span>' + esc(on ? T.stop : T.btn) + '</span>'; }
+  function say(text, sticky) { if (!tip) return; tip.textContent = text || ''; tip.hidden = !text; if (text && !sticky) { clearTimeout(say.t); say.t = setTimeout(() => { if (!on) tip.hidden = true; }, 4000); } }
+  function show() { ui(); clearTimeout(hideT); fab.hidden = false; }
+  function hide() { if (fab && !on) { fab.hidden = true; if (tip) tip.hidden = true; } }
+  function append(text) {
+    if (!target || !document.contains(target)) return stop();
+    const v = target.value, sep = v && !/\s$/.test(v) ? ' ' : '';
+    target.value = v + sep + text;
+    target.dispatchEvent(new Event('input', { bubbles: true }));
+    try { target.scrollTop = target.scrollHeight; } catch (e) {}
+  }
+  function start() {
+    if (!target || !document.contains(target)) return;
+    ctl = listen({
+      onFinal: append,
+      onInterim: (s) => { if (on) say(s || T.listening, true); },
+      onState: (s) => { on = s; paint(); if (!s) { ctl = null; if (tip) tip.hidden = true; if (!isField(document.activeElement)) hide(); } else say(T.listening, true); },
+      onError: (c) => say(c === 'denied' ? T.denied : c === 'nomic' ? T.nomic : c === 'net' ? T.net : '')
+    });
+  }
+  function stop() { if (ctl) ctl.stop(); else { on = false; paint(); } }
+  function ask() {
+    if (ls.get(LS_OK) === '1') return start();
+    const keep = target;
+    const wrap = document.createElement('div'); wrap.className = 'accsheet voiceask noprint';
+    wrap.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="voice-h"><h2 id="voice-h">' + esc(T.ok_title) + '</h2><p class="small">' + esc(T.ok_body) + '</p><button type="button" class="btn primary" data-v="y">' + esc(T.ok_yes) + '</button><button type="button" class="btn ghost" data-v="n">' + esc(T.ok_no) + '</button></div>';
+    wrap.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b && e.target !== wrap) return;
+      wrap.remove();
+      if (b && b.dataset.v === 'y') { ls.set(LS_OK, '1'); target = keep; if (target && document.contains(target)) { try { target.focus(); } catch (x) {} start(); } }
+    });
+    document.body.appendChild(wrap);
+  }
+  if (supported) {
+    document.addEventListener('focusin', (e) => { if (!enabled()) return; if (isField(e.target)) { if (on && target !== e.target) stop(); target = e.target; show(); } });
+    document.addEventListener('focusout', () => { clearTimeout(hideT); hideT = setTimeout(() => { if (!on && !isField(document.activeElement)) hide(); }, 300); });
+    window.addEventListener('pagehide', () => stop());
+  }
+
+  window.RafiqVoice = {
+    supported, listen, enabled,
+    setEnabled(v) { ls.set(LS_OFF, v ? null : '1'); if (!v) { stop(); hide(); } },
+    stopDictation: stop
+  };
 })();
 
 ;

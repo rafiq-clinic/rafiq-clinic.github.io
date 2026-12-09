@@ -52,9 +52,17 @@
       if (!o || !o.id) throw E('ai_fail');
       const c = await I.client();
       const { data, error } = await c.functions.invoke('ai-search', { body: { org_id: o.id, query } });
-      if (error) { let k = 'ai_fail'; try { const j = await error.context.json(); if (j.error === 'ai_not_configured') k = 'ai_off'; } catch (e) { } throw E(k); }
-      if (!data || data.error) throw E(data && data.error === 'ai_not_configured' ? 'ai_off' : 'ai_fail');
+      if (error) { let k = 'ai_fail'; try { const j = await error.context.json(); if (j.error === 'ai_not_configured') k = 'ai_off'; if (j.error === 'ai_limit') k = 'ai_limit'; } catch (e) { } throw E(k); }
+      if (!data || data.error) throw E(data && data.error === 'ai_not_configured' ? 'ai_off' : data && data.error === 'ai_limit' ? 'ai_limit' : 'ai_fail');
       return data;
+    },
+    // v47: كاتب الجلسة — يرسل نص الحوار فقط (بلا صوت) ليُرتَّب في حقول ملاحظة الزيارة
+    async aiScribe(transcript, specialty) {
+      const c = await I.client();
+      const { data, error } = await c.functions.invoke('ai-scribe', { body: { transcript, specialty: specialty || '', lang: (window.RAFIQ_I18N || {}).lang === 'en' ? 'en' : 'ar' } });
+      if (error) { let k = 'ai_fail'; try { const j = await error.context.json(); if (j.error === 'ai_not_configured') k = 'ai_off'; if (j.error === 'ai_limit') k = 'ai_limit'; } catch (e) { } throw E(k); }
+      if (!data || data.error || !data.note) throw E(data && data.error === 'ai_limit' ? 'ai_limit' : 'ai_fail');
+      return data.note;
     },
     zatcaStatus: (org) => rpc('zatca_status', { p_org: org }),
     zatcaDisable: (org) => rpc('zatca_disable', { p_org: org }),
@@ -103,6 +111,7 @@
     accCountrySave: demoOnly, accFxSave: demoOnly, patientSetNationality: demoOnly, zatcaDisable: demoOnly, zatcaOnboard: demoOnly, zatcaProcess: demoOnly, patientAdd: demoOnly,
     async zatcaStatus() { return { mode: 'off', egs: null, counts: {}, recent: [] }; },
     async aiSearch(query) { return { filters: {}, summary: '', rows: await window.RafiqStore.listPatients(query) }; },
+    async aiScribe(transcript) { return { findings: String(transcript || '').slice(0, 600) }; },
     accImportOpening: demoOnly, accImportReceivables: demoOnly, accImportHistory: demoOnly, accHistoryClear: demoOnly,
     async accYearly() { return []; }, async accImportsList() { return { imports: [], history: [] }; }
   };
