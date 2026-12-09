@@ -32,7 +32,8 @@
   function feedback() {
     if (!org() && !(window.RafiqApp.co && window.RafiqApp.co())) return '';
     const f = Q.fb;
-    const fab = `<button class="fbfab no-print" data-act="q-fb-open" aria-label="${esc(t('fb_btn'))}">💬<span>${esc(t('fb_btn'))}</span></button>`;
+    // v45: لا زر عائم؛ البلاغات تُفتح من «حسابي ← الدعم والمساعدة» ومن شريط النسخة التجريبية
+    const fab = '';
     if (!f.open) return fab;
     if (f.mine === null) { f.mine = undefined; store.myFeedback().then(x => { f.mine = x; rr(); }).catch(() => { f.mine = []; rr(); }); }
     return fab + `<div class="fbsheet" role="dialog" aria-modal="true" aria-label="${esc(t('fb_title'))}"><div class="fbpanel card">

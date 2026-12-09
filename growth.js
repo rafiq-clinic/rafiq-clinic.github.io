@@ -322,15 +322,21 @@
         <small>${r.patients ? `<button class="linkname" data-act="g-openp" data-id="${esc(r.patient_id)}">${esc(r.patients.full_name)}</button>` : ''}${r.rating <= 3 ? ` · <b class="warn">${esc(t('rv_low'))}</b>` : ''}</small></div>`).join('')}</div>`
       : `<div class="card empty">${esc(t('rv_none'))}</div>`}`;
   }
+  const STABS = ['general', 'comm', 'security', 'data', 'addons'];
   function viewSettings(org) {
-    return `<h1>${esc(t('st_title'))}</h1>
-      <form data-act="g-settings" class="card stack" novalidate>
+    const admin = (org.me.roles || []).includes('admin');
+    const tab = admin ? (STABS.includes(G.stab) ? G.stab : 'general') : '';
+    const review = `<form data-act="g-settings" class="card stack" novalidate>
         <label class="field"><span>${esc(t('st_review'))}</span><input name="url" type="url" dir="ltr" placeholder="https://g.page/r/..." value="${esc(org.google_review_url || '')}"><small class="muted2">${esc(t('st_review_hint'))}</small></label>
         ${G.err ? `<p class="err" role="alert">${esc(G.err)}</p>` : ''}
         <button class="btn primary" ${G.busy === 'st' ? 'disabled' : ''}>${esc(G.busy === 'st' ? t('saving') : G.msg === 'st' ? t('saved') + ' ✓' : t('save'))}</button>
-      </form>
-      ${window.RafiqMore ? window.RafiqMore.settingsExtra(org) : ''}
-      ${window.RafiqAccount ? window.RafiqAccount.settingsCard() : ''}`;
+      </form>`;
+    const pk = window.RafiqAccount ? window.RafiqAccount.settingsCard() : '';
+    if (!admin) return `<h1>${esc(t('st_title'))}</h1>${review}${pk}`;
+    const extra = window.RafiqMore ? window.RafiqMore.settingsExtra(org, tab) : '';
+    return `<h1>${esc(t('st_title'))}</h1>
+      <div class="tabs stabs" role="tablist">${STABS.map(k => `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-act="g-stab" data-v="${k}">${esc(t('st_tab_' + k))}</button>`).join('')}</div>
+      ${tab === 'comm' ? extra + review : tab === 'security' ? extra + pk : extra}`;
   }
   function view(org) {
     if (G.view === 'finance') return viewFinance(org);
@@ -371,6 +377,7 @@
     }
     if (isField && ev.type === 'click' && a !== 'g-pdone') return;
     if (a === 'g-open') return ctx.go && ctx.go(el.dataset.v);
+    if (a === 'g-stab') { G.stab = el.dataset.v; G.err = ''; rr(); return window.scrollTo(0, 0); }
     if (a === 'g-openp') return window.RafiqApp.openPatient(id);
     if (a === 'g-ad') { G.adOpen[el.dataset.code] = !G.adOpen[el.dataset.code]; return rr(); }
     if (a === 'g-ad-start') { G.adMsg[el.dataset.code] = t('sc_pay_soon'); return rr(); }

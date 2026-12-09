@@ -1852,6 +1852,13 @@ window.RAFIQ_I18N.ar = {
   ob_other_ph_many: 'مثال: الحجامة، السمعيات، النطق والتخاطب', ob_other_need: 'اكتب اسم التخصص (حرفان على الأقل)'
 };
 
+// v45: التنقل المجمّع وتبويبات الإعدادات
+Object.assign(window.RAFIQ_I18N.ar, {
+  grp_clinic: 'العيادة', grp_medical: 'العمل الطبي', grp_admin: 'الإدارة', grp_foot: 'الإعدادات',
+  nav_account: 'حسابي', nav_sched: 'المواعيد', nav_more: 'المزيد',
+  st_tab_general: 'عام', st_tab_comm: 'التواصل', st_tab_security: 'الأمان', st_tab_data: 'البيانات', st_tab_addons: 'الإضافات'
+});
+
 ;
 
 ;/* ---- en.js ---- */
@@ -3890,6 +3897,13 @@ window.RAFIQ_I18N.en = {
     'حدث خطأ': 'Something went wrong'
   }
 };
+
+// v45: grouped navigation and settings tabs
+Object.assign(window.RAFIQ_I18N.en, {
+  grp_clinic: 'Clinic', grp_medical: 'Clinical work', grp_admin: 'Management', grp_foot: 'Settings',
+  nav_account: 'My account', nav_sched: 'Appointments', nav_more: 'More',
+  st_tab_general: 'General', st_tab_comm: 'Communication', st_tab_security: 'Security', st_tab_data: 'Data', st_tab_addons: 'Add-ons'
+});
 
 ;
 
@@ -7524,15 +7538,21 @@ window.RAFIQ_EXPLAIN = {
         <small>${r.patients ? `<button class="linkname" data-act="g-openp" data-id="${esc(r.patient_id)}">${esc(r.patients.full_name)}</button>` : ''}${r.rating <= 3 ? ` · <b class="warn">${esc(t('rv_low'))}</b>` : ''}</small></div>`).join('')}</div>`
       : `<div class="card empty">${esc(t('rv_none'))}</div>`}`;
   }
+  const STABS = ['general', 'comm', 'security', 'data', 'addons'];
   function viewSettings(org) {
-    return `<h1>${esc(t('st_title'))}</h1>
-      <form data-act="g-settings" class="card stack" novalidate>
+    const admin = (org.me.roles || []).includes('admin');
+    const tab = admin ? (STABS.includes(G.stab) ? G.stab : 'general') : '';
+    const review = `<form data-act="g-settings" class="card stack" novalidate>
         <label class="field"><span>${esc(t('st_review'))}</span><input name="url" type="url" dir="ltr" placeholder="https://g.page/r/..." value="${esc(org.google_review_url || '')}"><small class="muted2">${esc(t('st_review_hint'))}</small></label>
         ${G.err ? `<p class="err" role="alert">${esc(G.err)}</p>` : ''}
         <button class="btn primary" ${G.busy === 'st' ? 'disabled' : ''}>${esc(G.busy === 'st' ? t('saving') : G.msg === 'st' ? t('saved') + ' ✓' : t('save'))}</button>
-      </form>
-      ${window.RafiqMore ? window.RafiqMore.settingsExtra(org) : ''}
-      ${window.RafiqAccount ? window.RafiqAccount.settingsCard() : ''}`;
+      </form>`;
+    const pk = window.RafiqAccount ? window.RafiqAccount.settingsCard() : '';
+    if (!admin) return `<h1>${esc(t('st_title'))}</h1>${review}${pk}`;
+    const extra = window.RafiqMore ? window.RafiqMore.settingsExtra(org, tab) : '';
+    return `<h1>${esc(t('st_title'))}</h1>
+      <div class="tabs stabs" role="tablist">${STABS.map(k => `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-act="g-stab" data-v="${k}">${esc(t('st_tab_' + k))}</button>`).join('')}</div>
+      ${tab === 'comm' ? extra + review : tab === 'security' ? extra + pk : extra}`;
   }
   function view(org) {
     if (G.view === 'finance') return viewFinance(org);
@@ -7573,6 +7593,7 @@ window.RAFIQ_EXPLAIN = {
     }
     if (isField && ev.type === 'click' && a !== 'g-pdone') return;
     if (a === 'g-open') return ctx.go && ctx.go(el.dataset.v);
+    if (a === 'g-stab') { G.stab = el.dataset.v; G.err = ''; rr(); return window.scrollTo(0, 0); }
     if (a === 'g-openp') return window.RafiqApp.openPatient(id);
     if (a === 'g-ad') { G.adOpen[el.dataset.code] = !G.adOpen[el.dataset.code]; return rr(); }
     if (a === 'g-ad-start') { G.adMsg[el.dataset.code] = t('sc_pay_soon'); return rr(); }
@@ -7733,11 +7754,16 @@ window.RAFIQ_EXPLAIN = {
   }
 
   // ================= الإعدادات: صفحة العيادة، الاستيراد، التصدير =================
-  function settingsExtra(org) {
+  // v45: البطاقات موزعة على تبويبات الإعدادات (tab: general | comm | security | data | addons؛ بدون tab = الكل)
+  function settingsExtra(org, tab) {
     if (!isAdmin(org)) return '';
     const page = base() + 'clinic.html?s=' + org.booking_slug;
     const imp = X.imp;
-    return (window.RafiqAddons ? window.RafiqAddons.addonsCard(org) : '') + (window.RafiqCompany ? window.RafiqCompany.convertCard(org) : '') + (window.RafiqBoard ? window.RafiqBoard.depCard(org) : '') + (window.RafiqLink ? window.RafiqLink.numbersCard(org, 'org') : '') + (window.RafiqExtra ? window.RafiqExtra.settingsBlock(org) : '') + `<form data-act="x-clinic" class="card stack" novalidate>
+    const P = {};
+    P.addons = window.RafiqAddons ? window.RafiqAddons.addonsCard(org) : '';
+    P.comm = window.RafiqLink ? window.RafiqLink.numbersCard(org, 'org') : '';
+    P.security = window.RafiqExtra ? window.RafiqExtra.settingsBlock(org) : '';
+    P.general = `<form data-act="x-clinic" class="card stack" novalidate>
         <h2>${esc(t('cp_title'))}</h2><p class="small muted">${esc(t('cp_hint'))}</p>
         <div class="linkrow"><code dir="ltr">${esc(page)}</code><a class="btn small" href="${esc(page)}" target="_blank" rel="noopener">${esc(t('open'))}</a></div>
         <label class="field"><span>${esc(t('cp_phone'))}</span><input name="public_phone" type="tel" dir="ltr" maxlength="30" value="${esc(org.public_phone || '')}"></label>
@@ -7746,8 +7772,8 @@ window.RAFIQ_EXPLAIN = {
         <label class="field"><span>${esc(t('cp_about'))}</span><textarea name="about" rows="3" maxlength="800">${esc(org.about || '')}</textarea></label>
         ${X.err && X.busy !== 'imp' ? `<p class="err" role="alert">${esc(X.err)}</p>` : ''}
         <button class="btn primary" ${X.busy === 'cp' ? 'disabled' : ''}>${esc(X.busy === 'cp' ? t('saving') : X.msg === 'cp' ? t('saved') + ' ✓' : t('save'))}</button>
-      </form>
-      <section class="card stack">
+      </form>` + (window.RafiqBoard ? window.RafiqBoard.depCard(org) : '') + (window.RafiqCompany ? window.RafiqCompany.convertCard(org) : '');
+    P.data = `<section class="card stack">
         <h2>${esc(t('im_title'))}</h2><p class="small muted">${esc(t('im_hint'))}</p>
         <label class="btn small upbtn">${esc(t('im_pick'))}<input type="file" accept=".csv,.txt,.xlsx,.xls" data-act="x-impfile" hidden></label>
         ${imp && imp.rows ? `<p class="small"><b>${esc(t('im_found', { n: imp.rows.length }))}</b> · ${esc(t('im_cols', { c: imp.cols }))}</p>
@@ -7761,6 +7787,7 @@ window.RAFIQ_EXPLAIN = {
         <div class="btnrow start"><button class="btn small" data-act="x-expjson" ${X.busy === 'exp' ? 'disabled' : ''}>${esc(X.busy === 'exp' ? t('loading') : t('ex2_json'))}</button>
           <button class="btn small" data-act="x-expcsv">${esc(t('ex2_csv'))}</button></div>
       </section>`;
+    return tab ? (P[tab] || '') : P.addons + P.general + P.comm + P.security + P.data;
   }
   // قراءة ملف CSV / Excel
   function parseCSV(text) {
@@ -8582,7 +8609,7 @@ window.RAFIQ_EXPLAIN = {
       if (v.startsWith('sched:')) { if (window.RafiqSched) window.RafiqSched.state.tab = v.slice(6); return A.act('open-sched'); }
       if (v === 'patients') return A.act('open-patients');
       if (v === 'team') return A.act('open-team');
-      if (v === 'settings') return A.act('g-open', 'settings');
+      if (v === 'settings') { if (window.RafiqGrowth) window.RafiqGrowth.state.stab = 'comm'; return A.act('g-open', 'settings'); }
       return;
     }
     if (a === 'e-audit') { E.auditOpen = !E.auditOpen; rr(); if (E.auditOpen && E.audit === null) loadAudit(); return; }
@@ -9817,7 +9844,8 @@ window.RAFIQ_EXPLAIN = {
   function feedback() {
     if (!org() && !(window.RafiqApp.co && window.RafiqApp.co())) return '';
     const f = Q.fb;
-    const fab = `<button class="fbfab no-print" data-act="q-fb-open" aria-label="${esc(t('fb_btn'))}">💬<span>${esc(t('fb_btn'))}</span></button>`;
+    // v45: لا زر عائم؛ البلاغات تُفتح من «حسابي ← الدعم والمساعدة» ومن شريط النسخة التجريبية
+    const fab = '';
     if (!f.open) return fab;
     if (f.mine === null) { f.mine = undefined; store.myFeedback().then(x => { f.mine = x; rr(); }).catch(() => { f.mine = []; rr(); }); }
     return fab + `<div class="fbsheet" role="dialog" aria-modal="true" aria-label="${esc(t('fb_title'))}"><div class="fbpanel card">
@@ -10359,7 +10387,23 @@ window.RAFIQ_EXPLAIN = {
     acc_platform_admin: 'حساب مدير المنصة لا يُحذف من هنا', acc_err: 'تعذّر تنفيذ الطلب، حاول مرة أخرى',
     pk_title: 'الدخول بالبصمة أو Face ID', pk_hint: 'فعّل البصمة على هذا الجهاز لتدخل بلمسة واحدة دون انتظار رمز البريد. رمز البريد يبقى طريقة احتياطية دائماً.',
     pk_add: 'تفعيل البصمة على هذا الجهاز', pk_none: 'لا توجد أجهزة مفعّلة بعد', pk_added: 'تم تفعيل الدخول بالبصمة ✓', pk_del: 'إزالة', pk_dev: 'جهاز',
-    pk_err: 'تعذّر تفعيل البصمة. تأكد أن جهازك يدعمها وأنك تفتح الموقع من smartclinichq.com ثم حاول مرة أخرى.', pk_rm: 'إزالة هذا الجهاز من الدخول بالبصمة؟'
+    pk_err: 'تعذّر تفعيل البصمة. تأكد أن جهازك يدعمها وأنك تفتح الموقع من smartclinichq.com ثم حاول مرة أخرى.', pk_rm: 'إزالة هذا الجهاز من الدخول بالبصمة؟',
+    // v45: صفحة «حسابي»
+    am_back: 'رجوع', am_plan: 'الاشتراك والباقة', am_plan_sub: 'الباقة الحالية والمدة المتبقية والإضافات', am_support: 'الدعم والمساعدة', am_support_sub: 'بلاغ أو اقتراح، بلاغاتي، وأسئلة شائعة',
+    am_security: 'الأمان', am_security_sub: 'الدخول بالبصمة والخروج التلقائي', am_lang: 'اللغة', am_lang_sub: 'العربية — اضغط للتبديل إلى English',
+    am_data: 'بياناتي', am_data_sub: 'تصدير نسخة من بياناتك أو استيراد مرضى', am_legal: 'الشروط والخصوصية', am_logout: 'تسجيل الخروج', am_danger: 'منطقة الخطر',
+    am_delete_sub: 'حذف نهائي بعد مهلة 30 يوماً قابلة للإلغاء', am_role_admin: 'مدير', am_role_doctor: 'طبيب', am_role_reception: 'استقبال', am_role_hr: 'موارد بشرية', am_role_lab: 'مختبر', am_role_accountant: 'محاسب',
+    ap_current: 'باقتك الحالية', ap_trial: 'تجربة مجانية', ap_free: 'مجانية', ap_solo: 'عيادة (مدفوعة)', ap_complex: 'مجمّع (مدفوعة)', ap_suspended: 'موقوفة',
+    ap_days: 'متبقٍ {n} يوماً — تنتهي في {date}', ap_ended: 'انتهت الفترة التجريبية', ap_addons: 'الإضافات الذكية', ap_addons_sub: 'التسجيل الصوتي وقراءة الأشعة', ap_addons_open: 'عرض الإضافات',
+    ap_upgrade: 'طلب ترقية أو استفسار عن الاشتراك', ap_upgrade_hint: 'يصل طلبك إلى فريق العيادة الذكية ونرد عليك في «بلاغاتي».', ap_upgrade_msg: 'أرغب في ترقية اشتراكي. ',
+    ap_staff: 'الاشتراك يديره مدير المنشأة.',
+    as_report: 'أرسل بلاغاً أو اقتراحاً', as_report_sub: 'مشكلة، اقتراح، أو سؤال — ونرد عليك هنا', as_mine: 'بلاغاتي السابقة والردود', as_email: 'راسلنا بالبريد', as_faq: 'أسئلة شائعة',
+    as_q1: 'كيف أضيف مريضاً جديداً؟', as_a1: 'من «المرضى» اضغط «إضافة مريض»، أو أرسل له رابط الحجز فيُضاف تلقائياً عند حجزه.',
+    as_q2: 'كيف أشارك رابط الحجز؟', as_a2: 'من «الرئيسية» تجد «رابط الحجز الخاص بك» وبجانبه زر النسخ، ومن «المواعيد» تجد الباركود للطباعة.',
+    as_q3: 'كيف أحدد أوقات عملي؟', as_a3: 'من «المواعيد» افتح تبويب «أوقاتي» وحدد الأيام والساعات ثم احفظ.',
+    as_q4: 'كيف أضيف موظف الاستقبال؟', as_a4: 'من «فريق العمل» أنشئ رابط دعوة بدور «استقبال» وأرسله للموظف.',
+    ax_idle: 'الخروج التلقائي عند عدم الاستخدام', ax_idle_sub: 'يُضبط من الإعدادات، تبويب «الأمان»', ax_open_settings: 'فتح الإعدادات',
+    ad_export: 'التصدير والاستيراد', ad_export_sub: 'من الإعدادات، تبويب «البيانات»'
   };
   const EN = {
     acc_btn: 'Account', acc_title: 'My account', acc_delete: 'Delete account',
@@ -10378,7 +10422,22 @@ window.RAFIQ_EXPLAIN = {
     acc_platform_admin: 'The platform admin account cannot be deleted here', acc_err: 'Could not complete the request, please try again',
     pk_title: 'Sign in with fingerprint or Face ID', pk_hint: 'Enable it on this device to sign in with one touch, without waiting for an email code. The email code always stays as a backup.',
     pk_add: 'Enable on this device', pk_none: 'No devices enabled yet', pk_added: 'Fingerprint sign-in enabled ✓', pk_del: 'Remove', pk_dev: 'Device',
-    pk_err: 'Could not enable it. Make sure your device supports it and that you opened the site from smartclinichq.com, then try again.', pk_rm: 'Remove this device from fingerprint sign-in?'
+    pk_err: 'Could not enable it. Make sure your device supports it and that you opened the site from smartclinichq.com, then try again.', pk_rm: 'Remove this device from fingerprint sign-in?',
+    am_back: 'Back', am_plan: 'Subscription & plan', am_plan_sub: 'Current plan, time left and add-ons', am_support: 'Help & support', am_support_sub: 'Report, suggest, my reports and FAQs',
+    am_security: 'Security', am_security_sub: 'Fingerprint sign-in and auto sign-out', am_lang: 'Language', am_lang_sub: 'English — tap to switch to العربية',
+    am_data: 'My data', am_data_sub: 'Export a copy of your data or import patients', am_legal: 'Terms & privacy', am_logout: 'Sign out', am_danger: 'Danger zone',
+    am_delete_sub: 'Permanent after a 30-day period you can cancel', am_role_admin: 'Admin', am_role_doctor: 'Doctor', am_role_reception: 'Reception', am_role_hr: 'HR', am_role_lab: 'Lab', am_role_accountant: 'Accountant',
+    ap_current: 'Your current plan', ap_trial: 'Free trial', ap_free: 'Free', ap_solo: 'Clinic (paid)', ap_complex: 'Complex (paid)', ap_suspended: 'Suspended',
+    ap_days: '{n} days left — ends on {date}', ap_ended: 'The trial period has ended', ap_addons: 'Smart add-ons', ap_addons_sub: 'Voice scribe and X-ray reading', ap_addons_open: 'View add-ons',
+    ap_upgrade: 'Request an upgrade or ask about billing', ap_upgrade_hint: 'Your request reaches the Smart Clinic team and we reply under “My reports”.', ap_upgrade_msg: 'I would like to upgrade my subscription. ',
+    ap_staff: 'The subscription is managed by the facility admin.',
+    as_report: 'Send a report or suggestion', as_report_sub: 'A problem, an idea or a question — we reply here', as_mine: 'My previous reports and replies', as_email: 'Email us', as_faq: 'Common questions',
+    as_q1: 'How do I add a new patient?', as_a1: 'In “Patients” press “Add patient”, or send them the booking link and they are added when they book.',
+    as_q2: 'How do I share my booking link?', as_a2: 'On “Home” you will find your booking link with a copy button, and in “Appointments” the QR code to print.',
+    as_q3: 'How do I set my working hours?', as_a3: 'In “Appointments” open the “My hours” tab, choose days and hours, then save.',
+    as_q4: 'How do I add a receptionist?', as_a4: 'In “Team” create an invite link with the “Reception” role and send it to them.',
+    ax_idle: 'Auto sign-out when idle', ax_idle_sub: 'Set it in Settings, “Security” tab', ax_open_settings: 'Open settings',
+    ad_export: 'Export and import', ad_export_sub: 'In Settings, “Data” tab'
   };
   const L = I18.lang === 'en' ? EN : AR;
   const t = (k, v) => { let s = L[k] || k; if (v) for (const n in v) s = s.split('{' + n + '}').join(v[n]); return s; };
@@ -10408,7 +10467,7 @@ window.RAFIQ_EXPLAIN = {
   S.accountDeleteCancel = () => api.cancel();
 
   // ---------- الحالة ----------
-  const A = { st: null, open: false, busy: false, err: '', word: '', reason: '', flash: '' };
+  const A = { st: null, open: false, busy: false, err: '', word: '', reason: '', flash: '', view: 'menu', email: '' };
   async function refresh() {
     try { A.st = (await S.session()) ? await api.status() : null; } catch (e) { A.st = null; }
     drawBar(); if (A.open) drawSheet();
@@ -10428,7 +10487,62 @@ window.RAFIQ_EXPLAIN = {
   }
 
   // ---------- نافذة الحساب ----------
-  function sheetHtml() {
+  const IC = {
+    plan: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>',
+    support: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg>',
+    security: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+    lang: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/></svg>',
+    data: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>',
+    legal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
+    out: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>',
+    del: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>'
+  };
+  const app = () => window.RafiqApp || null;
+  const org = () => { const a = app(); return (a && a.org && a.org()) || (a && a.co && a.co()) || null; };
+  const isAdminO = (o) => !!(o && o.me && (o.me.roles || []).includes('admin'));
+  const row = (ic, title, sub, v, cls) => `<button type="button" class="accrow ${cls || ''}" data-acc="go" data-v="${v}"><span class="ic">${IC[ic]}</span><span class="tx"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="chev" aria-hidden="true">${I18.cur.dir === 'rtl' ? '‹' : '›'}</span></button>`;
+  const head = (title) => `<div class="acchead"><button type="button" class="btn ghost small" data-acc="go" data-v="menu">${I18.cur.dir === 'rtl' ? '›' : '‹'} ${esc(t('am_back'))}</button><h2 id="acc-h">${esc(title)}</h2></div>`;
+  function menuHtml() {
+    const o = org(), me = (o && o.me) || {};
+    const roles = (me.roles || []).map(r => L['am_role_' + r] || r).join(' · ');
+    const name = me.display_name || A.email || '';
+    return `<div class="accme"><span class="av">${esc((name || '?').trim().charAt(0))}</span><span class="tx"><b>${esc(name)}</b><small dir="ltr">${esc(A.email)}</small>${roles ? `<small>${esc(roles)}${o && o.name ? ' — ' + esc(o.name) : ''}</small>` : ''}</span></div>
+      <h2 id="acc-h" class="sr">${esc(t('acc_title'))}</h2>
+      <div class="acclist">
+        ${o ? row('plan', t('am_plan'), t('am_plan_sub'), 'plan') : ''}
+        ${row('support', t('am_support'), t('am_support_sub'), 'support')}
+        ${row('security', t('am_security'), t('am_security_sub'), 'security')}
+        ${row('lang', t('am_lang'), t('am_lang_sub'), 'lang')}
+        ${o && isAdminO(o) && !o.company_only ? row('data', t('am_data'), t('am_data_sub'), 'data') : ''}
+        ${row('legal', t('am_legal'), '', 'legal')}
+        ${row('out', t('am_logout'), '', 'logout')}
+      </div>
+      <p class="accdz">${esc(t('am_danger'))}</p>
+      <div class="acclist">${row('del', t('acc_delete'), A.st && A.st.pending ? t(A.st.days_left > 0 ? 'acc_pending' : 'acc_pending0', { d: A.st.days_left, date: fDate.format(new Date(A.st.purge_after)) }) : t('am_delete_sub'), 'delete', 'danger')}</div>`;
+  }
+  function planHtml() {
+    const o = org() || {}, plan = o.plan || 'trial', admin = isAdminO(o);
+    const end = o.trial_ends_at ? new Date(o.trial_ends_at) : null, d = end ? Math.ceil((end - Date.now()) / 864e5) : 0;
+    return `${head(t('am_plan'))}
+      <div class="card planbox"><small class="muted">${esc(t('ap_current'))}</small><b class="planname">${esc(L['ap_' + plan] || plan)}</b>
+        ${plan === 'trial' && end ? `<p class="small">${esc(d > 0 ? t('ap_days', { n: d, date: fDate.format(end) }) : t('ap_ended'))}</p>` : ''}</div>
+      ${admin ? `<div class="acclist">${row('security', t('ap_addons'), t('ap_addons_sub'), 'addons')}</div>
+        <button type="button" class="btn primary" data-acc="upgrade">${esc(t('ap_upgrade'))}</button><p class="small muted">${esc(t('ap_upgrade_hint'))}</p>` : `<p class="note small">${esc(t('ap_staff'))}</p>`}`;
+  }
+  function supportHtml() {
+    return `${head(t('am_support'))}
+      <div class="acclist">${row('support', t('as_report'), t('as_report_sub'), 'report')}${row('legal', t('as_mine'), '', 'report')}</div>
+      <a class="btn" href="mailto:admin@smartclinichq.com" dir="ltr">${esc(t('as_email'))} · admin@smartclinichq.com</a>
+      <h3 class="accsub">${esc(t('as_faq'))}</h3>
+      ${[1, 2, 3, 4].map(n => `<details class="accfaq"><summary>${esc(t('as_q' + n))}</summary><p>${esc(t('as_a' + n))}</p></details>`).join('')}`;
+  }
+  function securityHtml() {
+    const o = org();
+    return `${head(t('am_security'))}${pkCard()}
+      ${o && isAdminO(o) && !o.company_only ? `<div class="acclist">${row('security', t('ax_idle'), t('ax_idle_sub'), 'set-security')}</div>` : ''}
+      <button type="button" class="btn" data-acc="go" data-v="logout">${esc(t('am_logout'))}</button>`;
+  }
+  function deleteHtml() {
     const st = A.st || { pending: false, blocked_by: [] };
     const blocked = (st.blocked_by || []).length > 0;
     const word = t('acc_word'), match = A.word.trim() === word || A.word.trim() === 'حذف' || A.word.trim() === 'DELETE';
@@ -10443,8 +10557,15 @@ window.RAFIQ_EXPLAIN = {
         <label class="field"><span>${esc(t('acc_type', { w: word }))}</span><input id="acc-word" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(A.word)}"></label>
         <button class="btn primary accdanger" data-acc="confirm" ${match && !A.busy ? '' : 'disabled'}>${esc(A.busy ? t('acc_sending') : t('acc_confirm'))}</button>`}`;
     }
-    return `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="acc-h">
-      <h2 id="acc-h">${esc(st.pending ? t('acc_title') : t('acc_delete'))}</h2>
+    return `${head(t('acc_delete'))}${body}`;
+  }
+  function legalHtml() {
+    return `${head(t('am_legal'))}<a class="btn" href="terms.html" target="_blank" rel="noopener">${esc(I18.cur.lg_terms || 'Terms')}</a><a class="btn" href="privacy.html" target="_blank" rel="noopener">${esc(I18.cur.lg_privacy || 'Privacy')}</a>`;
+  }
+  function sheetHtml() {
+    const v = A.view;
+    const body = v === 'plan' ? planHtml() : v === 'support' ? supportHtml() : v === 'security' ? securityHtml() : v === 'legal' ? legalHtml() : v === 'delete' ? deleteHtml() : menuHtml();
+    return `<div class="sheet accpage" role="dialog" aria-modal="true" aria-labelledby="acc-h">
       ${body}
       ${A.err ? `<p class="err" role="alert">${esc(A.err)}</p>` : ''}
       <button class="btn ghost" data-acc="close">${esc(t('acc_close'))}</button></div>`;
@@ -10458,7 +10579,7 @@ window.RAFIQ_EXPLAIN = {
     el.innerHTML = sheetHtml();
     if (f && document.getElementById(f)) { const x = document.getElementById(f); x.focus(); try { x.setSelectionRange(pos, pos); } catch (e) {} }
   }
-  async function openSheet() { A.open = true; A.err = ''; A.word = ''; drawSheet(); await refresh(); }
+  async function openSheet(view) { A.open = true; A.err = ''; A.word = ''; A.view = typeof view === 'string' ? view : 'menu'; drawSheet(); try { const u = await S.session(); A.email = (u && u.email) || ''; } catch (e) {} await refresh(); if (A.view === 'security') fillPk(true); }
 
   // ---------- بطاقة في الإعدادات ----------
   function pkCard() {
@@ -10475,19 +10596,29 @@ window.RAFIQ_EXPLAIN = {
     const b2 = document.getElementById('pklist'); if (!b2) return;
     b2.innerHTML = list.length ? list.map(p => `<div class="pkrow"><span>${esc(p.friendly_name || t('pk_dev'))} · ${esc(p.created_at ? fDate.format(new Date(p.created_at)) : '')}</span><button type="button" class="btn ghost small" data-acc="pk-del" data-id="${esc(p.id)}">${esc(t('pk_del'))}</button></div>`).join('') : `<p class="muted">${esc(t('pk_none'))}</p>`;
   }
-  function settingsCard() {
-    return pkCard() + `<div class="card stack acccard"><h2>${esc(t('acc_delete'))}</h2><p class="small muted">${esc(t('acc_card_hint'))}</p>
-      <button type="button" class="btn danger" data-acc="open">${esc(t('acc_delete'))}</button></div>`;
-  }
+  function settingsCard() { return pkCard(); }
 
   // زر «حسابي» بجانب كل زر «تسجيل الخروج» (يظهر في كل الشاشات للطبيب والاستقبال والمالك)
+  const USER_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>';
   function addLinks() {
+    const inApp = !!org();
     document.querySelectorAll('#app [data-act="logout"]').forEach(b => {
       const p = b.previousElementSibling;
       if (p && p.dataset && p.dataset.acc === 'open') return;
       const x = document.createElement('button');
-      x.type = 'button'; x.className = 'btn ghost small accbtn'; x.dataset.acc = 'open'; x.textContent = t('acc_btn');
+      x.type = 'button'; x.className = 'btn ghost small accbtn'; x.dataset.acc = 'open';
+      x.innerHTML = USER_IC + '<span>' + esc(t('acc_btn')) + '</span>';
       b.parentNode.insertBefore(x, b);
+      // داخل التطبيق: «تسجيل الخروج» ينتقل إلى صفحة حسابي؛ قبل إنشاء العيادة يبقى ظاهراً
+      if (inApp) b.classList.add('in-acc');
+    });
+    // الشاشات الداخلية على الهاتف: زر الحساب يظهر بجانب «رجوع» أيضاً
+    if (inApp) document.querySelectorAll('#app .shell .top').forEach(h => {
+      if (h.querySelector('[data-acc="open"]')) return;
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'btn ghost small accbtn'; x.dataset.acc = 'open';
+      x.innerHTML = USER_IC + '<span>' + esc(t('acc_btn')) + '</span>';
+      h.appendChild(x);
     });
   }
 
@@ -10506,7 +10637,23 @@ window.RAFIQ_EXPLAIN = {
       try { await S.passkeyDelete(el.dataset.id); } catch (x) {}
       return fillPk(true);
     }
-    if (a === 'open') { e.preventDefault(); return openSheet(); }
+    if (a === 'open') { e.preventDefault(); return openSheet(el.dataset.v); }
+    if (a === 'go') {
+      const v = el.dataset.v, ap = app();
+      const leave = () => { A.open = false; A.err = ''; drawSheet(); };
+      if (v === 'lang') return I18.setLang(I18.other);
+      if (v === 'logout') { leave(); return ap && ap.act ? ap.act('logout') : null; }
+      if (v === 'report') { leave(); return ap && ap.act ? ap.act('q-fb-open') : null; }
+      if (v === 'addons' || v === 'data' || v === 'set-security') { leave(); if (window.RafiqGrowth) window.RafiqGrowth.state.stab = v === 'addons' ? 'addons' : v === 'data' ? 'data' : 'security'; return ap && ap.act ? ap.act('g-open', 'settings') : null; }
+      A.view = v; A.err = ''; drawSheet(); if (v === 'security') fillPk(true);
+      const sh = document.querySelector('#accsheet .sheet'); if (sh) sh.scrollTop = 0;
+      return;
+    }
+    if (a === 'upgrade') {
+      const ap = app(); A.open = false; drawSheet(); if (!ap || !ap.act) return;
+      ap.act('q-fb-open'); const ta = document.querySelector('.fbsheet textarea'); if (ta) { ta.value = t('ap_upgrade_msg'); ap.act('q-fb-kind', 'question'); const t2 = document.querySelector('.fbsheet textarea'); if (t2) { t2.focus(); try { t2.setSelectionRange(t2.value.length, t2.value.length); } catch (x) {} } }
+      return;
+    }
     if (a === 'close') { A.open = false; A.err = ''; return drawSheet(); }
     if (a === 'confirm') {
       A.busy = true; A.err = ''; drawSheet();
@@ -11567,6 +11714,9 @@ window.RAFIQ_EXPLAIN = {
     team: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3 3.2-5 6-5s5.2 2 6 5M15 15c2.5 0 4.5 1.5 5.5 4"/></svg>',
     home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
     chart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    wallet: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 7V6a2 2 0 0 1 2-2h10v3M16 13.500h1"/></svg>',
+    idcard: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.500-1.500 1.700-2 3-2s2.500.500 3 2M15 10h3M15 14h3"/></svg>',
+    more: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>',
     gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>'
   };
 
@@ -11791,18 +11941,50 @@ window.RAFIQ_EXPLAIN = {
     if (v === 'more') { const x = window.RafiqMore && window.RafiqMore.state.view; return Object.keys(GV).find(k => GV[k] === x) || ''; }
     return 'home';
   }
+  // v45: القائمة مجمّعة، ولكل قسم أيقونته
+  const NAV_GROUP = { m_schedule: 'clinic', m_patients: 'clinic', m_recall: 'clinic', m_templates: 'medical', m_lab: 'medical', m_labtests: 'medical', m_reviews: 'medical', m_settings: 'foot' };
+  const NAV_ICON = { m_finance: 'wallet', m_hr: 'idcard' };
+  function navGroups(o) {
+    const g = { clinic: [], medical: [], admin: [], foot: [] };
+    navItems(o).filter(([, k]) => LIVE_ACT[k]).forEach(([ic, k]) => g[NAV_GROUP[k] || 'admin'].push([NAV_ICON[k] || ic, k]));
+    return g;
+  }
   function sidebar(o) {
     const act = activeKey();
     const item = (ic, k, a, v, label) => `<button class="sn${act === k ? ' on' : ''}" data-act="${a}"${v ? ` data-v="${v}"` : ''}${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic] || ''}</span><span>${esc(label || t(k))}</span></button>`;
+    const g = navGroups(o), items = (list) => list.map(([ic, k]) => item(ic, k, LIVE_ACT[k], GV[k])).join('');
+    const grp = (key, list) => list.length ? `<div class="sgrp">${esc(t('grp_' + key))}</div>${items(list)}` : '';
     return `<nav class="sidenav" aria-label="${esc(t('nav_main'))}">
       <button type="button" class="sbrand" data-act="home" title="${esc(t('nav_home'))}" aria-label="${esc(t('app_name'))} — ${esc(t('nav_home'))}"><span class="logo" aria-hidden="true"></span><span><b>${esc(t('app_name'))}</b><small>${esc(o.company ? o.company.name : o.name)}</small></span></button>
       ${window.RafiqCompany ? window.RafiqCompany.branchSwitch(o, 'side') : ''}
       <div class="snav">
         ${item('home', 'home', 'home', '', t('nav_home'))}
-        ${navItems(o).filter(([, k]) => LIVE_ACT[k]).map(([ic, k]) => item(ic, k, LIVE_ACT[k], GV[k])).join('')}
+        ${items(g.clinic)}${grp('medical', g.medical)}${grp('admin', g.admin)}
       </div>
-      <div class="sfoot"><small>${esc(o.me.display_name)}</small><button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button></div>
+      <div class="sfoot">${items(g.foot)}
+        <button type="button" class="sn suser" data-acc="open"><span class="ic av">${esc((o.me.display_name || '?').trim().charAt(0))}</span><span class="tx"><b>${esc(o.me.display_name)}</b><small>${esc(t('nav_account'))}</small></span></button>
+      </div>
     </nav>`;
+  }
+  // شريط التنقل السفلي على الهاتف + قائمة «المزيد»
+  function bottomNav(o) {
+    const act = activeKey(), on = (k) => act === k ? ' on' : '';
+    const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
+    const main = ['home', 'm_schedule', 'm_patients'];
+    return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">
+      ${b('home', 'home', 'home', t('nav_home'))}${b('m_schedule', 'open-sched', 'cal', t('nav_sched'))}${b('m_patients', 'open-patients', 'user', t('m_patients'))}
+      <button type="button" class="bn${S.moreOpen || !main.includes(act) ? ' on' : ''}" data-act="more-menu" aria-expanded="${S.moreOpen ? 'true' : 'false'}"><span class="ic">${icon.more}</span><span>${esc(t('nav_more'))}</span></button>
+    </nav>${S.moreOpen ? moreSheet(o) : ''}`;
+  }
+  function moreSheet(o) {
+    const act = activeKey(), g = navGroups(o);
+    const it = ([ic, k]) => `<button type="button" class="mi${act === k ? ' on' : ''}" data-act="${LIVE_ACT[k]}"${GV[k] ? ` data-v="${GV[k]}"` : ''}><span class="ic">${icon[ic] || ''}</span><b>${esc(t(k))}</b></button>`;
+    const sec = (key, list) => list.length ? `<h3>${esc(t('grp_' + key))}</h3><div class="migrid">${list.map(it).join('')}</div>` : '';
+    return `<div class="moresheet noprint" data-act="more-close" role="dialog" aria-modal="true" aria-label="${esc(t('nav_more'))}"><div class="morepanel">
+      <div class="shead"><h2>${esc(t('nav_more'))}</h2><button type="button" class="btn link small" data-act="more-close" aria-label="${esc(t('back'))}">✕</button></div>
+      ${sec('clinic', g.clinic.filter(([, k]) => k !== 'm_schedule' && k !== 'm_patients'))}${sec('medical', g.medical)}${sec('admin', g.admin)}${sec('foot', g.foot)}
+      <button type="button" class="mi wide" data-acc="open" data-act="more-close"><span class="ic">${icon.user}</span><b>${esc(t('nav_account'))}</b></button>
+    </div></div>`;
   }
 
   function viewDashboard() {
@@ -11958,7 +12140,7 @@ window.RAFIQ_EXPLAIN = {
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
-    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div></div>`;
+    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
     root.innerHTML = html;
     const first = root.querySelector('input:not([type=checkbox])');
@@ -12022,6 +12204,10 @@ window.RAFIQ_EXPLAIN = {
   root.addEventListener('click', async (e) => {
     const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
     const act = el.dataset.act, v = el.dataset.v;
+    // v45: قائمة «المزيد» على الهاتف — تُغلق عند اختيار أي قسم أو الضغط خارجها
+    if (act === 'more-menu') { S.moreOpen = !S.moreOpen; return render(); }
+    if (act === 'more-close') { if (el.classList.contains('moresheet') && e.target.closest('.morepanel')) return; S.moreOpen = false; return render(); }
+    if (S.moreOpen) S.moreOpen = false;
     if (act === 'pk-login') {
       set({ busy: true, error: '' });
       try { S.user = await store.passkeySignIn(); S.busy = false; await route(); }

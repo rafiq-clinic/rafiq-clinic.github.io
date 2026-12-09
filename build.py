@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """يبني bundle.js من ملفات التطبيق بالترتيب الصحيح، ويتحقق من سلامة الصياغة.
-التشغيل:  python3 build.py
+التشغيل:  python3 build.py [رقم الإصدار]
 يجب تشغيله بعد أي تعديل على ملفات JavaScript وقبل الرفع."""
 import subprocess, sys, pathlib
 
@@ -10,6 +10,19 @@ growth.js more.js link.js extra.js board.js company.js tpl.js labview.js lab.js 
 voice.js ui.js app.js""".split()
 
 root = pathlib.Path(__file__).parent
+
+# رقم الإصدار (اختياري):  python3 build.py 45   يحدّث ?v= في كل الصفحات واسم المخزن في sw.js
+if len(sys.argv) > 1:
+    import re
+    v = sys.argv[1]
+    assert v.isdigit(), "رقم الإصدار أرقام فقط"
+    for f in sorted(root.glob("*.html")):
+        t = f.read_text(encoding="utf-8"); n = re.sub(r"\?v=\d+", "?v=" + v, t)
+        if n != t: f.write_text(n, encoding="utf-8")
+    sw = root / "sw.js"; t = sw.read_text(encoding="utf-8")
+    t = re.sub(r"smartclinic-v\d+", "smartclinic-v" + v, t); t = re.sub(r"\?v=\d+", "?v=" + v, t)
+    sw.write_text(t, encoding="utf-8")
+    print("الإصدار", v)
 parts, used = [], []
 for name in ORDER:
     f = root / name

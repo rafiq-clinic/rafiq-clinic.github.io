@@ -31,6 +31,9 @@
     team: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3 3.2-5 6-5s5.2 2 6 5M15 15c2.5 0 4.5 1.5 5.5 4"/></svg>',
     home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
     chart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    wallet: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 7V6a2 2 0 0 1 2-2h10v3M16 13.500h1"/></svg>',
+    idcard: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.500-1.500 1.700-2 3-2s2.500.500 3 2M15 10h3M15 14h3"/></svg>',
+    more: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>',
     gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>'
   };
 
@@ -255,18 +258,50 @@
     if (v === 'more') { const x = window.RafiqMore && window.RafiqMore.state.view; return Object.keys(GV).find(k => GV[k] === x) || ''; }
     return 'home';
   }
+  // v45: القائمة مجمّعة، ولكل قسم أيقونته
+  const NAV_GROUP = { m_schedule: 'clinic', m_patients: 'clinic', m_recall: 'clinic', m_templates: 'medical', m_lab: 'medical', m_labtests: 'medical', m_reviews: 'medical', m_settings: 'foot' };
+  const NAV_ICON = { m_finance: 'wallet', m_hr: 'idcard' };
+  function navGroups(o) {
+    const g = { clinic: [], medical: [], admin: [], foot: [] };
+    navItems(o).filter(([, k]) => LIVE_ACT[k]).forEach(([ic, k]) => g[NAV_GROUP[k] || 'admin'].push([NAV_ICON[k] || ic, k]));
+    return g;
+  }
   function sidebar(o) {
     const act = activeKey();
     const item = (ic, k, a, v, label) => `<button class="sn${act === k ? ' on' : ''}" data-act="${a}"${v ? ` data-v="${v}"` : ''}${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic] || ''}</span><span>${esc(label || t(k))}</span></button>`;
+    const g = navGroups(o), items = (list) => list.map(([ic, k]) => item(ic, k, LIVE_ACT[k], GV[k])).join('');
+    const grp = (key, list) => list.length ? `<div class="sgrp">${esc(t('grp_' + key))}</div>${items(list)}` : '';
     return `<nav class="sidenav" aria-label="${esc(t('nav_main'))}">
       <button type="button" class="sbrand" data-act="home" title="${esc(t('nav_home'))}" aria-label="${esc(t('app_name'))} — ${esc(t('nav_home'))}"><span class="logo" aria-hidden="true"></span><span><b>${esc(t('app_name'))}</b><small>${esc(o.company ? o.company.name : o.name)}</small></span></button>
       ${window.RafiqCompany ? window.RafiqCompany.branchSwitch(o, 'side') : ''}
       <div class="snav">
         ${item('home', 'home', 'home', '', t('nav_home'))}
-        ${navItems(o).filter(([, k]) => LIVE_ACT[k]).map(([ic, k]) => item(ic, k, LIVE_ACT[k], GV[k])).join('')}
+        ${items(g.clinic)}${grp('medical', g.medical)}${grp('admin', g.admin)}
       </div>
-      <div class="sfoot"><small>${esc(o.me.display_name)}</small><button class="btn ghost small" data-act="logout">${esc(t('logout'))}</button></div>
+      <div class="sfoot">${items(g.foot)}
+        <button type="button" class="sn suser" data-acc="open"><span class="ic av">${esc((o.me.display_name || '?').trim().charAt(0))}</span><span class="tx"><b>${esc(o.me.display_name)}</b><small>${esc(t('nav_account'))}</small></span></button>
+      </div>
     </nav>`;
+  }
+  // شريط التنقل السفلي على الهاتف + قائمة «المزيد»
+  function bottomNav(o) {
+    const act = activeKey(), on = (k) => act === k ? ' on' : '';
+    const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
+    const main = ['home', 'm_schedule', 'm_patients'];
+    return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">
+      ${b('home', 'home', 'home', t('nav_home'))}${b('m_schedule', 'open-sched', 'cal', t('nav_sched'))}${b('m_patients', 'open-patients', 'user', t('m_patients'))}
+      <button type="button" class="bn${S.moreOpen || !main.includes(act) ? ' on' : ''}" data-act="more-menu" aria-expanded="${S.moreOpen ? 'true' : 'false'}"><span class="ic">${icon.more}</span><span>${esc(t('nav_more'))}</span></button>
+    </nav>${S.moreOpen ? moreSheet(o) : ''}`;
+  }
+  function moreSheet(o) {
+    const act = activeKey(), g = navGroups(o);
+    const it = ([ic, k]) => `<button type="button" class="mi${act === k ? ' on' : ''}" data-act="${LIVE_ACT[k]}"${GV[k] ? ` data-v="${GV[k]}"` : ''}><span class="ic">${icon[ic] || ''}</span><b>${esc(t(k))}</b></button>`;
+    const sec = (key, list) => list.length ? `<h3>${esc(t('grp_' + key))}</h3><div class="migrid">${list.map(it).join('')}</div>` : '';
+    return `<div class="moresheet noprint" data-act="more-close" role="dialog" aria-modal="true" aria-label="${esc(t('nav_more'))}"><div class="morepanel">
+      <div class="shead"><h2>${esc(t('nav_more'))}</h2><button type="button" class="btn link small" data-act="more-close" aria-label="${esc(t('back'))}">✕</button></div>
+      ${sec('clinic', g.clinic.filter(([, k]) => k !== 'm_schedule' && k !== 'm_patients'))}${sec('medical', g.medical)}${sec('admin', g.admin)}${sec('foot', g.foot)}
+      <button type="button" class="mi wide" data-acc="open" data-act="more-close"><span class="ic">${icon.user}</span><b>${esc(t('nav_account'))}</b></button>
+    </div></div>`;
   }
 
   function viewDashboard() {
@@ -422,7 +457,7 @@
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
-    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div></div>`;
+    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
     root.innerHTML = html;
     const first = root.querySelector('input:not([type=checkbox])');
@@ -486,6 +521,10 @@
   root.addEventListener('click', async (e) => {
     const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
     const act = el.dataset.act, v = el.dataset.v;
+    // v45: قائمة «المزيد» على الهاتف — تُغلق عند اختيار أي قسم أو الضغط خارجها
+    if (act === 'more-menu') { S.moreOpen = !S.moreOpen; return render(); }
+    if (act === 'more-close') { if (el.classList.contains('moresheet') && e.target.closest('.morepanel')) return; S.moreOpen = false; return render(); }
+    if (S.moreOpen) S.moreOpen = false;
     if (act === 'pk-login') {
       set({ busy: true, error: '' });
       try { S.user = await store.passkeySignIn(); S.busy = false; await route(); }

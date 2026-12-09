@@ -2033,3 +2033,10 @@ window.RAFIQ_I18N.en = {
     'حدث خطأ': 'Something went wrong'
   }
 };
+
+// v45: grouped navigation and settings tabs
+Object.assign(window.RAFIQ_I18N.en, {
+  grp_clinic: 'Clinic', grp_medical: 'Clinical work', grp_admin: 'Management', grp_foot: 'Settings',
+  nav_account: 'My account', nav_sched: 'Appointments', nav_more: 'More',
+  st_tab_general: 'General', st_tab_comm: 'Communication', st_tab_security: 'Security', st_tab_data: 'Data', st_tab_addons: 'Add-ons'
+});

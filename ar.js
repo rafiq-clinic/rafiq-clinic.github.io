@@ -1839,3 +1839,10 @@ window.RAFIQ_I18N.ar = {
   ob_other_label: 'اكتب اسم التخصص', ob_other_label_many: 'اكتب أسماء الأقسام الأخرى', ob_other_ph: 'مثال: الطب البديل',
   ob_other_ph_many: 'مثال: الحجامة، السمعيات، النطق والتخاطب', ob_other_need: 'اكتب اسم التخصص (حرفان على الأقل)'
 };
+
+// v45: التنقل المجمّع وتبويبات الإعدادات
+Object.assign(window.RAFIQ_I18N.ar, {
+  grp_clinic: 'العيادة', grp_medical: 'العمل الطبي', grp_admin: 'الإدارة', grp_foot: 'الإعدادات',
+  nav_account: 'حسابي', nav_sched: 'المواعيد', nav_more: 'المزيد',
+  st_tab_general: 'عام', st_tab_comm: 'التواصل', st_tab_security: 'الأمان', st_tab_data: 'البيانات', st_tab_addons: 'الإضافات'
+});

@@ -65,11 +65,16 @@
   }
 
   // ================= الإعدادات: صفحة العيادة، الاستيراد، التصدير =================
-  function settingsExtra(org) {
+  // v45: البطاقات موزعة على تبويبات الإعدادات (tab: general | comm | security | data | addons؛ بدون tab = الكل)
+  function settingsExtra(org, tab) {
     if (!isAdmin(org)) return '';
     const page = base() + 'clinic.html?s=' + org.booking_slug;
     const imp = X.imp;
-    return (window.RafiqAddons ? window.RafiqAddons.addonsCard(org) : '') + (window.RafiqCompany ? window.RafiqCompany.convertCard(org) : '') + (window.RafiqBoard ? window.RafiqBoard.depCard(org) : '') + (window.RafiqLink ? window.RafiqLink.numbersCard(org, 'org') : '') + (window.RafiqExtra ? window.RafiqExtra.settingsBlock(org) : '') + `<form data-act="x-clinic" class="card stack" novalidate>
+    const P = {};
+    P.addons = window.RafiqAddons ? window.RafiqAddons.addonsCard(org) : '';
+    P.comm = window.RafiqLink ? window.RafiqLink.numbersCard(org, 'org') : '';
+    P.security = window.RafiqExtra ? window.RafiqExtra.settingsBlock(org) : '';
+    P.general = `<form data-act="x-clinic" class="card stack" novalidate>
         <h2>${esc(t('cp_title'))}</h2><p class="small muted">${esc(t('cp_hint'))}</p>
         <div class="linkrow"><code dir="ltr">${esc(page)}</code><a class="btn small" href="${esc(page)}" target="_blank" rel="noopener">${esc(t('open'))}</a></div>
         <label class="field"><span>${esc(t('cp_phone'))}</span><input name="public_phone" type="tel" dir="ltr" maxlength="30" value="${esc(org.public_phone || '')}"></label>
@@ -78,8 +83,8 @@
         <label class="field"><span>${esc(t('cp_about'))}</span><textarea name="about" rows="3" maxlength="800">${esc(org.about || '')}</textarea></label>
         ${X.err && X.busy !== 'imp' ? `<p class="err" role="alert">${esc(X.err)}</p>` : ''}
         <button class="btn primary" ${X.busy === 'cp' ? 'disabled' : ''}>${esc(X.busy === 'cp' ? t('saving') : X.msg === 'cp' ? t('saved') + ' ✓' : t('save'))}</button>
-      </form>
-      <section class="card stack">
+      </form>` + (window.RafiqBoard ? window.RafiqBoard.depCard(org) : '') + (window.RafiqCompany ? window.RafiqCompany.convertCard(org) : '');
+    P.data = `<section class="card stack">
         <h2>${esc(t('im_title'))}</h2><p class="small muted">${esc(t('im_hint'))}</p>
         <label class="btn small upbtn">${esc(t('im_pick'))}<input type="file" accept=".csv,.txt,.xlsx,.xls" data-act="x-impfile" hidden></label>
         ${imp && imp.rows ? `<p class="small"><b>${esc(t('im_found', { n: imp.rows.length }))}</b> · ${esc(t('im_cols', { c: imp.cols }))}</p>
@@ -93,6 +98,7 @@
         <div class="btnrow start"><button class="btn small" data-act="x-expjson" ${X.busy === 'exp' ? 'disabled' : ''}>${esc(X.busy === 'exp' ? t('loading') : t('ex2_json'))}</button>
           <button class="btn small" data-act="x-expcsv">${esc(t('ex2_csv'))}</button></div>
       </section>`;
+    return tab ? (P[tab] || '') : P.addons + P.general + P.comm + P.security + P.data;
   }
   // قراءة ملف CSV / Excel
   function parseCSV(text) {

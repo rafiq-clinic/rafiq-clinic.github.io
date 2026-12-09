@@ -173,7 +173,7 @@
       if (v.startsWith('sched:')) { if (window.RafiqSched) window.RafiqSched.state.tab = v.slice(6); return A.act('open-sched'); }
       if (v === 'patients') return A.act('open-patients');
       if (v === 'team') return A.act('open-team');
-      if (v === 'settings') return A.act('g-open', 'settings');
+      if (v === 'settings') { if (window.RafiqGrowth) window.RafiqGrowth.state.stab = 'comm'; return A.act('g-open', 'settings'); }
       return;
     }
     if (a === 'e-audit') { E.auditOpen = !E.auditOpen; rr(); if (E.auditOpen && E.audit === null) loadAudit(); return; }
