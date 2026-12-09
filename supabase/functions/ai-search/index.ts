@@ -87,6 +87,10 @@ Deno.serve(async (req) => {
     const { data: who } = await user.auth.getUser();
     if (!who || !who.user) return json({ error: 'auth' }, 401);
 
+    // v47: حد يومي لكل منشأة يحمي التكلفة (يُضبط بالمتغير AI_SEARCH_DAILY_LIMIT)
+    const { data: allowed } = await user.rpc('ai_usage_bump', { p_kind: 'search', p_limit: Number(Deno.env.get('AI_SEARCH_DAILY_LIMIT') || 300) });
+    if (allowed === false) return json({ error: 'ai_limit' }, 429);
+
     const { filters, summary } = await interpret(query, apiKey);
     const { data: rows, error } = await user.rpc('patients_smart_search', { p_org: org, p_f: filters });
     if (error) return json({ error: 'search_failed' }, 403);
