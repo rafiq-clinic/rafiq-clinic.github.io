@@ -4,6 +4,7 @@
 window.RAFIQ_CONFIG = {
   SUPABASE_URL: 'https://vsqenmompxfskyesltwr.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_zEcvl3nVDEZX0iSMNcZRfQ_iVrkOEDH', // المفتاح العام فقط — لا تضع المفتاح السري هنا أبداً
+  TG_BOT: '', // اسم بوت تيليجرام بلا @ (يُملأ بعد إنشائه من BotFather)
   DEFAULT_LOCALE: 'ar'
 };
 
@@ -26,6 +27,7 @@ window.RAFIQ_I18N.ar = {
   login_sub: 'أدخل بريدك الإلكتروني، وسيصلك رمز من ٦ أرقام.',
   email: 'البريد الإلكتروني',
   send_code: 'إرسال رمز التحقق',
+  lg_id: 'البريد أو رقم الجوال', lg_pass: 'كلمة السر', lg_enter: 'دخول', lg_use_code: 'الدخول برمز يصل إلى البريد', lg_use_pw: 'الدخول بكلمة السر', lg_forgot: 'نسيت كلمة السر؟', lg_forgot_hint: 'ادخل برمز البريد، ثم عيّن كلمة سر جديدة من «حسابي ← الأمان».', pw_err: 'البريد أو الرقم أو كلمة السر غير صحيحة',
   pk_or: 'أو', pk_login: 'الدخول بالبصمة أو Face ID', pk_err: 'تعذّر الدخول بالبصمة. استخدم رمز البريد أو فعّل البصمة من الإعدادات أولاً.',
   code: 'رمز التحقق',
   code_sent: 'أرسلنا الرمز إلى {email}',
@@ -1904,6 +1906,7 @@ window.RAFIQ_I18N.en = {
   login_sub: 'Enter your email and we will send you a 6-digit code.',
   email: 'Email',
   send_code: 'Send verification code',
+  lg_id: 'Email or mobile number', lg_pass: 'Password', lg_enter: 'Sign in', lg_use_code: 'Sign in with an emailed code', lg_use_pw: 'Sign in with a password', lg_forgot: 'Forgot your password?', lg_forgot_hint: 'Sign in with the emailed code, then set a new password in “My account → Security”.', pw_err: 'The email, number or password is incorrect',
   pk_or: 'or', pk_login: 'Sign in with fingerprint or Face ID', pk_err: 'Passkey sign-in failed. Use the email code, or enable it first from Settings.',
   code: 'Verification code',
   code_sent: 'We sent the code to {email}',
@@ -6438,7 +6441,7 @@ window.RAFIQ_EXPLAIN = {
   function apprLink(a, p, org, f) {
     const when = f.day.format(new Date(a.starts_at)) + ' ' + f.time.format(new Date(a.starts_at));
     const msg = t('wa_approved', { name: String(p.full_name || '').split(' ')[0], org: org.name, when });
-    return 'https://wa.me/' + window.RafiqPatients.intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
+    return window.RafiqChan.url(p.phone, msg);
   }
 
   // ملاحظة خاصة بالموعد: لطبيب الموعد فقط
@@ -6660,18 +6663,18 @@ window.RAFIQ_EXPLAIN = {
     const p = appt.patients || {};
     const when = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(appt.starts_at));
     const msg = t('wa_msg', { name: (p.full_name || '').split(' ')[0], org: org.name, when, link: intakeLink(appt.public_token) });
-    return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
+    return window.RafiqChan.url(p.phone, msg);
   }
 
   // v46: الاستبيان الصحي برابط المريض نفسه (لمن أُضيف يدوياً أو لتحديث بياناته بلا موعد)
   function intakeLinkP(p, org) { return base() + 'intake.html?p=' + encodeURIComponent(p.intake_token) + (org.me && org.me.department_id ? '&d=' + encodeURIComponent(org.me.department_id) : ''); }
-  function waIntakeP(p, org) { return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(t('wa_intake_p', { name: (p.full_name || '').split(' ')[0], org: org.name, link: intakeLinkP(p, org) })); }
+  function waIntakeP(p, org) { return window.RafiqChan.url(p.phone, t('wa_intake_p', { name: (p.full_name || '').split(' ')[0], org: org.name, link: intakeLinkP(p, org) })); }
 
   // رابط حجز العيادة للمريض عبر واتساب (حجز جديد، أو بديل بعد إلغاء الموعد)
   function waBook(patient, org, rebook) {
     const p = patient || {};
     const msg = t(rebook ? 'wa_rebook' : 'wa_book', { name: (p.full_name || '').split(' ')[0], org: org.name, link: base() + 'book.html?s=' + encodeURIComponent(org.booking_slug) });
-    return 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
+    return window.RafiqChan.url(p.phone, msg);
   }
 
   function latest(intakes, key) { return (intakes || []).find(i => i.answers && i.answers[key]); }
@@ -6776,10 +6779,11 @@ window.RAFIQ_EXPLAIN = {
   function portalView(d, org) {
     if (!P.portal) return '';
     const first = (d.patient.full_name || '').split(' ')[0];
-    const wa = 'https://wa.me/' + intlPhone(d.patient.phone) + '?text=' + encodeURIComponent(t('wa_portal', { name: first, org: org.name, link: portalLink(P.portal) }));
+    const wa = window.RafiqChan.url(d.patient.phone, t('wa_portal', { name: first, org: org.name, link: portalLink(P.portal) }));
     return `<section class="card portalcard">
       <div class="shead"><h2>${esc(t('pt_title'))}</h2></div>
       <p class="small muted">${esc(t('pt_desc'))}</p>
+      ${window.RafiqChan ? window.RafiqChan.picker(d.patient) : ''}
       <div class="btnrow wrap start">
         <a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('pt_send'))}</a>
         <button class="btn small ${P.resetAsk ? 'danger' : 'ghost'}" data-act="p-portal-reset">${esc(P.resetAsk ? t('pt_reset_confirm') : t('pt_reset'))}</button>
@@ -6805,7 +6809,7 @@ window.RAFIQ_EXPLAIN = {
       </form>`) : ''}
       ${d.consents.length ? d.consents.map(c => {
         const dead = !c.signed_at && ((c.sign_expires_at && new Date(c.sign_expires_at) < new Date()) || c.sign_attempts >= 5);
-        const wa = 'https://wa.me/' + intlPhone(d.patient.phone) + '?text=' + encodeURIComponent(tIn(c.lang, 'wa_sign', { name: first, org: org.name, proc: c.procedure_name, link: signLink(c.sign_token, c.lang) }));
+        const wa = window.RafiqChan.url(d.patient.phone, tIn(c.lang, 'wa_sign', { name: first, org: org.name, proc: c.procedure_name, link: signLink(c.sign_token, c.lang) }));
         return `<div class="cnitem">
           <div class="cnhead"><b>${esc(c.procedure_name)}${c.tooth ? ' · ' + esc(t('tooth_n', { n: c.tooth })) : ''}</b>
             <span class="pill ${c.signed_at ? 'ok' : dead ? 'dead' : 'pend'}">${esc(c.signed_at ? t('cn_signed') : dead ? t('cn_expired') : t('cn_pending'))}</span></div>
@@ -7416,7 +7420,7 @@ window.RAFIQ_EXPLAIN = {
   const fDT = new Intl.DateTimeFormat(I18.loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   const phoneOf = (p) => window.RafiqPatients && window.RafiqPatients.intlPhone ? window.RafiqPatients.intlPhone(p) : String(p || '').replace(/\D/g, '');
-  const wa = (phone, text) => 'https://wa.me/' + phoneOf(phone) + '?text=' + encodeURIComponent(text);
+  const wa = (phone, text) => window.RafiqChan.url(phone, text);
   const first = (n) => String(n || '').trim().split(/\s+/)[0];
   const roles = (org) => (org && org.me && org.me.roles) || [];
   const isDoc = (org) => roles(org).includes('doctor'), isAdmin = (org) => roles(org).includes('admin'), isRec = (org) => roles(org).includes('reception');
@@ -7888,7 +7892,7 @@ window.RAFIQ_EXPLAIN = {
   const fShort = new Intl.DateTimeFormat(I18.loc, { day: 'numeric', month: 'short' });
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   const phoneOf = (p) => window.RafiqPatients && window.RafiqPatients.intlPhone ? window.RafiqPatients.intlPhone(p) : String(p || '').replace(/\D/g, '');
-  const wa = (phone, text) => 'https://wa.me/' + phoneOf(phone) + '?text=' + encodeURIComponent(text);
+  const wa = (phone, text) => window.RafiqChan.url(phone, text);
   const waShare = (text) => 'https://wa.me/?text=' + encodeURIComponent(text);
   const first = (n) => String(n || '').trim().split(/\s+/)[0];
   const roles = (org) => (org && org.me && org.me.roles) || [];
@@ -9771,7 +9775,7 @@ window.RAFIQ_EXPLAIN = {
     const p = r.patient || {}, link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'lab.html?t=' + r.share_token;
     const msg = t('lx_wa_msg', { name: p.name || '', org: org().name || '' }) + '\n' + link;
     let ph = String(p.phone || '').replace(/\D/g, ''); if (ph.startsWith('00')) ph = ph.slice(2); if (/^0\d{9}$/.test(ph)) ph = '966' + ph.slice(1);
-    return 'https://wa.me/' + ph + '?text=' + encodeURIComponent(msg);
+    return window.RafiqChan ? window.RafiqChan.url(ph, msg) : 'https://wa.me/' + ph + '?text=' + encodeURIComponent(msg);
   }
   function reqBody(r) {
     const p = r.patient || {};
@@ -10580,6 +10584,198 @@ window.RAFIQ_EXPLAIN = {
 
 ;
 
+;/* ---- chan.js ---- */
+// v50: الدخول بكلمة سر ورقم الجوال، وقناة الإرسال المفضلة للمريض (واتساب / SMS / تيليجرام)
+(function () {
+  const S = window.RafiqStore, I = S._int, I18 = window.RAFIQ_I18N, cfg = window.RAFIQ_CONFIG || {};
+  const AR = {
+    pw_title: 'الدخول بكلمة سر', pw_hint: 'ادخل لاحقاً بالبريد أو برقم الجوال مع كلمة السر، دون انتظار رمز. رمز البريد والبصمة يبقيان متاحين.',
+    pw_phone: 'رقم الجوال للدخول (اختياري)', pw_phone_ph: '05xxxxxxxx', pw_new: 'كلمة السر الجديدة (8 أحرف على الأقل)',
+    pw_save: 'حفظ', pw_saved: 'تم الحفظ ✓', pw_short: 'كلمة السر 8 أحرف على الأقل', pw_bad_phone: 'رقم الجوال غير صحيح', pw_taken: 'هذا الرقم مستخدم في حساب آخر',
+    pw_err: 'تعذّر الحفظ، حاول مرة أخرى', pw_demo: 'غير متاح في النسخة التجريبية', pw_none: 'اكتب رقماً أو كلمة سر على الأقل',
+    ch_label: 'قناة إرسال الرسائل لهذا المريض', ch_whatsapp: 'واتساب', ch_sms: 'رسالة SMS', ch_telegram: 'تيليجرام',
+    ch_hint_sms: 'يفتح تطبيق الرسائل في جوالك والنص جاهز، وتُحسب الرسالة من باقة شريحتك.',
+    ch_hint_wa: 'يفتح واتساب على رقم المريض والنص جاهز.',
+    ch_hint_tg_on: 'مربوط بتيليجرام: يُرسل النص تلقائياً بضغطة واحدة ودون رسوم.',
+    ch_hint_tg_off: 'غير مربوط بعد: عند أول إرسال يصله رابط واتساب ليربط حسابه بالبوت مرة واحدة.',
+    ch_saved: 'تم حفظ القناة ✓', ch_err: 'تعذّر الحفظ', tg_sent: 'أُرسلت عبر تيليجرام ✓', tg_nobot: 'بوت تيليجرام غير مفعّل بعد',
+    tg_invite: 'مرحباً، لتصلك مواعيدك وتقاريرك من {org} على تيليجرام دون رسوم افتح الرابط واضغط «ابدأ»:\n{link}',
+    tg_invited: 'المريض غير مربوط بعد: فتحنا واتساب برابط الربط. بعد أن يضغط «ابدأ» أعد الإرسال.', tg_fail: 'تعذّر الإرسال عبر تيليجرام'
+  };
+  const EN = {
+    pw_title: 'Password sign-in', pw_hint: 'Sign in later with your email or mobile number and a password, no code needed. The emailed code and fingerprint still work.',
+    pw_phone: 'Mobile number for sign-in (optional)', pw_phone_ph: '05xxxxxxxx', pw_new: 'New password (at least 8 characters)',
+    pw_save: 'Save', pw_saved: 'Saved ✓', pw_short: 'The password needs at least 8 characters', pw_bad_phone: 'The mobile number is not valid', pw_taken: 'This number is used by another account',
+    pw_err: 'Could not save, please try again', pw_demo: 'Not available in the demo', pw_none: 'Enter a number or a password',
+    ch_label: 'Messaging channel for this patient', ch_whatsapp: 'WhatsApp', ch_sms: 'SMS', ch_telegram: 'Telegram',
+    ch_hint_sms: 'Opens your phone’s messages app with the text ready; the SMS is billed by your SIM plan.',
+    ch_hint_wa: 'Opens WhatsApp on the patient’s number with the text ready.',
+    ch_hint_tg_on: 'Linked to Telegram: the text is sent automatically in one tap, free of charge.',
+    ch_hint_tg_off: 'Not linked yet: on the first send, a WhatsApp link lets the patient connect to the bot once.',
+    ch_saved: 'Channel saved ✓', ch_err: 'Could not save', tg_sent: 'Sent on Telegram ✓', tg_nobot: 'The Telegram bot is not enabled yet',
+    tg_invite: 'Hello, to get your appointments and reports from {org} on Telegram, free of charge, open this link and tap “Start”:\n{link}',
+    tg_invited: 'The patient is not linked yet: WhatsApp opened with the link. Send again after they tap “Start”.', tg_fail: 'Could not send on Telegram'
+  };
+  const L = I18.lang === 'en' ? EN : AR;
+  const t = (k, v) => { let s = L[k] || k; if (v) for (const n in v) s = s.split('{' + n + '}').join(v[n]); return s; };
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const FN = (cfg.SUPABASE_URL || '') + '/functions/v1/';
+  const hasBot = () => !!cfg.TG_BOT;
+
+  function norm(p) {
+    let d = String(p || '').replace(/\D/g, '');
+    if (d.startsWith('00')) d = d.slice(2);
+    if (/^05\d{8}$/.test(d)) d = '966' + d.slice(1);
+    else if (/^5\d{8}$/.test(d)) d = '966' + d;
+    return d;
+  }
+
+  // ---------- الدخول بكلمة سر ----------
+  async function passwordSignIn(ident, pw) {
+    if (I.isDemo) throw new Error('demo');
+    const c = await I.client();
+    if (ident.includes('@')) {
+      const { data, error } = await c.auth.signInWithPassword({ email: ident.trim(), password: pw });
+      if (error || !data.user) throw new Error('pw');
+      return data.user;
+    }
+    const r = await fetch(FN + 'phone-login', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY }, body: JSON.stringify({ phone: ident, password: pw }) });
+    if (r.status === 429) throw new Error('rate');
+    if (!r.ok) throw new Error('pw');
+    const s = await r.json();
+    const { data, error } = await c.auth.setSession({ access_token: s.access_token, refresh_token: s.refresh_token });
+    if (error || !data.user) throw new Error('pw');
+    return data.user;
+  }
+  async function setPassword(pw) { const c = await I.client(); const { error } = await c.auth.updateUser({ password: pw }); if (error) throw new Error('pw'); try { localStorage.setItem('sc_haspw', '1'); } catch (e) {} }
+  async function getLoginPhone() { if (I.isDemo) return ''; const c = await I.client(); const { data } = await c.from('login_phones').select('phone').maybeSingle(); return data ? data.phone : ''; }
+  async function setLoginPhone(ph) {
+    const c = await I.client(); const { data: u } = await c.auth.getUser(); if (!u.user) throw new Error('auth');
+    if (!ph) { await c.from('login_phones').delete().eq('user_id', u.user.id); return; }
+    const { error } = await c.from('login_phones').upsert({ user_id: u.user.id, phone: ph }, { onConflict: 'user_id' });
+    if (error) throw new Error(error.code === '23505' ? 'taken' : 'pw');
+  }
+  Object.assign(S, { passwordSignIn, setPassword, getLoginPhone, setLoginPhone });
+
+  function pwCard() {
+    return `<div class="card stack acccard pwcard"><h2>${esc(t('pw_title'))}</h2><p class="small muted">${esc(t('pw_hint'))}</p>
+      <form data-ch="pw-form" class="stack" novalidate>
+        <label class="field"><span>${esc(t('pw_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="${esc(t('pw_phone_ph'))}" id="chphone"></label>
+        <label class="field"><span>${esc(t('pw_new'))}</span><input name="pw" type="password" dir="ltr" autocomplete="new-password" minlength="8"></label>
+        <button class="btn primary">${esc(t('pw_save'))}</button>
+        <p id="chmsg" class="small" role="status"></p>
+      </form></div>`;
+  }
+  async function fillPhone() { const el = document.getElementById('chphone'); if (!el || el.dataset.ld) return; el.dataset.ld = '1'; try { const p = await getLoginPhone(); if (p && !el.value) el.value = '+' + p; } catch (e) {} }
+
+  document.addEventListener('submit', async (e) => {
+    const f = e.target.closest && e.target.closest('form[data-ch="pw-form"]'); if (!f) return;
+    e.preventDefault(); e.stopPropagation();
+    const msg = document.getElementById('chmsg'), say = (k) => { if (msg) msg.textContent = t(k); };
+    if (I.isDemo) return say('pw_demo');
+    const fd = new FormData(f), pw = String(fd.get('pw') || ''), rawPhone = String(fd.get('phone') || '').trim(), ph = norm(rawPhone);
+    if (!pw && !rawPhone) return say('pw_none');
+    if (pw && pw.length < 8) return say('pw_short');
+    if (rawPhone && !/^[0-9]{8,15}$/.test(ph)) return say('pw_bad_phone');
+    const btn = f.querySelector('button'); if (btn) btn.disabled = true; if (msg) msg.textContent = '';
+    try {
+      if (pw) await setPassword(pw);
+      if (rawPhone) await setLoginPhone(ph);
+      f.querySelector('[name="pw"]').value = ''; say('pw_saved');
+    } catch (err) { say(err && err.message === 'taken' ? 'pw_taken' : 'pw_err'); }
+    if (btn) btn.disabled = false;
+  }, true);
+
+  // ---------- قناة الإرسال ----------
+  const map = {}; // رقم دولي → { ch, linked }
+  async function loadMap() {
+    if (I.isDemo) return;
+    try {
+      const c = await I.client();
+      const { data } = await c.from('patients').select('phone, contact_channel, telegram_chat_id').not('contact_channel', 'is', null).limit(5000);
+      for (const k in map) delete map[k];
+      (data || []).forEach(r => { map[norm(r.phone)] = { ch: r.contact_channel, linked: !!r.telegram_chat_id }; });
+    } catch (e) {}
+  }
+  function chOf(n) { const m = map[n]; const c = m && m.ch; return (c === 'telegram' && !hasBot()) ? 'whatsapp' : (c || 'whatsapp'); }
+  function url(phone, text) {
+    const n = norm(phone), enc = encodeURIComponent(text || ''), ch = chOf(n);
+    if (ch === 'sms') return 'sms:+' + n + '?&body=' + enc;
+    if (ch === 'telegram') return 'https://tg.send/?p=' + n + '&t=' + enc;
+    return 'https://wa.me/' + n + '?text=' + enc;
+  }
+  function toast(msg) {
+    let el = document.getElementById('chtoast');
+    if (!el) { el = document.createElement('div'); el.id = 'chtoast'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;inset-inline:16px;bottom:84px;z-index:9999;background:#0F4C47;color:#fff;padding:12px 14px;border-radius:12px;text-align:center;font-size:.95rem;box-shadow:0 6px 24px rgba(0,0,0,.25)'; document.body.appendChild(el); }
+    el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 4200);
+  }
+
+  async function tgSend(n, text) {
+    if (!hasBot()) return toast(t('tg_nobot'));
+    try {
+      const c = await I.client(); const { data } = await c.auth.getSession(); const tok = data.session && data.session.access_token;
+      const r = await fetch(FN + 'telegram?a=send', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (tok || cfg.SUPABASE_ANON_KEY) }, body: JSON.stringify({ phone: n, text }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { if (map[n]) map[n].linked = true; return toast(t('tg_sent')); }
+      if (j.error === 'not_linked') {
+        let org = ''; try { const o = await S.myOrg(); org = (o && o.name) || ''; } catch (x) {}
+        const link = 'https://t.me/' + cfg.TG_BOT + '?start=' + j.token;
+        const inv = t('tg_invite', { org, link });
+        window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(inv), '_blank', 'noopener');
+        return toast(t('tg_invited'));
+      }
+      if (j.error === 'no_bot') return toast(t('tg_nobot'));
+      toast(t('tg_fail'));
+    } catch (e) { toast(t('tg_fail')); }
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="https://tg.send/"]'); if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    const q = new URL(a.href).searchParams; tgSend(q.get('p') || '', q.get('t') || '');
+  }, true);
+
+  function picker(p) {
+    if (!p || !p.phone) return '';
+    const n = norm(p.phone), cur = chOf(n), m = map[n] || {};
+    const hint = cur === 'sms' ? t('ch_hint_sms') : cur === 'telegram' ? (m.linked ? t('ch_hint_tg_on') : t('ch_hint_tg_off')) : t('ch_hint_wa');
+    return `<label class="field chpick"><span>${esc(t('ch_label'))}</span>
+      <select data-ch="pick" data-id="${esc(p.id)}" data-n="${esc(n)}">
+        <option value="whatsapp" ${cur === 'whatsapp' ? 'selected' : ''}>${esc(t('ch_whatsapp'))}</option>
+        <option value="sms" ${cur === 'sms' ? 'selected' : ''}>${esc(t('ch_sms'))}</option>
+        ${hasBot() ? `<option value="telegram" ${cur === 'telegram' ? 'selected' : ''}>${esc(t('ch_telegram'))}</option>` : ''}
+      </select><small class="muted" id="chhint">${esc(hint)}</small></label>`;
+  }
+  // يعيد بناء روابط الرسائل المعروضة لرقم معيّن بعد تغيير قناته، دون إعادة رسم الشاشة
+  function refreshLinks(n) {
+    document.querySelectorAll('a[href]').forEach(a => {
+      const h = a.getAttribute('href') || '', text = (/[?&](?:text|body|t)=([^&]*)/.exec(h) || [])[1];
+      if (text == null) return;
+      const mm = /^https:\/\/wa\.me\/(\d+)\?text=/.exec(h) || /^sms:\+(\d+)\?&body=/.exec(h) || /^https:\/\/tg\.send\/\?p=(\d+)&t=/.exec(h);
+      if (mm && mm[1] === n) { a.setAttribute('href', url(n, decodeURIComponent(text))); if (h.startsWith('sms:') || h.includes('tg.send') || a.getAttribute('href').startsWith('sms:')) a.removeAttribute('target'); }
+    });
+  }
+  document.addEventListener('change', async (e) => {
+    const s = e.target.closest && e.target.closest('select[data-ch="pick"]'); if (!s) return;
+    const n = s.dataset.n, ch = s.value, was = map[n];
+    map[n] = { ch, linked: was ? was.linked : false };
+    try {
+      if (!I.isDemo) { const c = await I.client(); const { error } = await c.from('patients').update({ contact_channel: ch }).eq('id', s.dataset.id); if (error) throw error; }
+      refreshLinks(n); toast(t('ch_saved'));
+      const h = document.getElementById('chhint'); if (h) h.textContent = ch === 'sms' ? t('ch_hint_sms') : ch === 'telegram' ? (map[n].linked ? t('ch_hint_tg_on') : t('ch_hint_tg_off')) : t('ch_hint_wa');
+    } catch (err) { if (was) map[n] = was; else delete map[n]; s.value = was ? was.ch : 'whatsapp'; toast(t('ch_err')); }
+  });
+
+  // تحميل الخريطة بعد تسجيل الدخول، وتعبئة رقم الجوال عند فتح بطاقة كلمة السر
+  let loaded = false;
+  const obs = new MutationObserver(() => { fillPhone(); const inApp = !!document.querySelector('.shell'); if (inApp && !loaded) { loaded = true; loadMap(); } else if (!inApp) loaded = false; });
+  const start = () => { const app = document.getElementById('app'); if (app) obs.observe(app, { childList: true, subtree: true }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+
+  window.RafiqChan = { url, picker, pwCard, norm, reload: loadMap };
+})();
+
+;
+
 ;/* ---- account.js ---- */
 // v26: حذف الحساب — زر في الإعدادات وبجانب «تسجيل الخروج»، تأكيد بكتابة كلمة، وشريط إلغاء خلال مهلة 30 يوماً
 (function () {
@@ -10760,7 +10956,7 @@ window.RAFIQ_EXPLAIN = {
   }
   function securityHtml() {
     const o = org();
-    return `${head(t('am_security'))}${pkCard()}
+    return `${head(t('am_security'))}${window.RafiqChan ? window.RafiqChan.pwCard() : ''}${pkCard()}
       ${o && isAdminO(o) && !o.company_only ? `<div class="acclist">${row('security', t('ax_idle'), t('ax_idle_sub'), 'set-security')}</div>` : ''}
       <button type="button" class="btn" data-acc="go" data-v="logout">${esc(t('am_logout'))}</button>`;
   }
@@ -10818,7 +11014,7 @@ window.RAFIQ_EXPLAIN = {
     const b2 = document.getElementById('pklist'); if (!b2) return;
     b2.innerHTML = list.length ? list.map(p => `<div class="pkrow"><span>${esc(p.friendly_name || t('pk_dev'))} · ${esc(p.created_at ? fDate.format(new Date(p.created_at)) : '')}</span><button type="button" class="btn ghost small" data-acc="pk-del" data-id="${esc(p.id)}">${esc(t('pk_del'))}</button></div>`).join('') : `<p class="muted">${esc(t('pk_none'))}</p>`;
   }
-  function settingsCard() { return pkCard(); }
+  function settingsCard() { return (window.RafiqChan ? window.RafiqChan.pwCard() : '') + pkCard(); }
 
   // زر «حسابي» بجانب كل زر «تسجيل الخروج» (يظهر في كل الشاشات للطبيب والاستقبال والمالك)
   const USER_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>';
@@ -12242,21 +12438,27 @@ window.RAFIQ_EXPLAIN = {
     </header>${store.isDemo ? `<div class="demo">${esc(t('demo_badge'))}</div>` : ''}`;
   }
 
+  const lmode = () => S.lmode || (function () { try { return localStorage.getItem('sc_haspw') ? 'pw' : 'code'; } catch (e) { return 'code'; } })();
   function viewLogin() {
     return `${header()}
     <main class="wrap narrow">
       ${S.invite && S.invite.valid ? `<div class="invbanner">${esc(t('jn_banner', { org: S.invite.org, role: t('role_' + S.invite.role) }))}</div>` : ''}
       <h1>${esc(t('login_title'))}</h1>
       <p class="muted">${esc(t('login_sub'))}</p>
-      ${!S.codeSent ? `
-        <form data-act="send" class="stack" novalidate>
-          <label class="field"><span>${esc(t('email'))}</span>
-            <input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" value="${esc(S.email)}" required></label>
+      ${!S.codeSent && lmode() === 'pw' ? `
+        <form data-act="pwlogin" class="stack" novalidate>
+          <label class="field"><span>${esc(t('lg_id'))}</span>
+            <input name="id" type="text" inputmode="email" autocomplete="username" dir="ltr" value="${esc(S.email)}" required></label>
+          <label class="field"><span>${esc(t('lg_pass'))}</span>
+            <input name="pw" type="password" autocomplete="current-password" dir="ltr" required></label>
           ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
-          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('send_code'))}</button>
+          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('lg_enter'))}</button>
+          <button type="button" class="btn link" data-act="login-mode" data-v="code" data-f="1">${esc(t('lg_forgot'))}</button>
         </form>
+        <button type="button" class="btn link" data-act="login-mode" data-v="code">${esc(t('lg_use_code'))}</button>
         ${store.passkeySupported && store.passkeySupported() ? `<p class="pkor muted small">${esc(t('pk_or'))}</p>
-        <button type="button" class="btn" data-act="pk-login" ${S.busy ? 'disabled' : ''}>${esc(t('pk_login'))}</button>` : ''}` : `
+        <button type="button" class="btn" data-act="pk-login" ${S.busy ? 'disabled' : ''}>${esc(t('pk_login'))}</button>` : ''}` : ''}
+      ${S.codeSent ? `
         <form data-act="verify" class="stack" novalidate>
           <p class="note">${esc(t('code_sent', { email: S.email }))}<br><b>${esc(store.isDemo ? t('demo_code_hint') : t('link_sent_hint'))}</b></p>
           <label class="field"><span>${esc(t('code'))}</span>
@@ -12264,7 +12466,18 @@ window.RAFIQ_EXPLAIN = {
           ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
           <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('verify'))}</button>
           <button type="button" class="btn link" data-act="change-email">${esc(t('change_email'))}</button>
-        </form>`}
+        </form>` : ''}
+      ${!S.codeSent && lmode() !== 'pw' ? `
+        ${S.forgot ? `<p class="note">${esc(t('lg_forgot_hint'))}</p>` : ''}
+        <form data-act="send" class="stack" novalidate>
+          <label class="field"><span>${esc(t('email'))}</span>
+            <input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" value="${esc(S.email)}" required></label>
+          ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
+          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('send_code'))}</button>
+        </form>
+        <button type="button" class="btn link" data-act="login-mode" data-v="pw">${esc(t('lg_use_pw'))}</button>
+        ${store.passkeySupported && store.passkeySupported() ? `<p class="pkor muted small">${esc(t('pk_or'))}</p>
+        <button type="button" class="btn" data-act="pk-login" ${S.busy ? 'disabled' : ''}>${esc(t('pk_login'))}</button>` : ''}` : ''}
       <p class="legallinks"><a href="privacy.html">${esc(t('lg_privacy'))}</a> · <a href="terms.html">${esc(t('lg_terms'))}</a></p>
     </main>`;
   }
@@ -12627,6 +12840,12 @@ window.RAFIQ_EXPLAIN = {
       set({ busy: true, error: '' });
       try { await store.sendCode(email); set({ email, codeSent: true, busy: false, _focused: false }); }
       catch (err) { set({ busy: false, error: /rate|seconds/i.test(err && err.message || '') ? t('err_rate') : t('err_generic') }); }
+    } else if (act === 'pwlogin') {
+      const ident = String(fd.get('id') || '').trim(), pw = String(fd.get('pw') || '');
+      if (!ident || !pw) return set({ error: t('err_required') });
+      set({ busy: true, error: '', email: ident.includes('@') ? ident : S.email });
+      try { S.user = await store.passwordSignIn(ident, pw); try { localStorage.setItem('sc_haspw', '1'); } catch (x) {} S.busy = false; await route(); }
+      catch (err) { set({ busy: false, error: err && err.message === 'rate' ? t('err_rate') : t('pw_err') }); }
     } else if (act === 'verify') {
       set({ busy: true, error: '' });
       try { S.user = await store.verifyCode(S.email, fd.get('code')); S.busy = false; await route(); }
@@ -12646,6 +12865,7 @@ window.RAFIQ_EXPLAIN = {
     if (act === 'more-menu') { S.moreOpen = !S.moreOpen; return render(); }
     if (act === 'more-close') { if (el.classList.contains('moresheet') && e.target.closest('.morepanel')) return; S.moreOpen = false; return render(); }
     if (S.moreOpen) S.moreOpen = false;
+    if (act === 'login-mode') { return set({ lmode: v, forgot: !!el.dataset.f, error: '' }); }
     if (act === 'pk-login') {
       set({ busy: true, error: '' });
       try { S.user = await store.passkeySignIn(); S.busy = false; await route(); }
