@@ -5,6 +5,7 @@ window.RAFIQ_I18N.ar = {
   app_name: 'العيادة الذكية',
   app_name_en: 'Smart Clinic',
   demo_badge: 'وضع تجريبي — البيانات على جهازك فقط',
+  cf_open_app: 'فتح التطبيق وتسجيل الدخول',
   back: 'رجوع',
   next: 'التالي',
   step_of: 'الخطوة {n} من {total}',

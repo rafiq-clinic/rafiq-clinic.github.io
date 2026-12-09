@@ -6,6 +6,7 @@ window.RAFIQ_I18N.en = {
   app_name: 'Smart Clinic',
   app_name_en: 'Smart Clinic',
   demo_badge: 'Demo mode — data stays on your device only',
+  cf_open_app: 'Open the app and sign in',
   back: 'Back',
   next: 'Next',
   step_of: 'Step {n} of {total}',

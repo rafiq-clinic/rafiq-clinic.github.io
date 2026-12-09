@@ -35,14 +35,14 @@
 
   async function load() {
     const org = await store.myOrg();
-    if (!org || !org.me || !(org.me.roles || []).includes('doctor')) { root.innerHTML = window.RafiqPub.msg('', t('pr_need_login')); return; }
+    if (!org || !org.me || !(org.me.roles || []).includes('doctor')) { root.innerHTML = window.RafiqPub.msg('', t('pr_need_login')) + `<p style="text-align:center"><a class="btn primary" href="./">${esc(t('cf_open_app'))}</a></p>`; return; }
     const d = await store.getPatient(pid);
     if (!d) { root.innerHTML = window.RafiqPub.msg(org.name, t('err_generic')); return; }
     const [plans, pays, labs, bal] = await Promise.all([store.listPlans(pid).catch(() => []), store.listPayments(pid).catch(() => []), store.listLab(pid).catch(() => []), store.balance(pid).catch(() => null)]);
     const cons = await Promise.all(d.consents.map(c => store.getConsent(c.id).then(x => x || c).catch(() => c)));
     const p = d.patient, cur = (bal && bal.currency) || (plans[0] && plans[0].currency) || 'SAR';
     document.title = t('cfile_title') + ' — ' + p.full_name;
-    root.innerHTML = `<div class="bar noprint"><button class="btn primary" onclick="window.print()">${esc(t('cfile_print'))}</button><p class="small muted">${esc(t('cfile_hint'))}</p></div>
+    root.innerHTML = `<div class="bar noprint"><button class="btn" onclick="history.length>1?history.back():location.href='./'">${esc(t('back'))}</button> <button class="btn primary" onclick="window.print()">${esc(t('cfile_print'))}</button><p class="small muted">${esc(t('cfile_hint'))}</p></div>
     <main class="sheet casefile">
       <header class="cfhead"><div><h1>${esc(t('cfile_title'))}</h1><p class="muted">${esc(org.name)}${org.city ? ' · ' + esc(org.city) : ''}</p></div>
         <p class="small muted">${esc(t('cfile_gen', { d: fDT.format(new Date()) }))}<br>${esc(dr(org.me.display_name))}</p></header>

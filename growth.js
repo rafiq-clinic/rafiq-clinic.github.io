@@ -77,7 +77,7 @@
 
   function caseFileBtn(d, org) {
     if (!isDoc(org)) return '';
-    return `<a class="btn small block cfbtn" href="case-file.html?p=${encodeURIComponent(d.patient.id)}" target="_blank" rel="noopener">📄 ${esc(t('cfile_btn'))}</a>`;
+    return `<a class="btn small block cfbtn" href="case-file.html?p=${encodeURIComponent(d.patient.id)}">📄 ${esc(t('cfile_btn'))}</a>`;
   }
   function xrayPanel(org) { return isDoc(org) && isDental(org) ? addonPanel('xray_ai', '🩻') : ''; }
 

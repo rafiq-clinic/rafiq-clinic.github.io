@@ -17,6 +17,7 @@ window.RAFIQ_I18N.ar = {
   app_name: 'العيادة الذكية',
   app_name_en: 'Smart Clinic',
   demo_badge: 'وضع تجريبي — البيانات على جهازك فقط',
+  cf_open_app: 'فتح التطبيق وتسجيل الدخول',
   back: 'رجوع',
   next: 'التالي',
   step_of: 'الخطوة {n} من {total}',
@@ -1894,6 +1895,7 @@ window.RAFIQ_I18N.en = {
   app_name: 'Smart Clinic',
   app_name_en: 'Smart Clinic',
   demo_badge: 'Demo mode — data stays on your device only',
+  cf_open_app: 'Open the app and sign in',
   back: 'Back',
   next: 'Next',
   step_of: 'Step {n} of {total}',
@@ -7480,7 +7482,7 @@ window.RAFIQ_EXPLAIN = {
 
   function caseFileBtn(d, org) {
     if (!isDoc(org)) return '';
-    return `<a class="btn small block cfbtn" href="case-file.html?p=${encodeURIComponent(d.patient.id)}" target="_blank" rel="noopener">📄 ${esc(t('cfile_btn'))}</a>`;
+    return `<a class="btn small block cfbtn" href="case-file.html?p=${encodeURIComponent(d.patient.id)}">📄 ${esc(t('cfile_btn'))}</a>`;
   }
   function xrayPanel(org) { return isDoc(org) && isDental(org) ? addonPanel('xray_ai', '🩻') : ''; }
 
