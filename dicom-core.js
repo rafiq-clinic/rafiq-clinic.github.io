@@ -127,7 +127,8 @@
         if (g !== 0xFFFE || e !== 0xE000) break;
         if (first) { first = false; q += l; continue; }
         const end = Math.min(q + l, N);
-        if (frags.length === 0 || (u8[q] === 0xFF && u8[q + 1] === 0xD8)) frags.push([[q, end]]); else frags[frags.length - 1].push([q, end]);
+        let soi = false; for (let i = q; i < Math.min(end - 1, q + 16); i++) if (u8[i] === 0xFF && u8[i + 1] === 0xD8) { soi = true; break; }
+        if (frags.length === 0 || soi) frags.push([[q, end]]); else frags[frags.length - 1].push([q, end]);
         q += l;
       }
       if (!frags.length) return { ok: false, err: 'trunc', ts };
@@ -180,7 +181,11 @@
   // يفكّ إطارًا واحدًا إلى out (Uint16Array) بدءًا من off
   function decodeJpegLL(u8, s, e, rows, cols, out, off) {
     let p = s;
-    if (u8[p] !== 0xFF || u8[p + 1] !== 0xD8) throw new Error('soi');
+    if (u8[p] !== 0xFF || u8[p + 1] !== 0xD8) {
+      let f = -1; for (let i = s; i < Math.min(e - 1, s + 256); i++) if (u8[i] === 0xFF && u8[i + 1] === 0xD8) { f = i; break; }
+      if (f < 0) { const hx = []; for (let i = s; i < Math.min(e, s + 12); i++) hx.push(('0' + u8[i].toString(16)).slice(-2)); throw new Error('soi:' + hx.join('')); }
+      p = f;
+    }
     p += 2;
     const tabs = []; let P = 0, Y = 0, X = 0, Ss = 1, Pt = 0, tdi = 0, ds = -1;
     while (p + 4 <= e) {
@@ -267,14 +272,14 @@
     const { rows, cols, frames } = vol, u8 = new Uint8Array(buf);
     if (vol.bits !== 16) return { ok: false, err: 'bits' };
     const out = new Uint16Array(frames * rows * cols);
-    let t0 = Date.now();
+    let t0 = Date.now(), f = 0;
     try {
-      for (let f = 0; f < frames; f++) {
+      for (f = 0; f < frames; f++) {
         const [arr, s, e] = frameBytes(u8, frags[f]);
         decodeJpegLL(arr, s, e, rows, cols, out, f * rows * cols);
         if (Date.now() - t0 > 60) { if (onProgress) onProgress(f + 1, frames); await new Promise(r => setTimeout(r, 0)); t0 = Date.now(); }
       }
-    } catch (err) { return { ok: false, err: 'decode', detail: String(err && err.message || err) }; }
+    } catch (err) { return { ok: false, err: 'decode', detail: String(err && err.message || err) + ' f' + f + '/' + frames + ' fr' + frags.length }; }
     vol.pixels = vol.signed ? new Int16Array(out.buffer) : out;
     return { ok: true };
   }
