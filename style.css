@@ -843,3 +843,12 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 
 /* v65: رفع الأشعة للتمريض وفني الأشعة */
 .rusearch{display:flex;gap:8px;margin:12px 0}.rusearch input{flex:1;min-width:0}.rurow{width:100%;text-align:start;cursor:pointer}.runame{margin:0 0 4px}
+
+/* v66: التمريض */
+.nulist{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.nurow{border:1px solid var(--line,#e3e8ee);border-radius:12px;padding:12px}.nurow.dim{opacity:.55}
+.nutop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nutime{font-size:1.1rem;min-width:62px}.nuname{flex:1;min-width:0}
+.nutags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.nurow .btnrow{margin-top:8px}
+.nuroom,.nuvit{margin-top:10px;padding:10px;border-radius:10px;background:var(--soft,#f4f7f9)}
+.nucheck{margin:6px 0 10px;padding-inline-start:18px}.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.vlist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.vvals{display:inline-flex;gap:10px;flex-wrap:wrap}.vv{font-weight:600}

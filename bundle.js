@@ -1311,11 +1311,18 @@ window.RAFIQ_I18N.ar = {
   m_hr: "الموارد البشرية",
   cp_tab_hr: "الموارد البشرية",
   role_nurse: "تمريض", role_radtech: "فني أشعة",
-  tm_nurse_hint: "التمريض يبحث عن المريض برقم الملف أو الاسم ويرفع له الأشعة المقطعية والصور، ويدير المخزون. لا يرى الملف الطبي ولا الملاحظات ولا الحسابات.",
+  tm_nurse_hint: "التمريض يبحث عن المريض برقم الملف أو الاسم ويرفع له الأشعة، ويرى مواعيد اليوم ويستدعي المرضى ويجهّز الغرفة ويسجّل العلامات الحيوية، ويدير المخزون. لا يرى الملف الطبي ولا الملاحظات ولا الحسابات.",
   tm_radtech_hint: "فني الأشعة يبحث عن المريض برقم الملف أو الاسم ويرفع له الأشعة المقطعية والصور فقط، فتظهر مباشرة في ملف المريض عند الطبيب.",
   m_radup: "رفع الأشعة", ru_hint: "ابحث عن المريض برقم الملف أو الاسم أو رقم الجوال، ثم ارفع الأشعة في ملفه.", ru_ph: "رقم الملف أو الاسم أو الجوال",
   ru_search: "بحث", ru_searching: "جارٍ البحث…", ru_none: "لا يوجد مريض بهذا البحث في الفرع.", ru_err: "تعذّر البحث", ru_other: "مريض آخر",
   ru_privacy: "تظهر هنا الأشعة فقط. الملف الطبي والملاحظات خاصة بالطبيب.",
+  m_nurse: "مواعيد اليوم والاستدعاء", nu_short: "مواعيد اليوم", nu_hint: "سجّل وصول المريض، جهّز الغرفة، ثم استدعِه للطبيب. سجّل العلامات الحيوية قبل الدخول. تتحدث القائمة كل 30 ثانية.",
+  nu_refresh: "تحديث", nu_none: "لا توجد مواعيد اليوم.", nu_err: "تعذّر تنفيذ الطلب", nu_arrived: "وصل", nu_room_ready: "تجهيز الغرفة", nu_room_clear: "إلغاء التجهيز",
+  nu_call: "استدعاء للطبيب", nu_vit: "العلامات الحيوية", nu_vit_again: "قياس جديد", nu_vit_done: "العلامات مسجّلة", nu_vit_save: "حفظ القياس", nu_vit_saved: "حُفظت العلامات الحيوية لـ {name}.",
+  nu_room_no: "رقم الغرفة أو الكرسي", nu_room_ph: "مثال: 2", nu_room_confirm: "الغرفة جاهزة", nu_room_is_ready: "الغرفة جاهزة", nu_room_n_ready: "غرفة {r} جاهزة", nu_called_at: "استُدعي {t}",
+  nu_checklist: ["تنظيف وتعقيم الكرسي والأسطح", "أدوات معقّمة ومغلّفة للإجراء", "قفازات وكمامات ومريلة للمريض", "شفاط ومياه وضوء الكرسي تعمل", "ملف المريض والأشعة جاهزة على الشاشة"],
+  v_title: "العلامات الحيوية", v_bp_sys: "الضغط الانقباضي", v_bp_dia: "الضغط الانبساطي", v_pulse: "النبض", v_temp: "الحرارة °م", v_spo2: "تشبّع الأكسجين %", v_glucose: "السكر mg/dL", v_weight: "الوزن كجم", v_note: "ملاحظة (اختياري)",
+  v_bp: "الضغط", v_range: "قيمة «{f}» يجب أن تكون بين {a} و{b}.", v_empty: "أدخل قياسًا واحدًا على الأقل.",
   role_hr: "موارد بشرية",
   tm_hr_hint: "موظف الموارد البشرية يدير ملفات الموظفين والحضور والإجازات والرواتب، ولا يرى ملفات المرضى.",
   hr_title: "الموارد البشرية",
@@ -3174,11 +3181,18 @@ window.RAFIQ_I18N.en = {
   m_hr: "HR",
   cp_tab_hr: "HR",
   role_nurse: "Nursing", role_radtech: "Radiology technician",
-  tm_nurse_hint: "Nursing finds a patient by file number or name, uploads CBCT scans and images to their file, and manages inventory. They cannot see the medical file, notes or accounts.",
+  tm_nurse_hint: "Nursing finds a patient by file number or name, uploads radiology, sees today's appointments, calls patients in, prepares rooms, records vital signs and manages inventory. They cannot see the medical file, notes or accounts.",
   tm_radtech_hint: "The radiology technician finds a patient by file number or name and only uploads CBCT scans and images, which appear right away in the doctor's patient file.",
   m_radup: "Upload radiology", ru_hint: "Find the patient by file number, name or phone, then upload the scan to their file.", ru_ph: "File number, name or phone",
   ru_search: "Search", ru_searching: "Searching…", ru_none: "No patient in this branch matches.", ru_err: "Search failed", ru_other: "Another patient",
   ru_privacy: "Only radiology is shown here. The medical file and notes are the doctor's.",
+  m_nurse: "Today's appointments & calling", nu_short: "Today", nu_hint: "Mark the patient as arrived, prepare the room, then call them in. Record vitals before they go in. The list refreshes every 30 seconds.",
+  nu_refresh: "Refresh", nu_none: "No appointments today.", nu_err: "Could not complete the request", nu_arrived: "Arrived", nu_room_ready: "Prepare room", nu_room_clear: "Undo room",
+  nu_call: "Call in", nu_vit: "Vitals", nu_vit_again: "New reading", nu_vit_done: "Vitals recorded", nu_vit_save: "Save reading", nu_vit_saved: "Vitals saved for {name}.",
+  nu_room_no: "Room or chair number", nu_room_ph: "e.g. 2", nu_room_confirm: "Room is ready", nu_room_is_ready: "Room ready", nu_room_n_ready: "Room {r} ready", nu_called_at: "Called {t}",
+  nu_checklist: ["Chair and surfaces cleaned and disinfected", "Sterile, sealed instruments for the procedure", "Gloves, masks and patient bib", "Suction, water and chair light working", "Patient file and radiology open on screen"],
+  v_title: "Vital signs", v_bp_sys: "Systolic BP", v_bp_dia: "Diastolic BP", v_pulse: "Pulse", v_temp: "Temp °C", v_spo2: "SpO₂ %", v_glucose: "Glucose mg/dL", v_weight: "Weight kg", v_note: "Note (optional)",
+  v_bp: "BP", v_range: "“{f}” must be between {a} and {b}.", v_empty: "Enter at least one reading.",
   role_hr: "HR",
   tm_hr_hint: "HR staff manage employee files, attendance, leaves and payroll; they don’t see patient files.",
   hr_title: "Human resources",
@@ -4443,7 +4457,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     },
     async listAppointments(fromIso, toIso) {
       const { c, org } = await this._me();
-      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,confirmed_at,reminded_at,cancelled_by_patient,review_requested_at,patients(full_name,phone,phone2,phone2_label,blocked_at),appointment_types(name)')
+      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,confirmed_at,reminded_at,cancelled_by_patient,review_requested_at,room,room_ready_at,called_at,patients(full_name,phone,phone2,phone2_label,blocked_at),appointment_types(name)')
         .eq('org_id', org.id).gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at');
       if (error) throw error; return data || [];
     },
@@ -6444,7 +6458,7 @@ window.RAFIQ_EXPLAIN = {
             : a.status === 'in_room' ? [['done', 'act_done']] : [];
           return `<div class="appt st-${esc(a.status)}">
             <div class="when">${esc(f.time.format(new Date(a.starts_at)))}</div>
-            <div class="who"><button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(showPhone(p.phone))}</small>
+            <div class="who">${a.room_ready_at && a.status !== 'done' ? `<span class="pill ok">✓ ${esc(a.room ? t('nu_room_n_ready', { r: a.room }) : t('nu_room_is_ready'))}</span> ` : ''}<button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(showPhone(p.phone))}</small>
               ${a.booked_name && (a.booked_name.trim().split(/\s+/)[0] !== String(p.full_name || '').trim().split(/\s+/)[0]) ? `<small class="namewarn">${esc(t('name_mismatch', { n: a.booked_name }))}</small>` : ''}
               <small>${ty ? esc(ty.name) + ' · ' : ''}${a.source === 'qr' ? esc(t('src_qr')) : a.source === 'staff' ? esc(t('src_staff')) : ''}${all && multi && a.doctor_id ? ' · ' + esc(docName(a.doctor_id)) : ''}</small></div>
             ${mine(a, org) ? anoteBlock(a) : ''}
@@ -6976,6 +6990,7 @@ window.RAFIQ_EXPLAIN = {
       ${G() ? G().xrayPanel(org) : ''}
     </section>
 
+    ${window.RafiqNurse ? window.RafiqNurse.vitalsCard(d) : ''}
     ${window.RafiqRad ? window.RafiqRad.card(d, org) : ''}
 
     <section class="card">
@@ -7026,6 +7041,7 @@ window.RAFIQ_EXPLAIN = {
     if (G()) G().loadFile(id, rerender);
     if (window.RafiqMore) window.RafiqMore.loadFile(id);
     if (window.RafiqRad) window.RafiqRad.load(id, rerender);
+    if (window.RafiqNurse) window.RafiqNurse.loadVitals(id, rerender);
     store.listExtras(id).then(r => { P.extras = r; rerender(); }).catch(() => { P.extras = null; });
     try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { const [pl, sc] = await Promise.all([P.data.patient && P.data.patient.portal_token ? Promise.resolve(P.data.patient.portal_token) : store.portalLink(id).catch(() => null), store.addonInfo('scribe').catch(() => null)]); P.portal = pl; P.scribeCat = sc; } } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     rerender();
@@ -11174,6 +11190,136 @@ window.RAFIQ_EXPLAIN = {
 
 ;
 
+;/* ---- nurse.js ---- */
+// v66: التمريض — مواعيد اليوم والاستدعاء وتجهيز الغرفة والعلامات الحيوية، وبطاقة العلامات في ملف المريض
+(function () {
+  const store = window.RafiqStore;
+  const I18 = window.RAFIQ_I18N, L = I18.cur;
+  const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rr = () => window.RafiqApp && window.RafiqApp.rerender && window.RafiqApp.rerender();
+  const org = () => (window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org()) || {};
+  const fTime = new Intl.DateTimeFormat(I18.loc, { hour: 'numeric', minute: '2-digit' });
+  const fWhen = new Intl.DateTimeFormat(I18.loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const client = () => store._int.client();
+  const N = { list: null, err: '', msg: '', busy: '', vit: null, room: null, timer: 0, at: 0 };
+  const VF = [['bp_sys', 40, 300, 1], ['bp_dia', 20, 200, 1], ['pulse', 20, 250, 1], ['temp', 30, 45, 0.1], ['spo2', 50, 100, 1], ['glucose', 10, 900, 1], ['weight', 1, 400, 0.1]];
+
+  // ---------- قائمة اليوم ----------
+  async function load(quiet) {
+    if (store.isDemo) { N.list = []; return rr(); }
+    if (!quiet) { N.err = ''; }
+    try {
+      const c = await client();
+      const { data, error } = await c.rpc('nurse_today', { p_org: org().id });
+      if (error) throw error;
+      N.list = data || []; N.at = Date.now();
+    } catch (e) { if (!N.list) N.list = []; N.err = t('nu_err') + ' (' + (e.code || e.message || '?') + ')'; }
+    rr();
+  }
+  function open() {
+    Object.assign(N, { list: null, err: '', msg: '', busy: '', vit: null, room: null });
+    load();
+    clearInterval(N.timer);
+    N.timer = setInterval(() => { if (window.RafiqApp && window.RafiqApp.view && window.RafiqApp.view() !== 'nurse') { clearInterval(N.timer); return; } if (!N.vit && !N.room && !N.busy) load(true); }, 30000);
+  }
+
+  const stPill = (s) => `<span class="pill nu-${esc(s)}">${esc(t('st_' + s))}</span>`;
+  function row(a) {
+    const busy = N.busy === a.id, vOpen = N.vit === a.id, rOpen = N.room === a.id;
+    const done = a.status === 'done';
+    const acts = done ? '' : `
+      ${a.status === 'booked' ? `<button class="btn small" data-act="nu-arrived" data-id="${esc(a.id)}" ${busy ? 'disabled' : ''}>${esc(t('nu_arrived'))}</button>` : ''}
+      ${a.room_ready_at ? `<button class="btn small ghost" data-act="nu-room-clear" data-id="${esc(a.id)}" ${busy ? 'disabled' : ''}>${esc(t('nu_room_clear'))}</button>`
+        : `<button class="btn small" data-act="nu-room" data-id="${esc(a.id)}" ${busy ? 'disabled' : ''}>${esc(t('nu_room_ready'))}</button>`}
+      ${a.status !== 'in_room' ? `<button class="btn small primary" data-act="nu-call" data-id="${esc(a.id)}" ${busy ? 'disabled' : ''}>${esc(t('nu_call'))}</button>` : ''}
+      ${a.patient_id ? `<button class="btn small" data-act="nu-vit" data-id="${esc(a.id)}">${esc(a.vitals_at ? t('nu_vit_again') : t('nu_vit'))}</button>` : ''}`;
+    return `<li class="nurow ${done ? 'dim' : ''}">
+      <div class="nutop"><b class="nutime" dir="ltr">${esc(fTime.format(new Date(a.starts_at)))}</b>
+        <span class="nuname"><b>${esc(a.patient_name || '—')}</b>${a.file_no ? `<small class="muted"> · ${esc(t('file_no', { n: a.file_no }))}</small>` : ''}</span>
+        ${stPill(a.status)}</div>
+      <p class="small muted">${a.doctor_name ? esc(a.doctor_name) : ''}${a.type_name ? ' · ' + esc(a.type_name) : ''}</p>
+      ${a.room_ready_at || a.called_at || a.vitals_at ? `<div class="nutags">
+        ${a.room_ready_at ? `<span class="pill ok">✓ ${esc(a.room ? t('nu_room_n_ready', { r: a.room }) : t('nu_room_is_ready'))}</span>` : ''}
+        ${a.called_at ? `<span class="pill">${esc(t('nu_called_at', { t: fTime.format(new Date(a.called_at)) }))}</span>` : ''}
+        ${a.vitals_at ? `<span class="pill ok">✓ ${esc(t('nu_vit_done'))}</span>` : ''}
+      </div>` : ''}
+      ${rOpen ? `<form class="nuroom" data-act="nu-room-save" data-id="${esc(a.id)}">
+          <label class="field"><span>${esc(t('nu_room_no'))}</span><input name="room" maxlength="20" value="${esc(a.room || '')}" placeholder="${esc(t('nu_room_ph'))}"></label>
+          <ul class="nucheck small">${L.nu_checklist.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_room_confirm'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('cancel'))}</button></div></form>` : ''}
+      ${vOpen ? vitForm(a) : ''}
+      <div class="btnrow wrap start">${acts}</div></li>`;
+  }
+  function vitForm(a) {
+    return `<form class="nuvit" data-act="nu-vit-save" data-id="${esc(a.id)}">
+      <div class="vgrid">${VF.map(([k, mn, mx, st]) => `<label class="field"><span>${esc(t('v_' + k))}</span><input name="${k}" type="number" inputmode="decimal" dir="ltr" min="${mn}" max="${mx}" step="${st}"></label>`).join('')}</div>
+      <label class="field"><span>${esc(t('v_note'))}</span><input name="note" maxlength="500"></label>
+      <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_vit_save'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('cancel'))}</button></div></form>`;
+  }
+  function view() {
+    const rows = N.list;
+    return `<section class="card"><div class="shead"><h1>${esc(t('m_nurse'))}</h1><button class="btn small ghost" data-act="nu-refresh">${esc(t('nu_refresh'))}</button></div>
+      <p class="muted small">${esc(t('nu_hint'))}</p>
+      ${N.msg ? `<p class="okmsg" role="status">${esc(N.msg)}</p>` : ''}${N.err ? `<p class="err" role="alert">${esc(N.err)}</p>` : ''}
+      ${rows == null ? `<p class="muted">${esc(t('loading'))}</p>` : rows.length ? `<ul class="nulist">${rows.map(row).join('')}</ul>` : `<p class="muted">${esc(t('nu_none'))}</p>`}
+    </section>`;
+  }
+
+  async function act(id, action, room) {
+    N.busy = id; N.err = ''; N.msg = ''; rr();
+    try { const c = await client(); const { error } = await c.rpc('nurse_appt', { p_id: id, p_action: action, p_room: room || null }); if (error) throw error; N.room = null; }
+    catch (e) { N.err = t('nu_err') + ' (' + (e.code || e.message || '?') + ')'; }
+    N.busy = ''; await load(true);
+  }
+  async function handle(el) {
+    const a = el.dataset.act, id = el.dataset.id;
+    if (a === 'nu-refresh') return load();
+    if (a === 'nu-cancel') { N.vit = null; N.room = null; return rr(); }
+    if (a === 'nu-arrived') return act(id, 'arrived');
+    if (a === 'nu-room') { N.room = id; N.vit = null; return rr(); }
+    if (a === 'nu-room-clear') return act(id, 'room_clear');
+    if (a === 'nu-call') return act(id, 'call');
+    if (a === 'nu-vit') { N.vit = id; N.room = null; return rr(); }
+  }
+  async function submit(form) {
+    const a = form.dataset.act, id = form.dataset.id, fd = new FormData(form);
+    if (a === 'nu-room-save') return act(id, 'room_ready', String(fd.get('room') || '').trim());
+    if (a === 'nu-vit-save') {
+      const ap = (N.list || []).find(x => x.id === id); if (!ap) return;
+      const row = { org_id: org().id, patient_id: ap.patient_id, appointment_id: ap.id, note: String(fd.get('note') || '').trim().slice(0, 500) || null };
+      let any = false;
+      for (const [k, mn, mx] of VF) { const v = String(fd.get(k) || '').trim(); if (!v) continue; const n = Number(v); if (!isFinite(n) || n < mn || n > mx) { N.err = t('v_range', { f: t('v_' + k), a: mn, b: mx }); return rr(); } row[k] = k === 'temp' || k === 'weight' ? Math.round(n * 10) / 10 : Math.round(n); any = true; }
+      if (!any) { N.err = t('v_empty'); return rr(); }
+      N.busy = id; N.err = ''; rr();
+      try { const c = await client(); const r = await c.from('patient_vitals').insert(row); if (r.error) throw r.error; N.vit = null; N.msg = t('nu_vit_saved', { name: ap.patient_name || '' }); }
+      catch (e) { N.err = t('nu_err') + ' (' + (e.code || e.message || '?') + ')'; }
+      N.busy = ''; return load(true);
+    }
+  }
+
+  // ---------- بطاقة العلامات الحيوية في ملف المريض (للطبيب) ----------
+  const VC = { pid: null, list: null };
+  async function loadVitals(pid, rerender) {
+    VC.pid = pid; VC.list = null;
+    if (store.isDemo) { VC.list = []; return; }
+    try { const c = await client(); const { data, error } = await c.from('patient_vitals').select('*').eq('patient_id', pid).order('created_at', { ascending: false }).limit(6); if (error) throw error; VC.list = data || []; }
+    catch (e) { VC.list = []; }
+    if (rerender) rerender();
+  }
+  function vitalsCard(d) {
+    if (!d || !d.patient || VC.pid !== d.patient.id || !VC.list || !VC.list.length) return '';
+    const fmt = (v) => [v.bp_sys && v.bp_dia ? `${t('v_bp')} ${v.bp_sys}/${v.bp_dia}` : '', v.pulse ? `${t('v_pulse')} ${v.pulse}` : '', v.temp ? `${t('v_temp')} ${v.temp}` : '',
+      v.spo2 ? `SpO₂ ${v.spo2}%` : '', v.glucose ? `${t('v_glucose')} ${v.glucose}` : '', v.weight ? `${t('v_weight')} ${v.weight}` : ''].filter(Boolean);
+    return `<section class="card"><h2>${esc(t('v_title'))}</h2><ul class="vlist">${VC.list.map((v, i) => `<li class="${i ? 'muted' : ''}">
+      <small>${esc(fWhen.format(new Date(v.created_at)))}</small> <span class="vvals">${fmt(v).map(x => `<span class="vv">⁦${esc(x)}⁩</span>`).join('')}</span>${v.note ? `<small> — ${esc(v.note)}</small>` : ''}</li>`).join('')}</ul></section>`;
+  }
+
+  window.RafiqNurse = { open, view, handle, submit, loadVitals, vitalsCard, state: N };
+})();
+
+;
+
 ;/* ---- account.js ---- */
 // v26: حذف الحساب — زر في الإعدادات وبجانب «تسجيل الخروج»، تأكيد بكتابة كلمة، وشريط إلغاء خلال مهلة 30 يوماً
 (function () {
@@ -12753,6 +12899,7 @@ window.RAFIQ_EXPLAIN = {
     acc: () => window.RafiqAcc && window.RafiqAcc.open(null, ''),
     lab: () => window.RafiqLab.open(),
     radup: () => window.RafiqRadUp && window.RafiqRadUp.open(),
+    nurse: () => window.RafiqNurse && window.RafiqNurse.open(),
     tpl: () => window.RafiqTpl.open(),
     company: () => window.RafiqCompany.open(),
     team: () => window.RafiqTeam.load(S.org, render),
@@ -12945,18 +13092,19 @@ window.RAFIQ_EXPLAIN = {
   }
 
   // عناصر التنقل (تستخدم في الرئيسية والقائمة الجانبية على الكمبيوتر)
-  const LIVE_ACT = { m_accounting: 'f-open', m_hr: 'h-open', m_company: 'c-open', m_templates: 'v-open', m_labtests: 'l-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open', m_radup: 'ru-open' };
+  const LIVE_ACT = { m_accounting: 'f-open', m_hr: 'h-open', m_company: 'c-open', m_templates: 'v-open', m_labtests: 'l-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open', m_radup: 'ru-open', m_nurse: 'nu-open' };
   const GV = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
   // v65: التمريض وفني الأشعة — قائمة مختصرة
   const pureStaff = () => { const r = roles(); return r.length > 0 && r.every(x => x === 'nurse' || x === 'radtech'); };
   function navItems(o) {
-    if (pureStaff()) return [['scan', 'm_radup']].concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
+    if (pureStaff()) return (isRole('nurse') ? [['cal', 'm_nurse']] : []).concat([['scan', 'm_radup']]).concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
     const clinic = o.kind === 'clinic', admin = isRole('admin');
     const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat(o.company && (o.company.roles || []).length ? [['complex', 'm_company']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin || isRole('hr') ? [['team', 'm_hr']] : []).concat(window.RafiqAcc && window.RafiqAcc.canAcc(o) ? [['money', 'm_accounting']] : []).concat(admin || isRole('doctor') ? [['doc', 'm_templates']] : []).concat(window.RafiqLab && window.RafiqLab.isOn(o) && (admin || isRole('doctor') || isRole('lab') || isRole('reception')) ? [['lab', 'm_labtests']] : []);
     const gm = window.RafiqGrowth ? window.RafiqGrowth.modules(o) : [];
     gm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
     const xm = window.RafiqMore ? window.RafiqMore.modules(o) : [];
     xm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
+    if (isRole('nurse')) mods.push(['cal', 'm_nurse']);
     if (isRole('nurse') || isRole('radtech')) mods.push(['scan', 'm_radup']);
     return mods;
   }
@@ -12972,13 +13120,14 @@ window.RAFIQ_EXPLAIN = {
     if (v === 'lab') return 'm_labtests';
     if (v === 'hr') return 'm_hr';
     if (v === 'radup') return 'm_radup';
+    if (v === 'nurse') return 'm_nurse';
     if (v === 'acc') return 'm_accounting';
     if (v === 'growth') { const g = window.RafiqGrowth && window.RafiqGrowth.state.view; return Object.keys(GV).find(k => GV[k] === g) || ''; }
     if (v === 'more') { const x = window.RafiqMore && window.RafiqMore.state.view; return Object.keys(GV).find(k => GV[k] === x) || ''; }
     return 'home';
   }
   // v45: القائمة مجمّعة، ولكل قسم أيقونته
-  const NAV_GROUP = { m_radup: 'clinic', m_schedule: 'clinic', m_patients: 'clinic', m_recall: 'clinic', m_templates: 'medical', m_lab: 'medical', m_labtests: 'medical', m_reviews: 'medical', m_settings: 'foot' };
+  const NAV_GROUP = { m_nurse: 'clinic', m_radup: 'clinic', m_schedule: 'clinic', m_patients: 'clinic', m_recall: 'clinic', m_templates: 'medical', m_lab: 'medical', m_labtests: 'medical', m_reviews: 'medical', m_settings: 'foot' };
   const NAV_ICON = { m_finance: 'wallet', m_hr: 'idcard' };
   function navGroups(o) {
     const g = { clinic: [], medical: [], admin: [], foot: [] };
@@ -13007,7 +13156,7 @@ window.RAFIQ_EXPLAIN = {
     const act = activeKey(), on = (k) => act === k ? ' on' : '';
     const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
     const main = ['home', 'm_schedule', 'm_patients'];
-    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${b('m_radup', 'ru-open', 'scan', t('m_radup'))}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
+    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${isRole('nurse') ? b('m_nurse', 'nu-open', 'cal', t('nu_short')) : ''}${b('m_radup', 'ru-open', 'scan', t('m_radup'))}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
     return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">
       ${b('home', 'home', 'home', t('nav_home'))}${b('m_schedule', 'open-sched', 'cal', t('nav_sched'))}${b('m_patients', 'open-patients', 'user', t('m_patients'))}
       <button type="button" class="bn${S.moreOpen || !main.includes(act) ? ' on' : ''}" data-act="more-menu" aria-expanded="${S.moreOpen ? 'true' : 'false'}"><span class="ic">${icon.more}</span><span>${esc(t('nav_more'))}</span></button>
@@ -13167,6 +13316,7 @@ window.RAFIQ_EXPLAIN = {
     else if (S.view === 'company') html = viewCompany();
     else if (S.view === 'hr') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap hrw">${window.RafiqHR.view()}</main>`;
     else if (S.view === 'acc') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap accw-main">${window.RafiqAcc.view()}</main>`;
+    else if (S.view === 'nurse') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap nuw">${window.RafiqNurse.view()}</main>`;
     else if (S.view === 'radup') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap ruw">${window.RafiqRadUp.view()}</main>`;
     else if (S.view === 'lab') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap lbw">${window.RafiqLab.view()}</main>`;
     else if (S.view === 'tpl') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap">${window.RafiqTpl.view('org')}</main>`;
@@ -13178,7 +13328,7 @@ window.RAFIQ_EXPLAIN = {
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
-    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc', 'radup'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
+    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc', 'radup', 'nurse'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
     root.innerHTML = html;
     rtSync();
@@ -13229,6 +13379,7 @@ window.RAFIQ_EXPLAIN = {
     if ((e.target.dataset.act || '').startsWith('h-')) return window.RafiqHR.submit(e.target);
     if (/^(f|fp)-/.test(e.target.dataset.act || '') && window.RafiqAcc) return window.RafiqAcc.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('q-')) return window.RafiqAddons.submit(e.target);
+    if ((e.target.dataset.act || '').startsWith('nu-')) return window.RafiqNurse.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('ru-')) return window.RafiqRadUp.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('l-')) return window.RafiqLab.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('v-')) return window.RafiqTpl.submit(e.target);
@@ -13291,6 +13442,8 @@ window.RAFIQ_EXPLAIN = {
     if (/^(f|fp)-/.test(act) && window.RafiqAcc) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAcc.handle(el, e); }
     if (act.startsWith('h-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqHR.handle(el, e); }
     if (act.startsWith('q-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAddons.handle(el, e); }
+    if (act === 'nu-open') { window.RafiqNurse.open(); set({ view: 'nurse' }); return window.scrollTo(0, 0); }
+    if (act.startsWith('nu-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqNurse.handle(el, e); }
     if (act === 'ru-open') { window.RafiqRadUp.open(); set({ view: 'radup' }); return window.scrollTo(0, 0); }
     if (act.startsWith('ru-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqRadUp.handle(el, e); }
     if (act === 'l-open') { window.RafiqLab.open(); set({ view: 'lab' }); return window.scrollTo(0, 0); }
