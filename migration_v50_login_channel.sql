@@ -34,3 +34,9 @@ alter table public.patients
   add column if not exists telegram_chat_id bigint,
   add column if not exists telegram_token text not null default replace(gen_random_uuid()::text, '-', '');
 create unique index if not exists patients_telegram_token_key on public.patients (telegram_token);
+
+-- 4) صلاحيات الجداول الجديدة (لا تُمنح تلقائياً في هذا المشروع) — أُضيفت بعد اكتشاف خطأ «permission denied» عند الحفظ
+grant select, insert, update, delete on public.login_phones to authenticated;
+grant select, insert, update, delete on public.login_phones to service_role;
+grant select, insert, update, delete on public.login_attempts to service_role;
+grant usage, select on all sequences in schema public to service_role;

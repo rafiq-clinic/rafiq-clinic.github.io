@@ -821,3 +821,16 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
   html[data-theme=dark] .langbtn{background:var(--bg-172220);color:var(--fg-cfe6e2);border-color:var(--bd-2b3b38)}
   html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{color-scheme:dark}
 }
+/* ===== v53: الأشعة والتصوير ===== */
+.radform{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;align-items:end}
+.radform .field{margin:0}.radform .upbtn,.radform .radprog{grid-column:1/-1;justify-content:center}
+.radform input,.radform select{font:inherit;font-size:14px;border:1px solid var(--bd-cfdad8);border-radius:10px;min-height:42px;padding:0 10px;background:var(--bg-ffffff);color:var(--ink);width:100%;box-sizing:border-box}
+.radtrack{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.radfill{height:100%;background:var(--brand);transition:width .3s}
+.radprog p{margin:6px 0 0}
+.radlist{display:flex;flex-direction:column}
+.raditem{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd-eef2f2);flex-wrap:wrap}.raditem:first-child{border-top:none}
+.radtag{flex:0 0 48px;height:48px;border-radius:12px;background:var(--brand-d);color:var(--fg-ffffff);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+.radthumb{flex:0 0 48px;width:48px;height:48px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}
+.radmain{flex:1 1 160px;min-width:0}.radmain b{font-size:14px;line-height:1.5;display:block}.radmain p{margin:2px 0}.radfn{direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.radact{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+@media (max-width:420px){.radform{grid-template-columns:1fr}}

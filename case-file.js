@@ -37,6 +37,7 @@
     const org = await store.myOrg();
     if (!org || !org.me || !(org.me.roles || []).includes('doctor')) { root.innerHTML = window.RafiqPub.msg('', t('pr_need_login')) + `<p style="text-align:center"><a class="btn primary" href="./">${esc(t('cf_open_app'))}</a></p>`; return; }
     const d = await store.getPatient(pid);
+    let rad = []; try { if (window.RafiqRad) rad = await window.RafiqRad.listForFile(pid); } catch (e) { rad = []; }
     if (!d) { root.innerHTML = window.RafiqPub.msg(org.name, t('err_generic')); return; }
     const [plans, pays, labs, bal] = await Promise.all([store.listPlans(pid).catch(() => []), store.listPayments(pid).catch(() => []), store.listLab(pid).catch(() => []), store.balance(pid).catch(() => null)]);
     const cons = await Promise.all(d.consents.map(c => store.getConsent(c.id).then(x => x || c).catch(() => c)));
@@ -62,6 +63,7 @@
       ${sec('cfile_cases', d.cases.length ? d.cases.map(cs => `<div class="cfitem"><p><b>${esc(cs.title)}</b>${cs.tooth ? ' · ' + esc(t('tooth_n', { n: cs.tooth })) : ''}</p>
         <table class="cftable">${cs.case_steps.map(s => `<tr><td>${esc(s.title)}${s.kind === 'event' ? ' ⚠' : ''}</td><td>${s.done_at ? esc(fD.format(new Date(s.done_at))) + ' ✓' : s.due_date ? esc(t('cs_due', { d: s.due_date })) : ''}</td><td>${esc(s.note || '')}</td></tr>`).join('')}</table></div>`).join('') : '')}
       ${sec('cfile_files', d.files.length ? `<div class="cffiles">${d.files.map(f => { const img = (f.mime || f.storage_path || '').match(/image|\.(jpg|jpeg|png|webp)$/i); return `<figure>${img && f.url ? `<img src="${esc(f.url)}" alt="">` : '<span class="pdf">PDF</span>'}<figcaption class="small">${esc(L.file_kind[f.kind] || '')}${f.tooth ? ' ' + esc(f.tooth) : ''} · ${esc(fD.format(new Date(f.created_at)))}</figcaption></figure>`; }).join('')}</div>` : '')}
+      ${window.RafiqRad ? window.RafiqRad.caseFileHtml(rad, esc, fD) : ''}
       ${sec('cfile_lab', labs.length ? `<table class="cftable">${labs.map(x => `<tr><td>${esc(x.work)}${x.tooth ? ' · ' + esc(x.tooth) : ''}${x.shade ? ' · ' + esc(x.shade) : ''}</td><td>${esc(x.lab_name)}</td><td>${esc(x.sent_at || '')}${x.received_at ? ' → ' + esc(x.received_at) : ''}</td><td>${esc(L.lb_st[x.status] || x.status)}</td></tr>`).join('')}</table>` : '')}
       ${sec('cfile_payments', pays.length ? `<table class="cftable">${pays.slice().reverse().map(x => `<tr><td>${esc(fDT.format(new Date(x.paid_at)))}</td><td>${esc(money(x.amount, cur))}</td><td>${esc(L.py_methods[x.method] || x.method)}</td><td>${esc(x.note || '')}</td></tr>`).join('')}
         ${bal ? `<tr><th>${esc(t('py_accepted'))}</th><td>${esc(money(bal.accepted_total, cur))}</td><th>${esc(t('py_balance'))}</th><td>${esc(money(bal.balance, cur))}</td></tr>` : ''}</table>` : '')}

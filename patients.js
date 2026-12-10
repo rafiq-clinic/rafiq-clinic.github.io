@@ -325,6 +325,8 @@
       ${G() ? G().xrayPanel(org) : ''}
     </section>
 
+    ${window.RafiqRad ? window.RafiqRad.card(d, org) : ''}
+
     <section class="card">
       <div class="shead"><h2>${esc(t('notes_title'))}</h2>${!P.noteOpen ? `<button class="btn link small" data-act="p-note-open">${esc(t('add_note'))}</button>` : ''}</div>
       ${scribeView()}
@@ -372,6 +374,7 @@
     P.data = null; P.extras = null; P.exOpen = false; P.err = ''; P.noteOpen = false; P.cnOpen = false; P.csOpen = false; P.evFor = null; P.portal = null; P.resetAsk = false; P.scribe = false; P.scribeMsg = ''; scribeStop(true); P.sc = null; P.noteDraft = null; rerender();
     if (G()) G().loadFile(id, rerender);
     if (window.RafiqMore) window.RafiqMore.loadFile(id);
+    if (window.RafiqRad) window.RafiqRad.load(id, rerender);
     store.listExtras(id).then(r => { P.extras = r; rerender(); }).catch(() => { P.extras = null; });
     try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { const [pl, sc] = await Promise.all([P.data.patient && P.data.patient.portal_token ? Promise.resolve(P.data.patient.portal_token) : store.portalLink(id).catch(() => null), store.addonInfo('scribe').catch(() => null)]); P.portal = pl; P.scribeCat = sc; } } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     rerender();
