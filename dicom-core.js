@@ -137,13 +137,27 @@
         q += l;
       }
       // v58: إن لم تبدأ الأجزاء بعلامة JPEG أو اختلف عددها عن عدد الإطارات، ابحث مباشرة عن بدايات الصور (FFD8FF)
-      const hasSoi = (g) => { for (let i = g[0][0]; i < Math.min(g[0][1] - 1, g[0][0] + 256); i++) if (u8[i] === 0xFF && u8[i + 1] === 0xD8) return true; return false; };
+      var hasSoi = (g) => { for (let i = g[0][0]; i < Math.min(g[0][1] - 1, g[0][0] + 256); i++) if (u8[i] === 0xFF && u8[i + 1] === 0xD8) return true; return false; };
       if (!frags.length || !hasSoi(frags[0]) || (frames > 1 && frags.length !== frames)) {
         const st = []; for (let i = px.off; i < N - 3; i++) if (u8[i] === 0xFF && u8[i + 1] === 0xD8 && u8[i + 2] === 0xFF) { st.push(i); i += 3; }
         if (st.length) { frags = st.map((a, k) => [[a, k + 1 < st.length ? st[k + 1] : N]]); }
       }
       if (!frags.length) return { ok: false, err: 'trunc', ts };
-      frames = frags.length;
+      // v59: لا توجد صور JPEG إطلاقًا والجزء بحجم البيانات الخام: الملف موسوم بأنه مضغوط لكن بياناته غير مضغوطة (حالة iRYS)
+      if (!hasSoi(frags[0])) {
+        const g = frags[0][0], flen = g[1] - g[0];
+        if (frags.length === 1 && frags[0].length === 1 && flen >= per) {
+          frames = Math.min(frames > 0 ? frames : 1e9, Math.floor(flen / per));
+          const count = frames * rows * cols;
+          if (bits === 16) {
+            const Typed = rep ? Int16Array : Uint16Array;
+            if (g[0] % 2 === 0) pixels = new Typed(buf, g[0], count);
+            else { const c = new Uint8Array(count * 2); c.set(u8.subarray(g[0], g[0] + count * 2)); pixels = new Typed(c.buffer); }
+          } else pixels = rep ? new Int8Array(buf, g[0], count) : new Uint8Array(buf, g[0], count);
+          frags = null;
+        }
+      }
+      if (frags) frames = frags.length;
     } else {
       if (px.len && px.len < frames * per) frames = Math.max(1, Math.floor(px.len / per));
       if (px.off + frames * per > N) frames = Math.max(0, Math.floor((N - px.off) / per));
