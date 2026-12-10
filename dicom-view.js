@@ -7,6 +7,7 @@
     p_auto: 'تلقائي', p_bone: 'عظم', p_soft: 'نسيج رخو', invert: 'عكس', flip: 'قلب رأسي', reset: 'إعادة الضبط', slab: 'سماكة الشريحة', mm: 'مم', val: 'القيمة', dl: 'تنزيل الملف',
     note: 'للمعاينة والقياس التقريبي فقط، وليس بديلًا عن برنامج الأشعة المعتمد.', pick: 'اللوحة',
     e_open: 'تعذّر فتح هذا الفحص. سجّل الدخول من التطبيق بحساب الطبيب المرتبط بالمريض.', e_app: 'فتح التطبيق', e_nd: 'هذا الملف ليس فحص DICOM.', e_net: 'تعذّر تنزيل الفحص. تحقق من الاتصال وأعد المحاولة.',
+    decoding: 'جارٍ فك ضغط الصور…', e_decode: 'تعذّر فك ضغط الصور في هذا الملف. أعد التصدير من iRYS بخيار «Sequence of original axials images» أو أرسل لي رمز الخطأ.',
     e_ts: 'صيغة ضغط الصور في هذا الملف غير مدعومة في العارض. أعد التصدير من iRYS بخيار «Sequence of original axials images» (غير مضغوط).',
     e_color: 'الصور الملوّنة غير مدعومة في العارض.', e_bits: 'عمق البكسل في هذا الملف غير مدعوم.', e_dims: 'ملف DICOM ناقص أو غير مكتمل.', e_nopixels: 'لا توجد بيانات صور في هذا الملف.', e_trunc: 'الملف مقطوع قبل اكتمال الصور.',
     e_mem: 'الجهاز لا يتسع لهذا الفحص. افتحه من حاسوب.', demo: 'العارض غير متاح في الوضع التجريبي.', retry: 'إعادة المحاولة', dims: 'الأبعاد', sp: 'التباعد'
@@ -17,6 +18,7 @@
     p_auto: 'Auto', p_bone: 'Bone', p_soft: 'Soft tissue', invert: 'Invert', flip: 'Flip vertical', reset: 'Reset', slab: 'Slab thickness', mm: 'mm', val: 'Value', dl: 'Download file',
     note: 'For preview and approximate measurement only; not a replacement for the approved radiology software.', pick: 'Pane',
     e_open: 'Could not open this study. Sign in from the app with the doctor account linked to the patient.', e_app: 'Open the app', e_nd: 'This file is not a DICOM study.', e_net: 'Could not download the study. Check the connection and retry.',
+    decoding: 'Decompressing images…', e_decode: 'Could not decompress the images in this file.',
     e_ts: 'This file’s image compression is not supported by the viewer. Re-export from iRYS with “Sequence of original axials images” (uncompressed).',
     e_color: 'Color images are not supported by the viewer.', e_bits: 'This pixel depth is not supported.', e_dims: 'The DICOM file is incomplete.', e_nopixels: 'There is no image data in this file.', e_trunc: 'The file is cut off before the images end.',
     e_mem: 'This device cannot hold the study. Open it on a computer.', demo: 'The viewer is not available in demo mode.', retry: 'Retry', dims: 'Dimensions', sp: 'Spacing'
@@ -216,6 +218,12 @@
     await new Promise(r => setTimeout(r, 30));
     let vol; try { vol = D.parse(buf); } catch (e) { vol = { ok: false, err: 'dims' }; }
     if (!vol.ok) return msg(t('e_' + vol.err) || t('e_dims'));
+    if (vol.pending) {
+      const tx2 = document.getElementById('dvtx'), bar2 = document.getElementById('dvbar');
+      if (tx2) tx2.textContent = t('decoding'); if (bar2) bar2.style.width = '0';
+      const r = await vol.pending((f, n) => { if (bar2) bar2.style.width = Math.round(f / n * 100) + '%'; if (tx2) tx2.textContent = t('decoding') + ' ' + f + '/' + n; });
+      if (!r.ok) return msg((t('e_' + r.err) || t('e_decode')) + (r.detail ? ' [' + r.detail + ']' : ''));
+    }
     init(vol, study, url);
   }
   window.RafiqViewer = { start, _V: () => V };

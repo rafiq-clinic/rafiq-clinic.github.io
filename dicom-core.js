@@ -1,8 +1,9 @@
 // v53: قارئ DICOM مصغّر لمعاينة CBCT داخل المتصفح — يدعم ملف متعدد الإطارات غير مضغوط (Implicit/Explicit VR Little Endian)
-// لا يعتمد على أي مكتبة خارجية. الصيغ المضغوطة (JPEG/JPEG2000/RLE) تُرفض برسالة واضحة.
+// v54: + JPEG Lossless (1.2.840.10008.1.2.4.70 / .57) بمحلّل مكتوب يدويًا (هذه صيغة تصدير iRYS). الصيغ الأخرى المضغوطة تُرفض برسالة واضحة.
 (function (root) {
   'use strict';
   const TS_IMPLICIT = '1.2.840.10008.1.2', TS_EXPLICIT = '1.2.840.10008.1.2.1', TS_BE = '1.2.840.10008.1.2.2', TS_DEFLATE = '1.2.840.10008.1.2.1.99';
+  const TS_JLL70 = '1.2.840.10008.1.2.4.70', TS_JLL57 = '1.2.840.10008.1.2.4.57';
   const LONG_VR = new Set(['OB', 'OD', 'OF', 'OL', 'OV', 'OW', 'SQ', 'UC', 'UR', 'UT', 'UN']);
   const UNDEF = 0xFFFFFFFF;
   // الوسوم المطلوبة وأنواعها (للصيغة الضمنية حيث لا يُكتب النوع في الملف)
@@ -45,8 +46,9 @@
     }
     if (ts === TS_BE) return { ok: false, err: 'ts', ts };
     if (ts === TS_DEFLATE) return { ok: false, err: 'ts', ts };
-    if (ts !== TS_IMPLICIT && ts !== TS_EXPLICIT) return { ok: false, err: 'ts', ts };
-    const explicit0 = ts === TS_EXPLICIT;
+    const isJll = ts === TS_JLL70 || ts === TS_JLL57;
+    if (ts !== TS_IMPLICIT && ts !== TS_EXPLICIT && !isJll) return { ok: false, err: 'ts', ts };
+    const explicit0 = ts !== TS_IMPLICIT;
     const tags = {}, lists = {};
     const px = { off: -1, len: 0, encap: false };
     let stop = false;
@@ -105,7 +107,7 @@
 
     // ---- التحقق من البيانات المطلوبة ----
     if (px.off < 0) return { ok: false, err: 'nopixels', ts };
-    if (px.encap) return { ok: false, err: 'ts', ts: ts + ' (encapsulated)' };
+    if (px.encap && !isJll) return { ok: false, err: 'ts', ts: ts + ' (encapsulated)' };
     const g1 = (k, d) => (tags[k] && Number.isFinite(tags[k][0]) ? tags[k][0] : d);
     const rows = g1('00280010', 0), cols = g1('00280011', 0), bits = g1('00280100', 16), rep = g1('00280103', 0), spp = g1('00280002', 1);
     let frames = g1('00280008', 1);
@@ -114,16 +116,33 @@
     if (spp !== 1) return { ok: false, err: 'color', ts };
     if (bits !== 16 && bits !== 8) return { ok: false, err: 'bits', ts, bits };
     const bpp = bits / 8, per = rows * cols * bpp;
-    if (px.len && px.len < frames * per) frames = Math.max(1, Math.floor(px.len / per));
-    if (px.off + frames * per > N) frames = Math.max(0, Math.floor((N - px.off) / per));
-    if (frames < 1) return { ok: false, err: 'trunc', ts };
-    const count = frames * rows * cols;
-    let pixels;
-    if (bits === 16) {
-      const Typed = rep ? Int16Array : Uint16Array;
-      if (px.off % 2 === 0) pixels = new Typed(buf, px.off, count);
-      else { const c = new Uint8Array(count * 2); c.set(u8.subarray(px.off, px.off + count * 2)); pixels = new Typed(c.buffer); }
-    } else pixels = rep ? new Int8Array(buf, px.off, count) : new Uint8Array(buf, px.off, count);
+    let pixels = null, frags = null;
+    if (px.encap) {
+      // بيانات مغلّفة: أول عنصر جدول الإزاحات، ثم أجزاء؛ كل جزء يبدأ بـ FFD8 يبدأ إطارًا جديدًا
+      if (bits !== 16 && bits !== 8) return { ok: false, err: 'bits', ts, bits };
+      frags = []; let q = px.off, first = true;
+      while (q + 8 <= N) {
+        const g = dv.getUint16(q, true), e = dv.getUint16(q + 2, true), l = dv.getUint32(q + 4, true); q += 8;
+        if (g === 0xFFFE && e === 0xE0DD) break;
+        if (g !== 0xFFFE || e !== 0xE000) break;
+        if (first) { first = false; q += l; continue; }
+        const end = Math.min(q + l, N);
+        if (frags.length === 0 || (u8[q] === 0xFF && u8[q + 1] === 0xD8)) frags.push([[q, end]]); else frags[frags.length - 1].push([q, end]);
+        q += l;
+      }
+      if (!frags.length) return { ok: false, err: 'trunc', ts };
+      frames = frags.length;
+    } else {
+      if (px.len && px.len < frames * per) frames = Math.max(1, Math.floor(px.len / per));
+      if (px.off + frames * per > N) frames = Math.max(0, Math.floor((N - px.off) / per));
+      if (frames < 1) return { ok: false, err: 'trunc', ts };
+      const count = frames * rows * cols;
+      if (bits === 16) {
+        const Typed = rep ? Int16Array : Uint16Array;
+        if (px.off % 2 === 0) pixels = new Typed(buf, px.off, count);
+        else { const c = new Uint8Array(count * 2); c.set(u8.subarray(px.off, px.off + count * 2)); pixels = new Typed(c.buffer); }
+      } else pixels = rep ? new Int8Array(buf, px.off, count) : new Uint8Array(buf, px.off, count);
+    }
 
     // ---- التباعد (مم) ----
     const ps = tags['00280030'] && tags['00280030'].length >= 2 ? tags['00280030'] : (tags['00181164'] && tags['00181164'].length >= 2 ? tags['00181164'] : null);
@@ -139,7 +158,125 @@
       zUp = (last[2] - pl[0][2]) > 0;
     }
     if (!(sz > 0)) sz = sx;
-    return { ok: true, ts, rows, cols, frames, bits, signed: !!rep, pixels, photo, spacing: { x: sx, y: sy, z: sz }, zUp, wc: g1('00281050', null), ww: g1('00281051', null), modality: (tags['00080060'] || [''])[0], tags };
+    const vol = { ok: true, ts, rows, cols, frames, bits, signed: !!rep, pixels, photo, spacing: { x: sx, y: sy, z: sz }, zUp, wc: g1('00281050', null), ww: g1('00281051', null), modality: (tags['00080060'] || [''])[0], tags };
+    if (frags) vol.pending = (onProgress) => decodeFrames(vol, buf, frags, onProgress);
+    return vol;
+  }
+
+  // ---------- JPEG Lossless (SOF3) ----------
+  const hcache = new Map();
+  function buildHuff(bits, vals) {
+    const key = bits.join(',') + '|' + vals.join(',');
+    let t = hcache.get(key); if (t) return t;
+    t = new Uint16Array(65536);
+    let code = 0, k = 0;
+    for (let l = 1; l <= 16; l++) {
+      for (let i = 0; i < bits[l]; i++) { const st = code << (16 - l); t.fill((l << 8) | vals[k++], st, st + (1 << (16 - l))); code++; }
+      code <<= 1;
+    }
+    if (hcache.size > 8) hcache.clear();
+    hcache.set(key, t); return t;
+  }
+  // يفكّ إطارًا واحدًا إلى out (Uint16Array) بدءًا من off
+  function decodeJpegLL(u8, s, e, rows, cols, out, off) {
+    let p = s;
+    if (u8[p] !== 0xFF || u8[p + 1] !== 0xD8) throw new Error('soi');
+    p += 2;
+    const tabs = []; let P = 0, Y = 0, X = 0, Ss = 1, Pt = 0, tdi = 0, ds = -1;
+    while (p + 4 <= e) {
+      if (u8[p] !== 0xFF) { p++; continue; }
+      const m = u8[p + 1]; p += 2;
+      if (m === 0xFF) { p--; continue; }
+      if (m === 0x00 || m === 0x01 || m === 0xD8 || (m >= 0xD0 && m <= 0xD7)) continue;
+      if (m === 0xD9) break;
+      const L = (u8[p] << 8) | u8[p + 1];
+      if (m === 0xC4) {
+        let q = p + 2; const qe = p + L;
+        while (q < qe) {
+          const th = u8[q] & 15; q++;
+          const bits = [0]; let n = 0;
+          for (let i = 1; i <= 16; i++) { bits.push(u8[q++]); n += bits[i]; }
+          const vals = Array.prototype.slice.call(u8, q, q + n); q += n;
+          tabs[th] = buildHuff(bits, vals);
+        }
+      } else if (m === 0xC3) {
+        P = u8[p + 2]; Y = (u8[p + 3] << 8) | u8[p + 4]; X = (u8[p + 5] << 8) | u8[p + 6];
+        if (u8[p + 7] !== 1) throw new Error('nf');
+      } else if (m === 0xDD) {
+        if (((u8[p + 2] << 8) | u8[p + 3]) > 0) throw new Error('ri');
+      } else if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) {
+        throw new Error('sof');
+      } else if (m === 0xDA) {
+        const Ns = u8[p + 2]; if (Ns !== 1) throw new Error('ns');
+        tdi = u8[p + 4] >> 4; Ss = u8[p + 3 + 2 * Ns]; Pt = u8[p + 5 + 2 * Ns] & 15;
+        ds = p + L; break;
+      }
+      p += L;
+    }
+    if (ds < 0 || !P || X !== cols || Y !== rows) throw new Error('dims');
+    const T = tabs[tdi]; if (!T) throw new Error('dht');
+    // إزالة حشو FF00
+    const D = new Uint8Array(e - ds + 4); let dl = 0;
+    for (let i = ds; i < e; i++) {
+      const b = u8[i];
+      if (b === 0xFF) { const n = u8[i + 1]; if (n === 0) { D[dl++] = 0xFF; i++; continue; } break; }
+      D[dl++] = b;
+    }
+    let bb = 0, bn = 0, ip = 0;
+    const init = 1 << (P - Pt - 1);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        while (bn <= 24) { bb = ((bb << 8) | (ip < dl ? D[ip] : 0)) >>> 0; ip++; bn += 8; }
+        const ent = T[(bb >>> (bn - 16)) & 0xFFFF], len = ent >> 8, sym = ent & 255;
+        if (!len) throw new Error('huff');
+        bn -= len;
+        let diff = 0;
+        if (sym === 16) diff = 32768;
+        else if (sym > 0) {
+          while (bn <= 24) { bb = ((bb << 8) | (ip < dl ? D[ip] : 0)) >>> 0; ip++; bn += 8; }
+          let v = (bb >>> (bn - sym)) & ((1 << sym) - 1); bn -= sym;
+          if (v < (1 << (sym - 1))) v -= (1 << sym) - 1;
+          diff = v;
+        }
+        const idx = off + r * cols + c;
+        let pred;
+        if (r === 0) pred = c === 0 ? init : out[idx - 1];
+        else if (c === 0) pred = out[idx - cols];
+        else {
+          const ra = out[idx - 1], rb = out[idx - cols], rc = out[idx - cols - 1];
+          switch (Ss) {
+            case 1: pred = ra; break; case 2: pred = rb; break; case 3: pred = rc; break;
+            case 4: pred = ra + rb - rc; break; case 5: pred = ra + ((rb - rc) >> 1); break;
+            case 6: pred = rb + ((ra - rc) >> 1); break; case 7: pred = (ra + rb) >> 1; break;
+            default: throw new Error('pred');
+          }
+        }
+        out[idx] = (pred + diff) & 0xFFFF;
+      }
+    }
+    if (Pt) for (let i = off, n = off + rows * cols; i < n; i++) out[i] = (out[i] << Pt) & 0xFFFF;
+  }
+  function frameBytes(u8, groups) {
+    if (groups.length === 1) return [u8, groups[0][0], groups[0][1]];
+    let n = 0; for (const g of groups) n += g[1] - g[0];
+    const c = new Uint8Array(n); let o = 0;
+    for (const g of groups) { c.set(u8.subarray(g[0], g[1]), o); o += g[1] - g[0]; }
+    return [c, 0, n];
+  }
+  async function decodeFrames(vol, buf, frags, onProgress) {
+    const { rows, cols, frames } = vol, u8 = new Uint8Array(buf);
+    if (vol.bits !== 16) return { ok: false, err: 'bits' };
+    const out = new Uint16Array(frames * rows * cols);
+    let t0 = Date.now();
+    try {
+      for (let f = 0; f < frames; f++) {
+        const [arr, s, e] = frameBytes(u8, frags[f]);
+        decodeJpegLL(arr, s, e, rows, cols, out, f * rows * cols);
+        if (Date.now() - t0 > 60) { if (onProgress) onProgress(f + 1, frames); await new Promise(r => setTimeout(r, 0)); t0 = Date.now(); }
+      }
+    } catch (err) { return { ok: false, err: 'decode', detail: String(err && err.message || err) }; }
+    vol.pixels = vol.signed ? new Int16Array(out.buffer) : out;
+    return { ok: true };
   }
 
   // إحصاءات: الحد الأدنى والأقصى والمئينيات (من عيّنة موزعة)
@@ -192,6 +329,6 @@
     return { w, h };
   }
 
-  const api = { parse, stats, makeLut, renderSlice };
+  const api = { parse, stats, makeLut, renderSlice, _decodeJpegLL: decodeJpegLL };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RafiqDicom = api;
 })(typeof window !== 'undefined' ? window : globalThis);
