@@ -118,9 +118,9 @@
     const ps = G.f.plans;
     const fn = first(d.patient.full_name);
     return `<section class="card" id="g-plans">
-      <div class="shead"><h2>${esc(t('tp_title'))}</h2>${!G.f.pe ? `<button class="btn link small" data-act="g-pe-new">${esc(t('tp_new'))}</button>` : ''}</div>
+      <div class="shead"><h2>${esc(t('gp_title'))}</h2>${!G.f.pe ? `<button class="btn link small" data-act="g-pe-new">${esc(t('tp_new'))}</button>` : ''}</div>
       ${G.f.pe ? planEditor(org) : ''}
-      ${ps === null ? `<p class="muted small">${esc(t('loading'))}</p>` : !ps.length ? (!G.f.pe ? `<p class="muted small">${esc(t('tp_none'))}</p>` : '') : ps.map(p => {
+      ${ps === null ? `<p class="muted small">${esc(t('loading'))}</p>` : !ps.length ? (!G.f.pe ? `<p class="muted small">${esc(t('gp_none'))}</p>` : '') : ps.map(p => {
         const done = p.items.filter(x => x.done).length;
         const msg = tIn(p.lang, 'wa_plan', { name: fn, org: org.name, link: planLink(p) });
         const chs = (G.f.changes || []).filter(c => c.plan_id === p.id), pend = chs.find(c => c.status === 'pending'), decided = chs.filter(c => c.status === 'approved' || c.status === 'rejected');
@@ -134,10 +134,10 @@
           ${decided.length ? `<details class="small"><summary>${esc(t('pc_hist'))} (${decided.length})</summary><ul>${decided.map(c => `<li>${esc(fDate.format(new Date(c.decided_at)))} · ${esc(money(c.old_total, p.currency))} ← ${esc(money(c.new_total, p.currency))}${c.status === 'rejected' ? ' · ' + esc(t('pc_rejected')) : ''}</li>`).join('')}</ul></details>` : ''}
           <div class="btnrow wrap">
             ${p.status === 'draft' || p.status === 'sent' ? `<a class="btn small wa" href="${esc(wa(d.patient.phone, msg))}" target="_blank" rel="noopener" data-act="g-psend" data-id="${esc(p.id)}">${esc(t('tp_send'))}</a>` : ''}
-            ${p.status !== 'draft' ? `<a class="btn small" href="${esc(planLink(p))}" target="_blank" rel="noopener">${esc(t('tp_view'))}</a>` : ''}
+            ${p.status !== 'draft' ? `<a class="btn small" href="${esc(planLink(p))}" target="_blank" rel="noopener">${esc(t('gp_view'))}</a>` : ''}
             ${p.status === 'accepted' && !pend ? `<button class="btn small ghost" data-act="g-pchg" data-id="${esc(p.id)}">${esc(t('pc_edit'))}</button>` : ''}
             ${p.status === 'accepted' ? `<a class="btn small" href="plan-doc.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${esc(t('pc_print'))}</a>` : ''}
-            ${p.status === 'draft' || p.status === 'sent' ? `<button class="btn small ghost" data-act="g-pedit" data-id="${esc(p.id)}">${esc(t('tp_edit'))}</button>` : ''}
+            ${p.status === 'draft' || p.status === 'sent' ? `<button class="btn small ghost" data-act="g-pedit" data-id="${esc(p.id)}">${esc(t('gp_edit'))}</button>` : ''}
             ${p.status === 'draft' ? `<button class="btn small link danger" data-act="g-pdel" data-id="${esc(p.id)}">${esc(G.ask === 'del' + p.id ? t('tp_confirm') : t('tp_delete'))}</button>` : ''}
             ${p.status === 'sent' ? `<button class="btn small link danger" data-act="g-pcancel" data-id="${esc(p.id)}">${esc(G.ask === 'can' + p.id ? t('tp_confirm') : t('tp_cancel'))}</button>` : ''}
           </div></div>`;
@@ -213,8 +213,8 @@
     const link = base() + 'explain.html?p=' + k + '&lang=' + lg;
     const msg = tIn(lg, 'wa_explain', { name: first(d.patient.full_name), proc: X[k][lg].t, org: org.name, link });
     return `<section class="card" id="g-ex">
-      <h2>${esc(t('ex_title'))}</h2><p class="small muted">${esc(t('ex_hint'))}</p>
-      <div class="frow2"><select data-act="g-ex" aria-label="${esc(t('ex_title'))}">${keys.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${esc(X[x][I18.lang] ? X[x][I18.lang].t : X[x].ar.t)}</option>`).join('')}</select>
+      <h2>${esc(t('exp_title'))}</h2><p class="small muted">${esc(t('ex_hint'))}</p>
+      <div class="frow2"><select data-act="g-ex" aria-label="${esc(t('exp_title'))}">${keys.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${esc(X[x][I18.lang] ? X[x][I18.lang].t : X[x].ar.t)}</option>`).join('')}</select>
         <select data-act="g-exlang" aria-label="${esc(t('tp_lang'))}">${Object.keys(LANGS).map(l => `<option value="${l}" ${lg === l ? 'selected' : ''}>${LANGS[l]}</option>`).join('')}</select></div>
       <div class="btnrow"><a class="btn small wa" href="${esc(wa(d.patient.phone, msg))}" target="_blank" rel="noopener">${esc(t('ex_send'))}</a><a class="btn small" href="${esc(link)}" target="_blank" rel="noopener">${esc(t('ex_preview'))}</a></div>
     </section>`;
@@ -287,7 +287,7 @@
   function viewRecall(org) {
     const rows = G.rc.rows;
     const link = base() + 'book.html?s=' + (org.me && org.me.booking_slug && isDoc(org) && org.kind === 'complex' ? org.me.booking_slug : org.booking_slug);
-    return `<h1>${esc(t('rc_title'))}</h1><p class="muted">${esc(t('rc_hint'))}</p>
+    return `<h1>${esc(t('rcl_title'))}</h1><p class="muted">${esc(t('rc_hint'))}</p>
       <label class="field inline"><span>${esc(t('rc_months'))}</span><select data-act="g-rcm">${[3, 6, 9, 12].map(n => `<option value="${n}" ${G.rc.months === n ? 'selected' : ''}>${esc(t('rc_m', { n }))}</option>`).join('')}</select></label>
       ${rows === null ? `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>` : rows.length ? `<div class="card list">${rows.map(r => {
         const msg = t(r.reason === 'plan' ? 'wa_recall_plan' : 'wa_recall_check', { name: first(r.full_name), org: org.name, link });

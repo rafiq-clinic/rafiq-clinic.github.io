@@ -3,7 +3,7 @@
   const store = window.RafiqStore;
   const L = window.RAFIQ_I18N.cur;
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
-  const showPhone = (p) => /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || '');
+  const showPhone = (p) => { const s = /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || ''); return s ? '\u2066' + s + '\u2069' : ''; }; // v64: عزل الرقم كي لا تنقلب علامة + في الواجهة العربية
   const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fDate = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'long', year: 'numeric' });
   const fDT = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });

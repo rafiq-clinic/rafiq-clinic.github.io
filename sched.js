@@ -2,7 +2,7 @@
 (function () {
   const store = window.RafiqStore;
   const L = window.RAFIQ_I18N.cur;
-  const showPhone = (p) => /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || '');
+  const showPhone = (p) => { const s = /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || ''); return s ? '\u2066' + s + '\u2069' : ''; }; // v64: عزل الرقم كي لا تنقلب علامة + في الواجهة العربية
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
 

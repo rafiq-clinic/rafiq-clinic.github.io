@@ -6,7 +6,7 @@
   const fD = new Intl.DateTimeFormat(I.loc, { day: 'numeric', month: 'long', year: 'numeric' });
   const fDT = new Intl.DateTimeFormat(I.loc, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
   const money = (n, c) => new Intl.NumberFormat(I.loc, { maximumFractionDigits: 2 }).format(Number(n || 0)) + ' ' + (!c || c === 'SAR' ? t('cur_sar') : c);
-  const showPhone = (p) => /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || '');
+  const showPhone = (p) => { const s = /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || ''); return s ? '\u2066' + s + '\u2069' : ''; }; // v64: عزل الرقم كي لا تنقلب علامة + في الواجهة العربية
   const sec = (k, body) => `<section class="cfsec"><h2>${esc(t(k))}</h2>${body || `<p class="muted small">${esc(t('cfile_none'))}</p>`}</section>`;
   const sigImg = (s) => s && /^data:image\/png;base64,/.test(s) ? `<img class="cfsig" src="${s}" alt="${esc(t('cfile_sig'))}">` : '';
 

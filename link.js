@@ -7,7 +7,7 @@
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   const digits = (p) => String(p || '').replace(/\D/g, '');
   const intl = (p) => window.RafiqPatients && window.RafiqPatients.intlPhone ? window.RafiqPatients.intlPhone(p) : digits(p);
-  const show = (p) => p ? '+' + digits(p) : '';
+  const show = (p) => p ? '\u2066+' + digits(p) + '\u2069' : '';
   const wa = (phone, text) => 'https://wa.me/' + intl(phone) + '?text=' + encodeURIComponent(text);
   const roles = (o) => (o && o.me && o.me.roles) || [];
   const isDoc = (o) => roles(o).includes('doctor'), isAdmin = (o) => roles(o).includes('admin');

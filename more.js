@@ -347,7 +347,7 @@
         return `<div class="ivrow ${low || expd ? 'warn' : ''}"><div><b>${esc(i.name)}</b><small class="muted">${esc(i.qty)} ${esc(i.unit || '')}${i.expiry ? ' · ' + esc(t('iv_exp_d', { d: fShort.format(new Date(i.expiry + 'T12:00:00')) })) : ''}</small>
           <div>${low ? `<span class="pill bad">${esc(t('iv_low'))}</span>` : ''}${expd ? `<span class="pill bad">${esc(t('iv_expired'))}</span>` : soon ? `<span class="pill wait">${esc(t('iv_soon'))}</span>` : ''}</div></div>
           <div class="ivbtns"><button class="btn small" data-act="x-iv-adj" data-id="${esc(i.id)}" data-v="-1" aria-label="-1">−</button><button class="btn small" data-act="x-iv-adj" data-id="${esc(i.id)}" data-v="1" aria-label="+1">+</button>
-            <button class="btn small ghost" data-act="x-iv-edit" data-id="${esc(i.id)}">${esc(t('tp_edit'))}</button><button class="btn small link danger" data-act="x-iv-del" data-id="${esc(i.id)}">${esc(X.ask === 'iv' + i.id ? t('tp_confirm') : '✕')}</button></div></div>`;
+            <button class="btn small ghost" data-act="x-iv-edit" data-id="${esc(i.id)}">${esc(t('gp_edit'))}</button><button class="btn small link danger" data-act="x-iv-del" data-id="${esc(i.id)}">${esc(X.ask === 'iv' + i.id ? t('tp_confirm') : '✕')}</button></div></div>`;
       }).join('')}</div>` : `<div class="card empty">${esc(t('iv_none'))}</div>`}`;
   }
 
