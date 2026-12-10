@@ -79,7 +79,12 @@
         } else { len = dv.getUint32(p + 4, true); hdr = 8; vr = WL[key] || ''; }
         const vp = p + hdr;
         if (key === '7fe00010') {
-          px.off = vp; px.encap = len === UNDEF; px.len = len === UNDEF ? 0 : len; stop = true; return vp;
+          if (depth === 0) { px.off = vp; px.encap = len === UNDEF; px.len = len === UNDEF ? 0 : len; stop = true; return vp; }
+          // v58: بيانات صور داخل تسلسل (مثل صورة مصغّرة Icon) — تخطَّها
+          if (len !== UNDEF) { p = vp + len; continue; }
+          let q = vp;
+          while (q + 8 <= end) { const ig = dv.getUint16(q, true), ie = dv.getUint16(q + 2, true), il = dv.getUint32(q + 4, true); q += 8; if (ig === 0xFFFE && ie === 0xE0DD) break; q += il; }
+          p = q; continue;
         }
         const isSeq = vr === 'SQ' || (len === UNDEF) || (!explicit && SQ_IMPLICIT.has(key));
         if (isSeq && depth < 8) {
@@ -130,6 +135,12 @@
         let soi = false; for (let i = q; i < Math.min(end - 1, q + 16); i++) if (u8[i] === 0xFF && u8[i + 1] === 0xD8) { soi = true; break; }
         if (frags.length === 0 || soi) frags.push([[q, end]]); else frags[frags.length - 1].push([q, end]);
         q += l;
+      }
+      // v58: إن لم تبدأ الأجزاء بعلامة JPEG أو اختلف عددها عن عدد الإطارات، ابحث مباشرة عن بدايات الصور (FFD8FF)
+      const hasSoi = (g) => { for (let i = g[0][0]; i < Math.min(g[0][1] - 1, g[0][0] + 256); i++) if (u8[i] === 0xFF && u8[i + 1] === 0xD8) return true; return false; };
+      if (!frags.length || !hasSoi(frags[0]) || (frames > 1 && frags.length !== frames)) {
+        const st = []; for (let i = px.off; i < N - 3; i++) if (u8[i] === 0xFF && u8[i + 1] === 0xD8 && u8[i + 2] === 0xFF) { st.push(i); i += 3; }
+        if (st.length) { frags = st.map((a, k) => [[a, k + 1 < st.length ? st[k + 1] : N]]); }
       }
       if (!frags.length) return { ok: false, err: 'trunc', ts };
       frames = frags.length;
