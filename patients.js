@@ -328,6 +328,7 @@
       ${G() ? G().xrayPanel(org) : ''}
     </section>
 
+    ${window.RafiqNurse ? window.RafiqNurse.vitalsCard(d) : ''}
     ${window.RafiqRad ? window.RafiqRad.card(d, org) : ''}
 
     <section class="card">
@@ -378,6 +379,7 @@
     if (G()) G().loadFile(id, rerender);
     if (window.RafiqMore) window.RafiqMore.loadFile(id);
     if (window.RafiqRad) window.RafiqRad.load(id, rerender);
+    if (window.RafiqNurse) window.RafiqNurse.loadVitals(id, rerender);
     store.listExtras(id).then(r => { P.extras = r; rerender(); }).catch(() => { P.extras = null; });
     try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { const [pl, sc] = await Promise.all([P.data.patient && P.data.patient.portal_token ? Promise.resolve(P.data.patient.portal_token) : store.portalLink(id).catch(() => null), store.addonInfo('scribe').catch(() => null)]); P.portal = pl; P.scribeCat = sc; } } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
     rerender();

@@ -366,7 +366,7 @@
     },
     async listAppointments(fromIso, toIso) {
       const { c, org } = await this._me();
-      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,confirmed_at,reminded_at,cancelled_by_patient,review_requested_at,patients(full_name,phone,phone2,phone2_label,blocked_at),appointment_types(name)')
+      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,confirmed_at,reminded_at,cancelled_by_patient,review_requested_at,room,room_ready_at,called_at,patients(full_name,phone,phone2,phone2_label,blocked_at),appointment_types(name)')
         .eq('org_id', org.id).gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at');
       if (error) throw error; return data || [];
     },

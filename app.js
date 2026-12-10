@@ -58,6 +58,7 @@
     acc: () => window.RafiqAcc && window.RafiqAcc.open(null, ''),
     lab: () => window.RafiqLab.open(),
     radup: () => window.RafiqRadUp && window.RafiqRadUp.open(),
+    nurse: () => window.RafiqNurse && window.RafiqNurse.open(),
     tpl: () => window.RafiqTpl.open(),
     company: () => window.RafiqCompany.open(),
     team: () => window.RafiqTeam.load(S.org, render),
@@ -250,18 +251,19 @@
   }
 
   // عناصر التنقل (تستخدم في الرئيسية والقائمة الجانبية على الكمبيوتر)
-  const LIVE_ACT = { m_accounting: 'f-open', m_hr: 'h-open', m_company: 'c-open', m_templates: 'v-open', m_labtests: 'l-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open', m_radup: 'ru-open' };
+  const LIVE_ACT = { m_accounting: 'f-open', m_hr: 'h-open', m_company: 'c-open', m_templates: 'v-open', m_labtests: 'l-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open', m_radup: 'ru-open', m_nurse: 'nu-open' };
   const GV = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
   // v65: التمريض وفني الأشعة — قائمة مختصرة
   const pureStaff = () => { const r = roles(); return r.length > 0 && r.every(x => x === 'nurse' || x === 'radtech'); };
   function navItems(o) {
-    if (pureStaff()) return [['scan', 'm_radup']].concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
+    if (pureStaff()) return (isRole('nurse') ? [['cal', 'm_nurse']] : []).concat([['scan', 'm_radup']]).concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
     const clinic = o.kind === 'clinic', admin = isRole('admin');
     const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat(o.company && (o.company.roles || []).length ? [['complex', 'm_company']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin || isRole('hr') ? [['team', 'm_hr']] : []).concat(window.RafiqAcc && window.RafiqAcc.canAcc(o) ? [['money', 'm_accounting']] : []).concat(admin || isRole('doctor') ? [['doc', 'm_templates']] : []).concat(window.RafiqLab && window.RafiqLab.isOn(o) && (admin || isRole('doctor') || isRole('lab') || isRole('reception')) ? [['lab', 'm_labtests']] : []);
     const gm = window.RafiqGrowth ? window.RafiqGrowth.modules(o) : [];
     gm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
     const xm = window.RafiqMore ? window.RafiqMore.modules(o) : [];
     xm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
+    if (isRole('nurse')) mods.push(['cal', 'm_nurse']);
     if (isRole('nurse') || isRole('radtech')) mods.push(['scan', 'm_radup']);
     return mods;
   }
@@ -277,13 +279,14 @@
     if (v === 'lab') return 'm_labtests';
     if (v === 'hr') return 'm_hr';
     if (v === 'radup') return 'm_radup';
+    if (v === 'nurse') return 'm_nurse';
     if (v === 'acc') return 'm_accounting';
     if (v === 'growth') { const g = window.RafiqGrowth && window.RafiqGrowth.state.view; return Object.keys(GV).find(k => GV[k] === g) || ''; }
     if (v === 'more') { const x = window.RafiqMore && window.RafiqMore.state.view; return Object.keys(GV).find(k => GV[k] === x) || ''; }
     return 'home';
   }
   // v45: القائمة مجمّعة، ولكل قسم أيقونته
-  const NAV_GROUP = { m_radup: 'clinic', m_schedule: 'clinic', m_patients: 'clinic', m_recall: 'clinic', m_templates: 'medical', m_lab: 'medical', m_labtests: 'medical', m_reviews: 'medical', m_settings: 'foot' };
+  const NAV_GROUP = { m_nurse: 'clinic', m_radup: 'clinic', m_schedule: 'clinic', m_patients: 'clinic', m_recall: 'clinic', m_templates: 'medical', m_lab: 'medical', m_labtests: 'medical', m_reviews: 'medical', m_settings: 'foot' };
   const NAV_ICON = { m_finance: 'wallet', m_hr: 'idcard' };
   function navGroups(o) {
     const g = { clinic: [], medical: [], admin: [], foot: [] };
@@ -312,7 +315,7 @@
     const act = activeKey(), on = (k) => act === k ? ' on' : '';
     const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
     const main = ['home', 'm_schedule', 'm_patients'];
-    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${b('m_radup', 'ru-open', 'scan', t('m_radup'))}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
+    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${isRole('nurse') ? b('m_nurse', 'nu-open', 'cal', t('nu_short')) : ''}${b('m_radup', 'ru-open', 'scan', t('m_radup'))}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
     return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">
       ${b('home', 'home', 'home', t('nav_home'))}${b('m_schedule', 'open-sched', 'cal', t('nav_sched'))}${b('m_patients', 'open-patients', 'user', t('m_patients'))}
       <button type="button" class="bn${S.moreOpen || !main.includes(act) ? ' on' : ''}" data-act="more-menu" aria-expanded="${S.moreOpen ? 'true' : 'false'}"><span class="ic">${icon.more}</span><span>${esc(t('nav_more'))}</span></button>
@@ -472,6 +475,7 @@
     else if (S.view === 'company') html = viewCompany();
     else if (S.view === 'hr') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap hrw">${window.RafiqHR.view()}</main>`;
     else if (S.view === 'acc') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap accw-main">${window.RafiqAcc.view()}</main>`;
+    else if (S.view === 'nurse') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap nuw">${window.RafiqNurse.view()}</main>`;
     else if (S.view === 'radup') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap ruw">${window.RafiqRadUp.view()}</main>`;
     else if (S.view === 'lab') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap lbw">${window.RafiqLab.view()}</main>`;
     else if (S.view === 'tpl') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap">${window.RafiqTpl.view('org')}</main>`;
@@ -483,7 +487,7 @@
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
-    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc', 'radup'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
+    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc', 'radup', 'nurse'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
     root.innerHTML = html;
     rtSync();
@@ -534,6 +538,7 @@
     if ((e.target.dataset.act || '').startsWith('h-')) return window.RafiqHR.submit(e.target);
     if (/^(f|fp)-/.test(e.target.dataset.act || '') && window.RafiqAcc) return window.RafiqAcc.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('q-')) return window.RafiqAddons.submit(e.target);
+    if ((e.target.dataset.act || '').startsWith('nu-')) return window.RafiqNurse.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('ru-')) return window.RafiqRadUp.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('l-')) return window.RafiqLab.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('v-')) return window.RafiqTpl.submit(e.target);
@@ -596,6 +601,8 @@
     if (/^(f|fp)-/.test(act) && window.RafiqAcc) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAcc.handle(el, e); }
     if (act.startsWith('h-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqHR.handle(el, e); }
     if (act.startsWith('q-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAddons.handle(el, e); }
+    if (act === 'nu-open') { window.RafiqNurse.open(); set({ view: 'nurse' }); return window.scrollTo(0, 0); }
+    if (act.startsWith('nu-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqNurse.handle(el, e); }
     if (act === 'ru-open') { window.RafiqRadUp.open(); set({ view: 'radup' }); return window.scrollTo(0, 0); }
     if (act.startsWith('ru-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqRadUp.handle(el, e); }
     if (act === 'l-open') { window.RafiqLab.open(); set({ view: 'lab' }); return window.scrollTo(0, 0); }
