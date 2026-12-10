@@ -114,13 +114,17 @@
     if (px.off < 0) return { ok: false, err: 'nopixels', ts };
     if (px.encap && !isJll) return { ok: false, err: 'ts', ts: ts + ' (encapsulated)' };
     const g1 = (k, d) => (tags[k] && Number.isFinite(tags[k][0]) ? tags[k][0] : d);
-    const rows = g1('00280010', 0), cols = g1('00280011', 0), bits = g1('00280100', 16), rep = g1('00280103', 0), spp = g1('00280002', 1);
+    let rows = g1('00280010', 0); const cols = g1('00280011', 0), bits = g1('00280100', 16), rep = g1('00280103', 0), spp = g1('00280002', 1);
     let frames = g1('00280008', 1);
+    const hasFr = !!(tags['00280008'] && tags['00280008'][0] > 1);
+    // v60: صورة طويلة = شرائح مرصوصة فوق بعضها (صفوف = أعمدة × عدد الشرائح)
+    if (!hasFr && cols > 0 && rows >= 4 * cols && rows % cols === 0) { frames = rows / cols; rows = cols; }
     const photo = (tags['00280004'] || [''])[0];
     if (!rows || !cols) return { ok: false, err: 'dims', ts };
     if (spp !== 1) return { ok: false, err: 'color', ts };
     if (bits !== 16 && bits !== 8) return { ok: false, err: 'bits', ts, bits };
     const bpp = bits / 8, per = rows * cols * bpp;
+    const fit = (len) => (hasFr || frames > 1) ? Math.min(frames, Math.floor(len / per)) : Math.floor(len / per);
     let pixels = null, frags = null;
     if (px.encap) {
       // بيانات مغلّفة: أول عنصر جدول الإزاحات، ثم أجزاء؛ كل جزء يبدأ بـ FFD8 يبدأ إطارًا جديدًا
@@ -147,7 +151,7 @@
       if (!hasSoi(frags[0])) {
         const g = frags[0][0], flen = g[1] - g[0];
         if (frags.length === 1 && frags[0].length === 1 && flen >= per) {
-          frames = Math.min(frames > 0 ? frames : 1e9, Math.floor(flen / per));
+          frames = fit(flen);
           const count = frames * rows * cols;
           if (bits === 16) {
             const Typed = rep ? Int16Array : Uint16Array;
@@ -159,7 +163,7 @@
       }
       if (frags) frames = frags.length;
     } else {
-      if (px.len && px.len < frames * per) frames = Math.max(1, Math.floor(px.len / per));
+      if (px.len) frames = Math.max(1, fit(px.len));
       if (px.off + frames * per > N) frames = Math.max(0, Math.floor((N - px.off) / per));
       if (frames < 1) return { ok: false, err: 'trunc', ts };
       const count = frames * rows * cols;
