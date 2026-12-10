@@ -494,9 +494,9 @@ window.RAFIQ_I18N.ar = {
   cf_rebook: "حجز موعد آخر",
   cf_closed: "لا يمكن تعديل هذا الموعد الآن. للتغيير تواصل مع العيادة.",
   cf_invalid: "الرابط غير صالح.",
-  tp_title: "خطة العلاج والتكلفة",
+  gp_title: "خطة العلاج والتكلفة",
   tp_new: "+ خطة جديدة",
-  tp_none: "لا توجد خطط علاج.",
+  gp_none: "لا توجد خطط علاج.",
   tp_name: "عنوان الخطة",
   tp_name_ph: "مثال: زراعة وتركيبات الفك السفلي",
   tp_tooth: "السن",
@@ -518,8 +518,8 @@ window.RAFIQ_I18N.ar = {
   tp_st_accepted: "وافق ووقّع ✓",
   tp_st_cancelled: "ملغاة",
   tp_send: "إرسال للمريض (واتساب)",
-  tp_view: "عرض",
-  tp_edit: "تعديل",
+  gp_view: "عرض",
+  gp_edit: "تعديل",
   tp_delete: "حذف",
   tp_cancel: "إلغاء الخطة",
   tp_confirm: "تأكيد؟",
@@ -587,7 +587,7 @@ window.RAFIQ_I18N.ar = {
   fn_total: "إجمالي المقبوض",
   fn_count: "عدد الدفعات",
   fn_mine_note: "تظهر لك مدفوعات مرضاك فقط.",
-  rc_title: "متابعة المرضى",
+  rcl_title: "متابعة المرضى",
   rc_hint: "مرضى لم يكملوا خطة علاجهم أو تجاوزوا موعد المراجعة الدورية، وليس لهم موعد قادم.",
   rc_months: "آخر زيارة قبل أكثر من",
   rc_m: "{n} أشهر",
@@ -634,7 +634,7 @@ window.RAFIQ_I18N.ar = {
   st_title: "الإعدادات",
   st_review: "رابط تقييم العيادة على Google",
   st_review_hint: "من حساب العيادة على Google Business Profile اختر «اطلب تقييمات» وانسخ الرابط والصقه هنا. يظهر فقط للمرضى الذين قيّموا 4 أو 5 نجوم.",
-  ex_title: "شرح الإجراء للمريض",
+  exp_title: "شرح الإجراء للمريض",
   ex_hint: "أرسل للمريض شرحاً مبسطاً للإجراء ومراحله وتعليمات ما بعده.",
   ex_send: "إرسال (واتساب)",
   ex_preview: "معاينة",
@@ -2352,9 +2352,9 @@ window.RAFIQ_I18N.en = {
   cf_rebook: "Book another time",
   cf_closed: "This appointment can no longer be changed here. Please contact the clinic.",
   cf_invalid: "This link is invalid.",
-  tp_title: "Treatment plan & cost",
+  gp_title: "Treatment plan & cost",
   tp_new: "+ New plan",
-  tp_none: "No treatment plans.",
+  gp_none: "No treatment plans.",
   tp_name: "Plan title",
   tp_name_ph: "e.g. Lower jaw implants and crowns",
   tp_tooth: "Tooth",
@@ -2376,8 +2376,8 @@ window.RAFIQ_I18N.en = {
   tp_st_accepted: "Accepted & signed ✓",
   tp_st_cancelled: "Cancelled",
   tp_send: "Send to patient (WhatsApp)",
-  tp_view: "View",
-  tp_edit: "Edit",
+  gp_view: "View",
+  gp_edit: "Edit",
   tp_delete: "Delete",
   tp_cancel: "Cancel plan",
   tp_confirm: "Confirm?",
@@ -2445,7 +2445,7 @@ window.RAFIQ_I18N.en = {
   fn_total: "Total received",
   fn_count: "Payments",
   fn_mine_note: "You see payments for your own patients only.",
-  rc_title: "Patient recall",
+  rcl_title: "Patient recall",
   rc_hint: "Patients who haven't finished their treatment plan or are overdue for a check-up, with no upcoming appointment.",
   rc_months: "Last visit more than",
   rc_m: "{n} months ago",
@@ -2492,7 +2492,7 @@ window.RAFIQ_I18N.en = {
   st_title: "Settings",
   st_review: "Clinic's Google review link",
   st_review_hint: "In your Google Business Profile choose “Ask for reviews”, copy the link and paste it here. It is shown only to patients who rate 4 or 5 stars.",
-  ex_title: "Explain the procedure",
+  exp_title: "Explain the procedure",
   ex_hint: "Send the patient a simple explanation of the procedure, its steps and aftercare.",
   ex_send: "Send (WhatsApp)",
   ex_preview: "Preview",
@@ -6305,7 +6305,7 @@ window.RAFIQ_EXPLAIN = {
 (function () {
   const store = window.RafiqStore;
   const L = window.RAFIQ_I18N.cur;
-  const showPhone = (p) => /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || '');
+  const showPhone = (p) => { const s = /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || ''); return s ? '\u2066' + s + '\u2069' : ''; }; // v64: عزل الرقم كي لا تنقلب علامة + في الواجهة العربية
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
 
@@ -6639,7 +6639,7 @@ window.RAFIQ_EXPLAIN = {
   const store = window.RafiqStore;
   const L = window.RAFIQ_I18N.cur;
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
-  const showPhone = (p) => /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || '');
+  const showPhone = (p) => { const s = /^[1-9]\d{9,14}$/.test(String(p || '')) ? '+' + p : (p || ''); return s ? '\u2066' + s + '\u2069' : ''; }; // v64: عزل الرقم كي لا تنقلب علامة + في الواجهة العربية
   const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fDate = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'long', year: 'numeric' });
   const fDT = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -7552,9 +7552,9 @@ window.RAFIQ_EXPLAIN = {
     const ps = G.f.plans;
     const fn = first(d.patient.full_name);
     return `<section class="card" id="g-plans">
-      <div class="shead"><h2>${esc(t('tp_title'))}</h2>${!G.f.pe ? `<button class="btn link small" data-act="g-pe-new">${esc(t('tp_new'))}</button>` : ''}</div>
+      <div class="shead"><h2>${esc(t('gp_title'))}</h2>${!G.f.pe ? `<button class="btn link small" data-act="g-pe-new">${esc(t('tp_new'))}</button>` : ''}</div>
       ${G.f.pe ? planEditor(org) : ''}
-      ${ps === null ? `<p class="muted small">${esc(t('loading'))}</p>` : !ps.length ? (!G.f.pe ? `<p class="muted small">${esc(t('tp_none'))}</p>` : '') : ps.map(p => {
+      ${ps === null ? `<p class="muted small">${esc(t('loading'))}</p>` : !ps.length ? (!G.f.pe ? `<p class="muted small">${esc(t('gp_none'))}</p>` : '') : ps.map(p => {
         const done = p.items.filter(x => x.done).length;
         const msg = tIn(p.lang, 'wa_plan', { name: fn, org: org.name, link: planLink(p) });
         const chs = (G.f.changes || []).filter(c => c.plan_id === p.id), pend = chs.find(c => c.status === 'pending'), decided = chs.filter(c => c.status === 'approved' || c.status === 'rejected');
@@ -7568,10 +7568,10 @@ window.RAFIQ_EXPLAIN = {
           ${decided.length ? `<details class="small"><summary>${esc(t('pc_hist'))} (${decided.length})</summary><ul>${decided.map(c => `<li>${esc(fDate.format(new Date(c.decided_at)))} · ${esc(money(c.old_total, p.currency))} ← ${esc(money(c.new_total, p.currency))}${c.status === 'rejected' ? ' · ' + esc(t('pc_rejected')) : ''}</li>`).join('')}</ul></details>` : ''}
           <div class="btnrow wrap">
             ${p.status === 'draft' || p.status === 'sent' ? `<a class="btn small wa" href="${esc(wa(d.patient.phone, msg))}" target="_blank" rel="noopener" data-act="g-psend" data-id="${esc(p.id)}">${esc(t('tp_send'))}</a>` : ''}
-            ${p.status !== 'draft' ? `<a class="btn small" href="${esc(planLink(p))}" target="_blank" rel="noopener">${esc(t('tp_view'))}</a>` : ''}
+            ${p.status !== 'draft' ? `<a class="btn small" href="${esc(planLink(p))}" target="_blank" rel="noopener">${esc(t('gp_view'))}</a>` : ''}
             ${p.status === 'accepted' && !pend ? `<button class="btn small ghost" data-act="g-pchg" data-id="${esc(p.id)}">${esc(t('pc_edit'))}</button>` : ''}
             ${p.status === 'accepted' ? `<a class="btn small" href="plan-doc.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${esc(t('pc_print'))}</a>` : ''}
-            ${p.status === 'draft' || p.status === 'sent' ? `<button class="btn small ghost" data-act="g-pedit" data-id="${esc(p.id)}">${esc(t('tp_edit'))}</button>` : ''}
+            ${p.status === 'draft' || p.status === 'sent' ? `<button class="btn small ghost" data-act="g-pedit" data-id="${esc(p.id)}">${esc(t('gp_edit'))}</button>` : ''}
             ${p.status === 'draft' ? `<button class="btn small link danger" data-act="g-pdel" data-id="${esc(p.id)}">${esc(G.ask === 'del' + p.id ? t('tp_confirm') : t('tp_delete'))}</button>` : ''}
             ${p.status === 'sent' ? `<button class="btn small link danger" data-act="g-pcancel" data-id="${esc(p.id)}">${esc(G.ask === 'can' + p.id ? t('tp_confirm') : t('tp_cancel'))}</button>` : ''}
           </div></div>`;
@@ -7647,8 +7647,8 @@ window.RAFIQ_EXPLAIN = {
     const link = base() + 'explain.html?p=' + k + '&lang=' + lg;
     const msg = tIn(lg, 'wa_explain', { name: first(d.patient.full_name), proc: X[k][lg].t, org: org.name, link });
     return `<section class="card" id="g-ex">
-      <h2>${esc(t('ex_title'))}</h2><p class="small muted">${esc(t('ex_hint'))}</p>
-      <div class="frow2"><select data-act="g-ex" aria-label="${esc(t('ex_title'))}">${keys.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${esc(X[x][I18.lang] ? X[x][I18.lang].t : X[x].ar.t)}</option>`).join('')}</select>
+      <h2>${esc(t('exp_title'))}</h2><p class="small muted">${esc(t('ex_hint'))}</p>
+      <div class="frow2"><select data-act="g-ex" aria-label="${esc(t('exp_title'))}">${keys.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${esc(X[x][I18.lang] ? X[x][I18.lang].t : X[x].ar.t)}</option>`).join('')}</select>
         <select data-act="g-exlang" aria-label="${esc(t('tp_lang'))}">${Object.keys(LANGS).map(l => `<option value="${l}" ${lg === l ? 'selected' : ''}>${LANGS[l]}</option>`).join('')}</select></div>
       <div class="btnrow"><a class="btn small wa" href="${esc(wa(d.patient.phone, msg))}" target="_blank" rel="noopener">${esc(t('ex_send'))}</a><a class="btn small" href="${esc(link)}" target="_blank" rel="noopener">${esc(t('ex_preview'))}</a></div>
     </section>`;
@@ -7721,7 +7721,7 @@ window.RAFIQ_EXPLAIN = {
   function viewRecall(org) {
     const rows = G.rc.rows;
     const link = base() + 'book.html?s=' + (org.me && org.me.booking_slug && isDoc(org) && org.kind === 'complex' ? org.me.booking_slug : org.booking_slug);
-    return `<h1>${esc(t('rc_title'))}</h1><p class="muted">${esc(t('rc_hint'))}</p>
+    return `<h1>${esc(t('rcl_title'))}</h1><p class="muted">${esc(t('rc_hint'))}</p>
       <label class="field inline"><span>${esc(t('rc_months'))}</span><select data-act="g-rcm">${[3, 6, 9, 12].map(n => `<option value="${n}" ${G.rc.months === n ? 'selected' : ''}>${esc(t('rc_m', { n }))}</option>`).join('')}</select></label>
       ${rows === null ? `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>` : rows.length ? `<div class="card list">${rows.map(r => {
         const msg = t(r.reason === 'plan' ? 'wa_recall_plan' : 'wa_recall_check', { name: first(r.full_name), org: org.name, link });
@@ -8254,7 +8254,7 @@ window.RAFIQ_EXPLAIN = {
         return `<div class="ivrow ${low || expd ? 'warn' : ''}"><div><b>${esc(i.name)}</b><small class="muted">${esc(i.qty)} ${esc(i.unit || '')}${i.expiry ? ' · ' + esc(t('iv_exp_d', { d: fShort.format(new Date(i.expiry + 'T12:00:00')) })) : ''}</small>
           <div>${low ? `<span class="pill bad">${esc(t('iv_low'))}</span>` : ''}${expd ? `<span class="pill bad">${esc(t('iv_expired'))}</span>` : soon ? `<span class="pill wait">${esc(t('iv_soon'))}</span>` : ''}</div></div>
           <div class="ivbtns"><button class="btn small" data-act="x-iv-adj" data-id="${esc(i.id)}" data-v="-1" aria-label="-1">−</button><button class="btn small" data-act="x-iv-adj" data-id="${esc(i.id)}" data-v="1" aria-label="+1">+</button>
-            <button class="btn small ghost" data-act="x-iv-edit" data-id="${esc(i.id)}">${esc(t('tp_edit'))}</button><button class="btn small link danger" data-act="x-iv-del" data-id="${esc(i.id)}">${esc(X.ask === 'iv' + i.id ? t('tp_confirm') : '✕')}</button></div></div>`;
+            <button class="btn small ghost" data-act="x-iv-edit" data-id="${esc(i.id)}">${esc(t('gp_edit'))}</button><button class="btn small link danger" data-act="x-iv-del" data-id="${esc(i.id)}">${esc(X.ask === 'iv' + i.id ? t('tp_confirm') : '✕')}</button></div></div>`;
       }).join('')}</div>` : `<div class="card empty">${esc(t('iv_none'))}</div>`}`;
   }
 
@@ -8443,7 +8443,7 @@ window.RAFIQ_EXPLAIN = {
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   const digits = (p) => String(p || '').replace(/\D/g, '');
   const intl = (p) => window.RafiqPatients && window.RafiqPatients.intlPhone ? window.RafiqPatients.intlPhone(p) : digits(p);
-  const show = (p) => p ? '+' + digits(p) : '';
+  const show = (p) => p ? '\u2066+' + digits(p) + '\u2069' : '';
   const wa = (phone, text) => 'https://wa.me/' + intl(phone) + '?text=' + encodeURIComponent(text);
   const roles = (o) => (o && o.me && o.me.roles) || [];
   const isDoc = (o) => roles(o).includes('doctor'), isAdmin = (o) => roles(o).includes('admin');

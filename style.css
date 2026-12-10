@@ -837,3 +837,6 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 
 /* v63: حذف ملفات المريض */
 .thumbw{display:flex;flex-direction:column;gap:4px;min-width:0}.thumbw .fdelb{align-self:flex-start;padding:2px 0;font-size:12px}.fdel{display:flex;gap:4px;flex-wrap:wrap}.fdel .btn{font-size:12px;padding:4px 8px}
+
+/* v64: عزل النصوص ذات الاتجاه الأيسر داخل الواجهة العربية */
+[dir=ltr]{unicode-bidi:isolate}
