@@ -320,7 +320,10 @@
       </div>
       ${d.files.length ? `<div class="thumbs">${d.files.map(f => {
         const isImg = (f.mime || f.storage_path || '').match(/image|\.(jpg|jpeg|png|webp)$/i);
-        return `<a class="thumb" href="${esc(f.url || '#')}" target="_blank" rel="noopener">${isImg && f.url ? `<img src="${esc(f.url)}" alt="${esc(L.file_kind[f.kind] || '')}" loading="lazy">` : `<span class="pdf">PDF</span>`}<small>${esc(L.file_kind[f.kind] || '')}${f.tooth ? ' ' + esc(f.tooth) : ''} · ${esc(fDate.format(new Date(f.created_at)))}</small></a>`;
+        const delB = P.fDel === f.id
+          ? `<span class="fdel"><button type="button" class="btn small danger" data-act="p-fdel-yes" data-id="${esc(f.id)}">${esc(t('fdel_sure'))}</button><button type="button" class="btn small" data-act="p-fdel-no">${esc(t('fdel_cancel'))}</button></span>`
+          : `<button type="button" class="btn small link fdelb" data-act="p-fdel" data-id="${esc(f.id)}">${esc(t('fdel'))}</button>`;
+        return `<div class="thumbw"><a class="thumb" href="${esc(f.url || '#')}" target="_blank" rel="noopener">${isImg && f.url ? `<img src="${esc(f.url)}" alt="${esc(L.file_kind[f.kind] || '')}" loading="lazy">` : `<span class="pdf">PDF</span>`}<small>${esc(L.file_kind[f.kind] || '')}${f.tooth ? ' ' + esc(f.tooth) : ''} · ${esc(fDate.format(new Date(f.created_at)))}</small></a>${delB}</div>`;
       }).join('')}</div>` : `<p class="muted small">${esc(t('no_files'))}</p>`}
       ${G() ? G().xrayPanel(org) : ''}
     </section>
@@ -422,6 +425,14 @@
     if (a === 'p-ev-close') { P.evFor = null; return ctx.rerender(); }
     if (a === 'p-step') { el.disabled = true; return guard(ctx, () => store.setStepStatus(el.dataset.case, el.dataset.step, el.dataset.done === '1')); }
     if (a === 'p-cs-share') { const cs = P.data.cases.find(c => c.id === el.dataset.case); return guard(ctx, () => store.updateCase(cs.id, { shared_with_patient: !cs.shared_with_patient })); }
+    if (a === 'p-fdel') { P.fDel = el.dataset.id; return ctx.rerender(); }
+    if (a === 'p-fdel-no') { P.fDel = null; return ctx.rerender(); }
+    if (a === 'p-fdel-yes') {
+      const id = el.dataset.id; P.fDel = null; el.disabled = true;
+      try { await store.deleteFile(id); P.data.files = P.data.files.filter(x => x.id !== id); P.err = ''; }
+      catch (e) { P.err = t('fdel_err') + ' (' + (e.message || '?') + ')'; }
+      return ctx.rerender();
+    }
     if (a === 'p-upload' && ev.type === 'change' && el.files && el.files[0]) {
       P.upl = true; P.err = ''; ctx.rerender();
       try { const blob = await shrink(el.files[0]); await store.uploadFile(P.data.patient.id, blob, { kind: P.kind }); await loadFile(P.data.patient.id, ctx.rerender); }

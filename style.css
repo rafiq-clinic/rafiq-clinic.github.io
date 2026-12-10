@@ -834,3 +834,6 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 .radmain{flex:1 1 160px;min-width:0}.radmain b{font-size:14px;line-height:1.5;display:block}.radmain p{margin:2px 0}.radfn{direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .radact{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 @media (max-width:420px){.radform{grid-template-columns:1fr}}
+
+/* v63: حذف ملفات المريض */
+.thumbw{display:flex;flex-direction:column;gap:4px;min-width:0}.thumbw .fdelb{align-self:flex-start;padding:2px 0;font-size:12px}.fdel{display:flex;gap:4px;flex-wrap:wrap}.fdel .btn{font-size:12px;padding:4px 8px}

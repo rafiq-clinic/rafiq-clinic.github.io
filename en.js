@@ -198,6 +198,7 @@ window.RAFIQ_I18N.en = {
   add_file: '+ Upload X-ray or photo',
   file_kind: { xray: 'X-ray', photo: 'Photo', report: 'Report', other: 'File' },
   uploading: 'Uploading…',
+  fdel: 'Delete', fdel_sure: 'Confirm delete', fdel_err: 'Could not delete the file', fdel_cancel: 'Cancel',
   no_files: 'No files',
   notes_title: 'Session notes',
   add_note: '+ Session note',

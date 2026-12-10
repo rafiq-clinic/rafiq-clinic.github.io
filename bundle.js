@@ -210,6 +210,7 @@ window.RAFIQ_I18N.ar = {
   add_file: '+ رفع أشعة أو صورة',
   file_kind: { xray: 'أشعة', photo: 'صورة', report: 'تقرير', other: 'ملف' },
   uploading: 'جارٍ الرفع…',
+  fdel: 'حذف', fdel_sure: 'تأكيد الحذف', fdel_err: 'تعذّر حذف الملف', fdel_cancel: 'إلغاء',
   no_files: 'لا توجد ملفات',
   notes_title: 'ملاحظات الجلسات',
   add_note: '+ ملاحظة جلسة',
@@ -2089,6 +2090,7 @@ window.RAFIQ_I18N.en = {
   add_file: '+ Upload X-ray or photo',
   file_kind: { xray: 'X-ray', photo: 'Photo', report: 'Report', other: 'File' },
   uploading: 'Uploading…',
+  fdel: 'Delete', fdel_sure: 'Confirm delete', fdel_err: 'Could not delete the file', fdel_cancel: 'Cancel',
   no_files: 'No files',
   notes_title: 'Session notes',
   add_note: '+ Session note',
@@ -4230,6 +4232,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
       mem.files = mem.files || []; mem.files.push({ id: rid(), patient_id: patientId, kind: meta.kind, label: meta.label, tooth: meta.tooth, mime: blob.type, data, created_at: new Date().toISOString() });
       try { save(mem); localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { mem.files.pop(); throw new Error('مساحة الوضع التجريبي ممتلئة'); }
     },
+    async deleteFile(id) { mem.files = (mem.files || []).filter(x => x.id !== id); save(mem); },
     // ----- الإقرارات وتتبع الحالة (تجريبي) -----
     async listConsentTemplates() { return DEMO_CONSENTS.map((x, i) => ({ id: 'ct' + i, procedure_name: x[0], body: x[1], lang: 'ar' })).concat(DEMO_CONSENTS_EN.map((x, i) => ({ id: 'cte' + i, procedure_name: x[0], body: x[1], lang: 'en' }))); },
     async listCaseTemplates() { return DEMO_CASES.map((x, i) => ({ id: 'cs' + i, name: x[0], steps: x[1].map(([title, offset_days]) => ({ title, offset_days })) })); },
@@ -4557,6 +4560,14 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
       const up = await c.storage.from('patient-files').upload(path, blob, { contentType: blob.type, upsert: false });
       if (up.error) throw new Error(up.error.message);
       const { error } = await c.from('patient_files').insert({ org_id: org.id, patient_id: patientId, storage_path: path, kind: meta.kind, label: meta.label || null, tooth: meta.tooth || null, uploaded_by: uid });
+      if (error) throw new Error(error.message);
+    },
+    async deleteFile(id) {
+      const c = await client();
+      const { data: f, error: e1 } = await c.from('patient_files').select('id, storage_path').eq('id', id).maybeSingle();
+      if (e1) throw new Error(e1.message); if (!f) return;
+      if (f.storage_path) { const r = await c.storage.from('patient-files').remove([f.storage_path]); if (r.error) throw new Error(r.error.message); }
+      const { error } = await c.from('patient_files').delete().eq('id', id);
       if (error) throw new Error(error.message);
     },
     // ----- الإقرارات وتتبع الحالة -----
@@ -6945,7 +6956,10 @@ window.RAFIQ_EXPLAIN = {
       </div>
       ${d.files.length ? `<div class="thumbs">${d.files.map(f => {
         const isImg = (f.mime || f.storage_path || '').match(/image|\.(jpg|jpeg|png|webp)$/i);
-        return `<a class="thumb" href="${esc(f.url || '#')}" target="_blank" rel="noopener">${isImg && f.url ? `<img src="${esc(f.url)}" alt="${esc(L.file_kind[f.kind] || '')}" loading="lazy">` : `<span class="pdf">PDF</span>`}<small>${esc(L.file_kind[f.kind] || '')}${f.tooth ? ' ' + esc(f.tooth) : ''} · ${esc(fDate.format(new Date(f.created_at)))}</small></a>`;
+        const delB = P.fDel === f.id
+          ? `<span class="fdel"><button type="button" class="btn small danger" data-act="p-fdel-yes" data-id="${esc(f.id)}">${esc(t('fdel_sure'))}</button><button type="button" class="btn small" data-act="p-fdel-no">${esc(t('fdel_cancel'))}</button></span>`
+          : `<button type="button" class="btn small link fdelb" data-act="p-fdel" data-id="${esc(f.id)}">${esc(t('fdel'))}</button>`;
+        return `<div class="thumbw"><a class="thumb" href="${esc(f.url || '#')}" target="_blank" rel="noopener">${isImg && f.url ? `<img src="${esc(f.url)}" alt="${esc(L.file_kind[f.kind] || '')}" loading="lazy">` : `<span class="pdf">PDF</span>`}<small>${esc(L.file_kind[f.kind] || '')}${f.tooth ? ' ' + esc(f.tooth) : ''} · ${esc(fDate.format(new Date(f.created_at)))}</small></a>${delB}</div>`;
       }).join('')}</div>` : `<p class="muted small">${esc(t('no_files'))}</p>`}
       ${G() ? G().xrayPanel(org) : ''}
     </section>
@@ -7047,6 +7061,14 @@ window.RAFIQ_EXPLAIN = {
     if (a === 'p-ev-close') { P.evFor = null; return ctx.rerender(); }
     if (a === 'p-step') { el.disabled = true; return guard(ctx, () => store.setStepStatus(el.dataset.case, el.dataset.step, el.dataset.done === '1')); }
     if (a === 'p-cs-share') { const cs = P.data.cases.find(c => c.id === el.dataset.case); return guard(ctx, () => store.updateCase(cs.id, { shared_with_patient: !cs.shared_with_patient })); }
+    if (a === 'p-fdel') { P.fDel = el.dataset.id; return ctx.rerender(); }
+    if (a === 'p-fdel-no') { P.fDel = null; return ctx.rerender(); }
+    if (a === 'p-fdel-yes') {
+      const id = el.dataset.id; P.fDel = null; el.disabled = true;
+      try { await store.deleteFile(id); P.data.files = P.data.files.filter(x => x.id !== id); P.err = ''; }
+      catch (e) { P.err = t('fdel_err') + ' (' + (e.message || '?') + ')'; }
+      return ctx.rerender();
+    }
     if (a === 'p-upload' && ev.type === 'change' && el.files && el.files[0]) {
       P.upl = true; P.err = ''; ctx.rerender();
       try { const blob = await shrink(el.files[0]); await store.uploadFile(P.data.patient.id, blob, { kind: P.kind }); await loadFile(P.data.patient.id, ctx.rerender); }

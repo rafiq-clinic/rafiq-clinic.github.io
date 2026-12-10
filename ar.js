@@ -197,6 +197,7 @@ window.RAFIQ_I18N.ar = {
   add_file: '+ رفع أشعة أو صورة',
   file_kind: { xray: 'أشعة', photo: 'صورة', report: 'تقرير', other: 'ملف' },
   uploading: 'جارٍ الرفع…',
+  fdel: 'حذف', fdel_sure: 'تأكيد الحذف', fdel_err: 'تعذّر حذف الملف', fdel_cancel: 'إلغاء',
   no_files: 'لا توجد ملفات',
   notes_title: 'ملاحظات الجلسات',
   add_note: '+ ملاحظة جلسة',

@@ -167,6 +167,7 @@
       mem.files = mem.files || []; mem.files.push({ id: rid(), patient_id: patientId, kind: meta.kind, label: meta.label, tooth: meta.tooth, mime: blob.type, data, created_at: new Date().toISOString() });
       try { save(mem); localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { mem.files.pop(); throw new Error('مساحة الوضع التجريبي ممتلئة'); }
     },
+    async deleteFile(id) { mem.files = (mem.files || []).filter(x => x.id !== id); save(mem); },
     // ----- الإقرارات وتتبع الحالة (تجريبي) -----
     async listConsentTemplates() { return DEMO_CONSENTS.map((x, i) => ({ id: 'ct' + i, procedure_name: x[0], body: x[1], lang: 'ar' })).concat(DEMO_CONSENTS_EN.map((x, i) => ({ id: 'cte' + i, procedure_name: x[0], body: x[1], lang: 'en' }))); },
     async listCaseTemplates() { return DEMO_CASES.map((x, i) => ({ id: 'cs' + i, name: x[0], steps: x[1].map(([title, offset_days]) => ({ title, offset_days })) })); },
@@ -494,6 +495,14 @@
       const up = await c.storage.from('patient-files').upload(path, blob, { contentType: blob.type, upsert: false });
       if (up.error) throw new Error(up.error.message);
       const { error } = await c.from('patient_files').insert({ org_id: org.id, patient_id: patientId, storage_path: path, kind: meta.kind, label: meta.label || null, tooth: meta.tooth || null, uploaded_by: uid });
+      if (error) throw new Error(error.message);
+    },
+    async deleteFile(id) {
+      const c = await client();
+      const { data: f, error: e1 } = await c.from('patient_files').select('id, storage_path').eq('id', id).maybeSingle();
+      if (e1) throw new Error(e1.message); if (!f) return;
+      if (f.storage_path) { const r = await c.storage.from('patient-files').remove([f.storage_path]); if (r.error) throw new Error(r.error.message); }
+      const { error } = await c.from('patient_files').delete().eq('id', id);
       if (error) throw new Error(error.message);
     },
     // ----- الإقرارات وتتبع الحالة -----
