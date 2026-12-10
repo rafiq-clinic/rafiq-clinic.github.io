@@ -35,18 +35,29 @@
   let V = null;
 
   // ---------- التنزيل مع شريط تقدم ----------
+  // v56: تنزيل على أجزاء (Range) بأربعة اتصالات متوازية مع إعادة المحاولة لكل جزء — يتحمّل انقطاع شبكة الجوال
   async function download(url, size) {
-    const r = await fetch(url); if (!r.ok) throw new Error('net');
-    const total = parseInt(r.headers.get('Content-Length') || '0', 10) || size || 0;
-    if (!r.body || !r.body.getReader || !total) { const b = await r.arrayBuffer(); return b; }
+    let total = size || 0;
+    if (!total) { const h = await fetch(url, { headers: { Range: 'bytes=0-0' } }); const cr = h.headers.get('Content-Range'); total = cr ? parseInt(cr.split('/')[1], 10) : 0; }
+    if (!total) { const r0 = await fetch(url); if (!r0.ok) throw new Error('net'); return await r0.arrayBuffer(); }
     let u8; try { u8 = new Uint8Array(total); } catch (e) { throw new Error('mem'); }
-    const rd = r.body.getReader(); let got = 0;
-    for (;;) {
-      const { done, value } = await rd.read(); if (done) break;
-      if (got + value.length > u8.length) { const n = new Uint8Array(Math.max(u8.length * 2, got + value.length)); n.set(u8.subarray(0, got)); u8 = n; }
-      u8.set(value, got); got += value.length; progress(got, total);
+    const CH = 4 * 1048576, n = Math.ceil(total / CH); let next = 0, got = 0, failed = null;
+    async function one(i) {
+      const s0 = i * CH, e0 = Math.min(total, s0 + CH) - 1;
+      for (let a = 0; a < 8; a++) {
+        try {
+          const r = await fetch(url, { headers: { Range: 'bytes=' + s0 + '-' + e0 } });
+          if (r.status !== 206 && !(r.status === 200 && total <= CH)) throw new Error('st' + r.status);
+          const b = new Uint8Array(await r.arrayBuffer());
+          if (b.length !== e0 - s0 + 1) throw new Error('len');
+          u8.set(b, s0); got += b.length; progress(got, total); return;
+        } catch (e) { if (a === 7) throw e; await new Promise(res => setTimeout(res, 400 * (a + 1))); }
+      }
     }
-    return got === u8.length ? u8.buffer : u8.buffer.slice(0, got);
+    async function worker() { while (!failed) { const i = next++; if (i >= n) return; try { await one(i); } catch (e) { failed = e; } } }
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    if (failed) throw new Error('net');
+    return u8.buffer;
   }
   function progress(got, total) {
     const bar = document.getElementById('dvbar'), tx = document.getElementById('dvtx'); if (!bar || !tx) return;
@@ -223,6 +234,7 @@
       if (tx2) tx2.textContent = t('decoding'); if (bar2) bar2.style.width = '0';
       const r = await vol.pending((f, n) => { if (bar2) bar2.style.width = Math.round(f / n * 100) + '%'; if (tx2) tx2.textContent = t('decoding') + ' ' + f + '/' + n; });
       if (!r.ok) return msg((t('e_' + r.err) || t('e_decode')) + (r.detail ? ' [' + r.detail + ']' : ''));
+      vol.pending = null; buf = null;
     }
     init(vol, study, url);
   }
