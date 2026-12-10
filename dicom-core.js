@@ -149,8 +149,9 @@
       if (!frags.length) return { ok: false, err: 'trunc', ts };
       // v59: لا توجد صور JPEG إطلاقًا والجزء بحجم البيانات الخام: الملف موسوم بأنه مضغوط لكن بياناته غير مضغوطة (حالة iRYS)
       if (!hasSoi(frags[0])) {
-        const g = frags[0][0], flen = g[1] - g[0];
-        if (frags.length === 1 && frags[0].length === 1 && flen >= per) {
+        // v61: قد يكون طول الجزء المكتوب أقصر من البيانات الفعلية، فنعتمد المتاح حتى نهاية الملف
+        const g = frags[0][0], flen = Math.max(g[1] - g[0], N - g[0] - 8);
+        if (frags[0].length === 1 && flen >= per) {
           frames = fit(flen);
           const count = frames * rows * cols;
           if (bits === 16) {

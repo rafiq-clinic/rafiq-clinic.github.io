@@ -96,7 +96,7 @@
     const o = V.vol, sp = o.spacing;
     root.innerHTML = `<div class="dv">
       <header class="dvhead"><button class="dvbtn" data-dv="back">← ${esc(t('back'))}</button><b>${esc(t('title'))}</b>
-        <span class="dvinfo">${esc(t('dims'))} ${o.cols}×${o.rows}×${o.frames} · ${esc(t('sp'))} ${sp.x.toFixed(2)}×${sp.y.toFixed(2)}×${sp.z.toFixed(2)} ${esc(t('mm'))}</span></header>
+        <span class="dvinfo">${esc(t('dims'))} ${o.cols}×${o.rows}×${o.frames} · ${esc(t('sp'))} ${sp.x.toFixed(2)}×${sp.y.toFixed(2)}×${sp.z.toFixed(2)} ${esc(t("mm"))} · v61</span></header>
       <div class="dvtools" role="toolbar">
         ${[['cross', t('t_cross')], ['wl', t('t_wl')], ['pan', t('t_pan')], ['zoom', t('t_zoom')], ['ruler', t('t_ruler')]].map(([k, l]) => `<button class="dvbtn tool ${V.tool === k ? 'on' : ''}" data-tool="${k}" title="${esc(l)}">${esc(l)}</button>`).join('')}
         <select id="dvpreset" aria-label="preset"><option value="auto">${esc(t('p_auto'))}</option><option value="bone">${esc(t('p_bone'))}</option><option value="soft">${esc(t('p_soft'))}</option></select>
