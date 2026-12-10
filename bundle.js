@@ -1310,6 +1310,12 @@ window.RAFIQ_I18N.ar = {
   pb_no_fb: "لا توجد بلاغات.",
   m_hr: "الموارد البشرية",
   cp_tab_hr: "الموارد البشرية",
+  role_nurse: "تمريض", role_radtech: "فني أشعة",
+  tm_nurse_hint: "التمريض يبحث عن المريض برقم الملف أو الاسم ويرفع له الأشعة المقطعية والصور، ويدير المخزون. لا يرى الملف الطبي ولا الملاحظات ولا الحسابات.",
+  tm_radtech_hint: "فني الأشعة يبحث عن المريض برقم الملف أو الاسم ويرفع له الأشعة المقطعية والصور فقط، فتظهر مباشرة في ملف المريض عند الطبيب.",
+  m_radup: "رفع الأشعة", ru_hint: "ابحث عن المريض برقم الملف أو الاسم أو رقم الجوال، ثم ارفع الأشعة في ملفه.", ru_ph: "رقم الملف أو الاسم أو الجوال",
+  ru_search: "بحث", ru_searching: "جارٍ البحث…", ru_none: "لا يوجد مريض بهذا البحث في الفرع.", ru_err: "تعذّر البحث", ru_other: "مريض آخر",
+  ru_privacy: "تظهر هنا الأشعة فقط. الملف الطبي والملاحظات خاصة بالطبيب.",
   role_hr: "موارد بشرية",
   tm_hr_hint: "موظف الموارد البشرية يدير ملفات الموظفين والحضور والإجازات والرواتب، ولا يرى ملفات المرضى.",
   hr_title: "الموارد البشرية",
@@ -3167,6 +3173,12 @@ window.RAFIQ_I18N.en = {
   pb_no_fb: "No feedback.",
   m_hr: "HR",
   cp_tab_hr: "HR",
+  role_nurse: "Nursing", role_radtech: "Radiology technician",
+  tm_nurse_hint: "Nursing finds a patient by file number or name, uploads CBCT scans and images to their file, and manages inventory. They cannot see the medical file, notes or accounts.",
+  tm_radtech_hint: "The radiology technician finds a patient by file number or name and only uploads CBCT scans and images, which appear right away in the doctor's patient file.",
+  m_radup: "Upload radiology", ru_hint: "Find the patient by file number, name or phone, then upload the scan to their file.", ru_ph: "File number, name or phone",
+  ru_search: "Search", ru_searching: "Searching…", ru_none: "No patient in this branch matches.", ru_err: "Search failed", ru_other: "Another patient",
+  ru_privacy: "Only radiology is shown here. The medical file and notes are the doctor's.",
   role_hr: "HR",
   tm_hr_hint: "HR staff manage employee files, attendance, leaves and payroll; they don’t see patient files.",
   hr_title: "Human resources",
@@ -7168,7 +7180,7 @@ window.RAFIQ_EXPLAIN = {
 
   function inviteCard(org) {
     const complex = org.kind === 'complex';
-    const roles = (complex ? ['doctor', 'reception'] : ['reception']).concat(window.RafiqStore.orgHasLab && window.RafiqStore.orgHasLab(org) ? ['lab'] : []).concat(['hr']);
+    const roles = (complex ? ['doctor', 'reception'] : ['reception']).concat(window.RafiqStore.orgHasLab && window.RafiqStore.orgHasLab(org) ? ['lab'] : []).concat(['hr', 'nurse', 'radtech']);
     const wa = T.last ? 'https://wa.me/?text=' + encodeURIComponent(t('tm_wa', { org: org.name, role: t('role_' + T.last.role), link: inviteLink(T.last.token) })) : '';
     return `<section class="card">
       <h2>${esc(t('tm_invite_title'))}</h2>
@@ -7176,7 +7188,7 @@ window.RAFIQ_EXPLAIN = {
         <div class="field"><span>${esc(t('tm_role'))}</span>
           <div class="chips">${roles.map(r => `<button type="button" class="chip ${T.role === r ? 'sel' : ''}" data-act="t-role" data-v="${r}">${esc(t('role_' + r))}</button>`).join('')}</div></div>
         ${T.role === 'doctor' && complex ? `<label class="field"><span>${esc(t('tm_dep'))}</span><select data-act="t-dep">${org.departments.map(d => `<option value="${esc(d.id)}" ${T.dep === d.id ? 'selected' : ''}>${esc(depName(org, d.id))}</option>`).join('')}</select></label>` : ''}
-        <p class="small muted">${esc(t(T.role === 'doctor' ? 'tm_doc_hint' : T.role === 'lab' ? 'tm_lab_hint' : T.role === 'hr' ? 'tm_hr_hint' : 'tm_rec_hint'))}</p>
+        <p class="small muted">${esc(t(T.role === 'doctor' ? 'tm_doc_hint' : T.role === 'lab' ? 'tm_lab_hint' : T.role === 'hr' ? 'tm_hr_hint' : T.role === 'nurse' ? 'tm_nurse_hint' : T.role === 'radtech' ? 'tm_radtech_hint' : 'tm_rec_hint'))}</p>
         <button class="btn primary" ${T.busy ? 'disabled' : ''}>${esc(T.busy ? t('saving') : t('tm_create'))}</button>
       </form>
       ${T.last ? `<div class="invbox">
@@ -11086,6 +11098,82 @@ window.RAFIQ_EXPLAIN = {
 
 ;
 
+;/* ---- radup.js ---- */
+// v65: «رفع الأشعة» للتمريض وفني الأشعة — ابحث عن المريض ثم ارفع له الأشعة المقطعية والصور
+(function () {
+  const store = window.RafiqStore;
+  const I18 = window.RAFIQ_I18N, L = I18.cur;
+  const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rr = () => window.RafiqApp && window.RafiqApp.rerender && window.RafiqApp.rerender();
+  const org = () => (window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org()) || {};
+  const U = { q: '', list: null, busy: false, err: '', pick: null };
+
+  function open() { Object.assign(U, { q: '', list: null, busy: false, err: '', pick: null }); }
+
+  async function search(q) {
+    U.q = (q || '').trim(); U.err = ''; U.pick = null;
+    if (!U.q) { U.list = null; return rr(); }
+    U.busy = true; rr();
+    try {
+      if (store.isDemo) {
+        const all = await store.listPatients('');
+        U.list = (all.items || all).filter(p => p.full_name.includes(U.q) || String(p.file_no) === U.q).slice(0, 20)
+          .map(p => ({ id: p.id, full_name: p.full_name, file_no: p.file_no, phone_tail: String(p.phone || '').slice(-4), birth_year: p.birth_year }));
+      } else {
+        const c = await store._int.client();
+        const { data, error } = await c.rpc('staff_find_patients', { p_org: org().id, p_q: U.q });
+        if (error) throw error;
+        U.list = data || [];
+      }
+    } catch (e) { U.list = []; U.err = t('ru_err') + ' (' + (e.code || e.message || '?') + ')'; }
+    U.busy = false; rr();
+  }
+
+  function pick(id) {
+    const p = (U.list || []).find(x => x.id === id); if (!p) return;
+    U.pick = p;
+    if (window.RafiqRad) window.RafiqRad.load(p.id, rr);
+    rr(); window.scrollTo(0, 0);
+  }
+
+  function view() {
+    const o = org();
+    if (U.pick) {
+      const p = U.pick, d = { patient: { id: p.id, full_name: p.full_name } };
+      return `<div class="pagehead"><button class="btn ghost small" data-act="ru-back">‹ ${esc(t('ru_other'))}</button></div>
+        <section class="card"><h1 class="runame">${esc(p.full_name)}</h1>
+          <p class="muted">${esc(t('file_no', { n: p.file_no }))}${p.phone_tail ? ` · <span dir="ltr">\u2066•••${esc(p.phone_tail)}\u2069</span>` : ''}${p.birth_year ? ' · ' + esc(p.birth_year) : ''}</p></section>
+        ${window.RafiqRad ? window.RafiqRad.card(d, o) : ''}
+        <p class="small muted">${esc(t('ru_privacy'))}</p>`;
+    }
+    const rows = U.list;
+    return `<section class="card"><h1>${esc(t('m_radup'))}</h1><p class="muted">${esc(t('ru_hint'))}</p>
+      <form class="rusearch" data-act="ru-search" onsubmit="return false">
+        <input name="q" type="search" autocomplete="off" value="${esc(U.q)}" placeholder="${esc(t('ru_ph'))}" aria-label="${esc(t('ru_ph'))}">
+        <button class="btn primary" type="submit" ${U.busy ? 'disabled' : ''}>${esc(U.busy ? t('ru_searching') : t('ru_search'))}</button>
+      </form>
+      ${U.err ? `<p class="err" role="alert">${esc(U.err)}</p>` : ''}
+      ${rows ? (rows.length ? `<div class="list ruresults">${rows.map(p => `<button type="button" class="kv rurow" data-act="ru-pick" data-id="${esc(p.id)}">
+          <span><b>${esc(p.full_name)}</b><small class="muted"> · ${esc(t('file_no', { n: p.file_no }))}${p.phone_tail ? ` · <span dir="ltr">\u2066•••${esc(p.phone_tail)}\u2069</span>` : ''}</small></span><span>›</span></button>`).join('')}</div>`
+        : `<p class="muted">${esc(t('ru_none'))}</p>`) : ''}
+    </section>`;
+  }
+
+  async function handle(el) {
+    const a = el.dataset.act;
+    if (a === 'ru-pick') return pick(el.dataset.id);
+    if (a === 'ru-back') { U.pick = null; return rr(); }
+  }
+  async function submit(form) {
+    if (form.dataset.act === 'ru-search') return search(new FormData(form).get('q'));
+  }
+
+  window.RafiqRadUp = { open, view, handle, submit, state: U };
+})();
+
+;
+
 ;/* ---- account.js ---- */
 // v26: حذف الحساب — زر في الإعدادات وبجانب «تسجيل الخروج»، تأكيد بكتابة كلمة، وشريط إلغاء خلال مهلة 30 يوماً
 (function () {
@@ -12634,6 +12722,7 @@ window.RAFIQ_EXPLAIN = {
     cal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
     user: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
     track: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 8v8M8 6c6 0 10 2 10 4M8 18c6 0 10-2 10-4"/></svg>',
+    scan: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.5"/></svg>',
     doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
     team: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.8-3 3.2-5 6-5s5.2 2 6 5M15 15c2.5 0 4.5 1.5 5.5 4"/></svg>',
     home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
@@ -12663,6 +12752,7 @@ window.RAFIQ_EXPLAIN = {
     hr: () => { window.RafiqHR.setOrg(null); window.RafiqHR.open(); },
     acc: () => window.RafiqAcc && window.RafiqAcc.open(null, ''),
     lab: () => window.RafiqLab.open(),
+    radup: () => window.RafiqRadUp && window.RafiqRadUp.open(),
     tpl: () => window.RafiqTpl.open(),
     company: () => window.RafiqCompany.open(),
     team: () => window.RafiqTeam.load(S.org, render),
@@ -12855,15 +12945,19 @@ window.RAFIQ_EXPLAIN = {
   }
 
   // عناصر التنقل (تستخدم في الرئيسية والقائمة الجانبية على الكمبيوتر)
-  const LIVE_ACT = { m_accounting: 'f-open', m_hr: 'h-open', m_company: 'c-open', m_templates: 'v-open', m_labtests: 'l-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open' };
+  const LIVE_ACT = { m_accounting: 'f-open', m_hr: 'h-open', m_company: 'c-open', m_templates: 'v-open', m_labtests: 'l-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open', m_radup: 'ru-open' };
   const GV = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
+  // v65: التمريض وفني الأشعة — قائمة مختصرة
+  const pureStaff = () => { const r = roles(); return r.length > 0 && r.every(x => x === 'nurse' || x === 'radtech'); };
   function navItems(o) {
+    if (pureStaff()) return [['scan', 'm_radup']].concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
     const clinic = o.kind === 'clinic', admin = isRole('admin');
     const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat(o.company && (o.company.roles || []).length ? [['complex', 'm_company']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin || isRole('hr') ? [['team', 'm_hr']] : []).concat(window.RafiqAcc && window.RafiqAcc.canAcc(o) ? [['money', 'm_accounting']] : []).concat(admin || isRole('doctor') ? [['doc', 'm_templates']] : []).concat(window.RafiqLab && window.RafiqLab.isOn(o) && (admin || isRole('doctor') || isRole('lab') || isRole('reception')) ? [['lab', 'm_labtests']] : []);
     const gm = window.RafiqGrowth ? window.RafiqGrowth.modules(o) : [];
     gm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
     const xm = window.RafiqMore ? window.RafiqMore.modules(o) : [];
     xm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
+    if (isRole('nurse') || isRole('radtech')) mods.push(['scan', 'm_radup']);
     return mods;
   }
   const isDesk = () => window.matchMedia && window.matchMedia('(min-width: 1000px)').matches;
@@ -12877,13 +12971,14 @@ window.RAFIQ_EXPLAIN = {
     if (v === 'tpl') return 'm_templates';
     if (v === 'lab') return 'm_labtests';
     if (v === 'hr') return 'm_hr';
+    if (v === 'radup') return 'm_radup';
     if (v === 'acc') return 'm_accounting';
     if (v === 'growth') { const g = window.RafiqGrowth && window.RafiqGrowth.state.view; return Object.keys(GV).find(k => GV[k] === g) || ''; }
     if (v === 'more') { const x = window.RafiqMore && window.RafiqMore.state.view; return Object.keys(GV).find(k => GV[k] === x) || ''; }
     return 'home';
   }
   // v45: القائمة مجمّعة، ولكل قسم أيقونته
-  const NAV_GROUP = { m_schedule: 'clinic', m_patients: 'clinic', m_recall: 'clinic', m_templates: 'medical', m_lab: 'medical', m_labtests: 'medical', m_reviews: 'medical', m_settings: 'foot' };
+  const NAV_GROUP = { m_radup: 'clinic', m_schedule: 'clinic', m_patients: 'clinic', m_recall: 'clinic', m_templates: 'medical', m_lab: 'medical', m_labtests: 'medical', m_reviews: 'medical', m_settings: 'foot' };
   const NAV_ICON = { m_finance: 'wallet', m_hr: 'idcard' };
   function navGroups(o) {
     const g = { clinic: [], medical: [], admin: [], foot: [] };
@@ -12912,6 +13007,7 @@ window.RAFIQ_EXPLAIN = {
     const act = activeKey(), on = (k) => act === k ? ' on' : '';
     const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
     const main = ['home', 'm_schedule', 'm_patients'];
+    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${b('m_radup', 'ru-open', 'scan', t('m_radup'))}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
     return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">
       ${b('home', 'home', 'home', t('nav_home'))}${b('m_schedule', 'open-sched', 'cal', t('nav_sched'))}${b('m_patients', 'open-patients', 'user', t('m_patients'))}
       <button type="button" class="bn${S.moreOpen || !main.includes(act) ? ' on' : ''}" data-act="more-menu" aria-expanded="${S.moreOpen ? 'true' : 'false'}"><span class="ic">${icon.more}</span><span>${esc(t('nav_more'))}</span></button>
@@ -12954,19 +13050,19 @@ window.RAFIQ_EXPLAIN = {
       </div>
     </section>
     <main class="wrap dash">
-      ${window.RafiqExtra ? window.RafiqExtra.dashTop(o) : ''}
+      ${window.RafiqExtra && !pureStaff() ? window.RafiqExtra.dashTop(o) : ''}
       ${admin ? `<div class="card">
         <h2>${esc(t('ready_for_you'))}</h2>
         <ul class="feats">${feats.map(f => `<li><span>${icon.check}</span>${esc(f)}</li>`).join('')}</ul>
       </div>` : ''}
-      <div class="card">
+      ${pureStaff() ? '' : `<div class="card">
         <h2>${esc(t(clinic ? 'booking_link' : 'booking_link_complex'))}</h2>
         <div class="linkrow"><code dir="ltr">${esc(link)}</code>
           <button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(S.copied === link ? t('copied') : t('copy'))}</button></div>
         ${myLink ? `<h2 class="sub">${esc(t('booking_link_mine'))}</h2><div class="linkrow"><code dir="ltr">${esc(myLink)}</code>
           <button class="btn small" data-act="copy" data-v="${esc(myLink)}">${esc(S.copied === myLink ? t('copied') : t('copy'))}</button></div>` : ''}
-      </div>
-      ${window.RafiqMore ? window.RafiqMore.dashExtras(o) : ''}
+      </div>`}
+      ${window.RafiqMore && !pureStaff() ? window.RafiqMore.dashExtras(o) : ''}
       <h2 class="sec">${esc(t('modules'))}</h2>
       <div class="mods">
         ${mods.map(([ic, k]) => liveAct[k]
@@ -13071,6 +13167,7 @@ window.RAFIQ_EXPLAIN = {
     else if (S.view === 'company') html = viewCompany();
     else if (S.view === 'hr') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap hrw">${window.RafiqHR.view()}</main>`;
     else if (S.view === 'acc') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap accw-main">${window.RafiqAcc.view()}</main>`;
+    else if (S.view === 'radup') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap ruw">${window.RafiqRadUp.view()}</main>`;
     else if (S.view === 'lab') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap lbw">${window.RafiqLab.view()}</main>`;
     else if (S.view === 'tpl') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap">${window.RafiqTpl.view('org')}</main>`;
     else if (S.view === 'cjoin') html = viewCJoin();
@@ -13081,7 +13178,7 @@ window.RAFIQ_EXPLAIN = {
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
-    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
+    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc', 'radup'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
     root.innerHTML = html;
     rtSync();
@@ -13132,6 +13229,7 @@ window.RAFIQ_EXPLAIN = {
     if ((e.target.dataset.act || '').startsWith('h-')) return window.RafiqHR.submit(e.target);
     if (/^(f|fp)-/.test(e.target.dataset.act || '') && window.RafiqAcc) return window.RafiqAcc.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('q-')) return window.RafiqAddons.submit(e.target);
+    if ((e.target.dataset.act || '').startsWith('ru-')) return window.RafiqRadUp.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('l-')) return window.RafiqLab.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('v-')) return window.RafiqTpl.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('c-')) return window.RafiqCompany.submit(e.target, S);
@@ -13193,6 +13291,8 @@ window.RAFIQ_EXPLAIN = {
     if (/^(f|fp)-/.test(act) && window.RafiqAcc) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAcc.handle(el, e); }
     if (act.startsWith('h-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqHR.handle(el, e); }
     if (act.startsWith('q-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAddons.handle(el, e); }
+    if (act === 'ru-open') { window.RafiqRadUp.open(); set({ view: 'radup' }); return window.scrollTo(0, 0); }
+    if (act.startsWith('ru-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqRadUp.handle(el, e); }
     if (act === 'l-open') { window.RafiqLab.open(); set({ view: 'lab' }); return window.scrollTo(0, 0); }
     if (act.startsWith('l-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqLab.handle(el, e); }
     if (act === 'v-open') { window.RafiqTpl.open(); set({ view: 'tpl' }); return window.scrollTo(0, 0); }

@@ -840,3 +840,6 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 
 /* v64: عزل النصوص ذات الاتجاه الأيسر داخل الواجهة العربية */
 [dir=ltr]{unicode-bidi:isolate}
+
+/* v65: رفع الأشعة للتمريض وفني الأشعة */
+.rusearch{display:flex;gap:8px;margin:12px 0}.rusearch input{flex:1;min-width:0}.rurow{width:100%;text-align:start;cursor:pointer}.runame{margin:0 0 4px}
