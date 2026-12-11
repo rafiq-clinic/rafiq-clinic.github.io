@@ -1293,7 +1293,7 @@ window.RAFIQ_I18N.en = {
   wk_hint: "If you are at the clinic now and no slot is free, enter your name and phone to get a number in today's waiting list. You'll be called when it's your turn.",
   wk_any_doc: "Any available doctor", wk_join: "Get a queue number", wk_your_no: "Your queue number", wk_done: "You're on the waiting list", wk_already: "You're already on today's list",
   wk_ahead: "{n} ahead of you", wk_ahead0: "You're next", wk_done_sub: "Stay near reception until your number is called. Fill in your health form now to save time.",
-  wk_set_title: "Walk-ins", wk_set_on: "Let patients take a queue number from the QR code", wk_set_max: "Maximum waiting", wk_saved: "Saved",
+  wk_set_assign: "Assign walk-ins to doctors", wk_as_choose: "Patient chooses the doctor", wk_as_auto: "Auto: doctor with the shortest queue", wk_auto_hint: "You will be assigned automatically to the doctor with the shortest queue.", wk_set_title: "Walk-ins", wk_set_on: "Let patients take a queue number from the QR code", wk_set_max: "Maximum waiting", wk_saved: "Saved",
   role_hr: "HR",
   tm_hr_hint: "HR staff manage employee files, attendance, leaves and payroll; they don’t see patient files.",
   hr_title: "Human resources",

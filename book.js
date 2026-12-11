@@ -31,7 +31,7 @@
   function walkForm() {
     const docs = doctorsIn();
     return `<section class="bsec"><p class="muted">${esc(t('wk_hint'))}</p>
-      ${docs.length > 1 ? `<h2>${esc(t('b_doctor'))}</h2><div class="stack tight"><button class="chip wide ${!S.wdoc ? 'sel' : ''}" data-act="wdoc" data-v="">${esc(t('wk_any_doc'))}</button>${docs.map(d => `<button class="chip wide ${S.wdoc === d.id ? 'sel' : ''}" data-act="wdoc" data-v="${esc(d.id)}">${esc(d.name)}</button>`).join('')}</div>` : ''}
+      ${docs.length > 1 && S.wcfg && S.wcfg.assign === 'auto' ? `<p class="note">${esc(t('wk_auto_hint'))}</p>` : ''}${docs.length > 1 && !(S.wcfg && S.wcfg.assign === 'auto') ? `<h2>${esc(t('b_doctor'))}</h2><div class="stack tight"><button class="chip wide ${!S.wdoc ? 'sel' : ''}" data-act="wdoc" data-v="">${esc(t('wk_any_doc'))}</button>${docs.map(d => `<button class="chip wide ${S.wdoc === d.id ? 'sel' : ''}" data-act="wdoc" data-v="${esc(d.id)}">${esc(d.name)}</button>`).join('')}</div>` : ''}
       <form data-act="walk" class="stack" novalidate style="margin-top:14px">
         <label class="field"><span>${esc(t('b_name'))}</span><input name="name" autocomplete="name" value="${esc(S.name)}" required></label>
         <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(S.phone)}" required></label>
@@ -66,7 +66,7 @@
         <button class="btn" data-act="again">${esc(t('b_again'))}</button></main>`;
       return;
     }
-    let n = 1, html = `<div class="wkmode" role="tablist"><button role="tab" class="chip ${S.mode === 'book' ? 'sel' : ''}" data-act="mode" data-v="book">${esc(t('wk_mode_book'))}</button><button role="tab" class="chip ${S.mode === 'walk' ? 'sel' : ''}" data-act="mode" data-v="walk">${esc(t('wk_mode_walk'))}</button></div>`;
+    let n = 1, html = S.wcfg && S.wcfg.enabled === false ? '' : `<div class="wkmode" role="tablist"><button role="tab" class="chip ${S.mode === 'book' ? 'sel' : ''}" data-act="mode" data-v="book">${esc(t('wk_mode_book'))}</button><button role="tab" class="chip ${S.mode === 'walk' ? 'sel' : ''}" data-act="mode" data-v="walk">${esc(t('wk_mode_walk'))}</button></div>`;
     if (S.mode === 'walk') { root.innerHTML = `${head}<main class="wrap narrow">${html}${walkForm()}</main>`; return; }
     const deps = S.info.departments || [];
     if (deps.length > 1) html += section(n++, t('b_dept'), `<div class="grid2">${deps.map(d => `<button class="chip ${S.dept === d.id ? 'sel' : ''}" data-act="dept" data-v="${esc(d.id)}">${esc(d.name && d.name !== ((window.RAFIQ_I18N.ar || {}).specialties || {})[d.specialty] ? d.name : ((L.specialties || {})[d.specialty] || d.name || d.specialty))}</button>`).join('')}</div>`);
@@ -125,7 +125,7 @@
       if (S.name.length < 2 || S.phone.replace(/\D/g, '').length < 8) { S.wErr = t('b_err_data'); return render(); }
       S.busy = true; S.wErr = ''; render();
       try {
-        const r = await store.walkinJoin({ slug, doctorId: S.wdoc || (doctorsIn().length === 1 ? doctorsIn()[0].id : null), name: S.name, phone: S.phone });
+        const r = await store.walkinJoin({ slug, doctorId: S.wcfg && S.wcfg.assign === 'auto' ? null : S.wdoc || (doctorsIn().length === 1 ? doctorsIn()[0].id : null), name: S.name, phone: S.phone });
         S.wdone = r || {};
       } catch (err) { S.wErr = window.RAFIQ_I18N.err(err.message) || t('err_generic'); }
       S.busy = false; render(); return window.scrollTo(0, 0);
@@ -156,6 +156,7 @@
       const info = slug ? await store.bookingInfo(slug) : null;
       if (!info || !info.org) { S.err = t('b_invalid'); return render(); }
       S.info = info;
+      try { S.wcfg = await store.walkinCfg(slug); } catch (e) { S.wcfg = null; }
       const deps = info.departments || [];
       if (deps.length === 1) S.dept = deps[0].id;
       const d = doctorsIn(); if (d.length === 1) S.doctor = d[0].id;

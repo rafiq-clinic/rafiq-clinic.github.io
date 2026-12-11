@@ -1328,7 +1328,7 @@ window.RAFIQ_I18N.ar = {
   wk_hint: "إن كنت في العيادة الآن ولا يوجد موعد متاح، سجّل اسمك وجوالك لتأخذ رقمًا في قائمة انتظار اليوم، وسيُنادى عليك عند دورك.",
   wk_any_doc: "أي طبيب متاح", wk_join: "خذ رقم انتظار", wk_your_no: "رقمك في الانتظار", wk_done: "سُجّلت في قائمة الانتظار", wk_already: "أنت مسجّل في الانتظار اليوم",
   wk_ahead: "قبلك {n} في الانتظار", wk_ahead0: "أنت التالي", wk_done_sub: "ابقَ قريبًا من الاستقبال حتى يُنادى رقمك. املأ استبيانك الصحي الآن لتوفير الوقت.",
-  wk_set_title: "الحضور بدون موعد", wk_set_on: "السماح للمرضى بأخذ رقم انتظار من رمز QR", wk_set_max: "أقصى عدد في الانتظار", wk_saved: "حُفظ",
+  wk_set_assign: "توزيع المرضى على الأطباء", wk_as_choose: "المريض يختار الطبيب", wk_as_auto: "تلقائي للطبيب الأقل انتظارًا", wk_auto_hint: "سيُحوَّل دورك تلقائيًا للطبيب الأقل انتظارًا.", wk_set_title: "الحضور بدون موعد", wk_set_on: "السماح للمرضى بأخذ رقم انتظار من رمز QR", wk_set_max: "أقصى عدد في الانتظار", wk_saved: "حُفظ",
   role_hr: "موارد بشرية",
   tm_hr_hint: "موظف الموارد البشرية يدير ملفات الموظفين والحضور والإجازات والرواتب، ولا يرى ملفات المرضى.",
   hr_title: "الموارد البشرية",
@@ -3204,7 +3204,7 @@ window.RAFIQ_I18N.en = {
   wk_hint: "If you are at the clinic now and no slot is free, enter your name and phone to get a number in today's waiting list. You'll be called when it's your turn.",
   wk_any_doc: "Any available doctor", wk_join: "Get a queue number", wk_your_no: "Your queue number", wk_done: "You're on the waiting list", wk_already: "You're already on today's list",
   wk_ahead: "{n} ahead of you", wk_ahead0: "You're next", wk_done_sub: "Stay near reception until your number is called. Fill in your health form now to save time.",
-  wk_set_title: "Walk-ins", wk_set_on: "Let patients take a queue number from the QR code", wk_set_max: "Maximum waiting", wk_saved: "Saved",
+  wk_set_assign: "Assign walk-ins to doctors", wk_as_choose: "Patient chooses the doctor", wk_as_auto: "Auto: doctor with the shortest queue", wk_auto_hint: "You will be assigned automatically to the doctor with the shortest queue.", wk_set_title: "Walk-ins", wk_set_on: "Let patients take a queue number from the QR code", wk_set_max: "Maximum waiting", wk_saved: "Saved",
   role_hr: "HR",
   tm_hr_hint: "HR staff manage employee files, attendance, leaves and payroll; they don’t see patient files.",
   hr_title: "Human resources",
@@ -4329,7 +4329,8 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async acceptInvite() { throw new Error('الانضمام بالدعوة يعمل في النسخة الحقيقية فقط'); },
     async staffWalkin({ doctorId, name, phone, typeId }) { return this._demoWalkin(doctorId, name, phone, typeId); },
     async walkinJoin({ doctorId, name, phone, typeId }) { return this._demoWalkin(doctorId, name, phone, typeId); },
-    async setWalkin(orgId, enabled, max) { mem.org.walkin_enabled = !!enabled; mem.org.walkin_max = max; save(mem); },
+    async setWalkin(orgId, enabled, max, assign) { mem.org.walkin_enabled = !!enabled; mem.org.walkin_max = max; if (assign) mem.org.walkin_assign = assign; save(mem); },
+    async walkinCfg(slug) { const o = mem.org; if (!o || o.booking_slug !== slug) return null; return { enabled: o.walkin_enabled !== false, assign: o.walkin_assign || 'choose', fixed: false }; },
     async _demoWalkin(doctorId, name, phone, typeId) {
       if (!name || name.trim().length < 2 || String(phone || '').replace(/\D/g, '').length < 8) throw new Error('bad_data');
       if (mem.org.walkin_enabled === false) throw new Error('walkin_off');
@@ -4696,7 +4697,8 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async acceptInvite(token, name) { const c = await client(); const { data, error } = await c.rpc('accept_invite', { p_token: token, p_display_name: name }); if (error) throw new Error(error.message); return data; },
     async staffWalkin({ doctorId, name, phone, typeId }) { const c = await client(); const { data, error } = await c.rpc('staff_walkin', { p_doctor: doctorId, p_full_name: name, p_phone: phone, p_type: typeId || null }); if (error) throw new Error(error.message); return data; },
     async walkinJoin({ slug, doctorId, name, phone, typeId }) { const c = await client(); const { data, error } = await c.rpc('public_walkin', { p_slug: slug, p_doctor: doctorId || null, p_full_name: name, p_phone: phone, p_type: typeId || null }); if (error) throw new Error(error.message); return data; },
-    async setWalkin(orgId, enabled, max) { const c = await client(); const { error } = await c.rpc('set_walkin', { p_org: orgId, p_enabled: enabled, p_max: max }); if (error) throw new Error(error.message); },
+    async walkinCfg(slug) { const c = await client(); const { data, error } = await c.rpc('public_walkin_cfg', { p_slug: slug }); if (error) throw error; return data; },
+    async setWalkin(orgId, enabled, max, assign) { const c = await client(); const { error } = await c.rpc('set_walkin', { p_org: orgId, p_enabled: enabled, p_max: max, p_assign: assign || null }); if (error) throw new Error(error.message); },
     async staffBook({ doctorId, startsAt, name, phone, typeId }) {
       const c = await client();
       const { data, error } = await c.rpc('staff_book', { p_doctor: doctorId, p_starts_at: startsAt, p_full_name: name, p_phone: phone, p_type: typeId || null });
@@ -6575,7 +6577,8 @@ window.RAFIQ_EXPLAIN = {
         <div class="qrbox">${M.qr || '<div class="qrph"></div>'}</div>
         ${roleOf(org, 'admin') ? `<div class="apprbox"><label class="switch"><input type="checkbox" data-act="s-bk-appr" data-v="${org.booking_approval ? '0' : '1'}" ${org.booking_approval ? 'checked' : ''}><b>${esc(t('bk_appr'))}</b></label><p class="muted small">${esc(t('bk_appr_hint'))}</p>
           <label class="switch"><input type="checkbox" data-act="s-wk-on" ${org.walkin_enabled !== false ? 'checked' : ''}><b>${esc(t('wk_set_on'))}</b></label>
-          <label class="field inline"><span>${esc(t('wk_set_max'))}</span><input type="number" min="1" max="200" dir="ltr" data-act="s-wk-max" value="${esc(org.walkin_max || 15)}" style="max-width:90px"></label>${M.err ? `<p class="err" role="alert">${esc(M.err)}</p>` : ''}</div>` : ''}
+          <label class="field inline"><span>${esc(t('wk_set_max'))}</span><input type="number" min="1" max="200" dir="ltr" data-act="s-wk-max" value="${esc(org.walkin_max || 15)}" style="max-width:90px"></label>
+          ${org.kind === 'complex' ? `<div class="field"><span>${esc(t('wk_set_assign'))}</span><div class="chips filt"><button class="chip ${org.walkin_assign !== 'auto' ? 'sel' : ''}" data-act="s-wk-as" data-v="choose">${esc(t('wk_as_choose'))}</button><button class="chip ${org.walkin_assign === 'auto' ? 'sel' : ''}" data-act="s-wk-as" data-v="auto">${esc(t('wk_as_auto'))}</button></div></div>` : ''}${M.err ? `<p class="err" role="alert">${esc(M.err)}</p>` : ''}</div>` : ''}
         ${!M.hoursSaved && org.me.roles.includes('doctor') ? `<p class="warn small">${esc(t('qr_needs_hours'))}</p>` : ''}
         <div class="linkrow"><code dir="ltr">${esc(link)}</code><button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(t('copy'))}</button></div>
         <div class="btnrow">
@@ -6620,10 +6623,11 @@ window.RAFIQ_EXPLAIN = {
       catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
       return rerender();
     }
-    if ((a === 's-wk-on' || a === 's-wk-max') && ev.type === 'change') {
+    if ((a === 's-wk-max' && ev.type === 'change') || a === 's-wk-on' || a === 's-wk-as') {
       const on = a === 's-wk-on' ? el.checked : org.walkin_enabled !== false;
       const mx = a === 's-wk-max' ? Math.max(1, Math.min(200, parseInt(el.value, 10) || 15)) : (org.walkin_max || 15);
-      try { await store.setWalkin(org.id, on, mx); org.walkin_enabled = on; org.walkin_max = mx; M.err = ''; }
+      const as = a === 's-wk-as' ? el.dataset.v : (org.walkin_assign || 'choose');
+      try { await store.setWalkin(org.id, on, mx, as); org.walkin_enabled = on; org.walkin_max = mx; org.walkin_assign = as; M.err = ''; }
       catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
       return rerender();
     }

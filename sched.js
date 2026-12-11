@@ -212,7 +212,8 @@
         <div class="qrbox">${M.qr || '<div class="qrph"></div>'}</div>
         ${roleOf(org, 'admin') ? `<div class="apprbox"><label class="switch"><input type="checkbox" data-act="s-bk-appr" data-v="${org.booking_approval ? '0' : '1'}" ${org.booking_approval ? 'checked' : ''}><b>${esc(t('bk_appr'))}</b></label><p class="muted small">${esc(t('bk_appr_hint'))}</p>
           <label class="switch"><input type="checkbox" data-act="s-wk-on" ${org.walkin_enabled !== false ? 'checked' : ''}><b>${esc(t('wk_set_on'))}</b></label>
-          <label class="field inline"><span>${esc(t('wk_set_max'))}</span><input type="number" min="1" max="200" dir="ltr" data-act="s-wk-max" value="${esc(org.walkin_max || 15)}" style="max-width:90px"></label>${M.err ? `<p class="err" role="alert">${esc(M.err)}</p>` : ''}</div>` : ''}
+          <label class="field inline"><span>${esc(t('wk_set_max'))}</span><input type="number" min="1" max="200" dir="ltr" data-act="s-wk-max" value="${esc(org.walkin_max || 15)}" style="max-width:90px"></label>
+          ${org.kind === 'complex' ? `<div class="field"><span>${esc(t('wk_set_assign'))}</span><div class="chips filt"><button class="chip ${org.walkin_assign !== 'auto' ? 'sel' : ''}" data-act="s-wk-as" data-v="choose">${esc(t('wk_as_choose'))}</button><button class="chip ${org.walkin_assign === 'auto' ? 'sel' : ''}" data-act="s-wk-as" data-v="auto">${esc(t('wk_as_auto'))}</button></div></div>` : ''}${M.err ? `<p class="err" role="alert">${esc(M.err)}</p>` : ''}</div>` : ''}
         ${!M.hoursSaved && org.me.roles.includes('doctor') ? `<p class="warn small">${esc(t('qr_needs_hours'))}</p>` : ''}
         <div class="linkrow"><code dir="ltr">${esc(link)}</code><button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(t('copy'))}</button></div>
         <div class="btnrow">
@@ -257,10 +258,11 @@
       catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
       return rerender();
     }
-    if ((a === 's-wk-on' || a === 's-wk-max') && ev.type === 'change') {
+    if ((a === 's-wk-max' && ev.type === 'change') || a === 's-wk-on' || a === 's-wk-as') {
       const on = a === 's-wk-on' ? el.checked : org.walkin_enabled !== false;
       const mx = a === 's-wk-max' ? Math.max(1, Math.min(200, parseInt(el.value, 10) || 15)) : (org.walkin_max || 15);
-      try { await store.setWalkin(org.id, on, mx); org.walkin_enabled = on; org.walkin_max = mx; M.err = ''; }
+      const as = a === 's-wk-as' ? el.dataset.v : (org.walkin_assign || 'choose');
+      try { await store.setWalkin(org.id, on, mx, as); org.walkin_enabled = on; org.walkin_max = mx; org.walkin_assign = as; M.err = ''; }
       catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
       return rerender();
     }
