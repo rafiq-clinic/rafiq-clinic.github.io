@@ -336,7 +336,7 @@
     const extra = window.RafiqMore ? window.RafiqMore.settingsExtra(org, tab) : '';
     return `<h1>${esc(t('st_title'))}</h1>
       <div class="tabs stabs" role="tablist">${STABS.map(k => `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-act="g-stab" data-v="${k}">${esc(t('st_tab_' + k))}</button>`).join('')}</div>
-      ${tab === 'comm' ? extra + review : tab === 'security' ? extra + pk : extra}`;
+      ${tab === 'comm' ? extra + review : tab === 'security' ? extra + pk : tab === 'general' && window.RafiqMods ? window.RafiqMods.settingsCard(org) + extra : extra}`;
   }
   function view(org) {
     if (G.view === 'finance') return viewFinance(org);

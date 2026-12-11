@@ -42,7 +42,7 @@
 
   const roles = (o) => (o && o.me && o.me.roles) || [];
   const has = (o, ...r) => roles(o).some(x => r.includes(x));
-  const hasLab = (o) => (o.departments || []).some(d => d.specialty === 'lab') || has(o, 'lab');
+  const hasLab = (o) => Array.isArray(o.modules) ? o.modules.includes('lab') : ((o.departments || []).some(d => d.specialty === 'lab') || has(o, 'lab'));
 
   const Demo = {
     _m() { return I.mem(); },

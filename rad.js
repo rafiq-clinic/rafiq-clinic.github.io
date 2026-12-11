@@ -5,7 +5,7 @@
     title: 'الأشعة والتصوير',
     hint: 'ارفع فحص CBCT بصيغة DICOM لمعاينته داخل المنصة، أو بانوراما وتقارير وصورًا.', hint2: 'iRYS: File > Export > Save in DICOM format > Sequence of original axials images',
     kind: 'نوع الفحص', tooth: 'السن (اختياري)', note: 'ملاحظة (اختياري)', pick: 'اختيار ملف الأشعة', uploading: 'جارٍ الرفع…',
-    k_cbct: 'CBCT (مقطعية)', k_pano: 'بانوراما', k_ceph: 'سيفالومتري', k_periapical: 'أشعة ذروية', k_report: 'تقرير أشعة', k_photo: 'صورة', k_other: 'ملف آخر',
+    k_cbct: 'CBCT (مقطعية)', k_ct: 'أشعة مقطعية / رنين (DICOM)', k_xray: 'أشعة سينية', k_us: 'سونار (موجات صوتية)', hint_gen: 'ارفع الأشعة المقطعية أو الرنين بصيغة DICOM لمعاينتها داخل المنصة، أو صور الأشعة والسونار والتقارير.', hint_gen2: 'ارفع صور الأشعة والسونار والتقارير.', k_pano: 'بانوراما', k_ceph: 'سيفالومتري', k_periapical: 'أشعة ذروية', k_report: 'تقرير أشعة', k_photo: 'صورة', k_other: 'ملف آخر',
     none: 'لا توجد أشعة مرفوعة بعد.', view: 'معاينة ثلاثية الأبعاد', open: 'فتح', del: 'حذف', del_sure: 'تأكيد الحذف', cancel: 'إلغاء',
     err_big: 'الملف أكبر من 600 ميجا.', err_empty: 'الملف فارغ.', err_net: 'انقطع الاتصال أثناء الرفع. اضغط اختيار الملف وأعد المحاولة، سيكمل الرفع من حيث توقف.',
     err_auth: 'انتهت الجلسة، سجّل الدخول من جديد.', err_save: 'تعذّر حفظ بيانات الفحص (رمز: {c}).', err_up: 'تعذّر رفع الملف (رمز: {c}).', err_del: 'تعذّر الحذف.',
@@ -17,7 +17,7 @@
     title: 'Radiology & imaging',
     hint: 'Upload a CBCT as DICOM to view it inside the platform, or panoramic images, reports and photos.', hint2: 'iRYS: File > Export > Save in DICOM format > Sequence of original axials images',
     kind: 'Study type', tooth: 'Tooth (optional)', note: 'Note (optional)', pick: 'Choose radiology file', uploading: 'Uploading…',
-    k_cbct: 'CBCT (3D scan)', k_pano: 'Panoramic', k_ceph: 'Cephalometric', k_periapical: 'Periapical', k_report: 'Radiology report', k_photo: 'Photo', k_other: 'Other file',
+    k_cbct: 'CBCT (3D scan)', k_ct: 'CT / MRI (DICOM)', k_xray: 'X-ray', k_us: 'Ultrasound', hint_gen: 'Upload CT or MRI as DICOM to view it inside the platform, or X-ray, ultrasound images and reports.', hint_gen2: 'Upload X-ray and ultrasound images and reports.', k_pano: 'Panoramic', k_ceph: 'Cephalometric', k_periapical: 'Periapical', k_report: 'Radiology report', k_photo: 'Photo', k_other: 'Other file',
     none: 'No radiology uploaded yet.', view: '3D viewer', open: 'Open', del: 'Delete', del_sure: 'Confirm delete', cancel: 'Cancel',
     err_big: 'The file is larger than 600 MB.', err_empty: 'The file is empty.', err_net: 'The connection dropped during upload. Choose the file again and it will resume where it stopped.',
     err_auth: 'Your session expired, please sign in again.', err_save: 'Could not save the study details (code: {c}).', err_up: 'Could not upload the file (code: {c}).', err_del: 'Could not delete.',
@@ -30,7 +30,14 @@
   const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const BUCKET = 'radiology', MAX = 600 * 1024 * 1024, CHUNK = 6 * 1024 * 1024, SMALL = 5 * 1024 * 1024;
-  const KINDS = ['cbct', 'pano', 'ceph', 'periapical', 'report', 'photo', 'other'];
+  const KINDS = ['cbct', 'pano', 'ceph', 'periapical', 'xray', 'us', 'report', 'photo', 'other'];
+  const dentalOrg = (org) => (org && org.departments || []).some(d => d.specialty === 'dental');
+  function kindsFor(org) {
+    const M = window.RafiqMods, xr = !M || M.on(org, 'xray'), ct = !M || M.on(org, 'ct');
+    const ks = (dentalOrg(org) ? ['cbct', 'pano', 'ceph', 'periapical'] : ['cbct', 'xray', 'us']).filter(k => k === 'cbct' ? ct : xr);
+    return ks.length ? ks.concat(['report', 'photo', 'other']) : [];
+  }
+  const kLabel = (org, k) => t(k === 'cbct' && !dentalOrg(org) ? 'k_ct' : 'k_' + k);
   const R = { pid: null, list: null, err: '', up: null, kind: 'cbct', del: null, msg: '' };
   const mb = (n) => (Number(n || 0) / 1048576).toFixed(n > 10485760 ? 0 : 1);
   const sz = (n) => Number(n || 0) < 102400 ? Math.max(1, Math.round(Number(n || 0) / 1024)) + ' ' + (I18.lang === 'en' ? 'KB' : 'ك.ب') : mb(n) + ' ' + t('mb');
@@ -163,7 +170,7 @@
     const dcm = await isDicom(file);
     let kind = form.kind;
     if (kind === 'cbct' && !dcm) { R.err = t('err_dicom'); return rerender(); }
-    if (dcm && !['cbct', 'pano', 'ceph', 'periapical'].includes(kind)) kind = 'cbct';
+    if (dcm && !['cbct', 'pano', 'ceph', 'periapical', 'xray'].includes(kind)) kind = 'cbct';
     R.up = { name: file.name }; rerender();
     let path = '', uploaded = false;
     try {
@@ -211,17 +218,20 @@
   function card(d, org) {
     if (!d || !d.patient) return '';
     if (R.pid !== d.patient.id) return '';
+    const ks = kindsFor(org); if (!ks.length) return '';
+    if (!ks.includes(R.kind)) R.kind = ks[0];
+    const dent = dentalOrg(org);
     const today = new Date().toISOString().slice(0, 10);
     const busy = !!R.up;
     return `<section class="card" id="radcard">
       <div class="shead"><h2>${esc(t('title'))}</h2></div>
-      <p class="muted small">${esc(t('hint'))}</p>
-      <p class="muted small" dir="ltr" style="text-align:start">${esc(t('hint2'))}</p>
+      <p class="muted small">${esc(t(dent ? 'hint' : ks.includes('cbct') ? 'hint_gen' : 'hint_gen2'))}</p>
+      ${dent ? `<p class="muted small" dir="ltr" style="text-align:start">${esc(t('hint2'))}</p>` : ''}
       ${I.isDemo ? `<p class="note small">${esc(t('demo'))}</p>` : `
       <form class="radform" data-rad="form" onsubmit="return false">
-        <label class="field"><span>${esc(t('kind'))}</span><select name="kind" data-rad="kind">${KINDS.map(k => `<option value="${k}" ${R.kind === k ? 'selected' : ''}>${esc(t('k_' + k))}</option>`).join('')}</select></label>
+        <label class="field"><span>${esc(t('kind'))}</span><select name="kind" data-rad="kind">${ks.map(k => `<option value="${k}" ${R.kind === k ? 'selected' : ''}>${esc(kLabel(org, k))}</option>`).join('')}</select></label>
         <label class="field"><span>${esc(t('taken'))}</span><input type="date" name="taken" value="${today}" max="${today}"></label>
-        <label class="field"><span>${esc(t('tooth'))}</span><input name="tooth" maxlength="40" inputmode="text"></label>
+        ${dent ? `<label class="field"><span>${esc(t('tooth'))}</span><input name="tooth" maxlength="40" inputmode="text"></label>` : ''}
         <label class="field"><span>${esc(t('note'))}</span><input name="note" maxlength="1000"></label>
         <label class="btn small upbtn ${busy ? 'dis' : ''}">${esc(busy ? t('uploading') : t('pick'))}<input type="file" data-rad="file" hidden ${busy ? 'disabled' : ''}></label>
         ${busy ? `<div class="radprog"><div class="radtrack"><div id="radbar" class="radfill" style="width:0"></div></div><p class="small muted" id="radprog">${esc(t('uploading'))} 0%</p><p class="small muted">${esc(R.up.name)}</p></div>` : ''}

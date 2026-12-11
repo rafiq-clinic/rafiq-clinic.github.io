@@ -56,7 +56,8 @@
           <ul class="nucheck small">${L.nu_checklist.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
           <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_room_confirm'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('cancel'))}</button></div></form>` : ''}
       ${vOpen ? vitForm(a) : ''}
-      <div class="btnrow wrap start">${acts}</div></li>`;
+      <div class="btnrow wrap start">${acts}${window.RafiqMods ? window.RafiqMods.notesToggle(a.patient_id) : ''}</div>
+      ${window.RafiqMods ? window.RafiqMods.notesInline(a.patient_id) : ''}</li>`;
   }
   function vitForm(a) {
     return `<form class="nuvit" data-act="nu-vit-save" data-id="${esc(a.id)}">
