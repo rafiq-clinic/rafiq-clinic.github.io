@@ -462,7 +462,7 @@ window.RAFIQ_I18N.ar = {
   file_kind_label: 'نوع الملف',
   def_types_dental: [['كشف واستشارة', 15], ['حشو', 30], ['تنظيف', 30], ['علاج عصب', 60], ['خلع', 30], ['زراعة', 90]],
   def_types_generic: [['كشف', 20], ['متابعة', 15], ['استشارة', 30]],
-  server_errors: { acc_has_patient_data: 'عليه بيانات مرضى ولم يطلب صاحبه الحذف', acc_has_members: 'فيه أعضاء نشطون آخرون', acc_platform_admin: 'لا يُحذف مدير منصة', acc_self: 'لا يمكنك حذف حسابك', acc_confirm_word: 'كلمة التأكيد غير صحيحة', not_admin: 'غير مصرّح', acc_not_found: 'الحساب غير موجود', acc_demo: 'غير متاح في النسخة التجريبية' },
+  server_errors: { walkin_full: 'قائمة انتظار اليوم ممتلئة. اطلب المساعدة من الاستقبال.', walkin_off: 'الحضور بدون موعد غير متاح في هذه العيادة. احجز موعدًا أو اسأل الاستقبال.', no_doctor: 'لا يوجد طبيب متاح الآن.', bad_link: 'الرابط غير صالح.', blocked: 'تعذّر التسجيل. راجع الاستقبال.', bad_data: 'أدخل الاسم ورقم الجوال بشكل صحيح.', bad_doctor: 'الطبيب غير متاح.',  acc_has_patient_data: 'عليه بيانات مرضى ولم يطلب صاحبه الحذف', acc_has_members: 'فيه أعضاء نشطون آخرون', acc_platform_admin: 'لا يُحذف مدير منصة', acc_self: 'لا يمكنك حذف حسابك', acc_confirm_word: 'كلمة التأكيد غير صحيحة', not_admin: 'غير مصرّح', acc_not_found: 'الحساب غير موجود', acc_demo: 'غير متاح في النسخة التجريبية' },
   // ----- ميزات النمو (v12) -----
   m_finance: "المالية",
   m_recall: "متابعة المرضى",
@@ -1323,6 +1323,12 @@ window.RAFIQ_I18N.ar = {
   nu_checklist: ["تنظيف وتعقيم الكرسي والأسطح", "أدوات معقّمة ومغلّفة للإجراء", "قفازات وكمامات ومريلة للمريض", "شفاط ومياه وضوء الكرسي تعمل", "ملف المريض والأشعة جاهزة على الشاشة"],
   v_title: "العلامات الحيوية", v_bp_sys: "الضغط الانقباضي", v_bp_dia: "الضغط الانبساطي", v_pulse: "النبض", v_temp: "الحرارة °م", v_spo2: "تشبّع الأكسجين %", v_glucose: "السكر mg/dL", v_weight: "الوزن كجم", v_note: "ملاحظة (اختياري)",
   v_bp: "الضغط", v_range: "قيمة «{f}» يجب أن تكون بين {a} و{b}.", v_empty: "أدخل قياسًا واحدًا على الأقل.",
+  wk_now: "حضور الآن بدون موعد", wk_staff_hint: "يُضاف المريض لقائمة انتظار اليوم بحالة «وصل» ويأخذ رقم دور، ويستدعيه الطبيب عند أول فراغ.", wk_add: "إضافة لقائمة الانتظار",
+  wk_queue_no: "رقم الانتظار {n}", wk_badge: "بدون موعد · {n}", wk_mode_book: "احجز موعدًا", wk_mode_walk: "أنا في العيادة الآن",
+  wk_hint: "إن كنت في العيادة الآن ولا يوجد موعد متاح، سجّل اسمك وجوالك لتأخذ رقمًا في قائمة انتظار اليوم، وسيُنادى عليك عند دورك.",
+  wk_any_doc: "أي طبيب متاح", wk_join: "خذ رقم انتظار", wk_your_no: "رقمك في الانتظار", wk_done: "سُجّلت في قائمة الانتظار", wk_already: "أنت مسجّل في الانتظار اليوم",
+  wk_ahead: "قبلك {n} في الانتظار", wk_ahead0: "أنت التالي", wk_done_sub: "ابقَ قريبًا من الاستقبال حتى يُنادى رقمك. املأ استبيانك الصحي الآن لتوفير الوقت.",
+  wk_set_title: "الحضور بدون موعد", wk_set_on: "السماح للمرضى بأخذ رقم انتظار من رمز QR", wk_set_max: "أقصى عدد في الانتظار", wk_saved: "حُفظ",
   role_hr: "موارد بشرية",
   tm_hr_hint: "موظف الموارد البشرية يدير ملفات الموظفين والحضور والإجازات والرواتب، ولا يرى ملفات المرضى.",
   hr_title: "الموارد البشرية",
@@ -3193,6 +3199,12 @@ window.RAFIQ_I18N.en = {
   nu_checklist: ["Chair and surfaces cleaned and disinfected", "Sterile, sealed instruments for the procedure", "Gloves, masks and patient bib", "Suction, water and chair light working", "Patient file and radiology open on screen"],
   v_title: "Vital signs", v_bp_sys: "Systolic BP", v_bp_dia: "Diastolic BP", v_pulse: "Pulse", v_temp: "Temp °C", v_spo2: "SpO₂ %", v_glucose: "Glucose mg/dL", v_weight: "Weight kg", v_note: "Note (optional)",
   v_bp: "BP", v_range: "“{f}” must be between {a} and {b}.", v_empty: "Enter at least one reading.",
+  wk_now: "Walk-in now (no appointment)", wk_staff_hint: "The patient joins today's waiting list as arrived and gets a queue number; the doctor calls them at the first free moment.", wk_add: "Add to waiting list",
+  wk_queue_no: "Queue no. {n}", wk_badge: "Walk-in · {n}", wk_mode_book: "Book an appointment", wk_mode_walk: "I'm at the clinic now",
+  wk_hint: "If you are at the clinic now and no slot is free, enter your name and phone to get a number in today's waiting list. You'll be called when it's your turn.",
+  wk_any_doc: "Any available doctor", wk_join: "Get a queue number", wk_your_no: "Your queue number", wk_done: "You're on the waiting list", wk_already: "You're already on today's list",
+  wk_ahead: "{n} ahead of you", wk_ahead0: "You're next", wk_done_sub: "Stay near reception until your number is called. Fill in your health form now to save time.",
+  wk_set_title: "Walk-ins", wk_set_on: "Let patients take a queue number from the QR code", wk_set_max: "Maximum waiting", wk_saved: "Saved",
   role_hr: "HR",
   tm_hr_hint: "HR staff manage employee files, attendance, leaves and payroll; they don’t see patient files.",
   hr_title: "Human resources",
@@ -3756,7 +3768,7 @@ window.RAFIQ_I18N.en = {
   def_types_dental: [['Exam & consultation', 15], ['Filling', 30], ['Cleaning', 30], ['Root canal', 60], ['Extraction', 30], ['Implant', 90]],
   def_types_generic: [['Exam', 20], ['Follow-up', 15], ['Consultation', 30]],
   // Messages from the server (Arabic → English)
-  server_errors: {
+  server_errors: { walkin_full: 'Today\'s waiting list is full. Please ask reception.', walkin_off: 'Walk-ins are not available at this clinic. Book an appointment or ask reception.', no_doctor: 'No doctor is available now.', bad_link: 'Invalid link.', blocked: 'Could not register. Please see reception.', bad_data: 'Enter a valid name and phone number.', bad_doctor: 'Doctor not available.', 
     acc_has_patient_data: 'It has patient data and the owner has not requested deletion', acc_has_members: 'It has other active members', acc_platform_admin: 'A platform admin cannot be deleted', acc_self: 'You cannot delete your own account', acc_confirm_word: 'The confirmation word is not correct', not_admin: 'Not authorized', acc_not_found: 'Account not found', acc_demo: 'Not available in the demo',
     "هذه الصفحة للموارد البشرية أو المدير": "This page is for HR or admins",
     "مسير الرواتب للموارد البشرية أو المالية": "Payroll is for HR or finance",
@@ -4315,6 +4327,25 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async revokeInvite(id) { const i = (mem.invites || []).find(x => x.id === id); if (i) { i.revoked = true; save(mem); } },
     async inviteInfo(token) { const i = (mem.invites || []).find(x => x.token === token); if (!i || !mem.org) return null; const d = (mem.org.departments || []).find(x => x.id === i.department_id); return { org: mem.org.name, kind: mem.org.kind, role: i.role, department: d ? d.specialty : null, valid: !i.revoked && !i.used_at && i.expires_at > new Date().toISOString() }; },
     async acceptInvite() { throw new Error('الانضمام بالدعوة يعمل في النسخة الحقيقية فقط'); },
+    async staffWalkin({ doctorId, name, phone, typeId }) { return this._demoWalkin(doctorId, name, phone, typeId); },
+    async walkinJoin({ doctorId, name, phone, typeId }) { return this._demoWalkin(doctorId, name, phone, typeId); },
+    async setWalkin(orgId, enabled, max) { mem.org.walkin_enabled = !!enabled; mem.org.walkin_max = max; save(mem); },
+    async _demoWalkin(doctorId, name, phone, typeId) {
+      if (!name || name.trim().length < 2 || String(phone || '').replace(/\D/g, '').length < 8) throw new Error('bad_data');
+      if (mem.org.walkin_enabled === false) throw new Error('walkin_off');
+      mem.patients = mem.patients || []; mem.appointments = mem.appointments || [];
+      const today = new Date().toDateString(), q = mem.appointments.filter(a => a.is_walkin && new Date(a.starts_at).toDateString() === today);
+      const waiting = q.filter(x => ['arrived', 'ready'].includes(x.status));
+      const ph = normPhone(phone, mem.org.country);
+      let p = mem.patients.find(x => x.phone === ph);
+      if (!p) { p = { id: rid(), full_name: name.trim(), phone: ph, created_at: new Date().toISOString() }; mem.patients.push(p); }
+      const ex = waiting.find(a => a.patient_id === p.id);
+      if (ex) return { token: ex.public_token, queue_no: ex.queue_no, ahead: waiting.filter(x => x.queue_no < ex.queue_no).length, again: true };
+      const t = (mem.types || []).find(x => x.id === typeId), mins = t ? t.minutes : 15, now = new Date();
+      const a = { id: rid(), patient_id: p.id, type_id: t ? t.id : null, starts_at: now.toISOString(), ends_at: new Date(now.getTime() + mins * 6e4).toISOString(), status: 'arrived', source: 'staff', public_token: rid(), is_walkin: true, queue_no: q.length + 1 };
+      mem.appointments.push(a); save(mem);
+      return { token: a.public_token, queue_no: a.queue_no, ahead: waiting.length };
+    },
     async staffBook({ doctorId, startsAt, name, phone, typeId }) { return this.book({ slug: mem.org.booking_slug, doctorId, startsAt, name, phone, typeId, _staff: true }); },
     async portalMarketingStatus(token, dev) { const p = this._pauth(token, dev); return (mem.marketing || []).some(m => m.phone === p.phone && !m.withdrawn_at); },
     async portalMarketing(token, dev, on) {
@@ -4457,7 +4488,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     },
     async listAppointments(fromIso, toIso) {
       const { c, org } = await this._me();
-      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,confirmed_at,reminded_at,cancelled_by_patient,review_requested_at,room,room_ready_at,called_at,patients(full_name,phone,phone2,phone2_label,blocked_at),appointment_types(name)')
+      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,confirmed_at,reminded_at,cancelled_by_patient,review_requested_at,room,room_ready_at,called_at,is_walkin,queue_no,patients(full_name,phone,phone2,phone2_label,blocked_at),appointment_types(name)')
         .eq('org_id', org.id).gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at');
       if (error) throw error; return data || [];
     },
@@ -4663,6 +4694,9 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async revokeInvite(id) { const c = await client(); const { error } = await c.from('org_invites').update({ revoked: true }).eq('id', id); if (error) throw new Error(error.message); },
     async inviteInfo(token) { const c = await client(); const { data, error } = await c.rpc('public_invite_info', { p_token: token }); if (error) return null; return data; },
     async acceptInvite(token, name) { const c = await client(); const { data, error } = await c.rpc('accept_invite', { p_token: token, p_display_name: name }); if (error) throw new Error(error.message); return data; },
+    async staffWalkin({ doctorId, name, phone, typeId }) { const c = await client(); const { data, error } = await c.rpc('staff_walkin', { p_doctor: doctorId, p_full_name: name, p_phone: phone, p_type: typeId || null }); if (error) throw new Error(error.message); return data; },
+    async walkinJoin({ slug, doctorId, name, phone, typeId }) { const c = await client(); const { data, error } = await c.rpc('public_walkin', { p_slug: slug, p_doctor: doctorId || null, p_full_name: name, p_phone: phone, p_type: typeId || null }); if (error) throw new Error(error.message); return data; },
+    async setWalkin(orgId, enabled, max) { const c = await client(); const { error } = await c.rpc('set_walkin', { p_org: orgId, p_enabled: enabled, p_max: max }); if (error) throw new Error(error.message); },
     async staffBook({ doctorId, startsAt, name, phone, typeId }) {
       const c = await client();
       const { data, error } = await c.rpc('staff_book', { p_doctor: doctorId, p_starts_at: startsAt, p_full_name: name, p_phone: phone, p_type: typeId || null });
@@ -6423,8 +6457,14 @@ window.RAFIQ_EXPLAIN = {
       <div class="shead"><h2>${esc(t('nb_title'))}</h2><button class="btn link small" data-act="s-nb-close" aria-label="${esc(t('close_btn'))}">✕</button></div>
       ${M.doctors.length > 1 && seesAll(org) ? `<label class="field"><span>${esc(t('nb_doctor'))}</span><select data-act="s-nb-doc"><option value="">—</option>${M.doctors.map(d => `<option value="${esc(d.user_id)}" ${nb.doctor === d.user_id ? 'selected' : ''}>${esc(d.display_name)}</option>`).join('')}</select></label>` : ''}
       ${nb.doctor ? `<div class="field"><span>${esc(t('b_day'))}</span><div class="days">${days.map((d, i) => `<button class="dayb ${nb.day && +nb.day === +d ? 'sel' : ''}" data-act="s-nb-day" data-i="${i}"><small>${esc(i === 0 ? t('today') : new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'short' }).format(d))}</small><b>${esc(new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric' }).format(d))}</b></button>`).join('')}</div></div>` : ''}
-      ${nb.day ? (nb.slots === null ? `<p class="muted small">${esc(t('b_loading'))}</p>` : nb.slots.length ? `<div class="grid3">${nb.slots.map(x => `<button class="chip ${nb.slot === x ? 'sel' : ''}" data-act="s-nb-slot" data-v="${esc(x)}">${esc(f.time.format(new Date(x)))}</button>`).join('')}</div>` : `<p class="muted small">${esc(t('b_no_slots'))}</p>`) : ''}
-      ${nb.slot ? `<form data-act="s-nb" class="stack">
+      ${nb.doctor ? `<div class="btnrow start"><button type="button" class="btn small ${nb.walk ? 'primary' : ''}" data-act="s-nb-walk">${esc(t('wk_now'))}</button></div>` : ''}
+      ${nb.walk ? `<form data-act="s-nb" class="stack"><p class="small muted">${esc(t('wk_staff_hint'))}</p>
+        ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+        <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
+        <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
+        <button class="btn primary" ${nb.busy ? 'disabled' : ''}>${esc(nb.busy ? t('saving') : t('wk_add'))}</button></form>` : ''}
+      ${!nb.walk && nb.day ? (nb.slots === null ? `<p class="muted small">${esc(t('b_loading'))}</p>` : nb.slots.length ? `<div class="grid3">${nb.slots.map(x => `<button class="chip ${nb.slot === x ? 'sel' : ''}" data-act="s-nb-slot" data-v="${esc(x)}">${esc(f.time.format(new Date(x)))}</button>`).join('')}</div>` : `<p class="muted small">${esc(t('b_no_slots'))}</p>`) : ''}
+      ${!nb.walk && nb.slot ? `<form data-act="s-nb" class="stack">
         ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
         <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
         <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
@@ -6458,7 +6498,7 @@ window.RAFIQ_EXPLAIN = {
             : a.status === 'in_room' ? [['done', 'act_done']] : [];
           return `<div class="appt st-${esc(a.status)}">
             <div class="when">${esc(f.time.format(new Date(a.starts_at)))}</div>
-            <div class="who">${a.room_ready_at && a.status !== 'done' ? `<span class="pill ok">✓ ${esc(a.room ? t('nu_room_n_ready', { r: a.room }) : t('nu_room_is_ready'))}</span> ` : ''}<button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(showPhone(p.phone))}</small>
+            <div class="who">${a.is_walkin ? `<span class="pill wk">${esc(t('wk_badge', { n: a.queue_no || '—' }))}</span> ` : ''}${a.room_ready_at && a.status !== 'done' ? `<span class="pill ok">✓ ${esc(a.room ? t('nu_room_n_ready', { r: a.room }) : t('nu_room_is_ready'))}</span> ` : ''}<button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(showPhone(p.phone))}</small>
               ${a.booked_name && (a.booked_name.trim().split(/\s+/)[0] !== String(p.full_name || '').trim().split(/\s+/)[0]) ? `<small class="namewarn">${esc(t('name_mismatch', { n: a.booked_name }))}</small>` : ''}
               <small>${ty ? esc(ty.name) + ' · ' : ''}${a.source === 'qr' ? esc(t('src_qr')) : a.source === 'staff' ? esc(t('src_staff')) : ''}${all && multi && a.doctor_id ? ' · ' + esc(docName(a.doctor_id)) : ''}</small></div>
             ${mine(a, org) ? anoteBlock(a) : ''}
@@ -6533,7 +6573,9 @@ window.RAFIQ_EXPLAIN = {
         ${pick}
         <p class="muted">${esc(t(d ? 'qr_doc_hint' : 'qr_hint'))}</p>
         <div class="qrbox">${M.qr || '<div class="qrph"></div>'}</div>
-        ${roleOf(org, 'admin') ? `<div class="apprbox"><label class="switch"><input type="checkbox" data-act="s-bk-appr" data-v="${org.booking_approval ? '0' : '1'}" ${org.booking_approval ? 'checked' : ''}><b>${esc(t('bk_appr'))}</b></label><p class="muted small">${esc(t('bk_appr_hint'))}</p>${M.err ? `<p class="err" role="alert">${esc(M.err)}</p>` : ''}</div>` : ''}
+        ${roleOf(org, 'admin') ? `<div class="apprbox"><label class="switch"><input type="checkbox" data-act="s-bk-appr" data-v="${org.booking_approval ? '0' : '1'}" ${org.booking_approval ? 'checked' : ''}><b>${esc(t('bk_appr'))}</b></label><p class="muted small">${esc(t('bk_appr_hint'))}</p>
+          <label class="switch"><input type="checkbox" data-act="s-wk-on" ${org.walkin_enabled !== false ? 'checked' : ''}><b>${esc(t('wk_set_on'))}</b></label>
+          <label class="field inline"><span>${esc(t('wk_set_max'))}</span><input type="number" min="1" max="200" dir="ltr" data-act="s-wk-max" value="${esc(org.walkin_max || 15)}" style="max-width:90px"></label>${M.err ? `<p class="err" role="alert">${esc(M.err)}</p>` : ''}</div>` : ''}
         ${!M.hoursSaved && org.me.roles.includes('doctor') ? `<p class="warn small">${esc(t('qr_needs_hours'))}</p>` : ''}
         <div class="linkrow"><code dir="ltr">${esc(link)}</code><button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(t('copy'))}</button></div>
         <div class="btnrow">
@@ -6578,12 +6620,20 @@ window.RAFIQ_EXPLAIN = {
       catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
       return rerender();
     }
+    if ((a === 's-wk-on' || a === 's-wk-max') && ev.type === 'change') {
+      const on = a === 's-wk-on' ? el.checked : org.walkin_enabled !== false;
+      const mx = a === 's-wk-max' ? Math.max(1, Math.min(200, parseInt(el.value, 10) || 15)) : (org.walkin_max || 15);
+      try { await store.setWalkin(org.id, on, mx); org.walkin_enabled = on; org.walkin_max = mx; M.err = ''; }
+      catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
+      return rerender();
+    }
     if (a === 's-an-open') { M.anOpen = el.dataset.id; return rerender(); }
     if (a === 's-an-close') { M.anOpen = null; return rerender(); }
     if (a === 's-fdoc') { M.fdoc = el.dataset.v; return rerender(); }
     if (a === 's-qrdoc') { M.qrDoc = el.dataset.v; rerender(); return makeQR(org, rerender); }
     if (a === 's-nb-open' || a === 's-nb-new') { M.nb = { doctor: M.doctors.length === 1 ? M.doctors[0].user_id : (roleOf(org, 'doctor') && !seesAll(org) ? org.me.user_id : (M.fdoc || '')), day: null, slots: null, slot: null }; return rerender(); }
     if (a === 's-nb-close') { M.nb = null; return rerender(); }
+    if (a === 's-nb-walk') { Object.assign(M.nb, { walk: !M.nb.walk, slot: null, err: '' }); return rerender(); }
     if (a === 's-nb-doc' && ev.type === 'change') { Object.assign(M.nb, { doctor: el.value, day: null, slots: null, slot: null, err: '' }); return rerender(); }
     if (a === 's-nb-day') {
       const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
@@ -6633,6 +6683,13 @@ window.RAFIQ_EXPLAIN = {
     nb.name = String(fd.get('name') || '').trim(); nb.phone = String(fd.get('phone') || '').trim();
     if (nb.name.length < 2 || nb.phone.replace(/\D/g, '').length < 8) { nb.err = t('b_err_data'); return rerender(); }
     nb.busy = true; nb.err = ''; rerender();
+    if (nb.walk) {
+      try {
+        const r = await store.staffWalkin({ doctorId: nb.doctor, name: nb.name, phone: nb.phone, typeId: fd.get('type') || null });
+        nb.done = nb.name + ' · ' + t('wk_queue_no', { n: (r && r.queue_no) || '—' }) + (M.doctors.length > 1 ? ' · ' + docName(nb.doctor) : '');
+        nb.busy = false; const from = new Date(); from.setHours(0, 0, 0, 0); try { M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString()); } catch (x) {} return rerender();
+      } catch (e) { nb.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); nb.busy = false; return rerender(); }
+    }
     try {
       await store.staffBook({ doctorId: nb.doctor, startsAt: nb.slot, name: nb.name, phone: nb.phone, typeId: fd.get('type') || null });
       const f = fmt(org);
@@ -11235,9 +11292,9 @@ window.RAFIQ_EXPLAIN = {
       ${a.status !== 'in_room' ? `<button class="btn small primary" data-act="nu-call" data-id="${esc(a.id)}" ${busy ? 'disabled' : ''}>${esc(t('nu_call'))}</button>` : ''}
       ${a.patient_id ? `<button class="btn small" data-act="nu-vit" data-id="${esc(a.id)}">${esc(a.vitals_at ? t('nu_vit_again') : t('nu_vit'))}</button>` : ''}`;
     return `<li class="nurow ${done ? 'dim' : ''}">
-      <div class="nutop"><b class="nutime" dir="ltr">${esc(fTime.format(new Date(a.starts_at)))}</b>
+      <div class="nutop"><b class="nutime" dir="ltr">${a.is_walkin ? '#' + esc(a.queue_no || '') : esc(fTime.format(new Date(a.starts_at)))}</b>
         <span class="nuname"><b>${esc(a.patient_name || '—')}</b>${a.file_no ? `<small class="muted"> · ${esc(t('file_no', { n: a.file_no }))}</small>` : ''}</span>
-        ${stPill(a.status)}</div>
+        ${a.is_walkin ? `<span class="pill wk">${esc(t('wk_badge', { n: a.queue_no || '—' }))}</span>` : ''}${stPill(a.status)}</div>
       <p class="small muted">${a.doctor_name ? esc(a.doctor_name) : ''}${a.type_name ? ' · ' + esc(a.type_name) : ''}</p>
       ${a.room_ready_at || a.called_at || a.vitals_at ? `<div class="nutags">
         ${a.room_ready_at ? `<span class="pill ok">✓ ${esc(a.room ? t('nu_room_n_ready', { r: a.room }) : t('nu_room_is_ready'))}</span>` : ''}

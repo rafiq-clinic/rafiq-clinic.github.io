@@ -852,3 +852,8 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 .nuroom,.nuvit{margin-top:10px;padding:10px;border-radius:10px;background:var(--soft,#f4f7f9)}
 .nucheck{margin:6px 0 10px;padding-inline-start:18px}.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .vlist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.vvals{display:inline-flex;gap:10px;flex-wrap:wrap}.vv{font-weight:600}
+
+/* v67: الحضور بدون موعد */
+.wkmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}.wkmode .chip{min-height:48px;font-weight:600}
+.wkno{font-size:4.5rem;font-weight:800;line-height:1;margin:6px 0 10px;color:var(--brand,#0f766e)}
+.pill.wk{background:#fff4e5;color:#8a4b00}

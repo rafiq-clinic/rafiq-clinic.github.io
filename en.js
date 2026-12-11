@@ -1288,6 +1288,12 @@ window.RAFIQ_I18N.en = {
   nu_checklist: ["Chair and surfaces cleaned and disinfected", "Sterile, sealed instruments for the procedure", "Gloves, masks and patient bib", "Suction, water and chair light working", "Patient file and radiology open on screen"],
   v_title: "Vital signs", v_bp_sys: "Systolic BP", v_bp_dia: "Diastolic BP", v_pulse: "Pulse", v_temp: "Temp °C", v_spo2: "SpO₂ %", v_glucose: "Glucose mg/dL", v_weight: "Weight kg", v_note: "Note (optional)",
   v_bp: "BP", v_range: "“{f}” must be between {a} and {b}.", v_empty: "Enter at least one reading.",
+  wk_now: "Walk-in now (no appointment)", wk_staff_hint: "The patient joins today's waiting list as arrived and gets a queue number; the doctor calls them at the first free moment.", wk_add: "Add to waiting list",
+  wk_queue_no: "Queue no. {n}", wk_badge: "Walk-in · {n}", wk_mode_book: "Book an appointment", wk_mode_walk: "I'm at the clinic now",
+  wk_hint: "If you are at the clinic now and no slot is free, enter your name and phone to get a number in today's waiting list. You'll be called when it's your turn.",
+  wk_any_doc: "Any available doctor", wk_join: "Get a queue number", wk_your_no: "Your queue number", wk_done: "You're on the waiting list", wk_already: "You're already on today's list",
+  wk_ahead: "{n} ahead of you", wk_ahead0: "You're next", wk_done_sub: "Stay near reception until your number is called. Fill in your health form now to save time.",
+  wk_set_title: "Walk-ins", wk_set_on: "Let patients take a queue number from the QR code", wk_set_max: "Maximum waiting", wk_saved: "Saved",
   role_hr: "HR",
   tm_hr_hint: "HR staff manage employee files, attendance, leaves and payroll; they don’t see patient files.",
   hr_title: "Human resources",
@@ -1851,7 +1857,7 @@ window.RAFIQ_I18N.en = {
   def_types_dental: [['Exam & consultation', 15], ['Filling', 30], ['Cleaning', 30], ['Root canal', 60], ['Extraction', 30], ['Implant', 90]],
   def_types_generic: [['Exam', 20], ['Follow-up', 15], ['Consultation', 30]],
   // Messages from the server (Arabic → English)
-  server_errors: {
+  server_errors: { walkin_full: 'Today\'s waiting list is full. Please ask reception.', walkin_off: 'Walk-ins are not available at this clinic. Book an appointment or ask reception.', no_doctor: 'No doctor is available now.', bad_link: 'Invalid link.', blocked: 'Could not register. Please see reception.', bad_data: 'Enter a valid name and phone number.', bad_doctor: 'Doctor not available.', 
     acc_has_patient_data: 'It has patient data and the owner has not requested deletion', acc_has_members: 'It has other active members', acc_platform_admin: 'A platform admin cannot be deleted', acc_self: 'You cannot delete your own account', acc_confirm_word: 'The confirmation word is not correct', not_admin: 'Not authorized', acc_not_found: 'Account not found', acc_demo: 'Not available in the demo',
     "هذه الصفحة للموارد البشرية أو المدير": "This page is for HR or admins",
     "مسير الرواتب للموارد البشرية أو المالية": "Payroll is for HR or finance",
