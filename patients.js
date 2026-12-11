@@ -288,6 +288,7 @@
       <span class="av big">${esc((p.full_name || '?').trim().charAt(0))}</span>
       <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
     </section>
+    ${window.RafiqMods ? window.RafiqMods.notesCard(d) : ''}
     ${extrasCard(d)}
     ${p.phone && (org.booking_slug || p.intake_token) ? `<div class="btnrow wrap start">${org.booking_slug ? `<a class="btn small wa" href="${esc(waBook(p, org, false))}" target="_blank" rel="noopener">${esc(t('send_book'))}</a>` : ''}${p.intake_token ? `<a class="btn small wa" href="${esc(waIntakeP(p, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a><button type="button" class="btn small ghost" data-act="p-intake-copy" data-v="${esc(intakeLinkP(p, org))}">${esc(P.copied === 'intake' ? t('copied') : t('copy_intake'))}</button>` : ''}</div>` : ''}
     ${window.RafiqMore ? window.RafiqMore.blockCard(d, org) : ''}

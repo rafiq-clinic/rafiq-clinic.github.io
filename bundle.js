@@ -1328,7 +1328,7 @@ window.RAFIQ_I18N.ar = {
   wk_hint: "إن كنت في العيادة الآن ولا يوجد موعد متاح، سجّل اسمك وجوالك لتأخذ رقمًا في قائمة انتظار اليوم، وسيُنادى عليك عند دورك.",
   wk_any_doc: "أي طبيب متاح", wk_join: "خذ رقم انتظار", wk_your_no: "رقمك في الانتظار", wk_done: "سُجّلت في قائمة الانتظار", wk_already: "أنت مسجّل في الانتظار اليوم",
   wk_ahead: "قبلك {n} في الانتظار", wk_ahead0: "أنت التالي", wk_done_sub: "ابقَ قريبًا من الاستقبال حتى يُنادى رقمك. املأ استبيانك الصحي الآن لتوفير الوقت.",
-  wk_set_assign: "توزيع المرضى على الأطباء", wk_as_choose: "المريض يختار الطبيب", wk_as_auto: "تلقائي للطبيب الأقل انتظارًا", wk_auto_hint: "سيُحوَّل دورك تلقائيًا للطبيب الأقل انتظارًا.", wk_set_title: "الحضور بدون موعد", wk_set_on: "السماح للمرضى بأخذ رقم انتظار من رمز QR", wk_set_max: "أقصى عدد في الانتظار", wk_saved: "حُفظ",
+  md_title: "أقسام العيادة", md_hint: "الأقسام الأساسية ثابتة دائمًا. فعّل أو أوقف الأقسام الاختيارية في أي وقت، ولا تُحذف البيانات المحفوظة عند الإيقاف.", md_setup_title: "جهّز أقسام عيادتك", md_setup_hint: "هذه الأقسام الأساسية مفعّلة لعيادتك. اختر ما تحتاجه من الأقسام الإضافية.", md_setup_save: "حفظ وبدء العمل", md_core: "أقسام أساسية (ثابتة)", md_optional: "أقسام اختيارية", md_later: "يمكنك تغيير هذه الأقسام لاحقًا من الإعدادات ← عام.", md_core_booking: "المواعيد والحجز برمز QR", md_core_intake: "الاستبيان الصحي للمريض", md_core_exam: "الفحص والملاحظات الطبية", md_core_consents: "الإقرارات والموافقات", md_core_voice: "التسجيل الصوتي (الكاتب الذكي)", md_core_billing: "الفواتير والمدفوعات", md_core_team_notes: "ملاحظات الفريق لكل مريض", md_opt_xray: "الأشعة العادية والسونار", md_opt_xray_dental: "الأشعة (بانوراما، ذروية، سيفالومتري)", md_opt_ct: "الأشعة المقطعية والرنين (DICOM)", md_opt_ct_dental: "الأشعة المقطعية CBCT", md_opt_lab: "التحاليل والمختبر", tn_title: "ملاحظات الفريق", tn_hint: "ملاحظات داخلية يراها الطبيب والتمريض والاستقبال، ولا تظهر للمريض.", tn_ph: "اكتب ملاحظة للفريق…", tn_add: "إضافة ملاحظة", tn_none: "لا توجد ملاحظات بعد.", tn_short: "ملاحظات", tn_empty: "اكتب الملاحظة أولًا", tn_role_doctor: "طبيب", tn_role_nurse: "تمريض", tn_role_reception: "استقبال", tn_role_admin: "إدارة", tn_role_other: "الفريق", wk_set_assign: "توزيع المرضى على الأطباء", wk_as_choose: "المريض يختار الطبيب", wk_as_auto: "تلقائي للطبيب الأقل انتظارًا", wk_auto_hint: "سيُحوَّل دورك تلقائيًا للطبيب الأقل انتظارًا.", wk_set_title: "الحضور بدون موعد", wk_set_on: "السماح للمرضى بأخذ رقم انتظار من رمز QR", wk_set_max: "أقصى عدد في الانتظار", wk_saved: "حُفظ",
   role_hr: "موارد بشرية",
   tm_hr_hint: "موظف الموارد البشرية يدير ملفات الموظفين والحضور والإجازات والرواتب، ولا يرى ملفات المرضى.",
   hr_title: "الموارد البشرية",
@@ -3204,7 +3204,7 @@ window.RAFIQ_I18N.en = {
   wk_hint: "If you are at the clinic now and no slot is free, enter your name and phone to get a number in today's waiting list. You'll be called when it's your turn.",
   wk_any_doc: "Any available doctor", wk_join: "Get a queue number", wk_your_no: "Your queue number", wk_done: "You're on the waiting list", wk_already: "You're already on today's list",
   wk_ahead: "{n} ahead of you", wk_ahead0: "You're next", wk_done_sub: "Stay near reception until your number is called. Fill in your health form now to save time.",
-  wk_set_assign: "Assign walk-ins to doctors", wk_as_choose: "Patient chooses the doctor", wk_as_auto: "Auto: doctor with the shortest queue", wk_auto_hint: "You will be assigned automatically to the doctor with the shortest queue.", wk_set_title: "Walk-ins", wk_set_on: "Let patients take a queue number from the QR code", wk_set_max: "Maximum waiting", wk_saved: "Saved",
+  md_title: "Clinic sections", md_hint: "Core sections are always on. Turn optional sections on or off at any time; saved data is kept when a section is turned off.", md_setup_title: "Set up your clinic sections", md_setup_hint: "These core sections are on for your clinic. Choose the extra sections you need.", md_setup_save: "Save and start", md_core: "Core sections (always on)", md_optional: "Optional sections", md_later: "You can change these later from Settings → General.", md_core_booking: "Appointments and QR booking", md_core_intake: "Patient health questionnaire", md_core_exam: "Examination and clinical notes", md_core_consents: "Consents and declarations", md_core_voice: "Voice recording (AI scribe)", md_core_billing: "Invoices and payments", md_core_team_notes: "Team notes for each patient", md_opt_xray: "X-ray and ultrasound", md_opt_xray_dental: "Radiology (panoramic, periapical, ceph)", md_opt_ct: "CT and MRI (DICOM)", md_opt_ct_dental: "CBCT scans", md_opt_lab: "Lab tests", tn_title: "Team notes", tn_hint: "Internal notes seen by doctors, nurses and reception. Patients never see them.", tn_ph: "Write a note for the team…", tn_add: "Add note", tn_none: "No notes yet.", tn_short: "Notes", tn_empty: "Write the note first", tn_role_doctor: "Doctor", tn_role_nurse: "Nursing", tn_role_reception: "Reception", tn_role_admin: "Admin", tn_role_other: "Team", wk_set_assign: "Assign walk-ins to doctors", wk_as_choose: "Patient chooses the doctor", wk_as_auto: "Auto: doctor with the shortest queue", wk_auto_hint: "You will be assigned automatically to the doctor with the shortest queue.", wk_set_title: "Walk-ins", wk_set_on: "Let patients take a queue number from the QR code", wk_set_max: "Maximum waiting", wk_saved: "Saved",
   role_hr: "HR",
   tm_hr_hint: "HR staff manage employee files, attendance, leaves and payroll; they don’t see patient files.",
   hr_title: "Human resources",
@@ -4330,6 +4330,14 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async staffWalkin({ doctorId, name, phone, typeId }) { return this._demoWalkin(doctorId, name, phone, typeId); },
     async walkinJoin({ doctorId, name, phone, typeId }) { return this._demoWalkin(doctorId, name, phone, typeId); },
     async setWalkin(orgId, enabled, max, assign) { mem.org.walkin_enabled = !!enabled; mem.org.walkin_max = max; if (assign) mem.org.walkin_assign = assign; save(mem); },
+    async setOrgModules(orgId, mods) { mem.org.modules = mods.slice(); save(mem); },
+    async teamNotes(pid) { return (mem.teamNotes || []).filter(n => n.patient_id === pid).sort((a, b) => b.created_at.localeCompare(a.created_at)); },
+    async addTeamNote(orgId, pid, body) {
+      const r = mem.org.me.roles || [], role = ['doctor', 'nurse', 'reception', 'admin'].find(x => r.includes(x)) || 'other';
+      const n = { id: rid(), org_id: orgId, patient_id: pid, body, author_id: mem.org.me.user_id, author_name: mem.org.me.display_name, author_role: role, created_at: new Date().toISOString() };
+      mem.teamNotes = (mem.teamNotes || []).concat([n]); save(mem); return n;
+    },
+    async delTeamNote(id) { mem.teamNotes = (mem.teamNotes || []).filter(n => n.id !== id); save(mem); },
     async walkinCfg(slug) { const o = mem.org; if (!o || o.booking_slug !== slug) return null; return { enabled: o.walkin_enabled !== false, assign: o.walkin_assign || 'choose', fixed: false }; },
     async _demoWalkin(doctorId, name, phone, typeId) {
       if (!name || name.trim().length < 2 || String(phone || '').replace(/\D/g, '').length < 8) throw new Error('bad_data');
@@ -4697,6 +4705,10 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async acceptInvite(token, name) { const c = await client(); const { data, error } = await c.rpc('accept_invite', { p_token: token, p_display_name: name }); if (error) throw new Error(error.message); return data; },
     async staffWalkin({ doctorId, name, phone, typeId }) { const c = await client(); const { data, error } = await c.rpc('staff_walkin', { p_doctor: doctorId, p_full_name: name, p_phone: phone, p_type: typeId || null }); if (error) throw new Error(error.message); return data; },
     async walkinJoin({ slug, doctorId, name, phone, typeId }) { const c = await client(); const { data, error } = await c.rpc('public_walkin', { p_slug: slug, p_doctor: doctorId || null, p_full_name: name, p_phone: phone, p_type: typeId || null }); if (error) throw new Error(error.message); return data; },
+    async setOrgModules(orgId, mods) { const c = await client(); const { error } = await c.rpc('set_org_modules', { p_org: orgId, p_mods: mods }); if (error) throw new Error(error.message); },
+    async teamNotes(pid) { const c = await client(); const { data, error } = await c.from('patient_team_notes').select('id,patient_id,author_id,author_name,author_role,body,created_at').eq('patient_id', pid).order('created_at', { ascending: false }).limit(100); if (error) throw new Error(error.message); return data || []; },
+    async addTeamNote(orgId, pid, body) { const c = await client(); const { data, error } = await c.from('patient_team_notes').insert({ org_id: orgId, patient_id: pid, body }).select('id,patient_id,author_id,author_name,author_role,body,created_at').single(); if (error) throw new Error(error.message); return data; },
+    async delTeamNote(id) { const c = await client(); const { error } = await c.from('patient_team_notes').delete().eq('id', id); if (error) throw new Error(error.message); },
     async walkinCfg(slug) { const c = await client(); const { data, error } = await c.rpc('public_walkin_cfg', { p_slug: slug }); if (error) throw error; return data; },
     async setWalkin(orgId, enabled, max, assign) { const c = await client(); const { error } = await c.rpc('set_walkin', { p_org: orgId, p_enabled: enabled, p_max: max, p_assign: assign || null }); if (error) throw new Error(error.message); },
     async staffBook({ doctorId, startsAt, name, phone, typeId }) {
@@ -5772,7 +5784,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
 
   const roles = (o) => (o && o.me && o.me.roles) || [];
   const has = (o, ...r) => roles(o).some(x => r.includes(x));
-  const hasLab = (o) => (o.departments || []).some(d => d.specialty === 'lab') || has(o, 'lab');
+  const hasLab = (o) => Array.isArray(o.modules) ? o.modules.includes('lab') : ((o.departments || []).some(d => d.specialty === 'lab') || has(o, 'lab'));
 
   const Demo = {
     _m() { return I.mem(); },
@@ -7011,6 +7023,7 @@ window.RAFIQ_EXPLAIN = {
       <span class="av big">${esc((p.full_name || '?').trim().charAt(0))}</span>
       <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
     </section>
+    ${window.RafiqMods ? window.RafiqMods.notesCard(d) : ''}
     ${extrasCard(d)}
     ${p.phone && (org.booking_slug || p.intake_token) ? `<div class="btnrow wrap start">${org.booking_slug ? `<a class="btn small wa" href="${esc(waBook(p, org, false))}" target="_blank" rel="noopener">${esc(t('send_book'))}</a>` : ''}${p.intake_token ? `<a class="btn small wa" href="${esc(waIntakeP(p, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a><button type="button" class="btn small ghost" data-act="p-intake-copy" data-v="${esc(intakeLinkP(p, org))}">${esc(P.copied === 'intake' ? t('copied') : t('copy_intake'))}</button>` : ''}</div>` : ''}
     ${window.RafiqMore ? window.RafiqMore.blockCard(d, org) : ''}
@@ -7859,7 +7872,7 @@ window.RAFIQ_EXPLAIN = {
     const extra = window.RafiqMore ? window.RafiqMore.settingsExtra(org, tab) : '';
     return `<h1>${esc(t('st_title'))}</h1>
       <div class="tabs stabs" role="tablist">${STABS.map(k => `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-act="g-stab" data-v="${k}">${esc(t('st_tab_' + k))}</button>`).join('')}</div>
-      ${tab === 'comm' ? extra + review : tab === 'security' ? extra + pk : extra}`;
+      ${tab === 'comm' ? extra + review : tab === 'security' ? extra + pk : tab === 'general' && window.RafiqMods ? window.RafiqMods.settingsCard(org) + extra : extra}`;
   }
   function view(org) {
     if (G.view === 'finance') return viewFinance(org);
@@ -10906,7 +10919,7 @@ window.RAFIQ_EXPLAIN = {
     title: 'الأشعة والتصوير',
     hint: 'ارفع فحص CBCT بصيغة DICOM لمعاينته داخل المنصة، أو بانوراما وتقارير وصورًا.', hint2: 'iRYS: File > Export > Save in DICOM format > Sequence of original axials images',
     kind: 'نوع الفحص', tooth: 'السن (اختياري)', note: 'ملاحظة (اختياري)', pick: 'اختيار ملف الأشعة', uploading: 'جارٍ الرفع…',
-    k_cbct: 'CBCT (مقطعية)', k_pano: 'بانوراما', k_ceph: 'سيفالومتري', k_periapical: 'أشعة ذروية', k_report: 'تقرير أشعة', k_photo: 'صورة', k_other: 'ملف آخر',
+    k_cbct: 'CBCT (مقطعية)', k_ct: 'أشعة مقطعية / رنين (DICOM)', k_xray: 'أشعة سينية', k_us: 'سونار (موجات صوتية)', hint_gen: 'ارفع الأشعة المقطعية أو الرنين بصيغة DICOM لمعاينتها داخل المنصة، أو صور الأشعة والسونار والتقارير.', hint_gen2: 'ارفع صور الأشعة والسونار والتقارير.', k_pano: 'بانوراما', k_ceph: 'سيفالومتري', k_periapical: 'أشعة ذروية', k_report: 'تقرير أشعة', k_photo: 'صورة', k_other: 'ملف آخر',
     none: 'لا توجد أشعة مرفوعة بعد.', view: 'معاينة ثلاثية الأبعاد', open: 'فتح', del: 'حذف', del_sure: 'تأكيد الحذف', cancel: 'إلغاء',
     err_big: 'الملف أكبر من 600 ميجا.', err_empty: 'الملف فارغ.', err_net: 'انقطع الاتصال أثناء الرفع. اضغط اختيار الملف وأعد المحاولة، سيكمل الرفع من حيث توقف.',
     err_auth: 'انتهت الجلسة، سجّل الدخول من جديد.', err_save: 'تعذّر حفظ بيانات الفحص (رمز: {c}).', err_up: 'تعذّر رفع الملف (رمز: {c}).', err_del: 'تعذّر الحذف.',
@@ -10918,7 +10931,7 @@ window.RAFIQ_EXPLAIN = {
     title: 'Radiology & imaging',
     hint: 'Upload a CBCT as DICOM to view it inside the platform, or panoramic images, reports and photos.', hint2: 'iRYS: File > Export > Save in DICOM format > Sequence of original axials images',
     kind: 'Study type', tooth: 'Tooth (optional)', note: 'Note (optional)', pick: 'Choose radiology file', uploading: 'Uploading…',
-    k_cbct: 'CBCT (3D scan)', k_pano: 'Panoramic', k_ceph: 'Cephalometric', k_periapical: 'Periapical', k_report: 'Radiology report', k_photo: 'Photo', k_other: 'Other file',
+    k_cbct: 'CBCT (3D scan)', k_ct: 'CT / MRI (DICOM)', k_xray: 'X-ray', k_us: 'Ultrasound', hint_gen: 'Upload CT or MRI as DICOM to view it inside the platform, or X-ray, ultrasound images and reports.', hint_gen2: 'Upload X-ray and ultrasound images and reports.', k_pano: 'Panoramic', k_ceph: 'Cephalometric', k_periapical: 'Periapical', k_report: 'Radiology report', k_photo: 'Photo', k_other: 'Other file',
     none: 'No radiology uploaded yet.', view: '3D viewer', open: 'Open', del: 'Delete', del_sure: 'Confirm delete', cancel: 'Cancel',
     err_big: 'The file is larger than 600 MB.', err_empty: 'The file is empty.', err_net: 'The connection dropped during upload. Choose the file again and it will resume where it stopped.',
     err_auth: 'Your session expired, please sign in again.', err_save: 'Could not save the study details (code: {c}).', err_up: 'Could not upload the file (code: {c}).', err_del: 'Could not delete.',
@@ -10931,7 +10944,14 @@ window.RAFIQ_EXPLAIN = {
   const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const BUCKET = 'radiology', MAX = 600 * 1024 * 1024, CHUNK = 6 * 1024 * 1024, SMALL = 5 * 1024 * 1024;
-  const KINDS = ['cbct', 'pano', 'ceph', 'periapical', 'report', 'photo', 'other'];
+  const KINDS = ['cbct', 'pano', 'ceph', 'periapical', 'xray', 'us', 'report', 'photo', 'other'];
+  const dentalOrg = (org) => (org && org.departments || []).some(d => d.specialty === 'dental');
+  function kindsFor(org) {
+    const M = window.RafiqMods, xr = !M || M.on(org, 'xray'), ct = !M || M.on(org, 'ct');
+    const ks = (dentalOrg(org) ? ['cbct', 'pano', 'ceph', 'periapical'] : ['cbct', 'xray', 'us']).filter(k => k === 'cbct' ? ct : xr);
+    return ks.length ? ks.concat(['report', 'photo', 'other']) : [];
+  }
+  const kLabel = (org, k) => t(k === 'cbct' && !dentalOrg(org) ? 'k_ct' : 'k_' + k);
   const R = { pid: null, list: null, err: '', up: null, kind: 'cbct', del: null, msg: '' };
   const mb = (n) => (Number(n || 0) / 1048576).toFixed(n > 10485760 ? 0 : 1);
   const sz = (n) => Number(n || 0) < 102400 ? Math.max(1, Math.round(Number(n || 0) / 1024)) + ' ' + (I18.lang === 'en' ? 'KB' : 'ك.ب') : mb(n) + ' ' + t('mb');
@@ -11064,7 +11084,7 @@ window.RAFIQ_EXPLAIN = {
     const dcm = await isDicom(file);
     let kind = form.kind;
     if (kind === 'cbct' && !dcm) { R.err = t('err_dicom'); return rerender(); }
-    if (dcm && !['cbct', 'pano', 'ceph', 'periapical'].includes(kind)) kind = 'cbct';
+    if (dcm && !['cbct', 'pano', 'ceph', 'periapical', 'xray'].includes(kind)) kind = 'cbct';
     R.up = { name: file.name }; rerender();
     let path = '', uploaded = false;
     try {
@@ -11112,17 +11132,20 @@ window.RAFIQ_EXPLAIN = {
   function card(d, org) {
     if (!d || !d.patient) return '';
     if (R.pid !== d.patient.id) return '';
+    const ks = kindsFor(org); if (!ks.length) return '';
+    if (!ks.includes(R.kind)) R.kind = ks[0];
+    const dent = dentalOrg(org);
     const today = new Date().toISOString().slice(0, 10);
     const busy = !!R.up;
     return `<section class="card" id="radcard">
       <div class="shead"><h2>${esc(t('title'))}</h2></div>
-      <p class="muted small">${esc(t('hint'))}</p>
-      <p class="muted small" dir="ltr" style="text-align:start">${esc(t('hint2'))}</p>
+      <p class="muted small">${esc(t(dent ? 'hint' : ks.includes('cbct') ? 'hint_gen' : 'hint_gen2'))}</p>
+      ${dent ? `<p class="muted small" dir="ltr" style="text-align:start">${esc(t('hint2'))}</p>` : ''}
       ${I.isDemo ? `<p class="note small">${esc(t('demo'))}</p>` : `
       <form class="radform" data-rad="form" onsubmit="return false">
-        <label class="field"><span>${esc(t('kind'))}</span><select name="kind" data-rad="kind">${KINDS.map(k => `<option value="${k}" ${R.kind === k ? 'selected' : ''}>${esc(t('k_' + k))}</option>`).join('')}</select></label>
+        <label class="field"><span>${esc(t('kind'))}</span><select name="kind" data-rad="kind">${ks.map(k => `<option value="${k}" ${R.kind === k ? 'selected' : ''}>${esc(kLabel(org, k))}</option>`).join('')}</select></label>
         <label class="field"><span>${esc(t('taken'))}</span><input type="date" name="taken" value="${today}" max="${today}"></label>
-        <label class="field"><span>${esc(t('tooth'))}</span><input name="tooth" maxlength="40" inputmode="text"></label>
+        ${dent ? `<label class="field"><span>${esc(t('tooth'))}</span><input name="tooth" maxlength="40" inputmode="text"></label>` : ''}
         <label class="field"><span>${esc(t('note'))}</span><input name="note" maxlength="1000"></label>
         <label class="btn small upbtn ${busy ? 'dis' : ''}">${esc(busy ? t('uploading') : t('pick'))}<input type="file" data-rad="file" hidden ${busy ? 'disabled' : ''}></label>
         ${busy ? `<div class="radprog"><div class="radtrack"><div id="radbar" class="radfill" style="width:0"></div></div><p class="small muted" id="radprog">${esc(t('uploading'))} 0%</p><p class="small muted">${esc(R.up.name)}</p></div>` : ''}
@@ -11310,7 +11333,8 @@ window.RAFIQ_EXPLAIN = {
           <ul class="nucheck small">${L.nu_checklist.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
           <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_room_confirm'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('cancel'))}</button></div></form>` : ''}
       ${vOpen ? vitForm(a) : ''}
-      <div class="btnrow wrap start">${acts}</div></li>`;
+      <div class="btnrow wrap start">${acts}${window.RafiqMods ? window.RafiqMods.notesToggle(a.patient_id) : ''}</div>
+      ${window.RafiqMods ? window.RafiqMods.notesInline(a.patient_id) : ''}</li>`;
   }
   function vitForm(a) {
     return `<form class="nuvit" data-act="nu-vit-save" data-id="${esc(a.id)}">
@@ -11377,6 +11401,123 @@ window.RAFIQ_EXPLAIN = {
   }
 
   window.RafiqNurse = { open, view, handle, submit, loadVitals, vitalsCard, state: N };
+})();
+
+;
+
+;/* ---- mods.js ---- */
+// v69: أقسام العيادة (ثابتة واختيارية) + ملاحظات الفريق لكل مريض (الطبيب والتمريض والاستقبال)
+(function () {
+  const store = window.RafiqStore;
+  const I18 = window.RAFIQ_I18N, L = I18.cur;
+  const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rr = () => window.RafiqApp && window.RafiqApp.rerender && window.RafiqApp.rerender();
+  const app = () => (window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org()) || null;
+  const roles = (o) => (o && o.me && o.me.roles) || [];
+  const errOf = (e) => I18.err(e && e.message) || t('err_generic');
+  const fWhen = new Intl.DateTimeFormat(I18.loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+  const OPT = ['xray', 'ct', 'lab'];
+  const CORE = ['booking', 'intake', 'exam', 'consents', 'voice', 'billing', 'team_notes'];
+  const isDental = (o) => (o.departments || []).some(d => d.specialty === 'dental');
+  const allDental = (o) => (o.departments || []).length > 0 && (o.departments || []).every(d => d.specialty === 'dental');
+  const hasLabDep = (o) => (o.departments || []).some(d => d.specialty === 'lab');
+  const list = (o) => (o && Array.isArray(o.modules) ? o.modules : null);
+  // قبل الإعداد (null) يبقى كل شيء ظاهرًا كما كان
+  const on = (o, k) => { const m = list(o); return m ? m.includes(k) : true; };
+  const radOn = (o) => on(o, 'xray') || on(o, 'ct');
+  const needsSetup = (o) => !!o && list(o) === null && !allDental(o) && roles(o).includes('admin');
+  const defaults = (o) => OPT.filter(k => k === 'lab' ? hasLabDep(o) : isDental(o));
+
+  const M = { sel: null, busy: false, err: '', msg: '' };
+  const optLabel = (o, k) => t('md_opt_' + k + (isDental(o) && k !== 'lab' ? '_dental' : ''));
+
+  function body(o, setup) {
+    const cur = setup ? (M.sel || (M.sel = defaults(o))) : (list(o) || OPT.slice());
+    return `<p class="muted small">${esc(t(setup ? 'md_setup_hint' : 'md_hint'))}</p>
+      <h3 class="dayh">${esc(t('md_core'))}</h3>
+      <ul class="mdlist">${CORE.map(k => `<li class="mdfix"><span>✓</span>${esc(t('md_core_' + k))}</li>`).join('')}</ul>
+      <h3 class="dayh">${esc(t('md_optional'))}</h3>
+      <div class="stack tight">${OPT.map(k => `<label class="switch"><input type="checkbox" data-act="md-opt" data-v="${k}" data-setup="${setup ? 1 : 0}" ${cur.includes(k) ? 'checked' : ''} ${M.busy ? 'disabled' : ''}><b>${esc(optLabel(o, k))}</b></label>`).join('')}</div>
+      <p class="muted small">${esc(t('md_later'))}</p>
+      ${M.err ? `<p class="err" role="alert">${esc(M.err)}</p>` : ''}${M.msg && !setup ? `<p class="okmsg small">${esc(M.msg)}</p>` : ''}`;
+  }
+  function setupCard(o) {
+    if (!needsSetup(o)) return '';
+    return `<section class="card mdsetup"><h2>${esc(t('md_setup_title'))}</h2>${body(o, true)}
+      <button class="btn primary" data-act="md-setup-save" ${M.busy ? 'disabled' : ''}>${esc(M.busy ? t('saving') : t('md_setup_save'))}</button></section>`;
+  }
+  function settingsCard(o) {
+    if (!o || !roles(o).includes('admin')) return '';
+    return `<section class="card"><h2>${esc(t('md_title'))}</h2>${body(o, false)}</section>`;
+  }
+  async function save(o, mods) {
+    M.busy = true; M.err = ''; M.msg = ''; rr();
+    try { await store.setOrgModules(o.id, mods); o.modules = mods.slice(); M.sel = null; M.msg = t('saved') + ' ✓'; if (window.RafiqLab && window.RafiqLab.state) window.RafiqLab.state.pt = {}; }
+    catch (e) { M.err = errOf(e); }
+    M.busy = false; rr();
+  }
+
+  // ---------- ملاحظات الفريق ----------
+  const N = { by: {}, open: {}, busy: null, err: {}, del: null };
+  const ROLE_ORDER = ['doctor', 'nurse', 'reception', 'admin'];
+  function load(pid) {
+    if (!pid || N.by[pid] !== undefined) return;
+    N.by[pid] = null;
+    store.teamNotes(pid).then(x => { N.by[pid] = x || []; rr(); }).catch(e => { N.by[pid] = []; N.err[pid] = errOf(e); rr(); });
+  }
+  function notesBody(pid) {
+    const o = app(); load(pid);
+    const xs = N.by[pid], me = o && o.me && o.me.user_id, admin = roles(o).includes('admin');
+    return `<form class="stack tnform" data-act="md-tn-add" data-pid="${esc(pid)}" novalidate>
+        <textarea name="body" rows="2" maxlength="2000" placeholder="${esc(t('tn_ph'))}" aria-label="${esc(t('tn_title'))}"></textarea>
+        ${N.err[pid] ? `<p class="err" role="alert">${esc(N.err[pid])}</p>` : ''}
+        <div class="btnrow start"><button class="btn small primary" ${N.busy === pid ? 'disabled' : ''}>${esc(N.busy === pid ? t('saving') : t('tn_add'))}</button></div></form>
+      ${xs === null ? `<p class="small muted">${esc(t('b_loading'))}</p>` : xs.length ? `<ul class="tnlist">${xs.map(n => `<li class="tnitem tn-${esc(n.author_role || 'other')}">
+          <div class="kv"><span><span class="pill tnrole">${esc(t('tn_role_' + (ROLE_ORDER.includes(n.author_role) ? n.author_role : 'other')))}</span> <b>${esc(n.author_name || '')}</b> <small class="muted">${esc(fWhen.format(new Date(n.created_at)))}</small></span>
+          ${n.author_id === me || admin ? (N.del === n.id ? `<span class="fdel"><button type="button" class="btn small danger" data-act="md-tn-del-yes" data-id="${esc(n.id)}" data-pid="${esc(pid)}">${esc(t('fdel_sure'))}</button><button type="button" class="btn small" data-act="md-tn-del-no">${esc(t('fdel_cancel'))}</button></span>`
+            : `<button type="button" class="btn link small danger" data-act="md-tn-del" data-id="${esc(n.id)}" aria-label="${esc(t('fdel'))}">✕</button>`) : ''}</div>
+          <p class="tnbody">${esc(n.body)}</p></li>`).join('')}</ul>` : `<p class="small muted">${esc(t('tn_none'))}</p>`}`;
+  }
+  function notesCard(d) {
+    const pid = d && d.patient && d.patient.id; if (!pid) return '';
+    return `<section class="card tncard" id="sec-teamnotes"><h2>📝 ${esc(t('tn_title'))}</h2><p class="muted small">${esc(t('tn_hint'))}</p>${notesBody(pid)}</section>`;
+  }
+  // للتمريض: زر وقائمة مختصرة داخل صف الموعد
+  function notesToggle(pid) { return pid ? `<button type="button" class="btn small ghost" data-act="md-tn-toggle" data-pid="${esc(pid)}">📝 ${esc(t('tn_short'))}${N.by[pid] && N.by[pid].length ? ` (${N.by[pid].length})` : ''}</button>` : ''; }
+  function notesInline(pid) { return pid && N.open[pid] ? `<div class="tninline">${notesBody(pid)}</div>` : ''; }
+
+  async function handle(el) {
+    const a = el.dataset.act, o = app();
+    if (a === 'md-opt') {
+      const k = el.dataset.v;
+      if (el.dataset.setup === '1') { const s = new Set(M.sel || defaults(o)); el.checked ? s.add(k) : s.delete(k); M.sel = OPT.filter(x => s.has(x)); return rr(); }
+      const s = new Set(list(o) || OPT); el.checked ? s.add(k) : s.delete(k);
+      return save(o, OPT.filter(x => s.has(x)));
+    }
+    if (a === 'md-setup-save') return save(o, M.sel || defaults(o));
+    if (a === 'md-tn-toggle') { const p = el.dataset.pid; N.open[p] = !N.open[p]; return rr(); }
+    if (a === 'md-tn-del') { N.del = el.dataset.id; return rr(); }
+    if (a === 'md-tn-del-no') { N.del = null; return rr(); }
+    if (a === 'md-tn-del-yes') {
+      const p = el.dataset.pid;
+      try { await store.delTeamNote(el.dataset.id); N.by[p] = (N.by[p] || []).filter(x => x.id !== el.dataset.id); N.err[p] = ''; }
+      catch (e) { N.err[p] = errOf(e); }
+      N.del = null; return rr();
+    }
+  }
+  async function submit(form) {
+    if (form.dataset.act !== 'md-tn-add') return;
+    const p = form.dataset.pid, body = String(new FormData(form).get('body') || '').trim(), o = app();
+    if (!body) { N.err[p] = t('tn_empty'); return rr(); }
+    N.busy = p; N.err[p] = ''; rr();
+    try { const n = await store.addTeamNote(o.id, p, body); N.by[p] = [n].concat(N.by[p] || []); }
+    catch (e) { N.err[p] = errOf(e); }
+    N.busy = null; rr();
+  }
+
+  window.RafiqMods = { on, radOn, needsSetup, setupCard, settingsCard, notesCard, notesToggle, notesInline, handle, submit, OPT, state: M, notes: N };
 })();
 
 ;
@@ -13157,8 +13298,9 @@ window.RAFIQ_EXPLAIN = {
   const GV = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
   // v65: التمريض وفني الأشعة — قائمة مختصرة
   const pureStaff = () => { const r = roles(); return r.length > 0 && r.every(x => x === 'nurse' || x === 'radtech'); };
+  const radOk = (o) => !window.RafiqMods || window.RafiqMods.radOn(o);
   function navItems(o) {
-    if (pureStaff()) return (isRole('nurse') ? [['cal', 'm_nurse']] : []).concat([['scan', 'm_radup']]).concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
+    if (pureStaff()) return (isRole('nurse') ? [['cal', 'm_nurse']] : []).concat(radOk(o) ? [['scan', 'm_radup']] : []).concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
     const clinic = o.kind === 'clinic', admin = isRole('admin');
     const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat(o.company && (o.company.roles || []).length ? [['complex', 'm_company']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin || isRole('hr') ? [['team', 'm_hr']] : []).concat(window.RafiqAcc && window.RafiqAcc.canAcc(o) ? [['money', 'm_accounting']] : []).concat(admin || isRole('doctor') ? [['doc', 'm_templates']] : []).concat(window.RafiqLab && window.RafiqLab.isOn(o) && (admin || isRole('doctor') || isRole('lab') || isRole('reception')) ? [['lab', 'm_labtests']] : []);
     const gm = window.RafiqGrowth ? window.RafiqGrowth.modules(o) : [];
@@ -13166,7 +13308,7 @@ window.RAFIQ_EXPLAIN = {
     const xm = window.RafiqMore ? window.RafiqMore.modules(o) : [];
     xm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
     if (isRole('nurse')) mods.push(['cal', 'm_nurse']);
-    if (isRole('nurse') || isRole('radtech')) mods.push(['scan', 'm_radup']);
+    if ((isRole('nurse') || isRole('radtech')) && radOk(o)) mods.push(['scan', 'm_radup']);
     return mods;
   }
   const isDesk = () => window.matchMedia && window.matchMedia('(min-width: 1000px)').matches;
@@ -13217,7 +13359,7 @@ window.RAFIQ_EXPLAIN = {
     const act = activeKey(), on = (k) => act === k ? ' on' : '';
     const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
     const main = ['home', 'm_schedule', 'm_patients'];
-    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${isRole('nurse') ? b('m_nurse', 'nu-open', 'cal', t('nu_short')) : ''}${b('m_radup', 'ru-open', 'scan', t('m_radup'))}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
+    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${isRole('nurse') ? b('m_nurse', 'nu-open', 'cal', t('nu_short')) : ''}${radOk(S.org) ? b('m_radup', 'ru-open', 'scan', t('m_radup')) : ''}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
     return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">
       ${b('home', 'home', 'home', t('nav_home'))}${b('m_schedule', 'open-sched', 'cal', t('nav_sched'))}${b('m_patients', 'open-patients', 'user', t('m_patients'))}
       <button type="button" class="bn${S.moreOpen || !main.includes(act) ? ' on' : ''}" data-act="more-menu" aria-expanded="${S.moreOpen ? 'true' : 'false'}"><span class="ic">${icon.more}</span><span>${esc(t('nav_more'))}</span></button>
@@ -13260,6 +13402,7 @@ window.RAFIQ_EXPLAIN = {
       </div>
     </section>
     <main class="wrap dash">
+      ${window.RafiqMods && !pureStaff() ? window.RafiqMods.setupCard(o) : ''}
       ${window.RafiqExtra && !pureStaff() ? window.RafiqExtra.dashTop(o) : ''}
       ${admin ? `<div class="card">
         <h2>${esc(t('ready_for_you'))}</h2>
@@ -13440,6 +13583,7 @@ window.RAFIQ_EXPLAIN = {
     if ((e.target.dataset.act || '').startsWith('h-')) return window.RafiqHR.submit(e.target);
     if (/^(f|fp)-/.test(e.target.dataset.act || '') && window.RafiqAcc) return window.RafiqAcc.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('q-')) return window.RafiqAddons.submit(e.target);
+    if ((e.target.dataset.act || '').startsWith('md-')) return window.RafiqMods.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('nu-')) return window.RafiqNurse.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('ru-')) return window.RafiqRadUp.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('l-')) return window.RafiqLab.submit(e.target);
@@ -13503,6 +13647,7 @@ window.RAFIQ_EXPLAIN = {
     if (/^(f|fp)-/.test(act) && window.RafiqAcc) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAcc.handle(el, e); }
     if (act.startsWith('h-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqHR.handle(el, e); }
     if (act.startsWith('q-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAddons.handle(el, e); }
+    if (act.startsWith('md-')) { if (['SELECT', 'FORM', 'TEXTAREA'].includes(el.tagName) || (el.tagName === 'INPUT' && el.type !== 'checkbox')) return; return window.RafiqMods.handle(el, e); }
     if (act === 'nu-open') { window.RafiqNurse.open(); set({ view: 'nurse' }); return window.scrollTo(0, 0); }
     if (act.startsWith('nu-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqNurse.handle(el, e); }
     if (act === 'ru-open') { window.RafiqRadUp.open(); set({ view: 'radup' }); return window.scrollTo(0, 0); }

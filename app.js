@@ -255,8 +255,9 @@
   const GV = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
   // v65: التمريض وفني الأشعة — قائمة مختصرة
   const pureStaff = () => { const r = roles(); return r.length > 0 && r.every(x => x === 'nurse' || x === 'radtech'); };
+  const radOk = (o) => !window.RafiqMods || window.RafiqMods.radOn(o);
   function navItems(o) {
-    if (pureStaff()) return (isRole('nurse') ? [['cal', 'm_nurse']] : []).concat([['scan', 'm_radup']]).concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
+    if (pureStaff()) return (isRole('nurse') ? [['cal', 'm_nurse']] : []).concat(radOk(o) ? [['scan', 'm_radup']] : []).concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
     const clinic = o.kind === 'clinic', admin = isRole('admin');
     const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat(o.company && (o.company.roles || []).length ? [['complex', 'm_company']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin || isRole('hr') ? [['team', 'm_hr']] : []).concat(window.RafiqAcc && window.RafiqAcc.canAcc(o) ? [['money', 'm_accounting']] : []).concat(admin || isRole('doctor') ? [['doc', 'm_templates']] : []).concat(window.RafiqLab && window.RafiqLab.isOn(o) && (admin || isRole('doctor') || isRole('lab') || isRole('reception')) ? [['lab', 'm_labtests']] : []);
     const gm = window.RafiqGrowth ? window.RafiqGrowth.modules(o) : [];
@@ -264,7 +265,7 @@
     const xm = window.RafiqMore ? window.RafiqMore.modules(o) : [];
     xm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
     if (isRole('nurse')) mods.push(['cal', 'm_nurse']);
-    if (isRole('nurse') || isRole('radtech')) mods.push(['scan', 'm_radup']);
+    if ((isRole('nurse') || isRole('radtech')) && radOk(o)) mods.push(['scan', 'm_radup']);
     return mods;
   }
   const isDesk = () => window.matchMedia && window.matchMedia('(min-width: 1000px)').matches;
@@ -315,7 +316,7 @@
     const act = activeKey(), on = (k) => act === k ? ' on' : '';
     const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
     const main = ['home', 'm_schedule', 'm_patients'];
-    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${isRole('nurse') ? b('m_nurse', 'nu-open', 'cal', t('nu_short')) : ''}${b('m_radup', 'ru-open', 'scan', t('m_radup'))}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
+    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${isRole('nurse') ? b('m_nurse', 'nu-open', 'cal', t('nu_short')) : ''}${radOk(S.org) ? b('m_radup', 'ru-open', 'scan', t('m_radup')) : ''}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
     return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">
       ${b('home', 'home', 'home', t('nav_home'))}${b('m_schedule', 'open-sched', 'cal', t('nav_sched'))}${b('m_patients', 'open-patients', 'user', t('m_patients'))}
       <button type="button" class="bn${S.moreOpen || !main.includes(act) ? ' on' : ''}" data-act="more-menu" aria-expanded="${S.moreOpen ? 'true' : 'false'}"><span class="ic">${icon.more}</span><span>${esc(t('nav_more'))}</span></button>
@@ -358,6 +359,7 @@
       </div>
     </section>
     <main class="wrap dash">
+      ${window.RafiqMods && !pureStaff() ? window.RafiqMods.setupCard(o) : ''}
       ${window.RafiqExtra && !pureStaff() ? window.RafiqExtra.dashTop(o) : ''}
       ${admin ? `<div class="card">
         <h2>${esc(t('ready_for_you'))}</h2>
@@ -538,6 +540,7 @@
     if ((e.target.dataset.act || '').startsWith('h-')) return window.RafiqHR.submit(e.target);
     if (/^(f|fp)-/.test(e.target.dataset.act || '') && window.RafiqAcc) return window.RafiqAcc.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('q-')) return window.RafiqAddons.submit(e.target);
+    if ((e.target.dataset.act || '').startsWith('md-')) return window.RafiqMods.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('nu-')) return window.RafiqNurse.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('ru-')) return window.RafiqRadUp.submit(e.target);
     if ((e.target.dataset.act || '').startsWith('l-')) return window.RafiqLab.submit(e.target);
@@ -601,6 +604,7 @@
     if (/^(f|fp)-/.test(act) && window.RafiqAcc) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAcc.handle(el, e); }
     if (act.startsWith('h-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqHR.handle(el, e); }
     if (act.startsWith('q-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAddons.handle(el, e); }
+    if (act.startsWith('md-')) { if (['SELECT', 'FORM', 'TEXTAREA'].includes(el.tagName) || (el.tagName === 'INPUT' && el.type !== 'checkbox')) return; return window.RafiqMods.handle(el, e); }
     if (act === 'nu-open') { window.RafiqNurse.open(); set({ view: 'nurse' }); return window.scrollTo(0, 0); }
     if (act.startsWith('nu-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqNurse.handle(el, e); }
     if (act === 'ru-open') { window.RafiqRadUp.open(); set({ view: 'radup' }); return window.scrollTo(0, 0); }

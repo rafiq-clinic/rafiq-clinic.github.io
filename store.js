@@ -227,6 +227,14 @@
     async staffWalkin({ doctorId, name, phone, typeId }) { return this._demoWalkin(doctorId, name, phone, typeId); },
     async walkinJoin({ doctorId, name, phone, typeId }) { return this._demoWalkin(doctorId, name, phone, typeId); },
     async setWalkin(orgId, enabled, max, assign) { mem.org.walkin_enabled = !!enabled; mem.org.walkin_max = max; if (assign) mem.org.walkin_assign = assign; save(mem); },
+    async setOrgModules(orgId, mods) { mem.org.modules = mods.slice(); save(mem); },
+    async teamNotes(pid) { return (mem.teamNotes || []).filter(n => n.patient_id === pid).sort((a, b) => b.created_at.localeCompare(a.created_at)); },
+    async addTeamNote(orgId, pid, body) {
+      const r = mem.org.me.roles || [], role = ['doctor', 'nurse', 'reception', 'admin'].find(x => r.includes(x)) || 'other';
+      const n = { id: rid(), org_id: orgId, patient_id: pid, body, author_id: mem.org.me.user_id, author_name: mem.org.me.display_name, author_role: role, created_at: new Date().toISOString() };
+      mem.teamNotes = (mem.teamNotes || []).concat([n]); save(mem); return n;
+    },
+    async delTeamNote(id) { mem.teamNotes = (mem.teamNotes || []).filter(n => n.id !== id); save(mem); },
     async walkinCfg(slug) { const o = mem.org; if (!o || o.booking_slug !== slug) return null; return { enabled: o.walkin_enabled !== false, assign: o.walkin_assign || 'choose', fixed: false }; },
     async _demoWalkin(doctorId, name, phone, typeId) {
       if (!name || name.trim().length < 2 || String(phone || '').replace(/\D/g, '').length < 8) throw new Error('bad_data');
@@ -594,6 +602,10 @@
     async acceptInvite(token, name) { const c = await client(); const { data, error } = await c.rpc('accept_invite', { p_token: token, p_display_name: name }); if (error) throw new Error(error.message); return data; },
     async staffWalkin({ doctorId, name, phone, typeId }) { const c = await client(); const { data, error } = await c.rpc('staff_walkin', { p_doctor: doctorId, p_full_name: name, p_phone: phone, p_type: typeId || null }); if (error) throw new Error(error.message); return data; },
     async walkinJoin({ slug, doctorId, name, phone, typeId }) { const c = await client(); const { data, error } = await c.rpc('public_walkin', { p_slug: slug, p_doctor: doctorId || null, p_full_name: name, p_phone: phone, p_type: typeId || null }); if (error) throw new Error(error.message); return data; },
+    async setOrgModules(orgId, mods) { const c = await client(); const { error } = await c.rpc('set_org_modules', { p_org: orgId, p_mods: mods }); if (error) throw new Error(error.message); },
+    async teamNotes(pid) { const c = await client(); const { data, error } = await c.from('patient_team_notes').select('id,patient_id,author_id,author_name,author_role,body,created_at').eq('patient_id', pid).order('created_at', { ascending: false }).limit(100); if (error) throw new Error(error.message); return data || []; },
+    async addTeamNote(orgId, pid, body) { const c = await client(); const { data, error } = await c.from('patient_team_notes').insert({ org_id: orgId, patient_id: pid, body }).select('id,patient_id,author_id,author_name,author_role,body,created_at').single(); if (error) throw new Error(error.message); return data; },
+    async delTeamNote(id) { const c = await client(); const { error } = await c.from('patient_team_notes').delete().eq('id', id); if (error) throw new Error(error.message); },
     async walkinCfg(slug) { const c = await client(); const { data, error } = await c.rpc('public_walkin_cfg', { p_slug: slug }); if (error) throw error; return data; },
     async setWalkin(orgId, enabled, max, assign) { const c = await client(); const { error } = await c.rpc('set_walkin', { p_org: orgId, p_enabled: enabled, p_max: max, p_assign: assign || null }); if (error) throw new Error(error.message); },
     async staffBook({ doctorId, startsAt, name, phone, typeId }) {

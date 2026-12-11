@@ -857,3 +857,14 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 .wkmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}.wkmode .chip{min-height:48px;font-weight:600}
 .wkno{font-size:4.5rem;font-weight:800;line-height:1;margin:6px 0 10px;color:var(--brand,#0f766e)}
 .pill.wk{background:#fff4e5;color:#8a4b00}
+/* v69: أقسام العيادة وملاحظات الفريق */
+.mdlist{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:4px}
+.mdfix{display:flex;gap:8px;align-items:center;color:var(--t-muted,#555)}
+.mdfix span{color:var(--t-brand,#0a7);font-weight:700}
+.mdsetup{border:2px solid var(--t-brand,#0a7)}
+.tnlist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.tnitem{border-inline-start:3px solid #999;padding:6px 10px;background:rgba(0,0,0,.025);border-radius:6px}
+.tnitem.tn-doctor{border-color:#2563eb}.tnitem.tn-nurse{border-color:#db2777}.tnitem.tn-reception{border-color:#d97706}.tnitem.tn-admin{border-color:#059669}
+.tnbody{margin:4px 0 0;white-space:pre-wrap}
+.tnrole{font-size:.75em}
+.tninline{margin-top:8px}
