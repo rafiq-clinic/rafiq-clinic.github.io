@@ -868,3 +868,12 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 .tnbody{margin:4px 0 0;white-space:pre-wrap}
 .tnrole{font-size:.75em}
 .tninline{margin-top:8px}
+/* v70: الجولة التعريفية */
+.tourov{position:fixed;inset:0;z-index:9000}
+.tourring{position:fixed;border-radius:12px;box-shadow:0 0 0 3px var(--brand,#0a7),0 0 0 9999px rgba(10,20,20,.55);pointer-events:none;transition:all .2s}
+.tourbub{position:fixed;z-index:9001;max-width:calc(100vw - 24px);padding:14px 16px;margin:0}
+.tourbub.center{top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 24px))}
+.tourbub .shead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.tourbub p{margin:0 0 10px;line-height:1.6}
+.tourov:has(.tourring[style*="display: none"]){background:rgba(10,20,20,.55)}
+.tourbtn{align-self:flex-start}

@@ -296,7 +296,7 @@
   }
   function sidebar(o) {
     const act = activeKey();
-    const item = (ic, k, a, v, label) => `<button class="sn${act === k ? ' on' : ''}" data-act="${a}"${v ? ` data-v="${v}"` : ''}${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic] || ''}</span><span>${esc(label || t(k))}</span></button>`;
+    const item = (ic, k, a, v, label) => `<button class="sn${act === k ? ' on' : ''}" data-act="${a}" data-mod="${k}"${v ? ` data-v="${v}"` : ''}${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic] || ''}</span><span>${esc(label || t(k))}</span></button>`;
     const g = navGroups(o), items = (list) => list.map(([ic, k]) => item(ic, k, LIVE_ACT[k], GV[k])).join('');
     const grp = (key, list) => list.length ? `<div class="sgrp">${esc(t('grp_' + key))}</div>${items(list)}` : '';
     return `<nav class="sidenav" aria-label="${esc(t('nav_main'))}">
@@ -314,9 +314,9 @@
   // شريط التنقل السفلي على الهاتف + قائمة «المزيد»
   function bottomNav(o) {
     const act = activeKey(), on = (k) => act === k ? ' on' : '';
-    const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
+    const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}" data-mod="${k}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
     const main = ['home', 'm_schedule', 'm_patients'];
-    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${isRole('nurse') ? b('m_nurse', 'nu-open', 'cal', t('nu_short')) : ''}${radOk(S.org) ? b('m_radup', 'ru-open', 'scan', t('m_radup')) : ''}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
+    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${isRole('nurse') ? b('m_nurse', 'nu-open', 'cal', t('nu_short')) : ''}${radOk(S.org) ? b('m_radup', 'ru-open', 'scan', t('m_radup')) : ''}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-mod="m_inventory" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
     return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">
       ${b('home', 'home', 'home', t('nav_home'))}${b('m_schedule', 'open-sched', 'cal', t('nav_sched'))}${b('m_patients', 'open-patients', 'user', t('m_patients'))}
       <button type="button" class="bn${S.moreOpen || !main.includes(act) ? ' on' : ''}" data-act="more-menu" aria-expanded="${S.moreOpen ? 'true' : 'false'}"><span class="ic">${icon.more}</span><span>${esc(t('nav_more'))}</span></button>
@@ -324,7 +324,7 @@
   }
   function moreSheet(o) {
     const act = activeKey(), g = navGroups(o);
-    const it = ([ic, k]) => `<button type="button" class="mi${act === k ? ' on' : ''}" data-act="${LIVE_ACT[k]}"${GV[k] ? ` data-v="${GV[k]}"` : ''}><span class="ic">${icon[ic] || ''}</span><b>${esc(t(k))}</b></button>`;
+    const it = ([ic, k]) => `<button type="button" class="mi${act === k ? ' on' : ''}" data-act="${LIVE_ACT[k]}" data-mod="${k}"${GV[k] ? ` data-v="${GV[k]}"` : ''}><span class="ic">${icon[ic] || ''}</span><b>${esc(t(k))}</b></button>`;
     const sec = (key, list) => list.length ? `<h3>${esc(t('grp_' + key))}</h3><div class="migrid">${list.map(it).join('')}</div>` : '';
     return `<div class="moresheet noprint" data-act="more-close" role="dialog" aria-modal="true" aria-label="${esc(t('nav_more'))}"><div class="morepanel">
       <div class="shead"><h2>${esc(t('nav_more'))}</h2><button type="button" class="btn link small" data-act="more-close" aria-label="${esc(t('back'))}">✕</button></div>
@@ -360,6 +360,7 @@
     </section>
     <main class="wrap dash">
       ${window.RafiqMods && !pureStaff() ? window.RafiqMods.setupCard(o) : ''}
+      ${window.RafiqTour ? `<button type="button" class="btn link small tourbtn" data-act="tour-start">🧭 ${esc(t('tour_replay'))}</button>` : ''}
       ${window.RafiqExtra && !pureStaff() ? window.RafiqExtra.dashTop(o) : ''}
       ${admin ? `<div class="card">
         <h2>${esc(t('ready_for_you'))}</h2>
@@ -497,6 +498,7 @@
     if (first && (S.view === 'login' || S.step === 2) && !S._focused) { first.focus(); S._focused = true; }
     // يظهر التبويب المختار دائماً حتى في الشريط القابل للتمرير
     showActiveTabs();
+    if (S.view === 'dashboard' && S.org && window.RafiqTour) window.RafiqTour.maybe(S.org);
   }
   // v46: تحديث لحظي — عند أي تغيير في مواعيد المنشأة يُحدَّث «يومك» أو قائمة المواعيد، ما لم يكن المستخدم يكتب
   const RT = { org: null, ch: null, timer: 0, pending: false };
@@ -511,7 +513,7 @@
   function rtApply() {
     if (!S.org) return;
     const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
-    if (document.hidden || DIRTY.on || typing || document.querySelector('#accsheet, .fbsheet, .moresheet')) { RT.pending = true; return; }
+    if (document.hidden || DIRTY.on || typing || document.querySelector('#accsheet, .fbsheet, .moresheet, .tourov')) { RT.pending = true; return; }
     RT.pending = false;
     if (S.view === 'dashboard' && window.RafiqExtra && window.RafiqExtra.refreshToday) { window.RafiqExtra.refreshToday(); render(); }
     else if (S.view === 'schedule' && window.RafiqSched && window.RafiqSched.refreshAppts && ['upcoming', 'waiting'].includes(window.RafiqSched.state.tab)) window.RafiqSched.refreshAppts(S.org, render);
@@ -583,6 +585,7 @@
     const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
     const act = el.dataset.act, v = el.dataset.v;
     // v45: قائمة «المزيد» على الهاتف — تُغلق عند اختيار أي قسم أو الضغط خارجها
+    if (act === 'tour-start') { if (window.RafiqTour) window.RafiqTour.start(S.org); return; }
     if (act === 'more-menu') { S.moreOpen = !S.moreOpen; return render(); }
     if (act === 'more-close') { if (el.classList.contains('moresheet') && e.target.closest('.morepanel')) return; S.moreOpen = false; return render(); }
     if (S.moreOpen) S.moreOpen = false;

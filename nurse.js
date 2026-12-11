@@ -54,7 +54,7 @@
       ${rOpen ? `<form class="nuroom" data-act="nu-room-save" data-id="${esc(a.id)}">
           <label class="field"><span>${esc(t('nu_room_no'))}</span><input name="room" maxlength="20" value="${esc(a.room || '')}" placeholder="${esc(t('nu_room_ph'))}"></label>
           <ul class="nucheck small">${L.nu_checklist.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-          <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_room_confirm'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('cancel'))}</button></div></form>` : ''}
+          <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_room_confirm'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('dp_cancel'))}</button></div></form>` : ''}
       ${vOpen ? vitForm(a) : ''}
       <div class="btnrow wrap start">${acts}${window.RafiqMods ? window.RafiqMods.notesToggle(a.patient_id) : ''}</div>
       ${window.RafiqMods ? window.RafiqMods.notesInline(a.patient_id) : ''}</li>`;
@@ -63,7 +63,7 @@
     return `<form class="nuvit" data-act="nu-vit-save" data-id="${esc(a.id)}">
       <div class="vgrid">${VF.map(([k, mn, mx, st]) => `<label class="field"><span>${esc(t('v_' + k))}</span><input name="${k}" type="number" inputmode="decimal" dir="ltr" min="${mn}" max="${mx}" step="${st}"></label>`).join('')}</div>
       <label class="field"><span>${esc(t('v_note'))}</span><input name="note" maxlength="500"></label>
-      <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_vit_save'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('cancel'))}</button></div></form>`;
+      <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_vit_save'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('dp_cancel'))}</button></div></form>`;
   }
   function view() {
     const rows = N.list;

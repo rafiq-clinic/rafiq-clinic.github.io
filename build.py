@@ -6,7 +6,7 @@ import subprocess, sys, pathlib
 
 ORDER = """config.js ar.js en.js i18n.js store.js store2.js store3.js store4.js store5.js store6.js store7.js
 store8.js store9.js store10.js store11.js store12.js explain-data.js qr.js sched.js patients.js team.js admin.js
-growth.js more.js link.js extra.js board.js company.js tpl.js labview.js lab.js addons.js hr.js chan.js rad.js radup.js nurse.js mods.js account.js acc.js
+growth.js more.js link.js extra.js board.js company.js tpl.js labview.js lab.js addons.js hr.js chan.js rad.js radup.js nurse.js mods.js tour.js account.js acc.js
 voice.js ui.js app.js""".split()
 
 root = pathlib.Path(__file__).parent

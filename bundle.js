@@ -1328,6 +1328,7 @@ window.RAFIQ_I18N.ar = {
   wk_hint: "إن كنت في العيادة الآن ولا يوجد موعد متاح، سجّل اسمك وجوالك لتأخذ رقمًا في قائمة انتظار اليوم، وسيُنادى عليك عند دورك.",
   wk_any_doc: "أي طبيب متاح", wk_join: "خذ رقم انتظار", wk_your_no: "رقمك في الانتظار", wk_done: "سُجّلت في قائمة الانتظار", wk_already: "أنت مسجّل في الانتظار اليوم",
   wk_ahead: "قبلك {n} في الانتظار", wk_ahead0: "أنت التالي", wk_done_sub: "ابقَ قريبًا من الاستقبال حتى يُنادى رقمك. املأ استبيانك الصحي الآن لتوفير الوقت.",
+  tour_replay: "جولة تعريفية بالأدوات", tour_welcome_t: "أهلاً بك في العيادة الذكية 👋", tour_welcome_b: "جولة سريعة على أدواتك ({n}) — تعريف قصير لكل أيقونة. يمكنك إعادتها لاحقًا من زر «جولة تعريفية» في الرئيسية.", tour_end_t: "جاهز للبدء ✓", tour_end_b: "ابدأ بضبط أوقات العمل وأنواع المواعيد، ثم شارك رابط الحجز أو رمز QR مع مرضاك.", tour_start: "ابدأ الجولة", tour_next: "التالي", tour_prev: "السابق", tour_skip: "تخطي", tour_done: "إنهاء", tip_home: "ملخص يومك: مواعيد اليوم، المنتظرون، والتنبيهات المهمة.", tip_more: "بقية أدواتك هنا. اضغط «التالي» لنعرّفك بكل واحدة.", tip_m_schedule: "جدول الحجوزات، أوقات العمل، أنواع المواعيد، ورابط الحجز ورمز QR للمرضى والحضور بدون موعد.", tip_m_patients: "ملف كل مريض: البيانات، الاستبيان الصحي، الفحص والملاحظات، الأشعة والملفات، الإقرارات، والمدفوعات.", tip_m_recall: "تذكير بمن فات موعد متابعته أو لم يكمل علاجه، والتواصل معه بضغطة.", tip_m_templates: "قوالب الإقرارات وخطط العلاج الجاهزة، وتعديلها بما يناسب عيادتك.", tip_m_lab: "طلبات معمل الأسنان (التركيبات) ومتابعة إرسالها واستلامها.", tip_m_labtests: "طلب التحاليل من ملف المريض، إدخال النتائج واعتمادها، ورابط نتائج خاص للمريض.", tip_m_reviews: "تقييمات المرضى بعد الزيارة، وتوجيه الراضين لتقييمك على Google.", tip_m_team: "دعوة الأطباء والاستقبال والتمريض وفنيي الأشعة، وتحديد صلاحيات كل واحد.", tip_m_team_clinic: "دعوة الاستقبال والتمريض وفنيي الأشعة، وتحديد صلاحيات كل واحد.", tip_m_hr: "ملفات الموظفين، الحضور والانصراف، الإجازات، والرواتب.", tip_m_accounting: "الفواتير الضريبية (زاتكا)، المصروفات، القيود، والتقارير المالية.", tip_m_finance: "الإيرادات والمدفوعات وعمولات الأطباء بنظرة سريعة.", tip_m_inventory: "المواد والأدوات وكمياتها، وتنبيه عند قرب النفاد.", tip_m_kpi: "أرقام عيادتك: المرضى الجدد، الحضور والغياب، والدخل.", tip_m_settings: "بيانات العيادة وأقسامها، قنوات التواصل، الأمان، والإضافات.", tip_m_company: "إدارة الفروع وموظفيها وتقاريرها من مكان واحد.", tip_m_platform: "لوحة مدير المنصة: الحسابات والاشتراكات والبلاغات.", tip_m_radup: "البحث عن المريض ورفع صور الأشعة أو ملفات DICOM إلى ملفه مباشرة.", tip_m_nurse: "مواعيد اليوم: تسجيل الوصول، تجهيز الغرفة، استدعاء المريض، والعلامات الحيوية.",
   md_title: "أقسام العيادة", md_hint: "الأقسام الأساسية ثابتة دائمًا. فعّل أو أوقف الأقسام الاختيارية في أي وقت، ولا تُحذف البيانات المحفوظة عند الإيقاف.", md_setup_title: "جهّز أقسام عيادتك", md_setup_hint: "هذه الأقسام الأساسية مفعّلة لعيادتك. اختر ما تحتاجه من الأقسام الإضافية.", md_setup_save: "حفظ وبدء العمل", md_core: "أقسام أساسية (ثابتة)", md_optional: "أقسام اختيارية", md_later: "يمكنك تغيير هذه الأقسام لاحقًا من الإعدادات ← عام.", md_core_booking: "المواعيد والحجز برمز QR", md_core_intake: "الاستبيان الصحي للمريض", md_core_exam: "الفحص والملاحظات الطبية", md_core_consents: "الإقرارات والموافقات", md_core_voice: "التسجيل الصوتي (الكاتب الذكي)", md_core_billing: "الفواتير والمدفوعات", md_core_team_notes: "ملاحظات الفريق لكل مريض", md_opt_xray: "الأشعة العادية والسونار", md_opt_xray_dental: "الأشعة (بانوراما، ذروية، سيفالومتري)", md_opt_ct: "الأشعة المقطعية والرنين (DICOM)", md_opt_ct_dental: "الأشعة المقطعية CBCT", md_opt_lab: "التحاليل والمختبر", tn_title: "ملاحظات الفريق", tn_hint: "ملاحظات داخلية يراها الطبيب والتمريض والاستقبال، ولا تظهر للمريض.", tn_ph: "اكتب ملاحظة للفريق…", tn_add: "إضافة ملاحظة", tn_none: "لا توجد ملاحظات بعد.", tn_short: "ملاحظات", tn_empty: "اكتب الملاحظة أولًا", tn_role_doctor: "طبيب", tn_role_nurse: "تمريض", tn_role_reception: "استقبال", tn_role_admin: "إدارة", tn_role_other: "الفريق", wk_set_assign: "توزيع المرضى على الأطباء", wk_as_choose: "المريض يختار الطبيب", wk_as_auto: "تلقائي للطبيب الأقل انتظارًا", wk_auto_hint: "سيُحوَّل دورك تلقائيًا للطبيب الأقل انتظارًا.", wk_set_title: "الحضور بدون موعد", wk_set_on: "السماح للمرضى بأخذ رقم انتظار من رمز QR", wk_set_max: "أقصى عدد في الانتظار", wk_saved: "حُفظ",
   role_hr: "موارد بشرية",
   tm_hr_hint: "موظف الموارد البشرية يدير ملفات الموظفين والحضور والإجازات والرواتب، ولا يرى ملفات المرضى.",
@@ -3204,6 +3205,7 @@ window.RAFIQ_I18N.en = {
   wk_hint: "If you are at the clinic now and no slot is free, enter your name and phone to get a number in today's waiting list. You'll be called when it's your turn.",
   wk_any_doc: "Any available doctor", wk_join: "Get a queue number", wk_your_no: "Your queue number", wk_done: "You're on the waiting list", wk_already: "You're already on today's list",
   wk_ahead: "{n} ahead of you", wk_ahead0: "You're next", wk_done_sub: "Stay near reception until your number is called. Fill in your health form now to save time.",
+  tour_replay: "Tools tour", tour_welcome_t: "Welcome to Smart Clinic 👋", tour_welcome_b: "A quick tour of your tools ({n}) — a short intro for each icon. Replay it anytime from “Tools tour” on the home page.", tour_end_t: "Ready to go ✓", tour_end_b: "Start by setting your working hours and appointment types, then share your booking link or QR code with patients.", tour_start: "Start tour", tour_next: "Next", tour_prev: "Back", tour_skip: "Skip", tour_done: "Finish", tip_home: "Your day at a glance: today’s appointments, waiting patients and key alerts.", tip_more: "The rest of your tools are here. Tap “Next” for a quick intro to each.", tip_m_schedule: "Bookings calendar, working hours, appointment types, the booking link and QR code, and walk-ins.", tip_m_patients: "Each patient’s file: details, health questionnaire, exam and notes, X-rays and files, consents and payments.", tip_m_recall: "Reminders for patients who missed a follow-up or did not finish treatment, with one-tap contact.", tip_m_templates: "Ready-made consent forms and treatment plans that you can adapt to your clinic.", tip_m_lab: "Dental lab orders (prosthetics) and tracking them out and back.", tip_m_labtests: "Order lab tests from the patient file, enter and approve results, and share a private results link.", tip_m_reviews: "Patient ratings after visits, and sending happy patients to review you on Google.", tip_m_team: "Invite doctors, reception, nurses and radiology techs, and set what each can do.", tip_m_team_clinic: "Invite reception, nurses and radiology techs, and set what each can do.", tip_m_hr: "Employee files, attendance, leave and payroll.", tip_m_accounting: "Tax invoices (ZATCA), expenses, journal entries and financial reports.", tip_m_finance: "Revenue, payments and doctor commissions at a glance.", tip_m_inventory: "Materials and tools, stock levels, and low-stock alerts.", tip_m_kpi: "Your clinic in numbers: new patients, attendance and no-shows, and income.", tip_m_settings: "Clinic details and sections, communication channels, security and add-ons.", tip_m_company: "Manage branches, their staff and reports in one place.", tip_m_platform: "Platform admin: accounts, subscriptions and reports.", tip_m_radup: "Find the patient and upload X-ray images or DICOM files straight to their file.", tip_m_nurse: "Today’s appointments: check-in, room prep, calling patients and vital signs.",
   md_title: "Clinic sections", md_hint: "Core sections are always on. Turn optional sections on or off at any time; saved data is kept when a section is turned off.", md_setup_title: "Set up your clinic sections", md_setup_hint: "These core sections are on for your clinic. Choose the extra sections you need.", md_setup_save: "Save and start", md_core: "Core sections (always on)", md_optional: "Optional sections", md_later: "You can change these later from Settings → General.", md_core_booking: "Appointments and QR booking", md_core_intake: "Patient health questionnaire", md_core_exam: "Examination and clinical notes", md_core_consents: "Consents and declarations", md_core_voice: "Voice recording (AI scribe)", md_core_billing: "Invoices and payments", md_core_team_notes: "Team notes for each patient", md_opt_xray: "X-ray and ultrasound", md_opt_xray_dental: "Radiology (panoramic, periapical, ceph)", md_opt_ct: "CT and MRI (DICOM)", md_opt_ct_dental: "CBCT scans", md_opt_lab: "Lab tests", tn_title: "Team notes", tn_hint: "Internal notes seen by doctors, nurses and reception. Patients never see them.", tn_ph: "Write a note for the team…", tn_add: "Add note", tn_none: "No notes yet.", tn_short: "Notes", tn_empty: "Write the note first", tn_role_doctor: "Doctor", tn_role_nurse: "Nursing", tn_role_reception: "Reception", tn_role_admin: "Admin", tn_role_other: "Team", wk_set_assign: "Assign walk-ins to doctors", wk_as_choose: "Patient chooses the doctor", wk_as_auto: "Auto: doctor with the shortest queue", wk_auto_hint: "You will be assigned automatically to the doctor with the shortest queue.", wk_set_title: "Walk-ins", wk_set_on: "Let patients take a queue number from the QR code", wk_set_max: "Maximum waiting", wk_saved: "Saved",
   role_hr: "HR",
   tm_hr_hint: "HR staff manage employee files, attendance, leaves and payroll; they don’t see patient files.",
@@ -11331,7 +11333,7 @@ window.RAFIQ_EXPLAIN = {
       ${rOpen ? `<form class="nuroom" data-act="nu-room-save" data-id="${esc(a.id)}">
           <label class="field"><span>${esc(t('nu_room_no'))}</span><input name="room" maxlength="20" value="${esc(a.room || '')}" placeholder="${esc(t('nu_room_ph'))}"></label>
           <ul class="nucheck small">${L.nu_checklist.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-          <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_room_confirm'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('cancel'))}</button></div></form>` : ''}
+          <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_room_confirm'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('dp_cancel'))}</button></div></form>` : ''}
       ${vOpen ? vitForm(a) : ''}
       <div class="btnrow wrap start">${acts}${window.RafiqMods ? window.RafiqMods.notesToggle(a.patient_id) : ''}</div>
       ${window.RafiqMods ? window.RafiqMods.notesInline(a.patient_id) : ''}</li>`;
@@ -11340,7 +11342,7 @@ window.RAFIQ_EXPLAIN = {
     return `<form class="nuvit" data-act="nu-vit-save" data-id="${esc(a.id)}">
       <div class="vgrid">${VF.map(([k, mn, mx, st]) => `<label class="field"><span>${esc(t('v_' + k))}</span><input name="${k}" type="number" inputmode="decimal" dir="ltr" min="${mn}" max="${mx}" step="${st}"></label>`).join('')}</div>
       <label class="field"><span>${esc(t('v_note'))}</span><input name="note" maxlength="500"></label>
-      <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_vit_save'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('cancel'))}</button></div></form>`;
+      <div class="btnrow start"><button class="btn small primary" type="submit">${esc(t('nu_vit_save'))}</button><button class="btn small ghost" type="button" data-act="nu-cancel">${esc(t('dp_cancel'))}</button></div></form>`;
   }
   function view() {
     const rows = N.list;
@@ -11518,6 +11520,117 @@ window.RAFIQ_EXPLAIN = {
   }
 
   window.RafiqMods = { on, radOn, needsSetup, setupCard, settingsCard, notesCard, notesToggle, notesInline, handle, submit, OPT, state: M, notes: N };
+})();
+
+;
+
+;/* ---- tour.js ---- */
+// v70: جولة تعريفية قصيرة لكل أيقونة عند فتح الحساب أول مرة (تُعاد من زر «جولة تعريفية» في الرئيسية)
+(function () {
+  const I18 = window.RAFIQ_I18N, L = I18.cur;
+  const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const key = (o) => 'sc_tour1:' + ((o && o.me && o.me.user_id) || 'x');
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return '1'; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const T = { on: false, i: 0, steps: [], org: null, el: null };
+
+  const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+  const find = (sel) => [...document.querySelectorAll(sel)].find(visible) || null;
+  const app = () => window.RafiqApp;
+
+  // ترتيب الخطوات حسب ما يظهر في القائمة (الجانبية على الكمبيوتر، والسفلية + «المزيد» على الهاتف)
+  function collect() {
+    const side = find('.sidenav');
+    if (side) return [...side.querySelectorAll('[data-mod]')].filter(visible).map(e => e.dataset.mod);
+    const out = [...document.querySelectorAll('.bnav [data-mod]')].filter(visible).map(e => e.dataset.mod);
+    if (find('.bnav [data-act="more-menu"]')) out.push('__more');
+    return out;
+  }
+  function moreKeys() { return [...document.querySelectorAll('.moresheet [data-mod]')].map(e => e.dataset.mod); }
+
+  function close(done) {
+    T.on = false; if (T.el) T.el.remove(); T.el = null;
+    window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true);
+    if (done !== false) ls.set(key(T.org), '1');
+    if (document.querySelector('.moresheet') && app()) app().act('more-close');
+  }
+  function target() {
+    const k = T.steps[T.i];
+    if (!k || k === '__welcome' || k === '__end') return null;
+    if (k === '__more') return find('.bnav [data-act="more-menu"]');
+    return find(`[data-mod="${k}"]`);
+  }
+  function place() {
+    if (!T.el) return;
+    const ring = T.el.querySelector('.tourring'), bub = T.el.querySelector('.tourbub'), tg = target();
+    if (!tg) { ring.style.display = 'none'; bub.classList.add('center'); bub.style.top = ''; bub.style.left = ''; return; }
+    const r = tg.getBoundingClientRect(), pad = 4;
+    ring.style.display = 'block';
+    Object.assign(ring.style, { top: (r.top - pad) + 'px', left: (r.left - pad) + 'px', width: (r.width + pad * 2) + 'px', height: (r.height + pad * 2) + 'px' });
+    bub.classList.remove('center');
+    const bw = Math.min(320, window.innerWidth - 24), bh = bub.offsetHeight || 160;
+    let top = r.bottom + 12; if (top + bh > window.innerHeight - 8) top = Math.max(8, r.top - bh - 12);
+    let left = r.left + r.width / 2 - bw / 2; left = Math.max(12, Math.min(window.innerWidth - bw - 12, left));
+    if (r.width > window.innerWidth * 0.5 || (r.left > window.innerWidth * 0.55 && window.innerWidth >= 1000)) { // القائمة الجانبية: الفقاعة بجانبها
+      const rtl = document.dir === 'rtl' || document.documentElement.dir === 'rtl';
+      if (window.innerWidth >= 1000) { left = rtl ? Math.max(12, r.left - bw - 14) : Math.min(window.innerWidth - bw - 12, r.right + 14); top = Math.max(8, Math.min(window.innerHeight - bh - 8, r.top - 10)); }
+    }
+    Object.assign(bub.style, { top: top + 'px', left: left + 'px', width: bw + 'px' });
+  }
+  function draw() {
+    const k = T.steps[T.i], n = T.steps.filter(x => x[0] !== '_' || x === '__more').length;
+    const idx = T.steps.slice(0, T.i + 1).filter(x => x[0] !== '_' || x === '__more').length;
+    let title, body;
+    if (k === '__welcome') { title = t('tour_welcome_t'); body = t('tour_welcome_b', { n }); }
+    else if (k === '__end') { title = t('tour_end_t'); body = t('tour_end_b'); }
+    else if (k === '__more') { title = t('nav_more'); body = t('tip_more'); }
+    else { title = k === 'home' ? t('nav_home') : t(k); body = t('tip_' + k) !== 'tip_' + k ? t('tip_' + k) : ''; }
+    const first = T.i === 0, last = T.i === T.steps.length - 1;
+    T.el.innerHTML = `<div class="tourring" aria-hidden="true"></div>
+      <div class="tourbub card" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+        <div class="shead"><b>${esc(title)}</b>${k[0] !== '_' || k === '__more' ? `<small class="muted">${idx} / ${n}</small>` : ''}</div>
+        <p class="small">${esc(body)}</p>
+        <div class="btnrow start">
+          <button type="button" class="btn small primary" data-tour="next">${esc(last ? t('tour_done') : first ? t('tour_start') : t('tour_next'))}</button>
+          ${!first && !last ? `<button type="button" class="btn small" data-tour="prev">${esc(t('tour_prev'))}</button>` : ''}
+          ${!last ? `<button type="button" class="btn small link" data-tour="skip">${esc(t('tour_skip'))}</button>` : ''}
+        </div></div>`;
+    const tg = target(); if (tg && tg.scrollIntoView) tg.scrollIntoView({ block: 'nearest' });
+    requestAnimationFrame(place);
+    const b = T.el.querySelector('[data-tour="next"]'); if (b) b.focus();
+  }
+  function go(d) {
+    let i = T.i + d;
+    // عند الوصول إلى «المزيد» نفتح القائمة ونضيف أدواتها خطوات
+    if (d > 0 && T.steps[T.i] === '__more' && !document.querySelector('.moresheet') && app()) {
+      app().act('more-menu');
+      const extra = moreKeys(); T.steps.splice(T.i + 1, 0, ...extra);
+    }
+    if (d < 0 && T.steps[i] === '__more' && document.querySelector('.moresheet') && app()) {
+      const extra = moreKeys(); T.steps.splice(i + 1, extra.length); app().act('more-close');
+    }
+    if (i < 0) i = 0;
+    if (i >= T.steps.length) return close();
+    T.i = i; draw();
+  }
+  function start(o) {
+    o = o || (app() && app().org && app().org()); if (!o) return;
+    if (T.on) close(false);
+    const keys = collect(); if (!keys.length) return;
+    T.org = o; T.on = true; T.i = 0; T.steps = ['__welcome'].concat(keys, ['__end']);
+    T.el = document.createElement('div'); T.el.className = 'tourov noprint';
+    T.el.addEventListener('click', (e) => { const b = e.target.closest('[data-tour]'); if (!b) return; e.stopPropagation(); const a = b.dataset.tour; if (a === 'next') go(1); else if (a === 'prev') go(-1); else close(); });
+    T.el.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    document.body.appendChild(T.el);
+    window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
+    draw();
+  }
+  function maybe(o) {
+    if (T.on || !o || !o.me || navigator.webdriver) return;
+    if (ls.get(key(o))) return;
+    setTimeout(() => { if (!T.on && !ls.get(key(o)) && app() && app().view && app().view() === 'dashboard') start(o); }, 700);
+  }
+  window.RafiqTour = { start, maybe, close, active: () => T.on };
 })();
 
 ;
@@ -13339,7 +13452,7 @@ window.RAFIQ_EXPLAIN = {
   }
   function sidebar(o) {
     const act = activeKey();
-    const item = (ic, k, a, v, label) => `<button class="sn${act === k ? ' on' : ''}" data-act="${a}"${v ? ` data-v="${v}"` : ''}${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic] || ''}</span><span>${esc(label || t(k))}</span></button>`;
+    const item = (ic, k, a, v, label) => `<button class="sn${act === k ? ' on' : ''}" data-act="${a}" data-mod="${k}"${v ? ` data-v="${v}"` : ''}${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic] || ''}</span><span>${esc(label || t(k))}</span></button>`;
     const g = navGroups(o), items = (list) => list.map(([ic, k]) => item(ic, k, LIVE_ACT[k], GV[k])).join('');
     const grp = (key, list) => list.length ? `<div class="sgrp">${esc(t('grp_' + key))}</div>${items(list)}` : '';
     return `<nav class="sidenav" aria-label="${esc(t('nav_main'))}">
@@ -13357,9 +13470,9 @@ window.RAFIQ_EXPLAIN = {
   // شريط التنقل السفلي على الهاتف + قائمة «المزيد»
   function bottomNav(o) {
     const act = activeKey(), on = (k) => act === k ? ' on' : '';
-    const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
+    const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}" data-mod="${k}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
     const main = ['home', 'm_schedule', 'm_patients'];
-    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${isRole('nurse') ? b('m_nurse', 'nu-open', 'cal', t('nu_short')) : ''}${radOk(S.org) ? b('m_radup', 'ru-open', 'scan', t('m_radup')) : ''}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
+    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${isRole('nurse') ? b('m_nurse', 'nu-open', 'cal', t('nu_short')) : ''}${radOk(S.org) ? b('m_radup', 'ru-open', 'scan', t('m_radup')) : ''}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-mod="m_inventory" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
     return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">
       ${b('home', 'home', 'home', t('nav_home'))}${b('m_schedule', 'open-sched', 'cal', t('nav_sched'))}${b('m_patients', 'open-patients', 'user', t('m_patients'))}
       <button type="button" class="bn${S.moreOpen || !main.includes(act) ? ' on' : ''}" data-act="more-menu" aria-expanded="${S.moreOpen ? 'true' : 'false'}"><span class="ic">${icon.more}</span><span>${esc(t('nav_more'))}</span></button>
@@ -13367,7 +13480,7 @@ window.RAFIQ_EXPLAIN = {
   }
   function moreSheet(o) {
     const act = activeKey(), g = navGroups(o);
-    const it = ([ic, k]) => `<button type="button" class="mi${act === k ? ' on' : ''}" data-act="${LIVE_ACT[k]}"${GV[k] ? ` data-v="${GV[k]}"` : ''}><span class="ic">${icon[ic] || ''}</span><b>${esc(t(k))}</b></button>`;
+    const it = ([ic, k]) => `<button type="button" class="mi${act === k ? ' on' : ''}" data-act="${LIVE_ACT[k]}" data-mod="${k}"${GV[k] ? ` data-v="${GV[k]}"` : ''}><span class="ic">${icon[ic] || ''}</span><b>${esc(t(k))}</b></button>`;
     const sec = (key, list) => list.length ? `<h3>${esc(t('grp_' + key))}</h3><div class="migrid">${list.map(it).join('')}</div>` : '';
     return `<div class="moresheet noprint" data-act="more-close" role="dialog" aria-modal="true" aria-label="${esc(t('nav_more'))}"><div class="morepanel">
       <div class="shead"><h2>${esc(t('nav_more'))}</h2><button type="button" class="btn link small" data-act="more-close" aria-label="${esc(t('back'))}">✕</button></div>
@@ -13403,6 +13516,7 @@ window.RAFIQ_EXPLAIN = {
     </section>
     <main class="wrap dash">
       ${window.RafiqMods && !pureStaff() ? window.RafiqMods.setupCard(o) : ''}
+      ${window.RafiqTour ? `<button type="button" class="btn link small tourbtn" data-act="tour-start">🧭 ${esc(t('tour_replay'))}</button>` : ''}
       ${window.RafiqExtra && !pureStaff() ? window.RafiqExtra.dashTop(o) : ''}
       ${admin ? `<div class="card">
         <h2>${esc(t('ready_for_you'))}</h2>
@@ -13540,6 +13654,7 @@ window.RAFIQ_EXPLAIN = {
     if (first && (S.view === 'login' || S.step === 2) && !S._focused) { first.focus(); S._focused = true; }
     // يظهر التبويب المختار دائماً حتى في الشريط القابل للتمرير
     showActiveTabs();
+    if (S.view === 'dashboard' && S.org && window.RafiqTour) window.RafiqTour.maybe(S.org);
   }
   // v46: تحديث لحظي — عند أي تغيير في مواعيد المنشأة يُحدَّث «يومك» أو قائمة المواعيد، ما لم يكن المستخدم يكتب
   const RT = { org: null, ch: null, timer: 0, pending: false };
@@ -13554,7 +13669,7 @@ window.RAFIQ_EXPLAIN = {
   function rtApply() {
     if (!S.org) return;
     const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
-    if (document.hidden || DIRTY.on || typing || document.querySelector('#accsheet, .fbsheet, .moresheet')) { RT.pending = true; return; }
+    if (document.hidden || DIRTY.on || typing || document.querySelector('#accsheet, .fbsheet, .moresheet, .tourov')) { RT.pending = true; return; }
     RT.pending = false;
     if (S.view === 'dashboard' && window.RafiqExtra && window.RafiqExtra.refreshToday) { window.RafiqExtra.refreshToday(); render(); }
     else if (S.view === 'schedule' && window.RafiqSched && window.RafiqSched.refreshAppts && ['upcoming', 'waiting'].includes(window.RafiqSched.state.tab)) window.RafiqSched.refreshAppts(S.org, render);
@@ -13626,6 +13741,7 @@ window.RAFIQ_EXPLAIN = {
     const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return;
     const act = el.dataset.act, v = el.dataset.v;
     // v45: قائمة «المزيد» على الهاتف — تُغلق عند اختيار أي قسم أو الضغط خارجها
+    if (act === 'tour-start') { if (window.RafiqTour) window.RafiqTour.start(S.org); return; }
     if (act === 'more-menu') { S.moreOpen = !S.moreOpen; return render(); }
     if (act === 'more-close') { if (el.classList.contains('moresheet') && e.target.closest('.morepanel')) return; S.moreOpen = false; return render(); }
     if (S.moreOpen) S.moreOpen = false;
