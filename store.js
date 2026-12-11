@@ -224,6 +224,25 @@
     async revokeInvite(id) { const i = (mem.invites || []).find(x => x.id === id); if (i) { i.revoked = true; save(mem); } },
     async inviteInfo(token) { const i = (mem.invites || []).find(x => x.token === token); if (!i || !mem.org) return null; const d = (mem.org.departments || []).find(x => x.id === i.department_id); return { org: mem.org.name, kind: mem.org.kind, role: i.role, department: d ? d.specialty : null, valid: !i.revoked && !i.used_at && i.expires_at > new Date().toISOString() }; },
     async acceptInvite() { throw new Error('الانضمام بالدعوة يعمل في النسخة الحقيقية فقط'); },
+    async staffWalkin({ doctorId, name, phone, typeId }) { return this._demoWalkin(doctorId, name, phone, typeId); },
+    async walkinJoin({ doctorId, name, phone, typeId }) { return this._demoWalkin(doctorId, name, phone, typeId); },
+    async setWalkin(orgId, enabled, max) { mem.org.walkin_enabled = !!enabled; mem.org.walkin_max = max; save(mem); },
+    async _demoWalkin(doctorId, name, phone, typeId) {
+      if (!name || name.trim().length < 2 || String(phone || '').replace(/\D/g, '').length < 8) throw new Error('bad_data');
+      if (mem.org.walkin_enabled === false) throw new Error('walkin_off');
+      mem.patients = mem.patients || []; mem.appointments = mem.appointments || [];
+      const today = new Date().toDateString(), q = mem.appointments.filter(a => a.is_walkin && new Date(a.starts_at).toDateString() === today);
+      const waiting = q.filter(x => ['arrived', 'ready'].includes(x.status));
+      const ph = normPhone(phone, mem.org.country);
+      let p = mem.patients.find(x => x.phone === ph);
+      if (!p) { p = { id: rid(), full_name: name.trim(), phone: ph, created_at: new Date().toISOString() }; mem.patients.push(p); }
+      const ex = waiting.find(a => a.patient_id === p.id);
+      if (ex) return { token: ex.public_token, queue_no: ex.queue_no, ahead: waiting.filter(x => x.queue_no < ex.queue_no).length, again: true };
+      const t = (mem.types || []).find(x => x.id === typeId), mins = t ? t.minutes : 15, now = new Date();
+      const a = { id: rid(), patient_id: p.id, type_id: t ? t.id : null, starts_at: now.toISOString(), ends_at: new Date(now.getTime() + mins * 6e4).toISOString(), status: 'arrived', source: 'staff', public_token: rid(), is_walkin: true, queue_no: q.length + 1 };
+      mem.appointments.push(a); save(mem);
+      return { token: a.public_token, queue_no: a.queue_no, ahead: waiting.length };
+    },
     async staffBook({ doctorId, startsAt, name, phone, typeId }) { return this.book({ slug: mem.org.booking_slug, doctorId, startsAt, name, phone, typeId, _staff: true }); },
     async portalMarketingStatus(token, dev) { const p = this._pauth(token, dev); return (mem.marketing || []).some(m => m.phone === p.phone && !m.withdrawn_at); },
     async portalMarketing(token, dev, on) {
@@ -366,7 +385,7 @@
     },
     async listAppointments(fromIso, toIso) {
       const { c, org } = await this._me();
-      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,confirmed_at,reminded_at,cancelled_by_patient,review_requested_at,room,room_ready_at,called_at,patients(full_name,phone,phone2,phone2_label,blocked_at),appointment_types(name)')
+      const { data, error } = await c.from('appointments').select('id,patient_id,doctor_id,public_token,starts_at,ends_at,status,source,booked_name,confirmed_at,reminded_at,cancelled_by_patient,review_requested_at,room,room_ready_at,called_at,is_walkin,queue_no,patients(full_name,phone,phone2,phone2_label,blocked_at),appointment_types(name)')
         .eq('org_id', org.id).gte('starts_at', fromIso).lt('starts_at', toIso).order('starts_at');
       if (error) throw error; return data || [];
     },
@@ -572,6 +591,9 @@
     async revokeInvite(id) { const c = await client(); const { error } = await c.from('org_invites').update({ revoked: true }).eq('id', id); if (error) throw new Error(error.message); },
     async inviteInfo(token) { const c = await client(); const { data, error } = await c.rpc('public_invite_info', { p_token: token }); if (error) return null; return data; },
     async acceptInvite(token, name) { const c = await client(); const { data, error } = await c.rpc('accept_invite', { p_token: token, p_display_name: name }); if (error) throw new Error(error.message); return data; },
+    async staffWalkin({ doctorId, name, phone, typeId }) { const c = await client(); const { data, error } = await c.rpc('staff_walkin', { p_doctor: doctorId, p_full_name: name, p_phone: phone, p_type: typeId || null }); if (error) throw new Error(error.message); return data; },
+    async walkinJoin({ slug, doctorId, name, phone, typeId }) { const c = await client(); const { data, error } = await c.rpc('public_walkin', { p_slug: slug, p_doctor: doctorId || null, p_full_name: name, p_phone: phone, p_type: typeId || null }); if (error) throw new Error(error.message); return data; },
+    async setWalkin(orgId, enabled, max) { const c = await client(); const { error } = await c.rpc('set_walkin', { p_org: orgId, p_enabled: enabled, p_max: max }); if (error) throw new Error(error.message); },
     async staffBook({ doctorId, startsAt, name, phone, typeId }) {
       const c = await client();
       const { data, error } = await c.rpc('staff_book', { p_doctor: doctorId, p_starts_at: startsAt, p_full_name: name, p_phone: phone, p_type: typeId || null });

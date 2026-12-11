@@ -94,8 +94,14 @@
       <div class="shead"><h2>${esc(t('nb_title'))}</h2><button class="btn link small" data-act="s-nb-close" aria-label="${esc(t('close_btn'))}">✕</button></div>
       ${M.doctors.length > 1 && seesAll(org) ? `<label class="field"><span>${esc(t('nb_doctor'))}</span><select data-act="s-nb-doc"><option value="">—</option>${M.doctors.map(d => `<option value="${esc(d.user_id)}" ${nb.doctor === d.user_id ? 'selected' : ''}>${esc(d.display_name)}</option>`).join('')}</select></label>` : ''}
       ${nb.doctor ? `<div class="field"><span>${esc(t('b_day'))}</span><div class="days">${days.map((d, i) => `<button class="dayb ${nb.day && +nb.day === +d ? 'sel' : ''}" data-act="s-nb-day" data-i="${i}"><small>${esc(i === 0 ? t('today') : new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { weekday: 'short' }).format(d))}</small><b>${esc(new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric' }).format(d))}</b></button>`).join('')}</div></div>` : ''}
-      ${nb.day ? (nb.slots === null ? `<p class="muted small">${esc(t('b_loading'))}</p>` : nb.slots.length ? `<div class="grid3">${nb.slots.map(x => `<button class="chip ${nb.slot === x ? 'sel' : ''}" data-act="s-nb-slot" data-v="${esc(x)}">${esc(f.time.format(new Date(x)))}</button>`).join('')}</div>` : `<p class="muted small">${esc(t('b_no_slots'))}</p>`) : ''}
-      ${nb.slot ? `<form data-act="s-nb" class="stack">
+      ${nb.doctor ? `<div class="btnrow start"><button type="button" class="btn small ${nb.walk ? 'primary' : ''}" data-act="s-nb-walk">${esc(t('wk_now'))}</button></div>` : ''}
+      ${nb.walk ? `<form data-act="s-nb" class="stack"><p class="small muted">${esc(t('wk_staff_hint'))}</p>
+        ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+        <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
+        <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
+        <button class="btn primary" ${nb.busy ? 'disabled' : ''}>${esc(nb.busy ? t('saving') : t('wk_add'))}</button></form>` : ''}
+      ${!nb.walk && nb.day ? (nb.slots === null ? `<p class="muted small">${esc(t('b_loading'))}</p>` : nb.slots.length ? `<div class="grid3">${nb.slots.map(x => `<button class="chip ${nb.slot === x ? 'sel' : ''}" data-act="s-nb-slot" data-v="${esc(x)}">${esc(f.time.format(new Date(x)))}</button>`).join('')}</div>` : `<p class="muted small">${esc(t('b_no_slots'))}</p>`) : ''}
+      ${!nb.walk && nb.slot ? `<form data-act="s-nb" class="stack">
         ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
         <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
         <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
@@ -129,7 +135,7 @@
             : a.status === 'in_room' ? [['done', 'act_done']] : [];
           return `<div class="appt st-${esc(a.status)}">
             <div class="when">${esc(f.time.format(new Date(a.starts_at)))}</div>
-            <div class="who">${a.room_ready_at && a.status !== 'done' ? `<span class="pill ok">✓ ${esc(a.room ? t('nu_room_n_ready', { r: a.room }) : t('nu_room_is_ready'))}</span> ` : ''}<button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(showPhone(p.phone))}</small>
+            <div class="who">${a.is_walkin ? `<span class="pill wk">${esc(t('wk_badge', { n: a.queue_no || '—' }))}</span> ` : ''}${a.room_ready_at && a.status !== 'done' ? `<span class="pill ok">✓ ${esc(a.room ? t('nu_room_n_ready', { r: a.room }) : t('nu_room_is_ready'))}</span> ` : ''}<button class="linkname" data-act="s-openp" data-id="${esc(a.patient_id)}">${esc(p.full_name)}</button><small dir="ltr">${esc(showPhone(p.phone))}</small>
               ${a.booked_name && (a.booked_name.trim().split(/\s+/)[0] !== String(p.full_name || '').trim().split(/\s+/)[0]) ? `<small class="namewarn">${esc(t('name_mismatch', { n: a.booked_name }))}</small>` : ''}
               <small>${ty ? esc(ty.name) + ' · ' : ''}${a.source === 'qr' ? esc(t('src_qr')) : a.source === 'staff' ? esc(t('src_staff')) : ''}${all && multi && a.doctor_id ? ' · ' + esc(docName(a.doctor_id)) : ''}</small></div>
             ${mine(a, org) ? anoteBlock(a) : ''}
@@ -204,7 +210,9 @@
         ${pick}
         <p class="muted">${esc(t(d ? 'qr_doc_hint' : 'qr_hint'))}</p>
         <div class="qrbox">${M.qr || '<div class="qrph"></div>'}</div>
-        ${roleOf(org, 'admin') ? `<div class="apprbox"><label class="switch"><input type="checkbox" data-act="s-bk-appr" data-v="${org.booking_approval ? '0' : '1'}" ${org.booking_approval ? 'checked' : ''}><b>${esc(t('bk_appr'))}</b></label><p class="muted small">${esc(t('bk_appr_hint'))}</p>${M.err ? `<p class="err" role="alert">${esc(M.err)}</p>` : ''}</div>` : ''}
+        ${roleOf(org, 'admin') ? `<div class="apprbox"><label class="switch"><input type="checkbox" data-act="s-bk-appr" data-v="${org.booking_approval ? '0' : '1'}" ${org.booking_approval ? 'checked' : ''}><b>${esc(t('bk_appr'))}</b></label><p class="muted small">${esc(t('bk_appr_hint'))}</p>
+          <label class="switch"><input type="checkbox" data-act="s-wk-on" ${org.walkin_enabled !== false ? 'checked' : ''}><b>${esc(t('wk_set_on'))}</b></label>
+          <label class="field inline"><span>${esc(t('wk_set_max'))}</span><input type="number" min="1" max="200" dir="ltr" data-act="s-wk-max" value="${esc(org.walkin_max || 15)}" style="max-width:90px"></label>${M.err ? `<p class="err" role="alert">${esc(M.err)}</p>` : ''}</div>` : ''}
         ${!M.hoursSaved && org.me.roles.includes('doctor') ? `<p class="warn small">${esc(t('qr_needs_hours'))}</p>` : ''}
         <div class="linkrow"><code dir="ltr">${esc(link)}</code><button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(t('copy'))}</button></div>
         <div class="btnrow">
@@ -249,12 +257,20 @@
       catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
       return rerender();
     }
+    if ((a === 's-wk-on' || a === 's-wk-max') && ev.type === 'change') {
+      const on = a === 's-wk-on' ? el.checked : org.walkin_enabled !== false;
+      const mx = a === 's-wk-max' ? Math.max(1, Math.min(200, parseInt(el.value, 10) || 15)) : (org.walkin_max || 15);
+      try { await store.setWalkin(org.id, on, mx); org.walkin_enabled = on; org.walkin_max = mx; M.err = ''; }
+      catch (e) { M.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
+      return rerender();
+    }
     if (a === 's-an-open') { M.anOpen = el.dataset.id; return rerender(); }
     if (a === 's-an-close') { M.anOpen = null; return rerender(); }
     if (a === 's-fdoc') { M.fdoc = el.dataset.v; return rerender(); }
     if (a === 's-qrdoc') { M.qrDoc = el.dataset.v; rerender(); return makeQR(org, rerender); }
     if (a === 's-nb-open' || a === 's-nb-new') { M.nb = { doctor: M.doctors.length === 1 ? M.doctors[0].user_id : (roleOf(org, 'doctor') && !seesAll(org) ? org.me.user_id : (M.fdoc || '')), day: null, slots: null, slot: null }; return rerender(); }
     if (a === 's-nb-close') { M.nb = null; return rerender(); }
+    if (a === 's-nb-walk') { Object.assign(M.nb, { walk: !M.nb.walk, slot: null, err: '' }); return rerender(); }
     if (a === 's-nb-doc' && ev.type === 'change') { Object.assign(M.nb, { doctor: el.value, day: null, slots: null, slot: null, err: '' }); return rerender(); }
     if (a === 's-nb-day') {
       const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
@@ -304,6 +320,13 @@
     nb.name = String(fd.get('name') || '').trim(); nb.phone = String(fd.get('phone') || '').trim();
     if (nb.name.length < 2 || nb.phone.replace(/\D/g, '').length < 8) { nb.err = t('b_err_data'); return rerender(); }
     nb.busy = true; nb.err = ''; rerender();
+    if (nb.walk) {
+      try {
+        const r = await store.staffWalkin({ doctorId: nb.doctor, name: nb.name, phone: nb.phone, typeId: fd.get('type') || null });
+        nb.done = nb.name + ' · ' + t('wk_queue_no', { n: (r && r.queue_no) || '—' }) + (M.doctors.length > 1 ? ' · ' + docName(nb.doctor) : '');
+        nb.busy = false; const from = new Date(); from.setHours(0, 0, 0, 0); try { M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString()); } catch (x) {} return rerender();
+      } catch (e) { nb.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); nb.busy = false; return rerender(); }
+    }
     try {
       await store.staffBook({ doctorId: nb.doctor, startsAt: nb.slot, name: nb.name, phone: nb.phone, typeId: fd.get('type') || null });
       const f = fmt(org);

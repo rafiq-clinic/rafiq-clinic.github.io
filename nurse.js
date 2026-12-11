@@ -42,9 +42,9 @@
       ${a.status !== 'in_room' ? `<button class="btn small primary" data-act="nu-call" data-id="${esc(a.id)}" ${busy ? 'disabled' : ''}>${esc(t('nu_call'))}</button>` : ''}
       ${a.patient_id ? `<button class="btn small" data-act="nu-vit" data-id="${esc(a.id)}">${esc(a.vitals_at ? t('nu_vit_again') : t('nu_vit'))}</button>` : ''}`;
     return `<li class="nurow ${done ? 'dim' : ''}">
-      <div class="nutop"><b class="nutime" dir="ltr">${esc(fTime.format(new Date(a.starts_at)))}</b>
+      <div class="nutop"><b class="nutime" dir="ltr">${a.is_walkin ? '#' + esc(a.queue_no || '') : esc(fTime.format(new Date(a.starts_at)))}</b>
         <span class="nuname"><b>${esc(a.patient_name || '—')}</b>${a.file_no ? `<small class="muted"> · ${esc(t('file_no', { n: a.file_no }))}</small>` : ''}</span>
-        ${stPill(a.status)}</div>
+        ${a.is_walkin ? `<span class="pill wk">${esc(t('wk_badge', { n: a.queue_no || '—' }))}</span>` : ''}${stPill(a.status)}</div>
       <p class="small muted">${a.doctor_name ? esc(a.doctor_name) : ''}${a.type_name ? ' · ' + esc(a.type_name) : ''}</p>
       ${a.room_ready_at || a.called_at || a.vitals_at ? `<div class="nutags">
         ${a.room_ready_at ? `<span class="pill ok">✓ ${esc(a.room ? t('nu_room_n_ready', { r: a.room }) : t('nu_room_is_ready'))}</span>` : ''}
