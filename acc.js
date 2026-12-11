@@ -167,10 +167,11 @@
         <input name="p${i}" type="number" min="0" step="0.01" value="${esc(l.unit_price)}" placeholder="${esc(t('ac_price'))}" aria-label="${esc(t('ac_price'))}" class="acn" required>
         <input name="x${i}" type="number" min="0" step="0.01" value="${esc(l.discount || '')}" placeholder="${esc(t('ac_discount'))}" aria-label="${esc(t('ac_discount'))}" class="acn">
         ${ed.lines.length > 1 ? `<button type="button" class="btn small ghost" data-act="${ctx}-inv-del" data-i="${i}" aria-label="${esc(t('remove'))}">✕</button>` : '<span></span>'}
-        ${sv && sv.lines && sv.lines[i] ? `<small class="muted acltax">${esc(taxText(sv.lines[i], cu))}</small>` : ''}
+        ${sv && sv.lines && sv.lines[i] ? `<small class="muted acltax">${esc(taxText(sv.lines[i], cu, sv))}</small>` : ''}
       </div>`).join('')}</div>
       <button type="button" class="btn link small" data-act="${ctx}-inv-add">+ ${esc(t('ac_add_line'))}</button>
       <label class="field"><span>${esc(t('ac_note'))}</span><input name="note" value="${esc(ed.note || '')}" maxlength="500"></label>
+      ${taxMode(ed, sv)}
       ${sv ? totalsBox(sv) : `<p class="small muted">${esc(t('ac_tax_auto'))}</p>`}
       <div class="btnrow wrap start">
         <button class="btn primary-s" ${!ed.patient || A.busy ? 'disabled' : ''}>${esc(t(sv ? 'ac_recalc' : 'ac_save_draft'))}</button>
@@ -178,9 +179,20 @@
           <button type="button" class="btn ghost" data-act="${ctx}-inv-void">${esc(t('ac_delete_draft'))}</button>` : ''}
       </div></form>`;
   }
-  function taxText(l, cu) {
+  // v71: الضريبة تُضاف على السعر أو السعر شامل لها (لكل فاتورة)، ولا ضريبة إن لم تكن المنشأة مسجلة
+  const regKnown = (sv) => sv && sv.org ? !!sv.org.tax_registered : (A.boot && A.boot.settings && 'tax_registered' in A.boot.settings ? !!A.boot.settings.tax_registered : null);
+  function taxMode(ed, sv) {
+    const reg = regKnown(sv);
+    if (reg === false) return `<p class="note small">${esc(t('ac_no_vat_unreg'))}</p>`;
+    const def = sv && typeof sv.prices_incl === 'boolean' ? sv.prices_incl : (A.boot && A.boot.settings ? !!A.boot.settings.prices_include_tax : null);
+    const v = typeof ed.incl === 'boolean' ? ed.incl : def;
+    return `<fieldset class="taxmode"><legend class="small">${esc(t('ac_tax_mode'))}</legend>
+      <label class="ckrow"><input type="radio" name="incl" value="1" ${v === true ? 'checked' : ''}> ${esc(t('ac_tm_incl'))}</label>
+      <label class="ckrow"><input type="radio" name="incl" value="0" ${v === false ? 'checked' : ''}> ${esc(t('ac_tm_excl'))}</label></fieldset>`;
+  }
+  function taxText(l, cu, inv) {
     const tx = (l.taxes || []);
-    if (!tx.length) return t('ac_no_tax_rule');
+    if (!tx.length) return inv && inv.org && !inv.org.tax_registered ? t('ac_no_vat') : t('ac_no_tax_rule');
     return tx.map(x => `${nm(x)}: ${x.treatment === 'standard' || x.treatment === 'borne_by_state' ? money(x.amount, cu) : t('ac_tr_' + x.treatment)}`).join(' · ');
   }
   function totalsBox(i) {
@@ -188,6 +200,7 @@
       <div class="kv"><span>${esc(t('ac_subtotal'))}</span><b>${esc(money(i.subtotal, i.currency))}</b></div>
       <div class="kv"><span>${esc(taxLabel())}</span><b>${esc(money(i.tax_total, i.currency))}</b></div>
       ${+i.state_tax ? `<div class="kv"><span>${esc(t('ac_state_tax'))}</span><b>${esc(money(i.state_tax, i.currency))}</b></div>` : ''}
+      ${+i.rounding ? `<div class="kv"><span>${esc(t('ac_rounding'))}</span><b>${esc(money(i.rounding, i.currency))}</b></div>` : ''}
       <div class="kv big"><span>${esc(t('ac_total_due'))}</span><b>${esc(money(i.total, i.currency))}</b></div></div>`;
   }
   function invShow(i, ctx) {
@@ -197,7 +210,7 @@
       <p class="small">${i.kind === 'credit' ? `<b>${esc(t('ac_credit_note'))}</b> ${esc(t('ac_for_invoice', { n: (i.ref || {}).number || '' }))} · ${esc(i.ref_reason || '')}<br>` : ''}${esc((i.patient || {}).full_name || '')} · ${esc(dshow(i.issue_date))}${i.void_reason ? ' · ' + esc(i.void_reason) : ''}${+i.credited_total ? ' · ' + esc(t('ac_credited')) : ''}</p>
       ${i.zatca_status && i.zatca_status !== 'none' ? `<p class="small"><span class="pill ${i.zatca_status === 'reported' ? 'ok' : i.zatca_status === 'pending' ? 'wait' : 'bad'}">${esc(t('ac_z_' + i.zatca_status))}</span></p>` : ''}
       <table class="ktable"><thead><tr><th>${esc(t('ac_item'))}</th><th>${esc(t('ac_qty'))}</th><th>${esc(t('ac_net'))}</th><th>${esc(taxLabel())}</th></tr></thead><tbody>
-      ${(i.lines || []).map(l => `<tr><td>${esc(l.description)} <small class="muted">${esc(t('ac_k_' + l.kind))}</small></td><td>${esc(pf.format(l.qty))}</td><td>${esc(money(l.net))}</td><td><small>${esc(taxText(l, i.currency))}</small></td></tr>`).join('')}</tbody></table>
+      ${(i.lines || []).map(l => `<tr><td>${esc(l.description)} <small class="muted">${esc(t('ac_k_' + l.kind))}</small></td><td>${esc(pf.format(l.qty))}</td><td>${esc(money(l.net))}</td><td><small>${esc(taxText(l, i.currency, i))}</small></td></tr>`).join('')}</tbody></table>
       ${totalsBox(i)}
       <div class="btnrow wrap start">
         <button type="button" class="btn small" data-act="${ctx}-inv-print">🖨 ${esc(t('ac_print'))}</button>
@@ -230,7 +243,7 @@
       ${i.kind === 'credit' ? `<p>${esc(t('ac_for_invoice', { n: (i.ref || {}).number || '' }))} · ${esc(t('ac_reason'))}: ${esc(i.ref_reason || '')}</p>` : ''}
       <p>${esc(t('ac_date'))}: ${esc(dshow(i.issue_date))} · ${esc(t('ac_patient'))}: ${esc((i.patient || {}).full_name || '')}</p>
       <table><thead><tr><th>${esc(t('ac_item'))}</th><th>${esc(t('ac_qty'))}</th><th>${esc(t('ac_price'))}</th><th>${esc(t('ac_discount'))}</th><th>${esc(t('ac_net'))}</th><th>${esc(AR ? o.tax_label_ar : o.tax_label_en)}</th></tr></thead><tbody>
-      ${(i.lines || []).map(l => `<tr><td>${esc(l.description)}</td><td>${esc(pf.format(l.qty))}</td><td>${esc(money(l.unit_price))}</td><td>${esc(money(l.discount))}</td><td>${esc(money(l.net))}</td><td>${esc(taxText(l, cu))}</td></tr>`).join('')}</tbody></table>
+      ${(i.lines || []).map(l => `<tr><td>${esc(l.description)}</td><td>${esc(pf.format(l.qty))}</td><td>${esc(money(l.unit_price))}</td><td>${esc(money(l.discount))}</td><td>${esc(money(l.net))}</td><td>${esc(taxText(l, cu, i))}</td></tr>`).join('')}</tbody></table>
       ${totalsBox(i)}${i.note ? `<p>${esc(i.note)}</p>` : ''}${i.status === 'void' ? `<p class="void">${esc(t('ac_st_void'))}</p>` : ''}
       ${qrSvg ? `<div class="pqr">${qrSvg}</div>` : ''}</div>`;
     let box = document.getElementById('accprint'); if (!box) { box = document.createElement('div'); box.id = 'accprint'; document.body.appendChild(box); }
@@ -243,6 +256,7 @@
     const fd = new FormData(form);
     ed.lines = ed.lines.map((l, i) => ({ description: String(fd.get('d' + i) || ''), kind: String(fd.get('k' + i) || 'service'), qty: String(fd.get('q' + i) || '1'), unit_price: String(fd.get('p' + i) || ''), discount: String(fd.get('x' + i) || '') }));
     ed.note = String(fd.get('note') || ''); if (fd.has('q')) ed.search = String(fd.get('q') || '');
+    if (fd.has('incl')) ed.incl = fd.get('incl') === '1';
   }
   async function invAction(a, el, ed, setEd, after) {
     const form = el.closest('form'); if (form) readInv(form, ed);
@@ -256,7 +270,7 @@
     if (a === 'inv-voidask') { A.voidAsk = ed.saved.id; return rr(); }
     if (a === 'inv-issue') {
       busy(true);
-      try { const s = await store.accInvoiceSave(ed.saved.org_id, ed.saved.id, ed.patient.id, ed.saved.plan_id, payloadLines(ed), ed.note); ed.saved = await store.accInvoiceIssue(s.id); ok(t('ac_issued_ok')); zatcaKick(ed.saved); if (window.RafiqDirty) window.RafiqDirty.clear(); after && after(); }
+      try { const s = await store.accInvoiceSave(ed.saved.org_id, ed.saved.id, ed.patient.id, ed.saved.plan_id, payloadLines(ed), ed.note, ed.incl); ed.saved = await store.accInvoiceIssue(s.id); ok(t('ac_issued_ok')); zatcaKick(ed.saved); if (window.RafiqDirty) window.RafiqDirty.clear(); after && after(); }
       catch (e) { fail(e); } return busy(false);
     }
     if (a === 'inv-credit') {
@@ -275,7 +289,7 @@
     readInv(form, ed);
     if (!ed.patient) return;
     busy(true);
-    try { ed.saved = await store.accInvoiceSave(orgId, ed.saved && ed.saved.id, ed.patient.id, null, payloadLines(ed), ed.note); ok(t('ac_draft_saved')); if (window.RafiqDirty) window.RafiqDirty.clear(); after && after(); }
+    try { ed.saved = await store.accInvoiceSave(orgId, ed.saved && ed.saved.id, ed.patient.id, null, payloadLines(ed), ed.note, ed.incl); ok(t('ac_draft_saved')); if (window.RafiqDirty) window.RafiqDirty.clear(); after && after(); }
     catch (e) { fail(e); }
     busy(false);
   }

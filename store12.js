@@ -9,7 +9,7 @@
     accBootstrap: (org) => rpc('acc_bootstrap', { p_org: org }),
     accSettingsSave: (org, p) => rpc('acc_settings_save', { p_org: org, p }),
     accAccountSave: (org, id, p) => rpc('acc_account_save', { p_org: org, p_id: id || null, p }),
-    accInvoiceSave: (org, id, patient, plan, lines, note) => rpc('acc_invoice_save', { p_org: org, p_id: id || null, p_patient: patient, p_plan: plan || null, p_lines: lines, p_note: note || null }),
+    accInvoiceSave: (org, id, patient, plan, lines, note, incl) => rpc('acc_invoice_save', { p_org: org, p_id: id || null, p_patient: patient, p_plan: plan || null, p_lines: lines, p_note: note || null, p_incl: typeof incl === 'boolean' ? incl : null }),
     accInvoiceGet: (id) => rpc('acc_invoice_get', { p_id: id }),
     accInvoiceIssue: (id) => rpc('acc_invoice_issue', { p_id: id }),
     accInvoiceVoid: (id, reason) => rpc('acc_invoice_void', { p_id: id, p_reason: reason || null }),

@@ -877,3 +877,5 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 .tourbub p{margin:0 0 10px;line-height:1.6}
 .tourov:has(.tourring[style*="display: none"]){background:rgba(10,20,20,.55)}
 .tourbtn{align-self:flex-start}
+.taxmode{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;gap:6px 18px;flex-wrap:wrap;margin:0}
+.taxmode legend{padding:0 6px;color:var(--muted)}
