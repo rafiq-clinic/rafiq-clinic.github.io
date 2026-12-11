@@ -226,7 +226,7 @@
     let s = ''; all.forEach(c => { s += String.fromCharCode(c); }); return btoa(s);
   }
   function zatcaQr(i) {
-    const o = i.org || {}; if (!o.tax_registered || !o.tax_number || i.status !== 'issued') return '';
+    const o = i.org || {}; if (!o.tax_registered || !o.tax_number || i.status !== 'issued' || (o.country && o.country !== 'SA')) return '';
     if (i.qr) return i.qr;   // رمز المرحلة الثانية الموقّع إن وُجد
     const vat = (+i.tax_total || 0) + (+i.state_tax || 0), tot = (+i.subtotal || 0) + vat;
     const ts = new Date(i.issued_at || (i.issue_date + 'T12:00:00')).toISOString().replace(/\.\d{3}Z$/, 'Z');
@@ -548,7 +548,7 @@
   const IM_POS = { opening: ['code', 'name', 'debit', 'credit'], receivables: ['phone', 'name', 'amount'], history: ['month', 'revenue', 'expenses'] };
   const IM_TPL = {
     opening: 'code,name,type,debit,credit\n1100,الصندوق,asset,5000,0\n1110,البنك,asset,20000,0\n1510,جهاز أشعة,asset,80000,0\n2105,قرض بنكي,liability,0,30000\n3100,رأس المال,equity,0,75000',
-    receivables: 'file_no,name,phone,amount\n,محمد أحمد,0501234567,1500\n,سارة علي,0559998887,-200',
+    get receivables() { const s = window.RafiqPhone ? window.RafiqPhone.sample() : '0501234567'; return 'file_no,name,phone,amount\n,محمد أحمد,' + s + ',1500\n,سارة علي,' + s + ',-200'; },
     history: 'month,revenue,expenses,note\n2024-01,10000,6000,\n2024-02,12000,7000,'
   };
   const AD = '٠١٢٣٤٥٦٧٨٩';
@@ -729,7 +729,7 @@
           <label class="field"><span>${esc(t('ac_postal'))}</span><input name="postal_code" value="${esc(s.postal_code || '')}" pattern="[0-9]{5}" maxlength="5" dir="ltr"></label>
           <label class="field"><span>${esc(t('ac_addno'))}</span><input name="additional_no" value="${esc(s.additional_no || '')}" pattern="[0-9]{4}" maxlength="4" dir="ltr"></label></div>
         <button class="btn primary" ${A.busy ? 'disabled' : ''}>${esc(t('save'))}</button></form>
-      ${zatcaCard(s)}
+      ${(ctry().code || (A.boot || {}).country_code) === 'SA' ? zatcaCard(s) : ''}
       <section class="card"><div class="shead"><h2>${esc(t('ac_chart'))}</h2>${!A.acctNew ? `<button class="btn link small" data-act="f-acct-new">+ ${esc(t('ac_add_account'))}</button>` : ''}</div>
         ${A.acctNew ? `<form class="stack" data-act="f-acct-save"><div class="acrow">
           <label class="field"><span>${esc(t('ac_code'))}</span><input name="code" pattern="[0-9]{3,8}" required dir="ltr"></label>

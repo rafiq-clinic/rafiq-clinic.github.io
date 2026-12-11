@@ -226,7 +226,7 @@
         <label class="field"><span>${esc(t('f_name'))} *</span><input name="name" value="${esc(f.name)}" required></label>
         <label class="field"><span>${esc(t('f_display'))} *</span><input name="display" value="${esc(f.display)}" placeholder="${esc(t('f_display_ph'))}" required></label>
         <div class="row2">
-          <label class="field"><span>${esc(t('f_country'))}</span><select name="country">${Object.keys(L.countries || {}).map(c => `<option value="${c}" ${(f.country || 'SA') === c ? 'selected' : ''}>${esc(L.countries[c][0])}</option>`).join('')}</select></label>
+          <label class="field"><span>${esc(t('f_country'))}</span><select name="country">${Object.keys(L.countries || {}).map(c => `<option value="${c}" ${(f.country || (window.RafiqPhone ? window.RafiqPhone.guess() : 'SA')) === c ? 'selected' : ''}>${esc(L.countries[c][0])}</option>`).join('')}</select></label>
           <label class="field"><span>${esc(t('f_city'))}</span><input name="city" value="${esc(f.city)}"></label>
         </div>
         <label class="field"><span>${esc(t('f_license'))}</span><input name="license" value="${esc(f.license)}" dir="ltr"></label>
