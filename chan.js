@@ -36,11 +36,7 @@
   const hasBot = () => !!cfg.TG_BOT;
 
   function norm(p) {
-    let d = String(p || '').replace(/\D/g, '');
-    if (d.startsWith('00')) d = d.slice(2);
-    if (/^05\d{8}$/.test(d)) d = '966' + d.slice(1);
-    else if (/^5\d{8}$/.test(d)) d = '966' + d;
-    return d;
+    return window.RafiqPhone ? window.RafiqPhone.norm(p) : String(p || '').replace(/\D/g, '');
   }
 
   // ---------- الدخول بكلمة سر ----------
@@ -73,7 +69,7 @@
   function pwCard() {
     return `<div class="card stack acccard pwcard"><h2>${esc(t('pw_title'))}</h2><p class="small muted">${esc(t('pw_hint'))}</p>
       <form data-ch="pw-form" class="stack" novalidate>
-        <label class="field"><span>${esc(t('pw_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="${esc(t('pw_phone_ph'))}" id="chphone"></label>
+        <label class="field"><span>${esc(t('pw_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="${esc(window.RafiqPhone ? window.RafiqPhone.ph() : t('pw_phone_ph'))}" id="chphone"></label>
         <label class="field"><span>${esc(t('pw_new'))}</span><input name="pw" type="password" dir="ltr" autocomplete="new-password" minlength="8"></label>
         <button class="btn primary">${esc(t('pw_save'))}</button>
         <p id="chmsg" class="small" role="status"></p>

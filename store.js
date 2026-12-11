@@ -23,6 +23,25 @@
     return d;
   }
 
+  // v72: الجوال حسب دولة المنشأة (لا افتراض للسعودية)
+  const TZ_CC = { 'Asia/Riyadh': 'SA', 'Africa/Cairo': 'EG', 'Asia/Dubai': 'AE', 'Asia/Kuwait': 'KW', 'Asia/Qatar': 'QA', 'Asia/Bahrain': 'BH', 'Asia/Muscat': 'OM', 'Asia/Amman': 'JO', 'Asia/Baghdad': 'IQ', 'Asia/Beirut': 'LB', 'Asia/Damascus': 'SY', 'Asia/Gaza': 'PS', 'Asia/Hebron': 'PS', 'Asia/Aden': 'YE', 'Africa/Khartoum': 'SD', 'Africa/Tripoli': 'LY', 'Africa/Tunis': 'TN', 'Africa/Algiers': 'DZ', 'Africa/Casablanca': 'MA', 'Africa/Nouakchott': 'MR', 'Europe/Istanbul': 'TR', 'Asia/Karachi': 'PK', 'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Asia/Kuala_Lumpur': 'MY', 'Asia/Jakarta': 'ID', 'Europe/London': 'GB', 'Europe/Berlin': 'DE', 'Europe/Paris': 'FR' };
+  // مثال رقم محلي لكل دولة (للتلميح داخل الحقول فقط)
+  const PH_EX = { SA: '05xxxxxxxx', EG: '01xxxxxxxxx', AE: '05xxxxxxxx', KW: 'xxxxxxxx', QA: 'xxxxxxxx', BH: 'xxxxxxxx', OM: '9xxxxxxx', JO: '07xxxxxxxx', IQ: '07xxxxxxxxx', LB: '0x xxxxxx', SY: '09xxxxxxxx', PS: '05xxxxxxxx', YE: '7xxxxxxxx', SD: '09xxxxxxxx', LY: '09xxxxxxxx', TN: 'xxxxxxxx', DZ: '0xxxxxxxxx', MA: '06xxxxxxxx', TR: '05xxxxxxxxx', PK: '03xxxxxxxxx', GB: '07xxxxxxxxx' };
+  const PH_SAMPLE = { SA: '0501234567', EG: '01012345678' };
+  function guessCC() { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; if (TZ_CC[z]) return TZ_CC[z]; } catch (e) {} return 'SA'; }
+  function curCC() { try { const o = window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org(); if (o && o.country) return String(o.country).toUpperCase(); } catch (e) {} return window.__orgCC || guessCC(); }
+  window.RafiqPhone = {
+    cc: curCC, guess: guessCC,
+    norm: (p, cc) => {
+      if (!cc) { let o = null; try { o = window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org(); } catch (e) {}
+        const d = String(p || '').replace(/\D/g, '');
+        if (!(o && o.country) && !window.__orgCC) { if (/^05\d{8}$/.test(d)) cc = 'SA'; else if (/^01[0125]\d{8}$/.test(d)) cc = 'EG'; } }
+      return normPhone(p, cc || curCC());
+    },
+    ph: (cc) => { cc = cc || curCC(); if (PH_EX[cc]) return PH_EX[cc]; const C = ((window.RAFIQ_I18N || {}).ar || {}).countries || {}; return '+' + ((C[cc] || [])[1] || '') + ' …'; },
+    sample: (cc) => PH_SAMPLE[cc || curCC()] || ('+' + ((((window.RAFIQ_I18N || {}).ar || {}).countries || {})[cc || curCC()] || ['', '1'])[1] + '1234567')
+  };
+
   // ---------- الوضع التجريبي ----------
   const KEY = 'rafiq_demo_v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };

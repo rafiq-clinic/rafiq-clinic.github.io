@@ -17,12 +17,7 @@
 
   // ---------- أدوات عامة (تُستخدم أيضاً من شاشة المواعيد) ----------
   function intlPhone(p) {
-    let d = String(p || '').replace(/\D/g, '');
-    if (d.startsWith('00')) d = d.slice(2);
-    if (/^05\d{8}$/.test(d)) d = '966' + d.slice(1);
-    else if (/^5\d{8}$/.test(d)) d = '966' + d;
-    else if (/^01\d{9}$/.test(d)) d = '20' + d.slice(1);
-    return d;
+    return window.RafiqPhone.norm(p);
   }
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   function portalLink(token) { return base() + 'portal.html?k=' + encodeURIComponent(token); }

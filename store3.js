@@ -22,8 +22,7 @@
     async importPatients(rows) {
       const m = this._m(); m.patients = m.patients || []; let ins = 0, dup = 0, bad = 0;
       for (const r of rows) {
-        const nm = String(r.name || '').trim().slice(0, 80); let ph = digits(r.phone);
-        if (ph.startsWith('0')) ph = '966' + ph.slice(1);
+        const nm = String(r.name || '').trim().slice(0, 80); let ph = window.RafiqPhone.norm(r.phone, m.org && m.org.country);
         if (nm.length < 2 || ph.length < 8 || ph.length > 15) { bad++; continue; }
         if (m.patients.some(p => p.phone === ph)) { dup++; continue; }
         m.patients.push({ id: I.rid(), full_name: nm, phone: ph, birth_year: /^\d{4}$/.test(String(r.birth_year || '')) ? +r.birth_year : null, sex: /^(m|male|ذكر)$/i.test(r.sex || '') ? 'm' : /^(f|female|أنثى|انثى)$/i.test(r.sex || '') ? 'f' : null, imported: true, created_at: nowIso() });
@@ -39,11 +38,11 @@
       return [{ doctor_id: o.me.user_id, name: o.me.display_name, pct, collected: num(col), payments: pays.length, due: num(col * (pct || 0) / 100) }];
     },
     async listWaitlist() { return this._arr('waitlist').filter(w => !w.closed_at).slice().sort((a, b) => a.created_at.localeCompare(b.created_at)); },
-    async addWaitlist(x) { let ph = digits(x.phone); if (ph.startsWith('0')) ph = '966' + ph.slice(1); if (String(x.full_name || '').trim().length < 2 || ph.length < 8) throw E('الاسم ورقم الجوال مطلوبان'); this._arr('waitlist').push({ id: I.rid(), full_name: x.full_name.trim(), phone: ph, doctor_id: x.doctor_id || null, note: x.note || null, source: x.source || 'staff', created_at: nowIso() }); I.save(); },
+    async addWaitlist(x) { let ph = window.RafiqPhone.norm(x.phone, (this._m().org || {}).country); if (String(x.full_name || '').trim().length < 2 || ph.length < 8) throw E('الاسم ورقم الجوال مطلوبان'); this._arr('waitlist').push({ id: I.rid(), full_name: x.full_name.trim(), phone: ph, doctor_id: x.doctor_id || null, note: x.note || null, source: x.source || 'staff', created_at: nowIso() }); I.save(); },
     async updateWaitlist(id, patch) { const w = this._arr('waitlist').find(x => x.id === id); if (w) { Object.assign(w, patch); I.save(); } },
     async deleteWaitlist(id) { const m = this._m(); m.waitlist = (m.waitlist || []).filter(x => x.id !== id); I.save(); },
     async joinWaitlist(slug, doctorId, name, phone, note) {
-      let ph = digits(phone); if (ph.startsWith('0')) ph = '966' + ph.slice(1);
+      let ph = window.RafiqPhone.norm(phone, (this._m().org || {}).country);
       if ((this._m().patients || []).some(p => p.phone === ph && p.blocked_at)) throw E('تعذّر الحجز عبر الإنترنت، يرجى التواصل مع العيادة');
       if (this._arr('waitlist').some(w => w.phone === ph && !w.closed_at)) return { ok: true };
       return this.addWaitlist({ full_name: name, phone, doctor_id: doctorId, note, source: 'public' }).then(() => ({ ok: true }));

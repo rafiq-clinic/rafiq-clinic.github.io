@@ -45,7 +45,7 @@
       ${v.types.length ? `<label>${esc(t('rc_type'))}<select name="type"><option value="">—</option>${v.types.map(x => `<option value="${esc(x.id)}" ${f.type === x.id ? 'selected' : ''}>${esc(x.name)} (${x.minutes})</option>`).join('')}</select></label>` : ''}
       <label>${esc(t('rc_minutes'))}<select name="minutes">${[15, 20, 30, 45, 60, 90, 120].map(m => `<option value="${m}" ${+(f.minutes || 30) === m ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
       <label>${esc(t('rc_name'))}<input name="name" required maxlength="80" autocomplete="off" value="${esc(f.name || '')}"></label>
-      <label>${esc(t('rc_phone'))}<input name="phone" required type="tel" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx" value="${esc(f.phone || '')}"></label>
+      <label>${esc(t('rc_phone'))}<input name="phone" required type="tel" dir="ltr" inputmode="tel" placeholder="${esc(window.RafiqPhone.ph())}" value="${esc(f.phone || '')}"></label>
       ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ''}
       <div class="btnrow"><button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(S.busy ? t('saving') : t('rc_book_btn'))}</button><button type="button" class="btn" data-act="fclose">${esc(t('back'))}</button></div></form>`;
   }

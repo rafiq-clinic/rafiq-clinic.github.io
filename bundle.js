@@ -1328,7 +1328,7 @@ window.RAFIQ_I18N.ar = {
   wk_hint: "إن كنت في العيادة الآن ولا يوجد موعد متاح، سجّل اسمك وجوالك لتأخذ رقمًا في قائمة انتظار اليوم، وسيُنادى عليك عند دورك.",
   wk_any_doc: "أي طبيب متاح", wk_join: "خذ رقم انتظار", wk_your_no: "رقمك في الانتظار", wk_done: "سُجّلت في قائمة الانتظار", wk_already: "أنت مسجّل في الانتظار اليوم",
   wk_ahead: "قبلك {n} في الانتظار", wk_ahead0: "أنت التالي", wk_done_sub: "ابقَ قريبًا من الاستقبال حتى يُنادى رقمك. املأ استبيانك الصحي الآن لتوفير الوقت.",
-  ac_tax_mode: "الضريبة في هذه الفاتورة", ac_tm_incl: "السعر شامل الضريبة", ac_tm_excl: "تُضاف الضريبة على السعر", ac_rounding: "فرق التقريب", ac_no_vat: "بدون ضريبة", ac_no_vat_unreg: "لا تُضاف ضريبة: المنشأة غير مسجلة ضريبياً. لتفعيلها: المحاسبة ← الإعدادات ← «المنشأة مسجلة ضريبياً».", tour_replay: "جولة تعريفية بالأدوات", tour_welcome_t: "أهلاً بك في العيادة الذكية 👋", tour_welcome_b: "جولة سريعة على أدواتك ({n}) — تعريف قصير لكل أيقونة. يمكنك إعادتها لاحقًا من زر «جولة تعريفية» في الرئيسية.", tour_end_t: "جاهز للبدء ✓", tour_end_b: "ابدأ بضبط أوقات العمل وأنواع المواعيد، ثم شارك رابط الحجز أو رمز QR مع مرضاك.", tour_start: "ابدأ الجولة", tour_next: "التالي", tour_prev: "السابق", tour_skip: "تخطي", tour_done: "إنهاء", tip_home: "ملخص يومك: مواعيد اليوم، المنتظرون، والتنبيهات المهمة.", tip_more: "بقية أدواتك هنا. اضغط «التالي» لنعرّفك بكل واحدة.", tip_m_schedule: "جدول الحجوزات، أوقات العمل، أنواع المواعيد، ورابط الحجز ورمز QR للمرضى والحضور بدون موعد.", tip_m_patients: "ملف كل مريض: البيانات، الاستبيان الصحي، الفحص والملاحظات، الأشعة والملفات، الإقرارات، والمدفوعات.", tip_m_recall: "تذكير بمن فات موعد متابعته أو لم يكمل علاجه، والتواصل معه بضغطة.", tip_m_templates: "قوالب الإقرارات وخطط العلاج الجاهزة، وتعديلها بما يناسب عيادتك.", tip_m_lab: "طلبات معمل الأسنان (التركيبات) ومتابعة إرسالها واستلامها.", tip_m_labtests: "طلب التحاليل من ملف المريض، إدخال النتائج واعتمادها، ورابط نتائج خاص للمريض.", tip_m_reviews: "تقييمات المرضى بعد الزيارة، وتوجيه الراضين لتقييمك على Google.", tip_m_team: "دعوة الأطباء والاستقبال والتمريض وفنيي الأشعة، وتحديد صلاحيات كل واحد.", tip_m_team_clinic: "دعوة الاستقبال والتمريض وفنيي الأشعة، وتحديد صلاحيات كل واحد.", tip_m_hr: "ملفات الموظفين، الحضور والانصراف، الإجازات، والرواتب.", tip_m_accounting: "الفواتير الضريبية (زاتكا)، المصروفات، القيود، والتقارير المالية.", tip_m_finance: "الإيرادات والمدفوعات وعمولات الأطباء بنظرة سريعة.", tip_m_inventory: "المواد والأدوات وكمياتها، وتنبيه عند قرب النفاد.", tip_m_kpi: "أرقام عيادتك: المرضى الجدد، الحضور والغياب، والدخل.", tip_m_settings: "بيانات العيادة وأقسامها، قنوات التواصل، الأمان، والإضافات.", tip_m_company: "إدارة الفروع وموظفيها وتقاريرها من مكان واحد.", tip_m_platform: "لوحة مدير المنصة: الحسابات والاشتراكات والبلاغات.", tip_m_radup: "البحث عن المريض ورفع صور الأشعة أو ملفات DICOM إلى ملفه مباشرة.", tip_m_nurse: "مواعيد اليوم: تسجيل الوصول، تجهيز الغرفة، استدعاء المريض، والعلامات الحيوية.",
+  ac_tax_mode: "الضريبة في هذه الفاتورة", ac_tm_incl: "السعر شامل الضريبة", ac_tm_excl: "تُضاف الضريبة على السعر", ac_rounding: "فرق التقريب", ac_no_vat: "بدون ضريبة", ac_no_vat_unreg: "لا تُضاف ضريبة: المنشأة غير مسجلة ضريبياً. لتفعيلها: المحاسبة ← الإعدادات ← «المنشأة مسجلة ضريبياً».", tour_replay: "جولة تعريفية بالأدوات", tour_welcome_t: "أهلاً بك في العيادة الذكية 👋", tour_welcome_b: "جولة سريعة على أدواتك ({n}) — تعريف قصير لكل أيقونة. يمكنك إعادتها لاحقًا من زر «جولة تعريفية» في الرئيسية.", tour_end_t: "جاهز للبدء ✓", tour_end_b: "ابدأ بضبط أوقات العمل وأنواع المواعيد، ثم شارك رابط الحجز أو رمز QR مع مرضاك.", tour_start: "ابدأ الجولة", tour_next: "التالي", tour_prev: "السابق", tour_skip: "تخطي", tour_done: "إنهاء", tip_home: "ملخص يومك: مواعيد اليوم، المنتظرون، والتنبيهات المهمة.", tip_more: "بقية أدواتك هنا. اضغط «التالي» لنعرّفك بكل واحدة.", tip_m_schedule: "جدول الحجوزات، أوقات العمل، أنواع المواعيد، ورابط الحجز ورمز QR للمرضى والحضور بدون موعد.", tip_m_patients: "ملف كل مريض: البيانات، الاستبيان الصحي، الفحص والملاحظات، الأشعة والملفات، الإقرارات، والمدفوعات.", tip_m_recall: "تذكير بمن فات موعد متابعته أو لم يكمل علاجه، والتواصل معه بضغطة.", tip_m_templates: "قوالب الإقرارات وخطط العلاج الجاهزة، وتعديلها بما يناسب عيادتك.", tip_m_lab: "طلبات معمل الأسنان (التركيبات) ومتابعة إرسالها واستلامها.", tip_m_labtests: "طلب التحاليل من ملف المريض، إدخال النتائج واعتمادها، ورابط نتائج خاص للمريض.", tip_m_reviews: "تقييمات المرضى بعد الزيارة، وتوجيه الراضين لتقييمك على Google.", tip_m_team: "دعوة الأطباء والاستقبال والتمريض وفنيي الأشعة، وتحديد صلاحيات كل واحد.", tip_m_team_clinic: "دعوة الاستقبال والتمريض وفنيي الأشعة، وتحديد صلاحيات كل واحد.", tip_m_hr: "ملفات الموظفين، الحضور والانصراف، الإجازات، والرواتب.", tip_m_accounting: "الفواتير والضرائب حسب دولتك، المصروفات، القيود، والتقارير المالية.", tip_m_finance: "الإيرادات والمدفوعات وعمولات الأطباء بنظرة سريعة.", tip_m_inventory: "المواد والأدوات وكمياتها، وتنبيه عند قرب النفاد.", tip_m_kpi: "أرقام عيادتك: المرضى الجدد، الحضور والغياب، والدخل.", tip_m_settings: "بيانات العيادة وأقسامها، قنوات التواصل، الأمان، والإضافات.", tip_m_company: "إدارة الفروع وموظفيها وتقاريرها من مكان واحد.", tip_m_platform: "لوحة مدير المنصة: الحسابات والاشتراكات والبلاغات.", tip_m_radup: "البحث عن المريض ورفع صور الأشعة أو ملفات DICOM إلى ملفه مباشرة.", tip_m_nurse: "مواعيد اليوم: تسجيل الوصول، تجهيز الغرفة، استدعاء المريض، والعلامات الحيوية.",
   md_title: "أقسام العيادة", md_hint: "الأقسام الأساسية ثابتة دائمًا. فعّل أو أوقف الأقسام الاختيارية في أي وقت، ولا تُحذف البيانات المحفوظة عند الإيقاف.", md_setup_title: "جهّز أقسام عيادتك", md_setup_hint: "هذه الأقسام الأساسية مفعّلة لعيادتك. اختر ما تحتاجه من الأقسام الإضافية.", md_setup_save: "حفظ وبدء العمل", md_core: "أقسام أساسية (ثابتة)", md_optional: "أقسام اختيارية", md_later: "يمكنك تغيير هذه الأقسام لاحقًا من الإعدادات ← عام.", md_core_booking: "المواعيد والحجز برمز QR", md_core_intake: "الاستبيان الصحي للمريض", md_core_exam: "الفحص والملاحظات الطبية", md_core_consents: "الإقرارات والموافقات", md_core_voice: "التسجيل الصوتي (الكاتب الذكي)", md_core_billing: "الفواتير والمدفوعات", md_core_team_notes: "ملاحظات الفريق لكل مريض", md_opt_xray: "الأشعة العادية والسونار", md_opt_xray_dental: "الأشعة (بانوراما، ذروية، سيفالومتري)", md_opt_ct: "الأشعة المقطعية والرنين (DICOM)", md_opt_ct_dental: "الأشعة المقطعية CBCT", md_opt_lab: "التحاليل والمختبر", tn_title: "ملاحظات الفريق", tn_hint: "ملاحظات داخلية يراها الطبيب والتمريض والاستقبال، ولا تظهر للمريض.", tn_ph: "اكتب ملاحظة للفريق…", tn_add: "إضافة ملاحظة", tn_none: "لا توجد ملاحظات بعد.", tn_short: "ملاحظات", tn_empty: "اكتب الملاحظة أولًا", tn_role_doctor: "طبيب", tn_role_nurse: "تمريض", tn_role_reception: "استقبال", tn_role_admin: "إدارة", tn_role_other: "الفريق", wk_set_assign: "توزيع المرضى على الأطباء", wk_as_choose: "المريض يختار الطبيب", wk_as_auto: "تلقائي للطبيب الأقل انتظارًا", wk_auto_hint: "سيُحوَّل دورك تلقائيًا للطبيب الأقل انتظارًا.", wk_set_title: "الحضور بدون موعد", wk_set_on: "السماح للمرضى بأخذ رقم انتظار من رمز QR", wk_set_max: "أقصى عدد في الانتظار", wk_saved: "حُفظ",
   role_hr: "موارد بشرية",
   tm_hr_hint: "موظف الموارد البشرية يدير ملفات الموظفين والحضور والإجازات والرواتب، ولا يرى ملفات المرضى.",
@@ -1342,7 +1342,7 @@ window.RAFIQ_I18N.ar = {
   hr_k_active: "موظفون على رأس العمل",
   hr_k_present: "حاضرون اليوم",
   hr_k_payroll: "إجمالي الرواتب الشهرية",
-  hr_k_saudi: "نسبة السعودة",
+  hr_k_saudi: "نسبة المواطنين",
   hr_on_leave: "في إجازة اليوم",
   hr_search: "ابحث بالاسم أو الوظيفة",
   hr_new: "موظف جديد",
@@ -1368,7 +1368,7 @@ window.RAFIQ_I18N.ar = {
   hr_f_email: "البريد",
   hr_f_nat: "الجنسية",
   hr_f_idno: "رقم الهوية / الإقامة",
-  hr_f_saudi: "سعودي الجنسية",
+  hr_f_saudi: "من مواطني الدولة",
   hr_f_hire: "تاريخ المباشرة",
   hr_f_ctype: "نوع العقد",
   hr_f_cend: "نهاية العقد",
@@ -1465,8 +1465,8 @@ window.RAFIQ_I18N.ar = {
   hr_exp_none: "لا توجد وثائق تنتهي قريباً",
   hr_days_left: "تنتهي خلال {n} يوم",
   hr_expired_ago: "منتهية منذ {n} يوم",
-  hr_gosi_s: "نسبة التأمينات على الموظف السعودي (٪)",
-  hr_gosi_n: "نسبة التأمينات على غير السعودي (٪)",
+  hr_gosi_s: "نسبة التأمينات على الموظف المواطن (٪)",
+  hr_gosi_n: "نسبة التأمينات على غير المواطن (٪)",
   hr_grace: "دقائق السماح للتأخير",
   hr_gosi_note: "ضع النسبة التي تُخصم من راتب الموظف حسب نظام التأمينات الاجتماعية الساري لديك (اتركها ٠ إن لم تُخصم).",
   hr_my_title: "حضوري وإجازاتي",
@@ -1802,7 +1802,7 @@ window.RAFIQ_I18N.ar = {
   ac_reason: "السبب",
   ac_cr: "السجل التجاري",
   ac_seller: "بيانات المنشأة في الفاتورة الضريبية",
-  ac_seller_h: "مطلوبة في الفاتورة الضريبية وعند الربط مع هيئة الزكاة والضريبة والجمارك: الاسم القانوني، والسجل التجاري، والعنوان الوطني.",
+  ac_seller_h: "تظهر في الفاتورة الضريبية (وتُطلب في السعودية للربط مع هيئة الزكاة): الاسم القانوني، والسجل التجاري، والعنوان.",
   ac_legal_name: "الاسم القانوني (كما في السجل)",
   ac_bno: "رقم المبنى",
   ac_street: "الشارع",
@@ -3205,7 +3205,7 @@ window.RAFIQ_I18N.en = {
   wk_hint: "If you are at the clinic now and no slot is free, enter your name and phone to get a number in today's waiting list. You'll be called when it's your turn.",
   wk_any_doc: "Any available doctor", wk_join: "Get a queue number", wk_your_no: "Your queue number", wk_done: "You're on the waiting list", wk_already: "You're already on today's list",
   wk_ahead: "{n} ahead of you", wk_ahead0: "You're next", wk_done_sub: "Stay near reception until your number is called. Fill in your health form now to save time.",
-  ac_tax_mode: "Tax on this invoice", ac_tm_incl: "Price includes tax", ac_tm_excl: "Add tax on top of the price", ac_rounding: "Rounding", ac_no_vat: "No tax", ac_no_vat_unreg: "No tax is added: the business is not tax-registered. To enable it: Accounting → Settings → “Tax registered”.", tour_replay: "Tools tour", tour_welcome_t: "Welcome to Smart Clinic 👋", tour_welcome_b: "A quick tour of your tools ({n}) — a short intro for each icon. Replay it anytime from “Tools tour” on the home page.", tour_end_t: "Ready to go ✓", tour_end_b: "Start by setting your working hours and appointment types, then share your booking link or QR code with patients.", tour_start: "Start tour", tour_next: "Next", tour_prev: "Back", tour_skip: "Skip", tour_done: "Finish", tip_home: "Your day at a glance: today’s appointments, waiting patients and key alerts.", tip_more: "The rest of your tools are here. Tap “Next” for a quick intro to each.", tip_m_schedule: "Bookings calendar, working hours, appointment types, the booking link and QR code, and walk-ins.", tip_m_patients: "Each patient’s file: details, health questionnaire, exam and notes, X-rays and files, consents and payments.", tip_m_recall: "Reminders for patients who missed a follow-up or did not finish treatment, with one-tap contact.", tip_m_templates: "Ready-made consent forms and treatment plans that you can adapt to your clinic.", tip_m_lab: "Dental lab orders (prosthetics) and tracking them out and back.", tip_m_labtests: "Order lab tests from the patient file, enter and approve results, and share a private results link.", tip_m_reviews: "Patient ratings after visits, and sending happy patients to review you on Google.", tip_m_team: "Invite doctors, reception, nurses and radiology techs, and set what each can do.", tip_m_team_clinic: "Invite reception, nurses and radiology techs, and set what each can do.", tip_m_hr: "Employee files, attendance, leave and payroll.", tip_m_accounting: "Tax invoices (ZATCA), expenses, journal entries and financial reports.", tip_m_finance: "Revenue, payments and doctor commissions at a glance.", tip_m_inventory: "Materials and tools, stock levels, and low-stock alerts.", tip_m_kpi: "Your clinic in numbers: new patients, attendance and no-shows, and income.", tip_m_settings: "Clinic details and sections, communication channels, security and add-ons.", tip_m_company: "Manage branches, their staff and reports in one place.", tip_m_platform: "Platform admin: accounts, subscriptions and reports.", tip_m_radup: "Find the patient and upload X-ray images or DICOM files straight to their file.", tip_m_nurse: "Today’s appointments: check-in, room prep, calling patients and vital signs.",
+  ac_tax_mode: "Tax on this invoice", ac_tm_incl: "Price includes tax", ac_tm_excl: "Add tax on top of the price", ac_rounding: "Rounding", ac_no_vat: "No tax", ac_no_vat_unreg: "No tax is added: the business is not tax-registered. To enable it: Accounting → Settings → “Tax registered”.", tour_replay: "Tools tour", tour_welcome_t: "Welcome to Smart Clinic 👋", tour_welcome_b: "A quick tour of your tools ({n}) — a short intro for each icon. Replay it anytime from “Tools tour” on the home page.", tour_end_t: "Ready to go ✓", tour_end_b: "Start by setting your working hours and appointment types, then share your booking link or QR code with patients.", tour_start: "Start tour", tour_next: "Next", tour_prev: "Back", tour_skip: "Skip", tour_done: "Finish", tip_home: "Your day at a glance: today’s appointments, waiting patients and key alerts.", tip_more: "The rest of your tools are here. Tap “Next” for a quick intro to each.", tip_m_schedule: "Bookings calendar, working hours, appointment types, the booking link and QR code, and walk-ins.", tip_m_patients: "Each patient’s file: details, health questionnaire, exam and notes, X-rays and files, consents and payments.", tip_m_recall: "Reminders for patients who missed a follow-up or did not finish treatment, with one-tap contact.", tip_m_templates: "Ready-made consent forms and treatment plans that you can adapt to your clinic.", tip_m_lab: "Dental lab orders (prosthetics) and tracking them out and back.", tip_m_labtests: "Order lab tests from the patient file, enter and approve results, and share a private results link.", tip_m_reviews: "Patient ratings after visits, and sending happy patients to review you on Google.", tip_m_team: "Invite doctors, reception, nurses and radiology techs, and set what each can do.", tip_m_team_clinic: "Invite reception, nurses and radiology techs, and set what each can do.", tip_m_hr: "Employee files, attendance, leave and payroll.", tip_m_accounting: "Invoices and taxes for your country, expenses, journal entries and financial reports.", tip_m_finance: "Revenue, payments and doctor commissions at a glance.", tip_m_inventory: "Materials and tools, stock levels, and low-stock alerts.", tip_m_kpi: "Your clinic in numbers: new patients, attendance and no-shows, and income.", tip_m_settings: "Clinic details and sections, communication channels, security and add-ons.", tip_m_company: "Manage branches, their staff and reports in one place.", tip_m_platform: "Platform admin: accounts, subscriptions and reports.", tip_m_radup: "Find the patient and upload X-ray images or DICOM files straight to their file.", tip_m_nurse: "Today’s appointments: check-in, room prep, calling patients and vital signs.",
   md_title: "Clinic sections", md_hint: "Core sections are always on. Turn optional sections on or off at any time; saved data is kept when a section is turned off.", md_setup_title: "Set up your clinic sections", md_setup_hint: "These core sections are on for your clinic. Choose the extra sections you need.", md_setup_save: "Save and start", md_core: "Core sections (always on)", md_optional: "Optional sections", md_later: "You can change these later from Settings → General.", md_core_booking: "Appointments and QR booking", md_core_intake: "Patient health questionnaire", md_core_exam: "Examination and clinical notes", md_core_consents: "Consents and declarations", md_core_voice: "Voice recording (AI scribe)", md_core_billing: "Invoices and payments", md_core_team_notes: "Team notes for each patient", md_opt_xray: "X-ray and ultrasound", md_opt_xray_dental: "Radiology (panoramic, periapical, ceph)", md_opt_ct: "CT and MRI (DICOM)", md_opt_ct_dental: "CBCT scans", md_opt_lab: "Lab tests", tn_title: "Team notes", tn_hint: "Internal notes seen by doctors, nurses and reception. Patients never see them.", tn_ph: "Write a note for the team…", tn_add: "Add note", tn_none: "No notes yet.", tn_short: "Notes", tn_empty: "Write the note first", tn_role_doctor: "Doctor", tn_role_nurse: "Nursing", tn_role_reception: "Reception", tn_role_admin: "Admin", tn_role_other: "Team", wk_set_assign: "Assign walk-ins to doctors", wk_as_choose: "Patient chooses the doctor", wk_as_auto: "Auto: doctor with the shortest queue", wk_auto_hint: "You will be assigned automatically to the doctor with the shortest queue.", wk_set_title: "Walk-ins", wk_set_on: "Let patients take a queue number from the QR code", wk_set_max: "Maximum waiting", wk_saved: "Saved",
   role_hr: "HR",
   tm_hr_hint: "HR staff manage employee files, attendance, leaves and payroll; they don’t see patient files.",
@@ -3219,7 +3219,7 @@ window.RAFIQ_I18N.en = {
   hr_k_active: "Active employees",
   hr_k_present: "Present today",
   hr_k_payroll: "Monthly payroll",
-  hr_k_saudi: "Saudization",
+  hr_k_saudi: "Nationals share",
   hr_on_leave: "On leave today",
   hr_search: "Search name or job",
   hr_new: "New employee",
@@ -3245,7 +3245,7 @@ window.RAFIQ_I18N.en = {
   hr_f_email: "Email",
   hr_f_nat: "Nationality",
   hr_f_idno: "ID / Iqama no.",
-  hr_f_saudi: "Saudi national",
+  hr_f_saudi: "Citizen of this country",
   hr_f_hire: "Start date",
   hr_f_ctype: "Contract type",
   hr_f_cend: "Contract end",
@@ -3342,8 +3342,8 @@ window.RAFIQ_I18N.en = {
   hr_exp_none: "No documents expiring soon",
   hr_days_left: "expires in {n} days",
   hr_expired_ago: "expired {n} days ago",
-  hr_gosi_s: "Insurance on Saudi employees (%)",
-  hr_gosi_n: "Insurance on non-Saudi employees (%)",
+  hr_gosi_s: "Insurance on citizen employees (%)",
+  hr_gosi_n: "Insurance on non-citizen employees (%)",
   hr_grace: "Late grace minutes",
   hr_gosi_note: "Enter the employee share deducted under the social-insurance rules that apply to you (leave 0 if none).",
   hr_my_title: "My attendance & leave",
@@ -4127,6 +4127,25 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     if (d.length >= 7 && d.length <= 10) return dial + d;
     return d;
   }
+
+  // v72: الجوال حسب دولة المنشأة (لا افتراض للسعودية)
+  const TZ_CC = { 'Asia/Riyadh': 'SA', 'Africa/Cairo': 'EG', 'Asia/Dubai': 'AE', 'Asia/Kuwait': 'KW', 'Asia/Qatar': 'QA', 'Asia/Bahrain': 'BH', 'Asia/Muscat': 'OM', 'Asia/Amman': 'JO', 'Asia/Baghdad': 'IQ', 'Asia/Beirut': 'LB', 'Asia/Damascus': 'SY', 'Asia/Gaza': 'PS', 'Asia/Hebron': 'PS', 'Asia/Aden': 'YE', 'Africa/Khartoum': 'SD', 'Africa/Tripoli': 'LY', 'Africa/Tunis': 'TN', 'Africa/Algiers': 'DZ', 'Africa/Casablanca': 'MA', 'Africa/Nouakchott': 'MR', 'Europe/Istanbul': 'TR', 'Asia/Karachi': 'PK', 'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Asia/Kuala_Lumpur': 'MY', 'Asia/Jakarta': 'ID', 'Europe/London': 'GB', 'Europe/Berlin': 'DE', 'Europe/Paris': 'FR' };
+  // مثال رقم محلي لكل دولة (للتلميح داخل الحقول فقط)
+  const PH_EX = { SA: '05xxxxxxxx', EG: '01xxxxxxxxx', AE: '05xxxxxxxx', KW: 'xxxxxxxx', QA: 'xxxxxxxx', BH: 'xxxxxxxx', OM: '9xxxxxxx', JO: '07xxxxxxxx', IQ: '07xxxxxxxxx', LB: '0x xxxxxx', SY: '09xxxxxxxx', PS: '05xxxxxxxx', YE: '7xxxxxxxx', SD: '09xxxxxxxx', LY: '09xxxxxxxx', TN: 'xxxxxxxx', DZ: '0xxxxxxxxx', MA: '06xxxxxxxx', TR: '05xxxxxxxxx', PK: '03xxxxxxxxx', GB: '07xxxxxxxxx' };
+  const PH_SAMPLE = { SA: '0501234567', EG: '01012345678' };
+  function guessCC() { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; if (TZ_CC[z]) return TZ_CC[z]; } catch (e) {} return 'SA'; }
+  function curCC() { try { const o = window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org(); if (o && o.country) return String(o.country).toUpperCase(); } catch (e) {} return window.__orgCC || guessCC(); }
+  window.RafiqPhone = {
+    cc: curCC, guess: guessCC,
+    norm: (p, cc) => {
+      if (!cc) { let o = null; try { o = window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org(); } catch (e) {}
+        const d = String(p || '').replace(/\D/g, '');
+        if (!(o && o.country) && !window.__orgCC) { if (/^05\d{8}$/.test(d)) cc = 'SA'; else if (/^01[0125]\d{8}$/.test(d)) cc = 'EG'; } }
+      return normPhone(p, cc || curCC());
+    },
+    ph: (cc) => { cc = cc || curCC(); if (PH_EX[cc]) return PH_EX[cc]; const C = ((window.RAFIQ_I18N || {}).ar || {}).countries || {}; return '+' + ((C[cc] || [])[1] || '') + ' …'; },
+    sample: (cc) => PH_SAMPLE[cc || curCC()] || ('+' + ((((window.RAFIQ_I18N || {}).ar || {}).countries || {})[cc || curCC()] || ['', '1'])[1] + '1234567')
+  };
 
   // ---------- الوضع التجريبي ----------
   const KEY = 'rafiq_demo_v1';
@@ -5035,8 +5054,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async importPatients(rows) {
       const m = this._m(); m.patients = m.patients || []; let ins = 0, dup = 0, bad = 0;
       for (const r of rows) {
-        const nm = String(r.name || '').trim().slice(0, 80); let ph = digits(r.phone);
-        if (ph.startsWith('0')) ph = '966' + ph.slice(1);
+        const nm = String(r.name || '').trim().slice(0, 80); let ph = window.RafiqPhone.norm(r.phone, m.org && m.org.country);
         if (nm.length < 2 || ph.length < 8 || ph.length > 15) { bad++; continue; }
         if (m.patients.some(p => p.phone === ph)) { dup++; continue; }
         m.patients.push({ id: I.rid(), full_name: nm, phone: ph, birth_year: /^\d{4}$/.test(String(r.birth_year || '')) ? +r.birth_year : null, sex: /^(m|male|ذكر)$/i.test(r.sex || '') ? 'm' : /^(f|female|أنثى|انثى)$/i.test(r.sex || '') ? 'f' : null, imported: true, created_at: nowIso() });
@@ -5052,11 +5070,11 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
       return [{ doctor_id: o.me.user_id, name: o.me.display_name, pct, collected: num(col), payments: pays.length, due: num(col * (pct || 0) / 100) }];
     },
     async listWaitlist() { return this._arr('waitlist').filter(w => !w.closed_at).slice().sort((a, b) => a.created_at.localeCompare(b.created_at)); },
-    async addWaitlist(x) { let ph = digits(x.phone); if (ph.startsWith('0')) ph = '966' + ph.slice(1); if (String(x.full_name || '').trim().length < 2 || ph.length < 8) throw E('الاسم ورقم الجوال مطلوبان'); this._arr('waitlist').push({ id: I.rid(), full_name: x.full_name.trim(), phone: ph, doctor_id: x.doctor_id || null, note: x.note || null, source: x.source || 'staff', created_at: nowIso() }); I.save(); },
+    async addWaitlist(x) { let ph = window.RafiqPhone.norm(x.phone, (this._m().org || {}).country); if (String(x.full_name || '').trim().length < 2 || ph.length < 8) throw E('الاسم ورقم الجوال مطلوبان'); this._arr('waitlist').push({ id: I.rid(), full_name: x.full_name.trim(), phone: ph, doctor_id: x.doctor_id || null, note: x.note || null, source: x.source || 'staff', created_at: nowIso() }); I.save(); },
     async updateWaitlist(id, patch) { const w = this._arr('waitlist').find(x => x.id === id); if (w) { Object.assign(w, patch); I.save(); } },
     async deleteWaitlist(id) { const m = this._m(); m.waitlist = (m.waitlist || []).filter(x => x.id !== id); I.save(); },
     async joinWaitlist(slug, doctorId, name, phone, note) {
-      let ph = digits(phone); if (ph.startsWith('0')) ph = '966' + ph.slice(1);
+      let ph = window.RafiqPhone.norm(phone, (this._m().org || {}).country);
       if ((this._m().patients || []).some(p => p.phone === ph && p.blocked_at)) throw E('تعذّر الحجز عبر الإنترنت، يرجى التواصل مع العيادة');
       if (this._arr('waitlist').some(w => w.phone === ph && !w.closed_at)) return { ok: true };
       return this.addWaitlist({ full_name: name, phone, doctor_id: doctorId, note, source: 'public' }).then(() => ({ ok: true }));
@@ -5204,7 +5222,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
   const nowIso = () => new Date().toISOString();
   const E = (m) => new Error(m);
   const digits = (p) => String(p || '').replace(/\D/g, '');
-  const normPh = (p) => { let d = digits(p); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '966' + d.slice(1); if (/^5\d{8}$/.test(d)) d = '966' + d; return d; };
+  const normPh = (p) => window.RafiqPhone.norm(p);
   const okPhone = (d) => d.length >= 8 && d.length <= 15;
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : I.rid());
 
@@ -6754,12 +6772,7 @@ window.RAFIQ_EXPLAIN = {
 
   // ---------- أدوات عامة (تُستخدم أيضاً من شاشة المواعيد) ----------
   function intlPhone(p) {
-    let d = String(p || '').replace(/\D/g, '');
-    if (d.startsWith('00')) d = d.slice(2);
-    if (/^05\d{8}$/.test(d)) d = '966' + d.slice(1);
-    else if (/^5\d{8}$/.test(d)) d = '966' + d;
-    else if (/^01\d{9}$/.test(d)) d = '20' + d.slice(1);
-    return d;
+    return window.RafiqPhone.norm(p);
   }
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   function portalLink(token) { return base() + 'portal.html?k=' + encodeURIComponent(token); }
@@ -8573,7 +8586,7 @@ window.RAFIQ_EXPLAIN = {
       ${cur && !st.edit ? `<div class="wnrow"><b dir="ltr">${esc(show(cur))}</b><span class="pill ok">${esc(t('wn_official'))}</span>
           <button class="btn small" data-act="k-wn-edit" data-s="${scope}">${esc(t('wn_change'))}</button></div>`
         : st.edit || !cur ? `<form data-act="k-wn" data-s="${scope}" class="stack">
-          <input name="num" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" value="${esc(st.val != null ? st.val : cur ? '+' + digits(cur) : '')}" aria-label="${esc(t('wn_label'))}">
+          <input name="num" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="${esc(window.RafiqPhone.ph())}" value="${esc(st.val != null ? st.val : cur ? '+' + digits(cur) : '')}" aria-label="${esc(t('wn_label'))}">
           <div class="warnbox"><b>⚠ ${esc(t('wn_warn_t'))}</b><p>${esc(t(scope === 'org' ? 'wn_warn_org' : 'wn_warn_me'))}</p>
             <label class="chk"><input type="checkbox" name="confirm"> ${esc(t('wn_confirm'))}</label></div>
           ${st.err ? `<p class="err">${esc(st.err)}</p>` : ''}
@@ -8593,7 +8606,7 @@ window.RAFIQ_EXPLAIN = {
     return `<section class="card p2card k17"><h2>👥 ${esc(t('p2_title'))}</h2><p class="small muted">${esc(t('p2_hint'))}</p>
       <form data-act="k-p2" data-id="${esc(p.id)}" class="stack">
         <input name="label" maxlength="40" placeholder="${esc(t('p2_label_ph'))}" value="${esc(st.label != null ? st.label : p.phone2_label || '')}" aria-label="${esc(t('p2_label'))}">
-        <input name="num" type="tel" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx" value="${esc(st.num != null ? st.num : p.phone2 ? '+' + p.phone2 : '')}" aria-label="${esc(t('p2_num'))}">
+        <input name="num" type="tel" dir="ltr" inputmode="tel" placeholder="${esc(window.RafiqPhone.ph())}" value="${esc(st.num != null ? st.num : p.phone2 ? '+' + p.phone2 : '')}" aria-label="${esc(t('p2_num'))}">
         ${st.err ? `<p class="err">${esc(st.err)}</p>` : ''}
         <div class="btnrow"><button class="btn primary" ${st.busy ? 'disabled' : ''}>${esc(st.busy ? t('saving') : t('save'))}</button>
           <button type="button" class="btn" data-act="k-p2-cancel">${esc(t('back'))}</button>
@@ -8674,7 +8687,7 @@ window.RAFIQ_EXPLAIN = {
           <h2>${esc(t(f.id ? 'xl_edit' : 'xl_new'))}</h2>
           ${canPick && !f.id ? `<label>${esc(t('xl_doctor'))}<select name="doctor">${docs.map(d => `<option value="${esc(d.user_id)}" ${d.user_id === f.doctor_id ? 'selected' : ''}>${esc(I18.dr(d.display_name))}</option>`).join('')}</select></label>` : ''}
           <label>${esc(t('xl_label'))}<input name="label" maxlength="60" required value="${esc(f.label || '')}" placeholder="${esc(t('xl_label_ph'))}"></label>
-          <label>${esc(t('xl_phone'))}<input name="phone" type="tel" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx" value="${esc(f.reception_phone ? '+' + f.reception_phone : '')}"></label>
+          <label>${esc(t('xl_phone'))}<input name="phone" type="tel" dir="ltr" inputmode="tel" placeholder="${esc(window.RafiqPhone.ph())}" value="${esc(f.reception_phone ? '+' + f.reception_phone : '')}"></label>
           <fieldset class="modes"><legend>${esc(t('xl_mode'))}</legend>
             <label class="mode"><input type="radio" name="mode" value="view" ${f.mode !== 'manage' ? 'checked' : ''}><span><b>👁 ${esc(t('xl_view'))}</b><small>${esc(t('xl_view_d'))}</small></span></label>
             <label class="mode"><input type="radio" name="mode" value="manage" ${f.mode === 'manage' ? 'checked' : ''}><span><b>✍️ ${esc(t('xl_manage'))}</b><small>${esc(t('xl_manage_d'))}</small></span></label>
@@ -9903,7 +9916,7 @@ window.RAFIQ_EXPLAIN = {
   function waLink(r) {
     const p = r.patient || {}, link = location.origin + location.pathname.replace(/[^/]*$/, '') + 'lab.html?t=' + r.share_token;
     const msg = t('lx_wa_msg', { name: p.name || '', org: org().name || '' }) + '\n' + link;
-    let ph = String(p.phone || '').replace(/\D/g, ''); if (ph.startsWith('00')) ph = ph.slice(2); if (/^0\d{9}$/.test(ph)) ph = '966' + ph.slice(1);
+    const ph = window.RafiqPhone.norm(p.phone);
     return window.RafiqChan ? window.RafiqChan.url(ph, msg) : 'https://wa.me/' + ph + '?text=' + encodeURIComponent(msg);
   }
   function reqBody(r) {
@@ -10245,7 +10258,7 @@ window.RAFIQ_EXPLAIN = {
         <div class="row2"><label><span>${esc(t('ax_addon'))}</span><select name="code">${CODES.map(c => `<option value="${c}" ${r.code === c ? 'selected' : ''}>${esc(names[c])}</option>`).join('')}</select></label>
         ${r.payer === 'org' ? `<label><span>${esc(t('ax_for'))}</span><select name="target"><option value="">${esc(t('ax_all_doctors'))}</option>${((d.overview || {}).doctors || []).map(x => `<option value="${esc(x.user_id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}</div>
         <div class="row2"><label><span>${esc(t('ax_plan'))}</span><select name="plan"><option value="">${esc(t('ax_plan_any'))}</option>${(((d.catalog || []).find(c => c.code === r.code) || {}).plans || []).map(p => `<option>${esc(p.name)}</option>`).join('')}</select></label>
-        <label><span>${esc(t('ax_contact'))}</span><input name="contact" dir="ltr" maxlength="80" placeholder="05xxxxxxxx"></label></div>
+        <label><span>${esc(t('ax_contact'))}</span><input name="contact" dir="ltr" maxlength="80" placeholder="${esc(window.RafiqPhone.ph())}"></label></div>
         <label><span>${esc(t('ax_note'))}</span><input name="note" maxlength="300"></label>
         <p class="small muted">${esc(t('ax_req_hint'))}</p>
         ${Q.adErr ? `<p class="err">${esc(Q.adErr)}</p>` : ''}
@@ -10752,11 +10765,7 @@ window.RAFIQ_EXPLAIN = {
   const hasBot = () => !!cfg.TG_BOT;
 
   function norm(p) {
-    let d = String(p || '').replace(/\D/g, '');
-    if (d.startsWith('00')) d = d.slice(2);
-    if (/^05\d{8}$/.test(d)) d = '966' + d.slice(1);
-    else if (/^5\d{8}$/.test(d)) d = '966' + d;
-    return d;
+    return window.RafiqPhone ? window.RafiqPhone.norm(p) : String(p || '').replace(/\D/g, '');
   }
 
   // ---------- الدخول بكلمة سر ----------
@@ -10789,7 +10798,7 @@ window.RAFIQ_EXPLAIN = {
   function pwCard() {
     return `<div class="card stack acccard pwcard"><h2>${esc(t('pw_title'))}</h2><p class="small muted">${esc(t('pw_hint'))}</p>
       <form data-ch="pw-form" class="stack" novalidate>
-        <label class="field"><span>${esc(t('pw_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="${esc(t('pw_phone_ph'))}" id="chphone"></label>
+        <label class="field"><span>${esc(t('pw_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="${esc(window.RafiqPhone ? window.RafiqPhone.ph() : t('pw_phone_ph'))}" id="chphone"></label>
         <label class="field"><span>${esc(t('pw_new'))}</span><input name="pw" type="password" dir="ltr" autocomplete="new-password" minlength="8"></label>
         <button class="btn primary">${esc(t('pw_save'))}</button>
         <p id="chmsg" class="small" role="status"></p>
@@ -12202,7 +12211,7 @@ window.RAFIQ_EXPLAIN = {
     let s = ''; all.forEach(c => { s += String.fromCharCode(c); }); return btoa(s);
   }
   function zatcaQr(i) {
-    const o = i.org || {}; if (!o.tax_registered || !o.tax_number || i.status !== 'issued') return '';
+    const o = i.org || {}; if (!o.tax_registered || !o.tax_number || i.status !== 'issued' || (o.country && o.country !== 'SA')) return '';
     if (i.qr) return i.qr;   // رمز المرحلة الثانية الموقّع إن وُجد
     const vat = (+i.tax_total || 0) + (+i.state_tax || 0), tot = (+i.subtotal || 0) + vat;
     const ts = new Date(i.issued_at || (i.issue_date + 'T12:00:00')).toISOString().replace(/\.\d{3}Z$/, 'Z');
@@ -12524,7 +12533,7 @@ window.RAFIQ_EXPLAIN = {
   const IM_POS = { opening: ['code', 'name', 'debit', 'credit'], receivables: ['phone', 'name', 'amount'], history: ['month', 'revenue', 'expenses'] };
   const IM_TPL = {
     opening: 'code,name,type,debit,credit\n1100,الصندوق,asset,5000,0\n1110,البنك,asset,20000,0\n1510,جهاز أشعة,asset,80000,0\n2105,قرض بنكي,liability,0,30000\n3100,رأس المال,equity,0,75000',
-    receivables: 'file_no,name,phone,amount\n,محمد أحمد,0501234567,1500\n,سارة علي,0559998887,-200',
+    get receivables() { const s = window.RafiqPhone ? window.RafiqPhone.sample() : '0501234567'; return 'file_no,name,phone,amount\n,محمد أحمد,' + s + ',1500\n,سارة علي,' + s + ',-200'; },
     history: 'month,revenue,expenses,note\n2024-01,10000,6000,\n2024-02,12000,7000,'
   };
   const AD = '٠١٢٣٤٥٦٧٨٩';
@@ -12705,7 +12714,7 @@ window.RAFIQ_EXPLAIN = {
           <label class="field"><span>${esc(t('ac_postal'))}</span><input name="postal_code" value="${esc(s.postal_code || '')}" pattern="[0-9]{5}" maxlength="5" dir="ltr"></label>
           <label class="field"><span>${esc(t('ac_addno'))}</span><input name="additional_no" value="${esc(s.additional_no || '')}" pattern="[0-9]{4}" maxlength="4" dir="ltr"></label></div>
         <button class="btn primary" ${A.busy ? 'disabled' : ''}>${esc(t('save'))}</button></form>
-      ${zatcaCard(s)}
+      ${(ctry().code || (A.boot || {}).country_code) === 'SA' ? zatcaCard(s) : ''}
       <section class="card"><div class="shead"><h2>${esc(t('ac_chart'))}</h2>${!A.acctNew ? `<button class="btn link small" data-act="f-acct-new">+ ${esc(t('ac_add_account'))}</button>` : ''}</div>
         ${A.acctNew ? `<form class="stack" data-act="f-acct-save"><div class="acrow">
           <label class="field"><span>${esc(t('ac_code'))}</span><input name="code" pattern="[0-9]{3,8}" required dir="ltr"></label>
@@ -13396,7 +13405,7 @@ window.RAFIQ_EXPLAIN = {
         <label class="field"><span>${esc(t('f_name'))} *</span><input name="name" value="${esc(f.name)}" required></label>
         <label class="field"><span>${esc(t('f_display'))} *</span><input name="display" value="${esc(f.display)}" placeholder="${esc(t('f_display_ph'))}" required></label>
         <div class="row2">
-          <label class="field"><span>${esc(t('f_country'))}</span><select name="country">${Object.keys(L.countries || {}).map(c => `<option value="${c}" ${(f.country || 'SA') === c ? 'selected' : ''}>${esc(L.countries[c][0])}</option>`).join('')}</select></label>
+          <label class="field"><span>${esc(t('f_country'))}</span><select name="country">${Object.keys(L.countries || {}).map(c => `<option value="${c}" ${(f.country || (window.RafiqPhone ? window.RafiqPhone.guess() : 'SA')) === c ? 'selected' : ''}>${esc(L.countries[c][0])}</option>`).join('')}</select></label>
           <label class="field"><span>${esc(t('f_city'))}</span><input name="city" value="${esc(f.city)}"></label>
         </div>
         <label class="field"><span>${esc(t('f_license'))}</span><input name="license" value="${esc(f.license)}" dir="ltr"></label>

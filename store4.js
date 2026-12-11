@@ -4,7 +4,7 @@
   const nowIso = () => new Date().toISOString();
   const E = (m) => new Error(m);
   const digits = (p) => String(p || '').replace(/\D/g, '');
-  const normPh = (p) => { let d = digits(p); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '966' + d.slice(1); if (/^5\d{8}$/.test(d)) d = '966' + d; return d; };
+  const normPh = (p) => window.RafiqPhone.norm(p);
   const okPhone = (d) => d.length >= 8 && d.length <= 15;
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : I.rid());
 

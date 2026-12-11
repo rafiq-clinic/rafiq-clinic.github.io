@@ -33,7 +33,7 @@
       ${cur && !st.edit ? `<div class="wnrow"><b dir="ltr">${esc(show(cur))}</b><span class="pill ok">${esc(t('wn_official'))}</span>
           <button class="btn small" data-act="k-wn-edit" data-s="${scope}">${esc(t('wn_change'))}</button></div>`
         : st.edit || !cur ? `<form data-act="k-wn" data-s="${scope}" class="stack">
-          <input name="num" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" value="${esc(st.val != null ? st.val : cur ? '+' + digits(cur) : '')}" aria-label="${esc(t('wn_label'))}">
+          <input name="num" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="${esc(window.RafiqPhone.ph())}" value="${esc(st.val != null ? st.val : cur ? '+' + digits(cur) : '')}" aria-label="${esc(t('wn_label'))}">
           <div class="warnbox"><b>⚠ ${esc(t('wn_warn_t'))}</b><p>${esc(t(scope === 'org' ? 'wn_warn_org' : 'wn_warn_me'))}</p>
             <label class="chk"><input type="checkbox" name="confirm"> ${esc(t('wn_confirm'))}</label></div>
           ${st.err ? `<p class="err">${esc(st.err)}</p>` : ''}
@@ -53,7 +53,7 @@
     return `<section class="card p2card k17"><h2>👥 ${esc(t('p2_title'))}</h2><p class="small muted">${esc(t('p2_hint'))}</p>
       <form data-act="k-p2" data-id="${esc(p.id)}" class="stack">
         <input name="label" maxlength="40" placeholder="${esc(t('p2_label_ph'))}" value="${esc(st.label != null ? st.label : p.phone2_label || '')}" aria-label="${esc(t('p2_label'))}">
-        <input name="num" type="tel" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx" value="${esc(st.num != null ? st.num : p.phone2 ? '+' + p.phone2 : '')}" aria-label="${esc(t('p2_num'))}">
+        <input name="num" type="tel" dir="ltr" inputmode="tel" placeholder="${esc(window.RafiqPhone.ph())}" value="${esc(st.num != null ? st.num : p.phone2 ? '+' + p.phone2 : '')}" aria-label="${esc(t('p2_num'))}">
         ${st.err ? `<p class="err">${esc(st.err)}</p>` : ''}
         <div class="btnrow"><button class="btn primary" ${st.busy ? 'disabled' : ''}>${esc(st.busy ? t('saving') : t('save'))}</button>
           <button type="button" class="btn" data-act="k-p2-cancel">${esc(t('back'))}</button>
@@ -134,7 +134,7 @@
           <h2>${esc(t(f.id ? 'xl_edit' : 'xl_new'))}</h2>
           ${canPick && !f.id ? `<label>${esc(t('xl_doctor'))}<select name="doctor">${docs.map(d => `<option value="${esc(d.user_id)}" ${d.user_id === f.doctor_id ? 'selected' : ''}>${esc(I18.dr(d.display_name))}</option>`).join('')}</select></label>` : ''}
           <label>${esc(t('xl_label'))}<input name="label" maxlength="60" required value="${esc(f.label || '')}" placeholder="${esc(t('xl_label_ph'))}"></label>
-          <label>${esc(t('xl_phone'))}<input name="phone" type="tel" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx" value="${esc(f.reception_phone ? '+' + f.reception_phone : '')}"></label>
+          <label>${esc(t('xl_phone'))}<input name="phone" type="tel" dir="ltr" inputmode="tel" placeholder="${esc(window.RafiqPhone.ph())}" value="${esc(f.reception_phone ? '+' + f.reception_phone : '')}"></label>
           <fieldset class="modes"><legend>${esc(t('xl_mode'))}</legend>
             <label class="mode"><input type="radio" name="mode" value="view" ${f.mode !== 'manage' ? 'checked' : ''}><span><b>👁 ${esc(t('xl_view'))}</b><small>${esc(t('xl_view_d'))}</small></span></label>
             <label class="mode"><input type="radio" name="mode" value="manage" ${f.mode === 'manage' ? 'checked' : ''}><span><b>✍️ ${esc(t('xl_manage'))}</b><small>${esc(t('xl_manage_d'))}</small></span></label>

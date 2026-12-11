@@ -86,7 +86,7 @@
         <div class="row2"><label><span>${esc(t('ax_addon'))}</span><select name="code">${CODES.map(c => `<option value="${c}" ${r.code === c ? 'selected' : ''}>${esc(names[c])}</option>`).join('')}</select></label>
         ${r.payer === 'org' ? `<label><span>${esc(t('ax_for'))}</span><select name="target"><option value="">${esc(t('ax_all_doctors'))}</option>${((d.overview || {}).doctors || []).map(x => `<option value="${esc(x.user_id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}</div>
         <div class="row2"><label><span>${esc(t('ax_plan'))}</span><select name="plan"><option value="">${esc(t('ax_plan_any'))}</option>${(((d.catalog || []).find(c => c.code === r.code) || {}).plans || []).map(p => `<option>${esc(p.name)}</option>`).join('')}</select></label>
-        <label><span>${esc(t('ax_contact'))}</span><input name="contact" dir="ltr" maxlength="80" placeholder="05xxxxxxxx"></label></div>
+        <label><span>${esc(t('ax_contact'))}</span><input name="contact" dir="ltr" maxlength="80" placeholder="${esc(window.RafiqPhone.ph())}"></label></div>
         <label><span>${esc(t('ax_note'))}</span><input name="note" maxlength="300"></label>
         <p class="small muted">${esc(t('ax_req_hint'))}</p>
         ${Q.adErr ? `<p class="err">${esc(Q.adErr)}</p>` : ''}
