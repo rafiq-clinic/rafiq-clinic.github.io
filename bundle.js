@@ -1311,6 +1311,8 @@ window.RAFIQ_I18N.ar = {
   pb_no_fb: "لا توجد بلاغات.",
   m_hr: "الموارد البشرية",
   cp_tab_hr: "الموارد البشرية",
+  role_dlab: "فني معمل أسنان", tm_dlab_hint: "فني معمل الأسنان يرى طلبات المعمل فقط (الاسم الأول للمريض ورقم ملفه)، يحمّل ملفات المسح STL ويرفع ملفاته، ويحدّث مرحلة كل حالة: في المعمل أو أُرسلت للعيادة. لا يرى الملف الطبي ولا بيانات التواصل.",
+  m_dlab: "معمل الأسنان", m_portfolio: "ملف الأعمال والمنشورات", tip_m_dlab: "طلبات المعمل بمراحلها (عضة، بروفة، تسليم) وملفات STL، ومتابعة كل حالة بين العيادة والمعمل.", tip_m_portfolio: "سيرتك المهنية المصوّرة ومنشورات قبل/بعد جاهزة من حالاتك المميزة بضغطة واحدة.",
   role_nurse: "تمريض", role_radtech: "فني أشعة",
   tm_nurse_hint: "التمريض يبحث عن المريض برقم الملف أو الاسم ويرفع له الأشعة، ويرى مواعيد اليوم ويستدعي المرضى ويجهّز الغرفة ويسجّل العلامات الحيوية، ويدير المخزون. لا يرى الملف الطبي ولا الملاحظات ولا الحسابات.",
   tm_radtech_hint: "فني الأشعة يبحث عن المريض برقم الملف أو الاسم ويرفع له الأشعة المقطعية والصور فقط، فتظهر مباشرة في ملف المريض عند الطبيب.",
@@ -3191,6 +3193,8 @@ window.RAFIQ_I18N.en = {
   pb_no_fb: "No feedback.",
   m_hr: "HR",
   cp_tab_hr: "HR",
+  role_dlab: "Dental lab technician", tm_dlab_hint: "The dental lab technician only sees lab orders (patient first name and file number), downloads STL scans, uploads their own files, and updates each case stage: at the lab or sent to the clinic. They cannot see the medical file or contact details.",
+  m_dlab: "Dental lab", m_portfolio: "Portfolio & posts", tip_m_dlab: "Lab orders with their stages (bite, try-in, delivery) and STL files, tracked between the clinic and the lab.", tip_m_portfolio: "Your illustrated CV and ready before/after posts from your featured cases in one tap.",
   role_nurse: "Nursing", role_radtech: "Radiology technician",
   tm_nurse_hint: "Nursing finds a patient by file number or name, uploads radiology, sees today's appointments, calls patients in, prepares rooms, records vital signs and manages inventory. They cannot see the medical file, notes or accounts.",
   tm_radtech_hint: "The radiology technician finds a patient by file number or name and only uploads CBCT scans and images, which appear right away in the doctor's patient file.",
@@ -4684,7 +4688,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     },
     async createConsent(patientId, x) {
       const { c, uid, org } = await this._me();
-      const { data, error } = await c.from('consents').insert({ org_id: org.id, patient_id: patientId, doctor_id: uid, template_id: x.template_id || null, procedure_name: x.procedure_name, body_snapshot: x.body, tooth: x.tooth || null, lang: x.lang === 'en' ? 'en' : 'ar' }).select('id,doc_no,sign_token,procedure_name,tooth,signed_at,created_at').single();
+      const { data, error } = await c.from('consents').insert({ org_id: org.id, patient_id: patientId, doctor_id: uid, template_id: x.template_id || null, procedure_name: x.procedure_name, body_snapshot: x.body, tooth: x.tooth || null, lang: x.lang === 'en' ? 'en' : 'ar', ...(x.scope ? { scope: x.scope } : {}) }).select('id,doc_no,sign_token,procedure_name,tooth,signed_at,created_at').single();
       if (error) throw new Error(error.message); return data;
     },
     async getConsent(id) {
@@ -4935,8 +4939,8 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async addLab(pid, x) {
       if (!String(x.lab_name || '').trim() || !String(x.work || '').trim()) throw E('أكمل الخانات المطلوبة');
       const m = this._m(); (m.labs = m.labs || []).push({ id: I.rid(), patient_id: pid, doctor_id: this._org().me.user_id, lab_name: x.lab_name.trim(), work: x.work.trim(), tooth: x.tooth || null, shade: x.shade || null,
-        sent_at: S.localDate(new Date()), due_at: x.due_at || null, received_at: null, status: 'sent', cost: x.cost ? num(x.cost) : null, note: x.note || null, created_at: nowIso() });
-      I.save();
+        sent_at: S.localDate(new Date()), due_at: x.due_at || null, received_at: null, status: 'sent', cost: x.cost ? num(x.cost) : null, note: x.note || null, stages: Array.isArray(x.stages) ? x.stages : [], created_at: nowIso() });
+      I.save(); return m.labs[m.labs.length - 1].id;
     },
     async updateLab(id, patch) { const l = (this._m().labs || []).find(x => x.id === id); if (l) { Object.assign(l, patch); I.save(); } },
     async deleteLab(id) { const m = this._m(); m.labs = (m.labs || []).filter(x => x.id !== id); I.save(); },
@@ -5030,8 +5034,9 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async addLab(pid, x) {
       if (!String(x.lab_name || '').trim() || !String(x.work || '').trim()) throw E('أكمل الخانات المطلوبة');
       const c = await I.client(); const { data: p } = await c.from('patients').select('org_id').eq('id', pid).single();
-      ok(await c.from('lab_orders').insert({ org_id: p.org_id, patient_id: pid, lab_name: x.lab_name.trim(), work: x.work.trim(), tooth: x.tooth || null, shade: x.shade || null,
-        due_at: x.due_at || null, cost: x.cost ? num(x.cost) : null, note: x.note || null }));
+      const r = ok(await c.from('lab_orders').insert({ org_id: p.org_id, patient_id: pid, lab_name: x.lab_name.trim(), work: x.work.trim(), tooth: x.tooth || null, shade: x.shade || null,
+        due_at: x.due_at || null, cost: x.cost ? num(x.cost) : null, note: x.note || null, stages: Array.isArray(x.stages) ? x.stages : [] }).select('id').single());
+      return r && r.id;
     },
     async updateLab(id, patch) { const c = await I.client(); ok(await c.from('lab_orders').update(patch).eq('id', id)); },
     async deleteLab(id) { const c = await I.client(); ok(await c.from('lab_orders').delete().eq('id', id)); },
@@ -7149,6 +7154,7 @@ window.RAFIQ_EXPLAIN = {
 
     ${window.RafiqNurse ? window.RafiqNurse.vitalsCard(d) : ''}
     ${window.RafiqRad ? window.RafiqRad.card(d, org) : ''}
+    ${window.RafiqPhotos ? window.RafiqPhotos.card(d, org) : ''}
 
     <section class="card">
       <div class="shead"><h2>${esc(t('notes_title'))}</h2>${!P.noteOpen ? `<button class="btn link small" data-act="p-note-open">${esc(t('add_note'))}</button>` : ''}</div>
@@ -7198,6 +7204,7 @@ window.RAFIQ_EXPLAIN = {
     if (G()) G().loadFile(id, rerender);
     if (window.RafiqMore) window.RafiqMore.loadFile(id);
     if (window.RafiqRad) window.RafiqRad.load(id, rerender);
+    if (window.RafiqPhotos) window.RafiqPhotos.load(id, rerender);
     if (window.RafiqNurse) window.RafiqNurse.loadVitals(id, rerender);
     store.listExtras(id).then(r => { P.extras = r; rerender(); }).catch(() => { P.extras = null; });
     try { P.data = await store.getPatient(id); if (!P.data) P.err = t('err_generic'); else { const [pl, sc] = await Promise.all([P.data.patient && P.data.patient.portal_token ? Promise.resolve(P.data.patient.portal_token) : store.portalLink(id).catch(() => null), store.addonInfo('scribe').catch(() => null)]); P.portal = pl; P.scribeCat = sc; } } catch (e) { P.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); }
@@ -7368,7 +7375,7 @@ window.RAFIQ_EXPLAIN = {
 
   function inviteCard(org) {
     const complex = org.kind === 'complex';
-    const roles = (complex ? ['doctor', 'reception'] : ['reception']).concat(window.RafiqStore.orgHasLab && window.RafiqStore.orgHasLab(org) ? ['lab'] : []).concat(['hr', 'nurse', 'radtech']);
+    const roles = (complex ? ['doctor', 'reception'] : ['reception']).concat(window.RafiqStore.orgHasLab && window.RafiqStore.orgHasLab(org) ? ['lab'] : []).concat(['hr', 'nurse', 'radtech']).concat((org.departments || []).some(d => d.specialty === 'dental') ? ['dlab'] : []);
     const wa = T.last ? 'https://wa.me/?text=' + encodeURIComponent(msgFor(org, T.last)) : '';
     return `<section class="card">
       <h2>${esc(t('tm_invite_title'))}</h2>
@@ -7376,7 +7383,7 @@ window.RAFIQ_EXPLAIN = {
         <div class="field"><span>${esc(t('tm_role'))}</span>
           <div class="chips">${roles.map(r => `<button type="button" class="chip ${T.role === r ? 'sel' : ''}" data-act="t-role" data-v="${r}">${esc(t('role_' + r))}</button>`).join('')}</div></div>
         ${T.role === 'doctor' && complex ? `<label class="field"><span>${esc(t('tm_dep'))}</span><select data-act="t-dep">${org.departments.map(d => `<option value="${esc(d.id)}" ${T.dep === d.id ? 'selected' : ''}>${esc(depName(org, d.id))}</option>`).join('')}</select></label>` : ''}
-        <p class="small muted">${esc(t(T.role === 'doctor' ? 'tm_doc_hint' : T.role === 'lab' ? 'tm_lab_hint' : T.role === 'hr' ? 'tm_hr_hint' : T.role === 'nurse' ? 'tm_nurse_hint' : T.role === 'radtech' ? 'tm_radtech_hint' : 'tm_rec_hint'))}</p>
+        <p class="small muted">${esc(t(T.role === 'doctor' ? 'tm_doc_hint' : T.role === 'lab' ? 'tm_lab_hint' : T.role === 'hr' ? 'tm_hr_hint' : T.role === 'nurse' ? 'tm_nurse_hint' : T.role === 'radtech' ? 'tm_radtech_hint' : T.role === 'dlab' ? 'tm_dlab_hint' : 'tm_rec_hint'))}</p>
         <button class="btn primary" ${T.busy ? 'disabled' : ''}>${esc(T.busy ? t('saving') : t('tm_create'))}</button>
       </form>
       ${T.last ? `<div class="invbox">
@@ -7817,7 +7824,8 @@ window.RAFIQ_EXPLAIN = {
     return `<div class="labrow"><div><b>${esc(x.work)}</b>${x.tooth ? ' · ' + esc(t('tooth_n', { n: x.tooth })) : ''}${x.shade ? ' · ' + esc(x.shade) : ''}
       <small class="muted">${withName && x.patients ? `<button class="linkname" data-act="g-openp" data-id="${esc(x.patient_id)}">${esc(x.patients.full_name)}</button> · ` : ''}${esc(x.lab_name)}${x.due_at ? ' · ' + esc(t('lb_due_d', { d: fShort.format(new Date(x.due_at + 'T12:00:00')) })) : ''}</small>
       ${x.note ? `<small class="muted2">${esc(x.note)}</small>` : ''}</div>
-      <div class="side">${labStatus(x)}<div class="btnrow">${labActs(x)}</div></div></div>`;
+      <div class="side">${labStatus(x)}<div class="btnrow">${Array.isArray(x.stages) && x.stages.length ? '' : labActs(x)}</div></div>
+      ${window.RafiqDLab ? `<div class="labx">${window.RafiqDLab.orderExtra(x)}</div>` : ''}</div>`;
   }
   function labView(d, org) {
     if (!isDental(org)) return '';
@@ -7834,6 +7842,7 @@ window.RAFIQ_EXPLAIN = {
         <div class="frow2"><label class="field"><span>${esc(t('lb_due'))}</span><input name="due_at" type="date" dir="ltr"></label>
           <label class="field"><span>${esc(t('lb_cost'))}</span><input name="cost" type="number" min="0" step="any" inputmode="decimal" dir="ltr"></label></div>
         <label class="field"><span>${esc(t('lb_note'))}</span><input name="note" maxlength="500"></label>
+        ${window.RafiqDLab ? window.RafiqDLab.formExtra() : ''}
         ${G.err ? `<p class="err" role="alert">${esc(G.err)}</p>` : ''}
         <div class="btnrow"><button class="btn primary" ${G.busy === 'lab' ? 'disabled' : ''}>${esc(G.busy === 'lab' ? t('saving') : t('save'))}</button><button type="button" class="btn" data-act="g-lab-close">${esc(t('back'))}</button></div>
       </form>` : ''}
@@ -8087,8 +8096,13 @@ window.RAFIQ_EXPLAIN = {
       const x = { lab_name: String(fd.get('lab_name') || '').trim(), work: String(fd.get('work') || '').trim(), tooth: String(fd.get('tooth') || '').trim(), shade: String(fd.get('shade') || '').trim(),
         due_at: fd.get('due_at') || null, cost: fd.get('cost') || null, note: String(fd.get('note') || '').trim() };
       if (!x.lab_name || !x.work) { G.err = t('err_required'); return rr(); }
+      const DL = window.RafiqDLab; if (DL) x.stages = DL.stagesFromForm();
+      const files = form.querySelector('input[name="dl_files"]') ? Array.from(form.querySelector('input[name="dl_files"]').files || []) : [];
       G.busy = 'lab'; rr();
-      try { await store.addLab(G.f.pid, x); G.f.labOpen = false; } catch (e) { G.err = I18.err(e.message) || t('err_generic'); }
+      try {
+        const nid = await store.addLab(G.f.pid, x); G.f.labOpen = false; if (DL) DL.resetForm();
+        if (DL && nid && files.length) { DL.state.open[nid] = true; await DL.uploadFiles(nid, files); }
+      } catch (e) { G.err = I18.err(e.message) || t('err_generic'); }
       G.busy = ''; if (!G.err) return reloadFile(rr); return rr();
     }
     if (a === 'g-settings') {
@@ -8099,7 +8113,7 @@ window.RAFIQ_EXPLAIN = {
     }
   }
 
-  window.RafiqGrowth = { state: G, modules, view, load, loadFile, caseFileBtn, xrayPanel, medSections, paySection, remindBar, rowBadges, rowActions, handle, submit, money, orgCur };
+  window.RafiqGrowth = { reload: () => (G.view === 'lab' && G.lab.rows ? load('lab', null, () => window.RafiqApp && window.RafiqApp.rerender()) : reloadFile(() => window.RafiqApp && window.RafiqApp.rerender())), state: G, modules, view, load, loadFile, caseFileBtn, xrayPanel, medSections, paySection, remindBar, rowBadges, rowActions, handle, submit, money, orgCur };
 })();
 
 ;
@@ -11401,6 +11415,686 @@ window.RAFIQ_EXPLAIN = {
 
 ;
 
+;/* ---- dlab.js ---- */
+// v77: معمل الأسنان — فني المعمل عضو في الفريق، ملفات STL مع الطلب، ومراحل لكل حالة (عضة، بروفة، تسليم...)
+(function () {
+  const S = window.RafiqStore, I = S._int, I18 = window.RAFIQ_I18N;
+  const AR = {
+    title: 'معمل الأسنان', hint: 'طلبات العيادة لك: حمّل ملفات المسح (STL)، وحدّث مرحلة كل حالة عند استلامها أو إرسالها.',
+    open: 'الحالات الجارية', done: 'المُسلَّمة', none: 'لا توجد حالات.', load_err: 'تعذّر تحميل الطلبات.',
+    doctor: 'الطبيب', due: 'التسليم المطلوب', file_no: 'ملف {n}', tooth: 'السن {n}', shade: 'اللون {s}',
+    stages: 'مراحل الحالة', st_todo: 'لم تبدأ', st_lab: 'في المعمل', st_clinic: 'وصلت العيادة', st_done: 'تمت ✓', st_redo: 'إعادة',
+    a_lab: 'استلمها المعمل', a_clinic: 'أرسلتها للعيادة', a_tolab: 'أُرسلت للمعمل', a_arrived: 'وصلت العيادة', a_done: 'تمت مع المريض', a_redo: 'إعادة',
+    whole: 'الحالة كاملة', files: 'الملفات', files_n: '{n} ملف', nofiles: 'لا توجد ملفات بعد.', up: 'رفع ملف (STL، صور، PDF)', uploading: 'جارٍ الرفع… {p}%',
+    dl: 'تحميل', del: 'حذف', up_err: 'تعذّر رفع الملف ({c}).', big: 'الملف أكبر من 200 ميجا.', demo: 'رفع الملفات غير متاح في الوضع التجريبي.',
+    show: 'المراحل والملفات', hide: 'إخفاء', st_err: 'تعذّر تحديث المرحلة.', by: 'بواسطة {n}',
+    p_impression: 'بصمة', p_bite: 'عضة', p_metal: 'بروفة معدن', p_bisque: 'بروفة بورسلين', p_tryin: 'بروفة', p_delivery: 'تسليم',
+    pick_stages: 'مراحل الحالة (اختر بالترتيب)', custom: 'مرحلة أخرى', add: 'إضافة', files_new: 'ملفات المسح (STL) أو صور (اختياري)',
+    privacy: 'تظهر لك أسماء المرضى الأولى وأرقام ملفاتهم فقط.'
+  };
+  const EN = {
+    title: 'Dental lab', hint: 'Orders sent to you by the clinic: download scan files (STL) and update each case stage when you receive or send it.',
+    open: 'In progress', done: 'Delivered', none: 'No cases.', load_err: 'Could not load orders.',
+    doctor: 'Doctor', due: 'Due', file_no: 'File {n}', tooth: 'Tooth {n}', shade: 'Shade {s}',
+    stages: 'Case stages', st_todo: 'Not started', st_lab: 'At the lab', st_clinic: 'At the clinic', st_done: 'Done ✓', st_redo: 'Redo',
+    a_lab: 'Received at lab', a_clinic: 'Sent to clinic', a_tolab: 'Sent to lab', a_arrived: 'Arrived at clinic', a_done: 'Done with patient', a_redo: 'Redo',
+    whole: 'Whole case', files: 'Files', files_n: '{n} files', nofiles: 'No files yet.', up: 'Upload file (STL, photos, PDF)', uploading: 'Uploading… {p}%',
+    dl: 'Download', del: 'Delete', up_err: 'Could not upload the file ({c}).', big: 'The file is larger than 200 MB.', demo: 'File upload is not available in demo mode.',
+    show: 'Stages & files', hide: 'Hide', st_err: 'Could not update the stage.', by: 'by {n}',
+    p_impression: 'Impression', p_bite: 'Bite', p_metal: 'Metal try-in', p_bisque: 'Bisque try-in', p_tryin: 'Try-in', p_delivery: 'Delivery',
+    pick_stages: 'Case stages (pick in order)', custom: 'Other stage', add: 'Add', files_new: 'Scan files (STL) or photos (optional)',
+    privacy: 'You only see patients’ first names and file numbers.'
+  };
+  const L = I18.lang === 'en' ? EN : AR;
+  const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rr = () => window.RafiqApp && window.RafiqApp.rerender && window.RafiqApp.rerender();
+  const org = () => (window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org()) || {};
+  const BUCKET = 'labfiles', MAX = 200 * 1024 * 1024;
+  const PRESETS = ['impression', 'bite', 'metal', 'bisque', 'tryin', 'delivery'];
+  const DEF = ['bite', 'tryin', 'delivery'];
+  const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  const ext = (n) => { const m = /\.([A-Za-z0-9]{1,5})$/.exec(n || ''); return m ? m[1].toLowerCase() : ''; };
+  const kindOf = (n, mime) => /^(stl|ply|obj|3mf|dcm|zip)$/.test(ext(n)) ? 'scan' : /^image\//.test(mime || '') ? 'photo' : /pdf/.test(mime || '') ? 'doc' : 'other';
+  const sz = (n) => { n = Number(n || 0); return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; };
+  const fD = () => new Intl.DateTimeFormat(I18.loc, { day: 'numeric', month: 'short' });
+  const stLabel = (s) => t('st_' + (s || 'todo'));
+  const stageName = (s) => s.label || t('p_' + s.key) || s.key;
+
+  // الحالة العامة للوحدة
+  const D = { tab: 'open', rows: null, err: '', open: {}, files: {}, up: null, msg: '', busy: '', newStages: DEF.slice(), custom: [] };
+
+  // ---------- البيانات ----------
+  async function loadTech() {
+    D.rows = null; D.err = ''; rr();
+    try {
+      if (I.isDemo) {
+        const all = await S.listLab(null);
+        D.rows = all.filter(x => D.tab === 'open' ? x.status !== 'fitted' : x.status === 'fitted')
+          .map(x => ({ ...x, patient: String((x.patients && x.patients.full_name) || '').split(' ')[0], file_no: '', doctor: '', files: 0, stages: x.stages || [] }));
+      } else {
+        const c = await I.client();
+        const { data, error } = await c.rpc('dlab_orders', { p_org: org().id, p_open: D.tab === 'open' });
+        if (error) throw error;
+        D.rows = data || [];
+      }
+    } catch (e) { D.rows = []; D.err = t('load_err') + ' (' + (e.code || e.message || '?') + ')'; }
+    rr();
+  }
+  async function loadFiles(orderId) {
+    if (I.isDemo) { D.files[orderId] = []; return rr(); }
+    try {
+      const c = await I.client();
+      const { data, error } = await c.from('lab_order_files').select('*').eq('order_id', orderId).order('created_at');
+      if (error) throw error;
+      const rows = data || [];
+      if (rows.length) {
+        const { data: urls } = await c.storage.from(BUCKET).createSignedUrls(rows.map(r => r.storage_path), 3600, { download: true });
+        (urls || []).forEach((u, k) => { rows[k].url = u.signedUrl; });
+      }
+      D.files[orderId] = rows;
+    } catch (e) { D.files[orderId] = []; D.err = t('load_err'); }
+    rr();
+  }
+  async function uploadFiles(orderId, files) {
+    if (I.isDemo) { D.err = t('demo'); return rr(); }
+    const list = Array.from(files || []); if (!list.length) return;
+    D.err = ''; D.msg = '';
+    const me = await S._me(); const c = me.c;
+    const oid = await orgOf(orderId, me);
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i];
+      if (f.size > MAX) { D.err = t('big'); continue; }
+      D.up = { id: orderId, p: Math.round(i / list.length * 100) }; rr();
+      const path = `${oid}/${orderId}/${uuid()}${ext(f.name) ? '.' + ext(f.name) : ''}`;
+      const up = await c.storage.from(BUCKET).upload(path, f, { contentType: f.type || 'application/octet-stream', upsert: false });
+      if (up.error) { D.err = t('up_err', { c: String(up.error.statusCode || up.error.message || '?').slice(0, 40) }); continue; }
+      const ins = await c.from('lab_order_files').insert({ org_id: oid, order_id: orderId, file_name: f.name.slice(0, 300), storage_path: path, mime: f.type || null, size_bytes: f.size, kind: kindOf(f.name, f.type), uploaded_by: me.uid });
+      if (ins.error) { await c.storage.from(BUCKET).remove([path]).catch(() => {}); D.err = t('up_err', { c: ins.error.code || '?' }); }
+    }
+    D.up = null;
+    await loadFiles(orderId);
+    if (D.rows) { const r = D.rows.find(x => x.id === orderId); if (r) r.files = (D.files[orderId] || []).length; }
+    rr();
+  }
+  async function orgOf(orderId, me) {
+    const r = (D.rows || []).find(x => x.id === orderId); if (r && r.org_id) return r.org_id;
+    return me.org.id;
+  }
+  async function delFile(orderId, fid) {
+    const row = (D.files[orderId] || []).find(x => x.id === fid); if (!row) return;
+    try {
+      const c = await I.client();
+      const { error } = await c.from('lab_order_files').delete().eq('id', fid); if (error) throw error;
+      await c.storage.from(BUCKET).remove([row.storage_path]).catch(() => {});
+    } catch (e) { D.err = t('up_err', { c: e.code || '?' }); }
+    return loadFiles(orderId);
+  }
+  async function setStage(orderId, idx, status, after) {
+    D.busy = orderId + ':' + idx; D.err = ''; rr();
+    try {
+      if (I.isDemo) {
+        const all = await S.listLab(null); const x = all.find(r => r.id === orderId);
+        if (x) { const st = (x.stages || []).slice(); if (idx >= 0 && st[idx]) st[idx] = { ...st[idx], status, at: new Date().toISOString() };
+          const ns = idx < 0 ? ({ clinic: 'received', done: 'fitted', redo: 'remake' }[status] || 'sent') : (st.every(s => s.status === 'done') ? 'fitted' : st.some(s => s.status === 'redo') ? 'remake' : st.some(s => s.status === 'clinic') ? 'received' : 'sent');
+          await S.updateLab(orderId, { stages: st, status: ns }); }
+      } else {
+        const c = await I.client();
+        const { error } = await c.rpc('lab_stage_set', { p_order: orderId, p_idx: idx, p_status: status, p_note: null });
+        if (error) throw error;
+      }
+    } catch (e) { D.err = (I18.err(e.message) || t('st_err')); }
+    D.busy = '';
+    if (after) return after();
+    return loadTech();
+  }
+
+  // ---------- مكونات العرض المشتركة ----------
+  function stagesBar(x, who) {
+    const st = Array.isArray(x.stages) ? x.stages : [];
+    const btn = (idx, s, lbl, cls) => `<button type="button" class="btn small ${cls || ''}" data-dl="stage" data-id="${esc(x.id)}" data-i="${idx}" data-v="${s}" ${D.busy === x.id + ':' + idx ? 'disabled' : ''}>${esc(lbl)}</button>`;
+    const acts = (idx, cur) => who === 'tech'
+      ? (cur === 'lab' ? btn(idx, 'clinic', t('a_clinic'), 'primary') : cur === 'clinic' || cur === 'done' ? '' : btn(idx, 'lab', t('a_lab')) + btn(idx, 'clinic', t('a_clinic'), 'primary'))
+      : (cur === 'todo' || cur === 'redo' ? btn(idx, 'lab', t('a_tolab')) + btn(idx, 'clinic', t('a_arrived')) : cur === 'lab' ? btn(idx, 'clinic', t('a_arrived'), 'primary') : cur === 'clinic' ? btn(idx, 'done', t('a_done'), 'primary') + btn(idx, 'redo', t('a_redo'), 'ghost') : '');
+    if (!st.length) {
+      const cur = x.status === 'received' ? 'clinic' : x.status === 'fitted' ? 'done' : x.status === 'remake' ? 'redo' : (who === 'tech' ? 'todo' : 'lab');
+      const a = acts(-1, cur);
+      return a ? `<div class="dlst"><div class="dlstrow"><span class="dlname">${esc(t('whole'))}</span><span class="pill">${esc(stLabel(cur))}</span><span class="btnrow">${a}</span></div></div>` : '';
+    }
+    return `<div class="dlst" role="list" aria-label="${esc(t('stages'))}">${st.map((s, i) => {
+      const cur = s.status || 'todo';
+      return `<div class="dlstrow st-${esc(cur)}" role="listitem"><span class="dlnum">${i + 1}</span><span class="dlname">${esc(stageName(s))}</span>
+        <span class="pill ${cur === 'done' ? 'ok' : cur === 'redo' ? 'bad' : cur === 'clinic' ? 'wait' : ''}">${esc(stLabel(cur))}</span>
+        ${s.at && cur !== 'todo' ? `<small class="muted">${esc(fD().format(new Date(s.at)))}${s.by ? ' · ' + esc(t('by', { n: s.by })) : ''}</small>` : ''}
+        <span class="btnrow">${acts(i, cur)}</span></div>`;
+    }).join('')}</div>`;
+  }
+  function filesBox(x, canUpload) {
+    const fl = D.files[x.id];
+    const busy = D.up && D.up.id === x.id;
+    return `<div class="dlfiles"><b class="small">${esc(t('files'))}</b>
+      ${fl === undefined ? '<p class="small muted">…</p>' : fl.length ? `<ul class="dlflist">${fl.map(f => `<li><span class="dlftag">${esc((ext(f.file_name) || 'file').toUpperCase())}</span><span class="dlfn" dir="auto">${esc(f.file_name)}</span><small class="muted">${esc(sz(f.size_bytes))}</small>
+          <a class="btn small" href="${esc(f.url || '#')}" download="${esc(f.file_name)}" rel="noopener">${esc(t('dl'))}</a>
+          ${D.delAsk === f.id ? `<button type="button" class="btn small danger" data-dl="fdel-yes" data-id="${esc(x.id)}" data-f="${esc(f.id)}">${esc(t('del'))} ✓</button>` : `<button type="button" class="btn small link" data-dl="fdel" data-f="${esc(f.id)}">${esc(t('del'))}</button>`}</li>`).join('')}</ul>` : `<p class="small muted">${esc(t('nofiles'))}</p>`}
+      ${canUpload ? (I.isDemo ? `<p class="small muted">${esc(t('demo'))}</p>` : `<label class="btn small upbtn ${busy ? 'dis' : ''}">${esc(busy ? t('uploading', { p: D.up.p }) : t('up'))}<input type="file" multiple hidden data-dl="file" data-id="${esc(x.id)}" accept=".stl,.ply,.obj,.3mf,.zip,.dcm,image/*,application/pdf" ${busy ? 'disabled' : ''}></label>`) : ''}
+    </div>`;
+  }
+
+  // ---------- جانب الطبيب: داخل صف الطلب في ملف المريض / صفحة المعمل ----------
+  function orderExtra(x) {
+    const st = Array.isArray(x.stages) ? x.stages : [];
+    const isOpen = !!D.open[x.id];
+    const done = st.filter(s => s.status === 'done').length;
+    const head = st.length ? `<span class="dlmini">${st.map(s => `<i class="st-${esc(s.status || 'todo')}" title="${esc(stageName(s))}: ${esc(stLabel(s.status))}"></i>`).join('')}</span><small class="muted">${done}/${st.length}</small>` : '';
+    return `<div class="dlx">${head}<button type="button" class="btn link small" data-dl="toggle" data-id="${esc(x.id)}" aria-expanded="${isOpen}">${esc(isOpen ? t('hide') : t('show'))}</button>
+      ${isOpen ? `${stagesBar(x, 'doc')}${filesBox(x, true)}${D.err ? `<p class="err small" role="alert">${esc(D.err)}</p>` : ''}` : ''}</div>`;
+  }
+  // ترتيب طبيعي: بصمة ← عضة ← بروفة معدن ← بروفة بورسلين ← بروفة ← (مراحل مضافة) ← تسليم
+  const ordered = () => { const rank = (k) => PRESETS.includes(k) ? (k === 'delivery' ? 100 : PRESETS.indexOf(k)) : 50 + D.custom.indexOf(k) / 100; return D.newStages.slice().sort((a, b) => rank(a) - rank(b)); };
+  function formExtra() { return pickHtml() + `<label class="field"><span>${esc(t('files_new'))}</span><input type="file" name="dl_files" multiple accept=".stl,.ply,.obj,.3mf,.zip,.dcm,image/*,application/pdf"></label>`; }
+  function pickHtml() {
+    const chosen = ordered();
+    const all = PRESETS.concat(D.custom.filter(c => !PRESETS.includes(c)));
+    return `<fieldset class="dlpick" id="dlpick"><legend>${esc(t('pick_stages'))}</legend>
+      <div class="chips">${all.map(k => { const i = chosen.indexOf(k); return `<button type="button" class="chip ${i >= 0 ? 'sel' : ''}" data-dl="pst" data-v="${esc(k)}" aria-pressed="${i >= 0}">${i >= 0 ? `<b>${i + 1}</b> ` : ''}${esc(PRESETS.includes(k) ? t('p_' + k) : k)}</button>`; }).join('')}</div>
+      <div class="btnrow start"><input name="dl_custom" maxlength="40" placeholder="${esc(t('custom'))}" aria-label="${esc(t('custom'))}"><button type="button" class="btn small" data-dl="padd">${esc(t('add'))}</button></div>
+    </fieldset>`;
+  }
+  const repaintPick = () => { const f = document.getElementById('dlpick'); if (f) f.outerHTML = pickHtml(); else rr(); };
+  // تُستدعى بعد حفظ الطلب الجديد
+  function stagesFromForm() { return ordered().map(k => ({ key: PRESETS.includes(k) ? k : 'custom', label: PRESETS.includes(k) ? null : k, status: 'todo' })); }
+  function resetForm() { D.newStages = DEF.slice(); D.custom = []; }
+
+  // ---------- صفحة فني المعمل ----------
+  function open() { Object.assign(D, { tab: 'open', rows: null, err: '', open: {}, files: {}, msg: '' }); loadTech(); }
+  function view() {
+    const rows = D.rows;
+    return `<h1>${esc(t('title'))}</h1><p class="muted">${esc(t('hint'))}</p>
+      <div class="tabs" role="tablist">${[['open', 'open'], ['done', 'done']].map(([k, l]) => `<button role="tab" aria-selected="${D.tab === k}" class="${D.tab === k ? 'on' : ''}" data-dl="tab" data-v="${k}">${esc(t(l))}</button>`).join('')}</div>
+      ${D.err ? `<p class="err" role="alert">${esc(D.err)}</p>` : ''}
+      ${rows === null ? `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>` : rows.length ? rows.map(x => {
+        const overdue = x.status !== 'fitted' && x.due_at && x.due_at < S.localDate(new Date());
+        return `<section class="card dlcard">
+          <div class="dlhead"><div><b>${esc(x.work)}</b>${x.tooth ? ' · ' + esc(t('tooth', { n: x.tooth })) : ''}${x.shade ? ' · ' + esc(t('shade', { s: x.shade })) : ''}
+            <p class="small muted">${esc(x.patient || '')}${x.file_no ? ' · ' + esc(t('file_no', { n: x.file_no })) : ''}${x.doctor ? ' · ' + esc(t('doctor')) + ': ' + esc(x.doctor) : ''}</p></div>
+            ${x.due_at ? `<span class="pill ${overdue ? 'bad' : ''}">${esc(t('due'))}: ${esc(fD().format(new Date(x.due_at + 'T12:00:00')))}</span>` : ''}</div>
+          ${x.note ? `<p class="small">${esc(x.note)}</p>` : ''}
+          ${stagesBar(x, 'tech')}
+          ${D.open[x.id] ? filesBox(x, true) : `<button type="button" class="btn small" data-dl="files" data-id="${esc(x.id)}">${esc(t('files'))}${x.files ? ' (' + esc(x.files) + ')' : ''}</button>`}
+        </section>`; }).join('') : `<div class="card empty">${esc(t('none'))}</div>`}
+      <p class="small muted">${esc(t('privacy'))}</p>`;
+  }
+
+  // ---------- الأحداث ----------
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest && e.target.closest('[data-dl]'); if (!b || b.tagName === 'INPUT') return;
+    const a = b.dataset.dl, id = b.dataset.id;
+    if (a === 'tab') { D.tab = b.dataset.v; D.open = {}; return loadTech(); }
+    if (a === 'toggle' || a === 'files') { D.open[id] = !D.open[id]; if (D.open[id] && D.files[id] === undefined) loadFiles(id); return rr(); }
+    if (a === 'stage') {
+      const inFile = !document.querySelector('.dlcard');
+      return setStage(id, +b.dataset.i, b.dataset.v, inFile ? async () => { if (window.RafiqGrowth && window.RafiqGrowth.reload) await window.RafiqGrowth.reload(); rr(); } : null);
+    }
+    if (a === 'fdel') { D.delAsk = b.dataset.f; return rr(); }
+    if (a === 'fdel-yes') { D.delAsk = null; return delFile(id, b.dataset.f); }
+    if (a === 'pst') { const k = b.dataset.v, i = D.newStages.indexOf(k); if (i >= 0) D.newStages.splice(i, 1); else if (D.newStages.length < 12) D.newStages.push(k); return repaintPick(); }
+    if (a === 'padd') {
+      const inp = b.parentElement.querySelector('input[name="dl_custom"]'); const v = String(inp && inp.value || '').trim().slice(0, 40);
+      if (v && !D.custom.includes(v) && D.newStages.length < 12) { D.custom.push(v); D.newStages.push(v); }
+      return repaintPick();
+    }
+  });
+  document.addEventListener('change', (e) => {
+    const el = e.target; if (!el || !el.dataset || el.dataset.dl !== 'file' || !el.files || !el.files.length) return;
+    const files = Array.from(el.files); el.value = ''; uploadFiles(el.dataset.id, files);
+  });
+
+  window.RafiqDLab = { open, view, orderExtra, formExtra, stagesFromForm, resetForm, uploadFiles, state: D, t };
+})();
+
+;
+
+;/* ---- photos.js ---- */
+// v77: تصوير المرضى — موافقة التصوير، مجموعات قبل/أثناء/بعد، الحالات المميزة، وملف الأعمال والمنشورات الدعائية بضغطة
+(function () {
+  const S = window.RafiqStore, I = S._int, I18 = window.RAFIQ_I18N;
+  const AR = {
+    title: 'تصوير المريض', hint: 'صوّر الحالة قبل العلاج وأثناءه وبعده. ميّز الحالات الجميلة بالنجمة لتدخل في ملف أعمالك ومنشوراتك.',
+    cons: 'موافقة التصوير', c_clin: 'للملف الطبي', c_mark: 'للنشر والتسويق', c_none: 'لم تُطلب', c_wait: 'بانتظار توقيع المريض', c_ok: 'موقّعة ✓',
+    c_req: 'طلب موافقة', c_made: 'أُضيفت الموافقة إلى قسم الإقرارات في ملف المريض: أرسل له رابط التوقيع أو وقّعها في العيادة.',
+    c_clin_name: 'موافقة على التصوير الطبي', c_mark_name: 'موافقة على التصوير والنشر',
+    c_clin_body: 'أوافق على تصوير فمي وأسناني ووجهي بالقدر اللازم قبل العلاج وأثناءه وبعده، وحفظ الصور في ملفي الطبي لدى {org} لأغراض التشخيص والتوثيق ومتابعة العلاج فقط، ولا تُشارك مع أي جهة دون إذني.',
+    c_mark_body: 'أوافق على تصوير حالتي قبل العلاج وأثناءه وبعده، وعلى استخدام هذه الصور لدى {org} في ملف أعمال الطبيب ومنشورات التوعية والتسويق على الموقع ووسائل التواصل، دون ذكر اسمي أو أي بيانات تعرّف بي، مع إخفاء العينين في صور الوجه الكامل. يحق لي سحب هذه الموافقة في أي وقت بطلب مكتوب، ويتوقف بعدها النشر الجديد.',
+    newset: '+ حالة مصوّرة جديدة', s_title: 'عنوان الحالة', s_title_ph: 'مثال: ابتسامة هوليود — قشور خزفية', s_cat: 'التصنيف', s_note: 'ملاحظة (اختياري)', save: 'حفظ', cancel: 'إلغاء',
+    before: 'قبل', during: 'أثناء', after: 'بعد', add: '+ {s}', uploading: 'جارٍ الرفع…', none: 'لا توجد صور بعد. أنشئ حالة مصوّرة ثم أضف صور قبل وبعد.',
+    feat: 'حالة مميزة', unfeat: 'إلغاء التمييز', promo: 'منشور دعائي', del_set: 'حذف الحالة', del_sure: 'تأكيد الحذف', del: 'حذف',
+    need_ba: 'يحتاج المنشور صورة «قبل» وصورة «بعد» على الأقل.', no_cons: 'لا توجد موافقة نشر موقّعة لهذا المريض، فلن تدخل الحالة في المنشورات وملف الأعمال.',
+    err: 'تعذّر الحفظ ({c}).', load_err: 'تعذّر تحميل الصور.', demo: 'التصوير غير متاح في الوضع التجريبي.', dl: 'تحميل الصورة', share: 'مشاركة', close: 'إغلاق',
+    cats: ['تجميل الأسنان', 'زراعة', 'تركيبات', 'تقويم', 'علاج عصب', 'تبييض', 'لثة', 'جراحة', 'أطفال', 'جلدية وتجميل', 'أخرى'],
+    // ملف الأعمال
+    pf_title: 'ملف الأعمال والمنشورات', pf_hint: 'من الحالات المميزة التي وقّع أصحابها موافقة النشر: أنشئ سيرتك المهنية المصوّرة أو منشورات جاهزة لوسائل التواصل بضغطة واحدة.',
+    pf_profile: 'نبذتك المهنية', pf_bio: 'نبذة قصيرة', pf_bio_ph: 'مثال: طبيب أسنان عام بخبرة 10 سنوات في الزراعة والتركيبات التجميلية…', pf_quals: 'المؤهلات والشهادات (سطر لكل واحدة)', pf_saved: 'حُفظت ✓',
+    pf_cases: 'الحالات المميزة', pf_n: '{n} حالة جاهزة للنشر', pf_excl: '{n} حالة بدون موافقة نشر (لن تُستخدم)', pf_empty: 'لا توجد حالات مميزة بعد. من ملف أي مريض: أضف صور قبل وبعد، ثم اضغط «حالة مميزة».',
+    pf_cv: 'إنشاء ملف الأعمال (CV)', pf_posts: 'منشورات لكل الحالات', pf_collage: 'صورة ملخص الحالات', pf_dlall: 'تحميل الكل', pf_making: 'جارٍ التجهيز…',
+    pf_doc: 'الطبيب', pf_all: 'كل الأطباء', cv_cases: 'من حالاتي', cv_quals: 'المؤهلات', cv_about: 'نبذة', cv_book: 'للحجز', cv_print: 'طباعة / حفظ PDF',
+    post_tag: 'قبل وبعد', post_book: 'احجز موعدك', collage_t: 'من حالاتنا', ok_cons: 'موافقة نشر ✓', no_cons_b: 'بدون موافقة'
+  };
+  const EN = {
+    title: 'Clinical photos', hint: 'Photograph the case before, during and after treatment. Star your best cases to include them in your portfolio and posts.',
+    cons: 'Photo consent', c_clin: 'Medical record', c_mark: 'Publishing & marketing', c_none: 'Not requested', c_wait: 'Waiting for patient signature', c_ok: 'Signed ✓',
+    c_req: 'Request consent', c_made: 'The consent was added to the patient’s consents section: send the signing link or sign it in the clinic.',
+    c_clin_name: 'Consent to clinical photography', c_mark_name: 'Consent to photography and publishing',
+    c_clin_body: 'I consent to photographs of my mouth, teeth and face as needed before, during and after treatment, kept in my medical record at {org} for diagnosis, documentation and follow-up only, and not shared with anyone without my permission.',
+    c_mark_body: 'I consent to photographs of my case before, during and after treatment, and to {org} using them in the doctor’s portfolio and in educational and marketing posts on the website and social media, without my name or any identifying details, with the eyes hidden in full-face photos. I may withdraw this consent at any time in writing, after which no new publishing will happen.',
+    newset: '+ New photo case', s_title: 'Case title', s_title_ph: 'e.g. Hollywood smile — porcelain veneers', s_cat: 'Category', s_note: 'Note (optional)', save: 'Save', cancel: 'Cancel',
+    before: 'Before', during: 'During', after: 'After', add: '+ {s}', uploading: 'Uploading…', none: 'No photos yet. Create a photo case, then add before and after photos.',
+    feat: 'Featured case', unfeat: 'Unfeature', promo: 'Promo post', del_set: 'Delete case', del_sure: 'Confirm delete', del: 'Delete',
+    need_ba: 'A post needs at least one "before" and one "after" photo.', no_cons: 'This patient has no signed publishing consent, so the case will not be used in posts or the portfolio.',
+    err: 'Could not save ({c}).', load_err: 'Could not load photos.', demo: 'Photos are not available in demo mode.', dl: 'Download image', share: 'Share', close: 'Close',
+    cats: ['Cosmetic dentistry', 'Implants', 'Prosthodontics', 'Orthodontics', 'Root canal', 'Whitening', 'Gums', 'Surgery', 'Pediatric', 'Dermatology & aesthetics', 'Other'],
+    pf_title: 'Portfolio & posts', pf_hint: 'From featured cases whose patients signed the publishing consent: create your illustrated professional CV or ready social posts in one tap.',
+    pf_profile: 'Your professional profile', pf_bio: 'Short bio', pf_bio_ph: 'e.g. General dentist with 10 years of experience in implants and cosmetic prosthodontics…', pf_quals: 'Qualifications and certificates (one per line)', pf_saved: 'Saved ✓',
+    pf_cases: 'Featured cases', pf_n: '{n} cases ready to publish', pf_excl: '{n} cases without publishing consent (not used)', pf_empty: 'No featured cases yet. From any patient file: add before and after photos, then tap "Featured case".',
+    pf_cv: 'Create portfolio (CV)', pf_posts: 'Posts for all cases', pf_collage: 'Cases summary image', pf_dlall: 'Download all', pf_making: 'Preparing…',
+    pf_doc: 'Doctor', pf_all: 'All doctors', cv_cases: 'Selected cases', cv_quals: 'Qualifications', cv_about: 'About', cv_book: 'Book', cv_print: 'Print / save PDF',
+    post_tag: 'Before & after', post_book: 'Book your visit', collage_t: 'From our cases', ok_cons: 'Consent ✓', no_cons_b: 'No consent'
+  };
+  const L = I18.lang === 'en' ? EN : AR;
+  const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rr = () => window.RafiqApp && window.RafiqApp.rerender && window.RafiqApp.rerender();
+  const org = () => (window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org()) || {};
+  const BUCKET = 'clinphotos', STAGES = ['before', 'during', 'after'];
+  const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  const fD = () => new Intl.DateTimeFormat(I18.loc, { day: 'numeric', month: 'short', year: 'numeric' });
+  const FONT = "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif";
+
+  const P = { pid: null, sets: null, photos: {}, cons: { photo_clinical: null, photo_marketing: null }, newOpen: false, err: '', msg: '', up: null, del: null, promo: null };
+
+  // ---------- تحميل ----------
+  async function load(pid, rerender) {
+    Object.assign(P, { pid, sets: null, photos: {}, cons: { photo_clinical: null, photo_marketing: null }, newOpen: false, err: '', msg: '', up: null, del: null, promo: null });
+    if (I.isDemo) { P.sets = []; return (rerender || rr)(); }
+    try {
+      const c = await I.client();
+      const [s, ph, cn] = await Promise.all([
+        c.from('photo_sets').select('*').eq('patient_id', pid).order('created_at', { ascending: false }),
+        c.from('clinical_photos').select('*').eq('patient_id', pid).order('created_at'),
+        c.from('consents').select('scope,signed_at').eq('patient_id', pid).not('scope', 'is', null)
+      ]);
+      if (s.error) throw s.error; if (ph.error) throw ph.error;
+      if (P.pid !== pid) return;
+      const rows = ph.data || [];
+      if (rows.length) {
+        const { data: urls } = await c.storage.from(BUCKET).createSignedUrls(rows.map(r => r.storage_path), 3600);
+        (urls || []).forEach((u, k) => { rows[k].url = u.signedUrl; });
+      }
+      P.photos = {}; rows.forEach(r => { (P.photos[r.set_id] = P.photos[r.set_id] || []).push(r); });
+      P.sets = s.data || [];
+      (cn.data || []).forEach(x => { const cur = P.cons[x.scope]; if (x.signed_at) P.cons[x.scope] = 'ok'; else if (cur !== 'ok') P.cons[x.scope] = 'wait'; });
+    } catch (e) { P.sets = []; P.err = t('load_err') + ' (' + (e.code || e.message || '?') + ')'; }
+    (rerender || rr)();
+  }
+
+  // ضغط الصورة قبل الرفع: أقصى ضلع 2000 بكسل، JPEG
+  async function shrink(file) {
+    try {
+      if (!/^image\//.test(file.type) || /gif|svg/.test(file.type)) return file;
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+      if (k === 1 && file.size < 1.5 * 1048576) return file;
+      const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.86));
+      return blob ? new File([blob], (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+    } catch (e) { return file; }
+  }
+  async function upload(setId, stage, files) {
+    if (I.isDemo) { P.err = t('demo'); return rr(); }
+    const list = Array.from(files || []).filter(f => /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|heic)$/i.test(f.name || ''));
+    if (!list.length) return;
+    P.up = setId + ':' + stage; P.err = ''; rr();
+    try {
+      const me = await S._me(); const c = me.c;
+      for (const f0 of list) {
+        const f = await shrink(f0);
+        const path = `${me.org.id}/${P.pid}/${uuid()}.${/png/.test(f.type) ? 'png' : /webp/.test(f.type) ? 'webp' : 'jpg'}`;
+        const up = await c.storage.from(BUCKET).upload(path, f, { contentType: f.type || 'image/jpeg', upsert: false });
+        if (up.error) throw Object.assign(new Error('up'), { code: String(up.error.statusCode || up.error.message || 'up').slice(0, 40) });
+        const ins = await c.from('clinical_photos').insert({ org_id: me.org.id, set_id: setId, patient_id: P.pid, stage, storage_path: path, file_name: (f0.name || '').slice(0, 300), mime: f.type || null, size_bytes: f.size, taken_on: S.localDate(new Date()), uploaded_by: me.uid });
+        if (ins.error) { await c.storage.from(BUCKET).remove([path]).catch(() => {}); throw Object.assign(new Error('save'), { code: ins.error.code }); }
+      }
+    } catch (e) { P.err = t('err', { c: e.code || e.message || '?' }); }
+    P.up = null;
+    return load(P.pid);
+  }
+  async function newSet(f) {
+    const title = String(f.title || '').trim().slice(0, 120); if (!title) return;
+    try {
+      const me = await S._me();
+      const { error } = await me.c.from('photo_sets').insert({ org_id: me.org.id, patient_id: P.pid, doctor_id: me.uid, title, category: String(f.category || '').trim().slice(0, 60) || null, note: String(f.note || '').trim().slice(0, 500) || null });
+      if (error) throw error;
+      P.newOpen = false;
+    } catch (e) { P.err = t('err', { c: e.code || '?' }); return rr(); }
+    return load(P.pid);
+  }
+  async function setFeatured(id, on) {
+    try { const c = await I.client(); const { error } = await c.from('photo_sets').update({ featured: on }).eq('id', id); if (error) throw error; const s = (P.sets || []).find(x => x.id === id); if (s) s.featured = on; }
+    catch (e) { P.err = t('err', { c: e.code || '?' }); }
+    rr();
+  }
+  async function delSet(id) {
+    try {
+      const c = await I.client(); const paths = (P.photos[id] || []).map(p => p.storage_path);
+      const { error } = await c.from('photo_sets').delete().eq('id', id); if (error) throw error;
+      if (paths.length) await c.storage.from(BUCKET).remove(paths).catch(() => {});
+    } catch (e) { P.err = t('err', { c: e.code || '?' }); }
+    P.del = null; return load(P.pid);
+  }
+  async function delPhoto(id) {
+    try {
+      const c = await I.client(); let row = null; for (const k in P.photos) row = row || P.photos[k].find(p => p.id === id);
+      const { error } = await c.from('clinical_photos').delete().eq('id', id); if (error) throw error;
+      if (row) await c.storage.from(BUCKET).remove([row.storage_path]).catch(() => {});
+    } catch (e) { P.err = t('err', { c: e.code || '?' }); }
+    P.del = null; return load(P.pid);
+  }
+  async function requestConsent(scope) {
+    const o = org(), mk = scope === 'photo_marketing';
+    try {
+      await S.createConsent(P.pid, { procedure_name: t(mk ? 'c_mark_name' : 'c_clin_name'), body: t(mk ? 'c_mark_body' : 'c_clin_body', { org: o.name || '' }), scope, lang: I18.lang });
+      P.cons[scope] = 'wait'; P.msg = t('c_made');
+      if (window.RafiqPatients && window.RafiqPatients.loadFile) { const pid = P.pid, keep = { ...P }; await window.RafiqPatients.loadFile(pid, rr); Object.assign(P, { msg: keep.msg }); }
+    } catch (e) { P.err = I18.err(e.message) || t('err', { c: '?' }); }
+    rr();
+  }
+
+  // ---------- بطاقة ملف المريض ----------
+  function consPill(scope) {
+    const v = P.cons[scope];
+    return `<div class="phcons"><span>${esc(t(scope === 'photo_marketing' ? 'c_mark' : 'c_clin'))}</span>
+      <span class="pill ${v === 'ok' ? 'ok' : v === 'wait' ? 'wait' : ''}">${esc(t(v === 'ok' ? 'c_ok' : v === 'wait' ? 'c_wait' : 'c_none'))}</span>
+      ${v ? '' : `<button type="button" class="btn small" data-ph="cons" data-v="${scope}">${esc(t('c_req'))}</button>`}</div>`;
+  }
+  function setBox(s) {
+    const ph = P.photos[s.id] || [];
+    const col = (st) => {
+      const items = ph.filter(p => p.stage === st);
+      const busy = P.up === s.id + ':' + st;
+      return `<div class="phcol"><b class="small">${esc(t(st))}</b>
+        <div class="phgrid">${items.map(p => `<figure class="phit"><a href="${esc(p.url || '#')}" target="_blank" rel="noopener"><img src="${esc(p.url || '')}" alt="${esc(t(st))}" loading="lazy"></a>
+          ${P.del === 'p' + p.id ? `<button type="button" class="phx danger" data-ph="pdel-yes" data-id="${esc(p.id)}" aria-label="${esc(t('del_sure'))}">✓</button>` : `<button type="button" class="phx" data-ph="pdel" data-id="${esc(p.id)}" aria-label="${esc(t('del'))}">×</button>`}</figure>`).join('')}</div>
+        ${I.isDemo ? '' : `<label class="btn small upbtn ${busy ? 'dis' : ''}">${esc(busy ? t('uploading') : t('add', { s: t(st) }))}<input type="file" accept="image/*" multiple hidden data-ph="file" data-set="${esc(s.id)}" data-stage="${st}" ${busy ? 'disabled' : ''}></label>`}</div>`;
+    };
+    return `<div class="phset ${s.featured ? 'feat' : ''}">
+      <div class="phhead"><div><b>${esc(s.title)}</b><small class="muted">${s.category ? esc(s.category) + ' · ' : ''}${esc(fD().format(new Date(s.created_at)))}</small></div>
+        <button type="button" class="btn small ${s.featured ? 'primary' : ''}" data-ph="feat" data-id="${esc(s.id)}" aria-pressed="${!!s.featured}">${s.featured ? '★ ' + esc(t('feat')) : '☆ ' + esc(t('feat'))}</button></div>
+      ${s.note ? `<p class="small muted">${esc(s.note)}</p>` : ''}
+      <div class="phcols">${STAGES.map(col).join('')}</div>
+      <div class="btnrow start"><button type="button" class="btn small" data-ph="promo" data-id="${esc(s.id)}">${esc(t('promo'))}</button>
+        ${P.del === 's' + s.id ? `<button type="button" class="btn small danger" data-ph="sdel-yes" data-id="${esc(s.id)}">${esc(t('del_sure'))}</button><button type="button" class="btn small" data-ph="nodel">${esc(t('cancel'))}</button>` : `<button type="button" class="btn small link" data-ph="sdel" data-id="${esc(s.id)}">${esc(t('del_set'))}</button>`}</div>
+      ${s.featured && P.cons.photo_marketing !== 'ok' ? `<p class="note small">${esc(t('no_cons'))}</p>` : ''}
+      ${P.promo && P.promo.id === s.id ? promoBox() : ''}
+    </div>`;
+  }
+  function card(d) {
+    if (!d || !d.patient || P.pid !== d.patient.id) return '';
+    return `<section class="card" id="phcard">
+      <div class="shead"><h2>${esc(t('title'))}</h2>${!P.newOpen && !I.isDemo ? `<button class="btn link small" data-ph="new">${esc(t('newset'))}</button>` : ''}</div>
+      <p class="muted small">${esc(t('hint'))}</p>
+      ${I.isDemo ? `<p class="note small">${esc(t('demo'))}</p>` : ''}
+      <div class="phconsbox"><b class="small">${esc(t('cons'))}</b>${consPill('photo_clinical')}${consPill('photo_marketing')}</div>
+      ${P.newOpen ? `<form class="stack note-form" data-ph="form" onsubmit="return false">
+        <label class="field"><span>${esc(t('s_title'))}</span><input name="title" required maxlength="120" placeholder="${esc(t('s_title_ph'))}"></label>
+        <label class="field"><span>${esc(t('s_cat'))}</span><input name="category" list="phcats" maxlength="60"><datalist id="phcats">${L.cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+        <label class="field"><span>${esc(t('s_note'))}</span><input name="note" maxlength="500"></label>
+        <div class="btnrow"><button type="button" class="btn primary" data-ph="save">${esc(t('save'))}</button><button type="button" class="btn" data-ph="cancel">${esc(t('cancel'))}</button></div></form>` : ''}
+      ${P.err ? `<p class="err small" role="alert">${esc(P.err)}</p>` : ''}${P.msg ? `<p class="note small">${esc(P.msg)}</p>` : ''}
+      ${P.sets === null ? '' : P.sets.length ? P.sets.map(setBox).join('') : `<p class="muted small">${esc(t('none'))}</p>`}
+    </section>`;
+  }
+
+  // ---------- مولّد الصور ----------
+  async function bitmapOf(path) {
+    const c = await I.client();
+    const { data, error } = await c.storage.from(BUCKET).download(path);
+    if (error || !data) throw error || new Error('dl');
+    return createImageBitmap(data, { imageOrientation: 'from-image' });
+  }
+  function cover(ctx, img, x, y, w, h, r) {
+    const k = Math.max(w / img.width, h / img.height), sw = w / k, sh = h / k;
+    ctx.save(); roundRect(ctx, x, y, w, h, r || 0); ctx.clip();
+    ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h); ctx.restore();
+  }
+  function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function fit(ctx, text, max, size, weight) { let s = size; do { ctx.font = `${weight || 700} ${s}px ${FONT}`; s -= 2; } while (ctx.measureText(text).width > max && s > 18); return s + 2; }
+  let logoBmp;
+  async function logo(o) {
+    if (logoBmp !== undefined) return logoBmp;
+    logoBmp = null;
+    try { if (o.logo_path && S.logoUrl) { const r = await fetch(S.logoUrl(o.logo_path)); if (r.ok) logoBmp = await createImageBitmap(await r.blob()); } } catch (e) {}
+    return logoBmp;
+  }
+  const brand = () => (getComputedStyle(document.documentElement).getPropertyValue('--t-brand') || '#0f6b5e').trim() || '#0f6b5e';
+  function bookLink(o) { return o.booking_slug ? (location.host + location.pathname.replace(/[^/]*$/, '') + 'book.html?s=' + o.booking_slug).replace(/^www\./, '') : location.host; }
+
+  // منشور قبل/بعد 1080×1350
+  async function postCanvas(cs, o, docName) {
+    const bp = cs.photos.find(p => p.stage === 'before'), ap = cs.photos.slice().reverse().find(p => p.stage === 'after');
+    if (!bp || !ap) return null;
+    const [b, a, lg] = await Promise.all([bitmapOf(bp.path), bitmapOf(ap.path), logo(o)]);
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'), br = brand(), rtl = I18.lang !== 'en';
+    x.fillStyle = '#f6f8f7'; x.fillRect(0, 0, W, H);
+    x.fillStyle = br; x.fillRect(0, 0, W, 150);
+    x.direction = rtl ? 'rtl' : 'ltr'; x.textBaseline = 'middle';
+    if (lg) { const k = 100 / lg.height; x.drawImage(lg, rtl ? 40 : W - 40 - lg.width * k, 25, lg.width * k, 100); }
+    x.fillStyle = '#fff'; x.textAlign = rtl ? 'right' : 'left';
+    fit(x, o.name || '', W - 220, 46); x.fillText(o.name || '', rtl ? W - 50 : 50, 75);
+    x.fillStyle = '#12302b'; x.textAlign = 'center';
+    fit(x, cs.title, W - 120, 54); x.fillText(cs.title, W / 2, 220);
+    x.font = `500 30px ${FONT}`; x.fillStyle = '#5b6b68'; x.fillText(cs.category || t('post_tag'), W / 2, 280);
+    const top = 330, ih = 790, gap = 20, iw = (W - 80 - gap) / 2;
+    const first = rtl ? [b, t('before')] : [b, t('before')], second = [a, t('after')];
+    const lx = rtl ? 40 + iw + gap : 40, rx = rtl ? 40 : 40 + iw + gap;
+    cover(x, first[0], lx, top, iw, ih, 28); cover(x, second[0], rx, top, iw, ih, 28);
+    const tag = (txt, cx, fill) => { x.font = `700 34px ${FONT}`; const w = x.measureText(txt).width + 48; x.fillStyle = fill; roundRect(x, cx - w / 2, top + ih - 80, w, 58, 29); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(txt, cx, top + ih - 51); };
+    tag(first[1], lx + iw / 2, 'rgba(18,48,43,.85)'); tag(second[1], rx + iw / 2, br);
+    x.fillStyle = '#12302b'; x.textAlign = 'center'; x.font = `700 36px ${FONT}`; x.fillText(docName || '', W / 2, 1180);
+    x.font = `500 28px ${FONT}`; x.fillStyle = '#5b6b68';
+    const contact = [t('post_book'), o.public_phone ? '⁦' + o.public_phone + '⁩' : ''].filter(Boolean).join(' · ');
+    x.fillText(contact, W / 2, 1235);
+    x.direction = 'ltr'; x.font = `500 24px ${FONT}`; x.fillStyle = br; x.fillText(bookLink(o), W / 2, 1285);
+    return cv;
+  }
+  // صورة ملخص: حتى 6 حالات (قبل/بعد) 1080×1350
+  async function collageCanvas(cases, o, title) {
+    const use = cases.slice(0, 6); if (!use.length) return null;
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'), br = brand(), rtl = I18.lang !== 'en', lg = await logo(o);
+    x.fillStyle = '#f6f8f7'; x.fillRect(0, 0, W, H); x.fillStyle = br; x.fillRect(0, 0, W, 170);
+    x.direction = rtl ? 'rtl' : 'ltr'; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillStyle = '#fff';
+    if (lg) { const k = 90 / lg.height; x.drawImage(lg, rtl ? 40 : W - 40 - lg.width * k, 40, lg.width * k, 90); }
+    fit(x, title, W - 260, 52); x.fillText(title, W / 2, 85);
+    const cols = 2, rows = Math.ceil(use.length / cols), top = 200, cellH = (H - top - 130) / rows - 16, cellW = (W - 80 - 20) / cols;
+    for (let i = 0; i < use.length; i++) {
+      const cs = use[i], bp = cs.photos.find(p => p.stage === 'before'), ap = cs.photos.slice().reverse().find(p => p.stage === 'after');
+      const col = rtl ? cols - 1 - (i % cols) : i % cols, row = Math.floor(i / cols), cx = 40 + col * (cellW + 20), cy = top + row * (cellH + 16);
+      const [b, a] = await Promise.all([bitmapOf(bp.path), bitmapOf(ap.path)]);
+      const hw = (cellW - 8) / 2, ih = cellH - 46;
+      cover(x, rtl ? a : b, cx, cy, hw, ih, 16); cover(x, rtl ? b : a, cx + hw + 8, cy, hw, ih, 16);
+      x.fillStyle = '#12302b'; fit(x, cs.title, cellW - 10, 26, 600); x.fillText(cs.title, cx + cellW / 2, cy + ih + 24);
+    }
+    x.fillStyle = br; x.font = `700 32px ${FONT}`; x.fillText(o.name || '', W / 2, H - 80);
+    x.direction = 'ltr'; x.font = `500 24px ${FONT}`; x.fillStyle = '#5b6b68'; x.fillText(bookLink(o), W / 2, H - 38);
+    return cv;
+  }
+  const fileName = (s) => String(s || 'post').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 60).replace(/\s+/g, '-') || 'post';
+  function download(cv, name) { const a = document.createElement('a'); a.href = cv.toDataURL('image/jpeg', 0.9); a.download = fileName(name) + '.jpg'; document.body.appendChild(a); a.click(); a.remove(); }
+  async function shareCanvases(list) {
+    try {
+      const files = await Promise.all(list.map(async ([cv, n]) => new File([await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9))], fileName(n) + '.jpg', { type: 'image/jpeg' })));
+      if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files }); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  // منشور حالة واحدة من ملف المريض
+  function promoBox() {
+    const p = P.promo;
+    return `<div class="phpromo">${p.err ? `<p class="note small">${esc(p.err)}</p>` : p.busy ? `<p class="small muted">${esc(t('pf_making'))}</p>` : `<img src="${esc(p.url)}" alt="${esc(t('promo'))}">
+      <div class="btnrow"><button type="button" class="btn small primary" data-ph="promo-dl">${esc(t('dl'))}</button>${navigator.share ? `<button type="button" class="btn small" data-ph="promo-share">${esc(t('share'))}</button>` : ''}<button type="button" class="btn small ghost" data-ph="promo-close">${esc(t('close'))}</button></div>`}</div>`;
+  }
+  async function makePromo(id) {
+    const s = (P.sets || []).find(x => x.id === id); if (!s) return;
+    const photos = (P.photos[id] || []).map(p => ({ stage: p.stage, path: p.storage_path }));
+    P.promo = { id, busy: true }; rr();
+    try {
+      const o = org(); const cv = await postCanvas({ title: s.title, category: s.category, photos }, o, (o.me && o.me.display_name) || '');
+      if (!cv) { P.promo = { id, err: t('need_ba') }; return rr(); }
+      P.promo = { id, cv, url: cv.toDataURL('image/jpeg', 0.9), name: s.title };
+    } catch (e) { P.promo = { id, err: t('load_err') }; }
+    rr();
+  }
+
+  // ---------- صفحة ملف الأعمال ----------
+  const F = { cases: null, err: '', msg: '', bio: '', quals: '', posts: null, busy: '', doc: '' };
+  async function open() {
+    Object.assign(F, { cases: null, err: '', msg: '', posts: null, busy: '' });
+    if (I.isDemo) { F.cases = []; return rr(); }
+    rr();
+    try {
+      const me = await S._me(); const c = me.c, o = me.org;
+      const [cs, pr] = await Promise.all([
+        c.rpc('portfolio_cases', { p_org: o.id, p_doctor: null }),
+        c.from('org_members').select('bio,quals').eq('org_id', o.id).eq('user_id', me.uid).maybeSingle()
+      ]);
+      if (cs.error) throw cs.error;
+      F.cases = cs.data || []; F.bio = (pr.data && pr.data.bio) || ''; F.quals = (pr.data && pr.data.quals) || '';
+    } catch (e) { F.cases = []; F.err = t('load_err') + ' (' + (e.code || e.message || '?') + ')'; }
+    rr();
+  }
+  const usable = () => (F.cases || []).filter(c => c.consent && c.photos.some(p => p.stage === 'before') && c.photos.some(p => p.stage === 'after') && (!F.doc || c.doctor_id === F.doc));
+  function view() {
+    const o = org(), all = F.cases, ok = all ? usable() : [], excl = all ? all.filter(c => !c.consent && (!F.doc || c.doctor_id === F.doc)).length : 0;
+    const docs = all ? Array.from(new Map(all.map(c => [c.doctor_id, c.doctor])).entries()) : [];
+    const isAdm = (o.me && o.me.roles || []).includes('admin');
+    return `<h1>${esc(t('pf_title'))}</h1><p class="muted">${esc(t('pf_hint'))}</p>
+      ${I.isDemo ? `<p class="note small">${esc(t('demo'))}</p>` : ''}
+      <section class="card stack"><h2>${esc(t('pf_profile'))}</h2>
+        <label class="field"><span>${esc(t('pf_bio'))}</span><textarea name="pf_bio" rows="3" maxlength="1200" placeholder="${esc(t('pf_bio_ph'))}">${esc(F.bio)}</textarea></label>
+        <label class="field"><span>${esc(t('pf_quals'))}</span><textarea name="pf_quals" rows="3" maxlength="1200">${esc(F.quals)}</textarea></label>
+        <div class="btnrow start"><button type="button" class="btn small primary" data-ph="pf-save">${esc(t('save'))}</button>${F.msg ? `<span class="small" style="color:var(--t-brand)">${esc(F.msg)}</span>` : ''}</div></section>
+      <section class="card"><div class="shead"><h2>${esc(t('pf_cases'))}</h2>
+        ${isAdm && docs.length > 1 ? `<select data-ph="pf-doc" aria-label="${esc(t('pf_doc'))}"><option value="">${esc(t('pf_all'))}</option>${docs.map(([id, n]) => `<option value="${esc(id)}" ${F.doc === id ? 'selected' : ''}>${esc(n || '')}</option>`).join('')}</select>` : ''}</div>
+        ${all === null ? `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>` : !all.length ? `<p class="muted">${esc(t('pf_empty'))}</p>` : `
+        <p class="small"><b>${esc(t('pf_n', { n: ok.length }))}</b>${excl ? ' · <span class="muted">' + esc(t('pf_excl', { n: excl })) + '</span>' : ''}</p>
+        <div class="pflist">${all.filter(c => !F.doc || c.doctor_id === F.doc).map(c => `<div class="pfitem"><b>${esc(c.title)}</b><small class="muted">${c.category ? esc(c.category) + ' · ' : ''}${esc(c.doctor || '')}</small>
+          <span class="pill ${c.consent ? 'ok' : 'bad'}">${esc(t(c.consent ? 'ok_cons' : 'no_cons_b'))}</span></div>`).join('')}</div>
+        <div class="btnrow start pfacts">
+          <button type="button" class="btn primary" data-ph="pf-cv" ${ok.length || F.bio ? '' : 'disabled'}>${esc(F.busy === 'cv' ? t('pf_making') : t('pf_cv'))}</button>
+          <button type="button" class="btn" data-ph="pf-posts" ${ok.length ? '' : 'disabled'}>${esc(F.busy === 'posts' ? t('pf_making') : t('pf_posts'))}</button>
+          <button type="button" class="btn" data-ph="pf-collage" ${ok.length ? '' : 'disabled'}>${esc(F.busy === 'collage' ? t('pf_making') : t('pf_collage'))}</button></div>`}
+        ${F.err ? `<p class="err small" role="alert">${esc(F.err)}</p>` : ''}
+      </section>
+      ${F.posts ? `<section class="card"><div class="shead"><h2>${esc(t(F.posts.kind === 'collage' ? 'pf_collage' : 'pf_posts'))}</h2>
+          <div class="btnrow"><button type="button" class="btn small primary" data-ph="pf-dlall">${esc(t('pf_dlall'))}</button>${navigator.share ? `<button type="button" class="btn small" data-ph="pf-share">${esc(t('share'))}</button>` : ''}</div></div>
+        <div class="pfposts">${F.posts.list.map(([cv, n], i) => `<figure><img src="${esc(cv.__url)}" alt="${esc(n)}"><figcaption class="small"><button type="button" class="btn small" data-ph="pf-dl" data-i="${i}">${esc(t('dl'))}</button></figcaption></figure>`).join('')}</div></section>` : ''}`;
+  }
+  async function makePosts(kind) {
+    F.busy = kind; F.err = ''; rr();
+    try {
+      const o = org(), list = [];
+      if (kind === 'collage') { const cv = await collageCanvas(usable(), o, t('collage_t')); if (cv) list.push([cv, o.name + ' ' + t('collage_t')]); }
+      else for (const cs of usable()) { const cv = await postCanvas(cs, o, cs.doctor); if (cv) list.push([cv, cs.title]); }
+      list.forEach(([cv]) => { cv.__url = cv.toDataURL('image/jpeg', 0.85); });
+      F.posts = { kind, list };
+    } catch (e) { F.err = t('load_err'); }
+    F.busy = ''; rr();
+  }
+  async function makeCV() {
+    F.busy = 'cv'; F.err = ''; rr();
+    const w = window.open('', '_blank');
+    try {
+      const o = org(), cases = usable().slice(0, 12);
+      const docName = F.doc ? ((F.cases || []).find(c => c.doctor_id === F.doc) || {}).doctor : (o.me && o.me.display_name) || '';
+      const pairs = [];
+      for (const cs of cases) {
+        const bp = cs.photos.find(p => p.stage === 'before'), ap = cs.photos.slice().reverse().find(p => p.stage === 'after');
+        const [b, a] = await Promise.all([bitmapOf(bp.path), bitmapOf(ap.path)]);
+        const toUrl = (bm) => { const cv = document.createElement('canvas'); const k = Math.min(1, 700 / Math.max(bm.width, bm.height)); cv.width = bm.width * k; cv.height = bm.height * k; cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height); return cv.toDataURL('image/jpeg', 0.82); };
+        pairs.push({ title: cs.title, cat: cs.category, b: toUrl(b), a: toUrl(a) });
+      }
+      const lg = o.logo_path && S.logoUrl ? S.logoUrl(o.logo_path) : '';
+      const specs = (o.departments || []).map(d => d.name || ((I18.cur.specialties || {})[d.specialty] || d.specialty)).filter(Boolean).join(' · ');
+      const cats = {}; cases.forEach(c => { if (c.category) cats[c.category] = (cats[c.category] || 0) + 1; });
+      const quals = String(F.quals || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      const dir = I18.lang === 'en' ? 'ltr' : 'rtl';
+      const html = `<!DOCTYPE html><html lang="${I18.lang}" dir="${dir}"><head><meta charset="utf-8"><title>${esc(docName)} — ${esc(o.name || '')}</title>
+<style>@page{size:A4;margin:14mm}body{font-family:${FONT};color:#12302b;margin:0;padding:24px;max-width:900px;margin-inline:auto}
+header{display:flex;align-items:center;gap:18px;border-bottom:4px solid ${brand()};padding-bottom:16px}header img{height:72px}
+h1{margin:0;font-size:30px}.sub{color:#5b6b68;margin:4px 0 0}h2{color:${brand()};font-size:20px;margin:24px 0 8px}
+.chips span{display:inline-block;background:#eef4f2;border-radius:99px;padding:4px 12px;margin:3px;font-size:13px}
+ul{margin:0;padding-inline-start:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.case{break-inside:avoid;border:1px solid #dfe7e4;border-radius:12px;padding:10px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ba figure{margin:0;position:relative}.ba img{width:100%;height:150px;object-fit:cover;border-radius:8px;display:block}
+.ba figcaption{position:absolute;bottom:6px;inset-inline-start:6px;background:rgba(18,48,43,.8);color:#fff;border-radius:99px;padding:1px 10px;font-size:12px}
+.case b{display:block;margin-top:6px}.case small{color:#5b6b68}footer{margin-top:28px;border-top:1px solid #dfe7e4;padding-top:12px;color:#5b6b68;font-size:13px;text-align:center}
+.pbtn{position:fixed;inset-inline-end:16px;top:16px;background:${brand()};color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}@media print{.pbtn{display:none}body{padding:0}}</style></head>
+<body><button class="pbtn" onclick="print()">${esc(t('cv_print'))}</button>
+<header>${lg ? `<img src="${esc(lg)}" alt="">` : ''}<div><h1>${esc(docName)}</h1><p class="sub">${esc([specs, o.name, o.city].filter(Boolean).join(' — '))}</p></div></header>
+${F.bio ? `<h2>${esc(t('cv_about'))}</h2><p>${esc(F.bio)}</p>` : ''}
+${quals.length ? `<h2>${esc(t('cv_quals'))}</h2><ul>${quals.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
+${Object.keys(cats).length ? `<div class="chips">${Object.entries(cats).map(([k, n]) => `<span>${esc(k)} · ${n}</span>`).join('')}</div>` : ''}
+${pairs.length ? `<h2>${esc(t('cv_cases'))}</h2><div class="grid">${pairs.map(p => `<div class="case"><div class="ba"><figure><img src="${p.b}" alt=""><figcaption>${esc(t('before'))}</figcaption></figure><figure><img src="${p.a}" alt=""><figcaption>${esc(t('after'))}</figcaption></figure></div><b>${esc(p.title)}</b>${p.cat ? `<small>${esc(p.cat)}</small>` : ''}</div>`).join('')}</div>` : ''}
+<footer>${esc(t('cv_book'))}: <span dir="ltr">${esc(bookLink(o))}</span>${o.public_phone ? ` · <span dir="ltr">${esc(o.public_phone)}</span>` : ''}</footer></body></html>`;
+      if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+      else { const blob = new Blob([html], { type: 'text/html' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(docName) + '.html'; a.click(); }
+    } catch (e) { F.err = t('load_err'); if (w) w.close(); }
+    F.busy = ''; rr();
+  }
+
+  // ---------- الأحداث ----------
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest && e.target.closest('[data-ph]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT' || b.tagName === 'TEXTAREA') return;
+    const a = b.dataset.ph, id = b.dataset.id;
+    if (a === 'new') { P.newOpen = true; P.err = ''; return rr(); }
+    if (a === 'cancel') { P.newOpen = false; return rr(); }
+    if (a === 'save') { const f = b.closest('form'); return newSet({ title: f.elements.title.value, category: f.elements.category.value, note: f.elements.note.value }); }
+    if (a === 'feat') { const s = (P.sets || []).find(x => x.id === id); return setFeatured(id, !(s && s.featured)); }
+    if (a === 'sdel') { P.del = 's' + id; return rr(); }
+    if (a === 'pdel') { P.del = 'p' + id; return rr(); }
+    if (a === 'nodel') { P.del = null; return rr(); }
+    if (a === 'sdel-yes') return delSet(id);
+    if (a === 'pdel-yes') return delPhoto(id);
+    if (a === 'cons') return requestConsent(b.dataset.v);
+    if (a === 'promo') return makePromo(id);
+    if (a === 'promo-close') { P.promo = null; return rr(); }
+    if (a === 'promo-dl' && P.promo && P.promo.cv) return download(P.promo.cv, P.promo.name);
+    if (a === 'promo-share' && P.promo && P.promo.cv) { if (!(await shareCanvases([[P.promo.cv, P.promo.name]]))) download(P.promo.cv, P.promo.name); return; }
+    if (a === 'pf-save') {
+      const root = b.closest('.card'); const bio = root.querySelector('[name="pf_bio"]').value, quals = root.querySelector('[name="pf_quals"]').value;
+      try { const me = await S._me(); const { error } = await me.c.rpc('member_profile_save', { p_org: me.org.id, p_bio: bio, p_quals: quals }); if (error) throw error; F.bio = bio.trim(); F.quals = quals.trim(); F.msg = t('pf_saved'); }
+      catch (err) { F.err = t('err', { c: err.code || '?' }); }
+      return rr();
+    }
+    if (a === 'pf-cv') return makeCV();
+    if (a === 'pf-posts') return makePosts('posts');
+    if (a === 'pf-collage') return makePosts('collage');
+    if (a === 'pf-dl' && F.posts) { const p = F.posts.list[+b.dataset.i]; if (p) download(p[0], p[1]); return; }
+    if (a === 'pf-dlall' && F.posts) { for (const [cv, n] of F.posts.list) { download(cv, n); await new Promise(r => setTimeout(r, 350)); } return; }
+    if (a === 'pf-share' && F.posts) { if (!(await shareCanvases(F.posts.list))) for (const [cv, n] of F.posts.list) download(cv, n); return; }
+  });
+  document.addEventListener('change', (e) => {
+    const el = e.target; if (!el || !el.dataset) return;
+    if (el.dataset.ph === 'file' && el.files && el.files.length) { const files = Array.from(el.files); el.value = ''; return upload(el.dataset.set, el.dataset.stage, files); }
+    if (el.dataset.ph === 'pf-doc') { F.doc = el.value; F.posts = null; return rr(); }
+  });
+
+  window.RafiqPhotos = { load, card, open, view, state: P, pstate: F, t, _post: postCanvas, _collage: collageCanvas };
+})();
+
+;
+
 ;/* ---- nurse.js ---- */
 // v66: التمريض — مواعيد اليوم والاستدعاء وتجهيز الغرفة والعلامات الحيوية، وبطاقة العلامات في ملف المريض
 (function () {
@@ -13546,18 +14240,18 @@ window.RAFIQ_EXPLAIN = {
   }
 
   // عناصر التنقل (تستخدم في الرئيسية والقائمة الجانبية على الكمبيوتر)
-  const LIVE_ACT = { m_accounting: 'f-open', m_hr: 'h-open', m_company: 'c-open', m_templates: 'v-open', m_labtests: 'l-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open', m_radup: 'ru-open', m_nurse: 'nu-open' };
+  const LIVE_ACT = { m_accounting: 'f-open', m_hr: 'h-open', m_company: 'c-open', m_templates: 'v-open', m_labtests: 'l-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open', m_radup: 'ru-open', m_nurse: 'nu-open', m_dlab: 'dl-open', m_portfolio: 'pf-open' };
   const GV = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
   // v65: التمريض وفني الأشعة — قائمة مختصرة
   // v76: المختبر والموارد البشرية أيضاً لا يرون المواعيد ولا المرضى، فقائمتهم مختصرة على صفحاتهم
-  const pureStaff = () => { const r = roles(); return r.length > 0 && r.every(x => x === 'nurse' || x === 'radtech' || x === 'lab' || x === 'hr'); };
+  const pureStaff = () => { const r = roles(); return r.length > 0 && r.every(x => x === 'nurse' || x === 'radtech' || x === 'lab' || x === 'hr' || x === 'dlab'); };
   const labOk = (o) => !!(window.RafiqLab && window.RafiqLab.isOn(o));
-  const staffItems = (o) => (isRole('nurse') ? [['cal', 'm_nurse']] : []).concat((isRole('nurse') || isRole('radtech')) && radOk(o) ? [['scan', 'm_radup']] : []).concat(isRole('lab') && labOk(o) ? [['lab', 'm_labtests']] : []).concat(isRole('hr') ? [['team', 'm_hr']] : []).concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
+  const staffItems = (o) => (isRole('nurse') ? [['cal', 'm_nurse']] : []).concat((isRole('nurse') || isRole('radtech')) && radOk(o) ? [['scan', 'm_radup']] : []).concat(isRole('lab') && labOk(o) ? [['lab', 'm_labtests']] : []).concat(isRole('dlab') ? [['lab', 'm_dlab']] : []).concat(isRole('hr') ? [['team', 'm_hr']] : []).concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
   const radOk = (o) => !window.RafiqMods || window.RafiqMods.radOn(o);
   function navItems(o) {
     if (pureStaff()) return staffItems(o);
     const clinic = o.kind === 'clinic', admin = isRole('admin');
-    const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat(o.company && (o.company.roles || []).length ? [['complex', 'm_company']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin || isRole('hr') ? [['team', 'm_hr']] : []).concat(window.RafiqAcc && window.RafiqAcc.canAcc(o) ? [['money', 'm_accounting']] : []).concat(admin || isRole('doctor') ? [['doc', 'm_templates']] : []).concat(window.RafiqLab && window.RafiqLab.isOn(o) && (admin || isRole('doctor') || isRole('lab') || isRole('reception')) ? [['lab', 'm_labtests']] : []);
+    const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat(o.company && (o.company.roles || []).length ? [['complex', 'm_company']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin || isRole('hr') ? [['team', 'm_hr']] : []).concat(window.RafiqAcc && window.RafiqAcc.canAcc(o) ? [['money', 'm_accounting']] : []).concat(admin || isRole('doctor') ? [['doc', 'm_templates']] : []).concat(admin || isRole('doctor') ? [['star', 'm_portfolio']] : []).concat(window.RafiqLab && window.RafiqLab.isOn(o) && (admin || isRole('doctor') || isRole('lab') || isRole('reception')) ? [['lab', 'm_labtests']] : []);
     const gm = window.RafiqGrowth ? window.RafiqGrowth.modules(o) : [];
     gm.forEach(m => { if (!mods.some(x => x[1] === m[1])) mods.push([m[0], m[1]]); });
     const xm = window.RafiqMore ? window.RafiqMore.modules(o) : [];
@@ -13579,6 +14273,8 @@ window.RAFIQ_EXPLAIN = {
     if (v === 'hr') return 'm_hr';
     if (v === 'radup') return 'm_radup';
     if (v === 'nurse') return 'm_nurse';
+    if (v === 'dlab') return 'm_dlab';
+    if (v === 'portfolio') return 'm_portfolio';
     if (v === 'acc') return 'm_accounting';
     if (v === 'growth') { const g = window.RafiqGrowth && window.RafiqGrowth.state.view; return Object.keys(GV).find(k => GV[k] === g) || ''; }
     if (v === 'more') { const x = window.RafiqMore && window.RafiqMore.state.view; return Object.keys(GV).find(k => GV[k] === x) || ''; }
@@ -13778,6 +14474,8 @@ window.RAFIQ_EXPLAIN = {
     else if (S.view === 'hr') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap hrw">${window.RafiqHR.view()}</main>`;
     else if (S.view === 'acc') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap accw-main">${window.RafiqAcc.view()}</main>`;
     else if (S.view === 'nurse') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap nuw">${window.RafiqNurse.view()}</main>`;
+    else if (S.view === 'dlab') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap dlw">${window.RafiqDLab.view()}</main>`;
+    else if (S.view === 'portfolio') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap pfw">${window.RafiqPhotos.view()}</main>`;
     else if (S.view === 'radup') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap ruw">${window.RafiqRadUp.view()}</main>`;
     else if (S.view === 'lab') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap lbw">${window.RafiqLab.view()}</main>`;
     else if (S.view === 'tpl') html = `${header(`<button class="btn ghost small" data-act="nav-back">${BK} ${esc(t('back'))}</button>`)}<main class="wrap">${window.RafiqTpl.view('org')}</main>`;
@@ -13789,7 +14487,7 @@ window.RAFIQ_EXPLAIN = {
     else if (S.view === 'schedule') html = viewSchedule();
     else if (S.view === 'patients' || S.view === 'patient') html = viewPatients();
     else html = viewDashboard();
-    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc', 'radup', 'nurse'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
+    if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc', 'radup', 'nurse', 'dlab', 'portfolio'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
     root.innerHTML = html;
     rtSync();
@@ -13909,6 +14607,8 @@ window.RAFIQ_EXPLAIN = {
     if (act.startsWith('md-')) { if (['SELECT', 'FORM', 'TEXTAREA'].includes(el.tagName) || (el.tagName === 'INPUT' && el.type !== 'checkbox')) return; return window.RafiqMods.handle(el, e); }
     if (act === 'nu-open') { window.RafiqNurse.open(); set({ view: 'nurse' }); return window.scrollTo(0, 0); }
     if (act.startsWith('nu-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqNurse.handle(el, e); }
+    if (act === 'dl-open') { window.RafiqDLab.open(); set({ view: 'dlab' }); return window.scrollTo(0, 0); }
+    if (act === 'pf-open') { window.RafiqPhotos.open(); set({ view: 'portfolio' }); return window.scrollTo(0, 0); }
     if (act === 'ru-open') { window.RafiqRadUp.open(); set({ view: 'radup' }); return window.scrollTo(0, 0); }
     if (act.startsWith('ru-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqRadUp.handle(el, e); }
     if (act === 'l-open') { window.RafiqLab.open(); set({ view: 'lab' }); return window.scrollTo(0, 0); }

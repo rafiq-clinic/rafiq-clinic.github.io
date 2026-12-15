@@ -27,7 +27,7 @@
 
   function inviteCard(org) {
     const complex = org.kind === 'complex';
-    const roles = (complex ? ['doctor', 'reception'] : ['reception']).concat(window.RafiqStore.orgHasLab && window.RafiqStore.orgHasLab(org) ? ['lab'] : []).concat(['hr', 'nurse', 'radtech']);
+    const roles = (complex ? ['doctor', 'reception'] : ['reception']).concat(window.RafiqStore.orgHasLab && window.RafiqStore.orgHasLab(org) ? ['lab'] : []).concat(['hr', 'nurse', 'radtech']).concat((org.departments || []).some(d => d.specialty === 'dental') ? ['dlab'] : []);
     const wa = T.last ? 'https://wa.me/?text=' + encodeURIComponent(msgFor(org, T.last)) : '';
     return `<section class="card">
       <h2>${esc(t('tm_invite_title'))}</h2>
@@ -35,7 +35,7 @@
         <div class="field"><span>${esc(t('tm_role'))}</span>
           <div class="chips">${roles.map(r => `<button type="button" class="chip ${T.role === r ? 'sel' : ''}" data-act="t-role" data-v="${r}">${esc(t('role_' + r))}</button>`).join('')}</div></div>
         ${T.role === 'doctor' && complex ? `<label class="field"><span>${esc(t('tm_dep'))}</span><select data-act="t-dep">${org.departments.map(d => `<option value="${esc(d.id)}" ${T.dep === d.id ? 'selected' : ''}>${esc(depName(org, d.id))}</option>`).join('')}</select></label>` : ''}
-        <p class="small muted">${esc(t(T.role === 'doctor' ? 'tm_doc_hint' : T.role === 'lab' ? 'tm_lab_hint' : T.role === 'hr' ? 'tm_hr_hint' : T.role === 'nurse' ? 'tm_nurse_hint' : T.role === 'radtech' ? 'tm_radtech_hint' : 'tm_rec_hint'))}</p>
+        <p class="small muted">${esc(t(T.role === 'doctor' ? 'tm_doc_hint' : T.role === 'lab' ? 'tm_lab_hint' : T.role === 'hr' ? 'tm_hr_hint' : T.role === 'nurse' ? 'tm_nurse_hint' : T.role === 'radtech' ? 'tm_radtech_hint' : T.role === 'dlab' ? 'tm_dlab_hint' : 'tm_rec_hint'))}</p>
         <button class="btn primary" ${T.busy ? 'disabled' : ''}>${esc(T.busy ? t('saving') : t('tm_create'))}</button>
       </form>
       ${T.last ? `<div class="invbox">

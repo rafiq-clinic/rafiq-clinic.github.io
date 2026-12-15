@@ -134,8 +134,8 @@
     async addLab(pid, x) {
       if (!String(x.lab_name || '').trim() || !String(x.work || '').trim()) throw E('أكمل الخانات المطلوبة');
       const m = this._m(); (m.labs = m.labs || []).push({ id: I.rid(), patient_id: pid, doctor_id: this._org().me.user_id, lab_name: x.lab_name.trim(), work: x.work.trim(), tooth: x.tooth || null, shade: x.shade || null,
-        sent_at: S.localDate(new Date()), due_at: x.due_at || null, received_at: null, status: 'sent', cost: x.cost ? num(x.cost) : null, note: x.note || null, created_at: nowIso() });
-      I.save();
+        sent_at: S.localDate(new Date()), due_at: x.due_at || null, received_at: null, status: 'sent', cost: x.cost ? num(x.cost) : null, note: x.note || null, stages: Array.isArray(x.stages) ? x.stages : [], created_at: nowIso() });
+      I.save(); return m.labs[m.labs.length - 1].id;
     },
     async updateLab(id, patch) { const l = (this._m().labs || []).find(x => x.id === id); if (l) { Object.assign(l, patch); I.save(); } },
     async deleteLab(id) { const m = this._m(); m.labs = (m.labs || []).filter(x => x.id !== id); I.save(); },
@@ -229,8 +229,9 @@
     async addLab(pid, x) {
       if (!String(x.lab_name || '').trim() || !String(x.work || '').trim()) throw E('أكمل الخانات المطلوبة');
       const c = await I.client(); const { data: p } = await c.from('patients').select('org_id').eq('id', pid).single();
-      ok(await c.from('lab_orders').insert({ org_id: p.org_id, patient_id: pid, lab_name: x.lab_name.trim(), work: x.work.trim(), tooth: x.tooth || null, shade: x.shade || null,
-        due_at: x.due_at || null, cost: x.cost ? num(x.cost) : null, note: x.note || null }));
+      const r = ok(await c.from('lab_orders').insert({ org_id: p.org_id, patient_id: pid, lab_name: x.lab_name.trim(), work: x.work.trim(), tooth: x.tooth || null, shade: x.shade || null,
+        due_at: x.due_at || null, cost: x.cost ? num(x.cost) : null, note: x.note || null, stages: Array.isArray(x.stages) ? x.stages : [] }).select('id').single());
+      return r && r.id;
     },
     async updateLab(id, patch) { const c = await I.client(); ok(await c.from('lab_orders').update(patch).eq('id', id)); },
     async deleteLab(id) { const c = await I.client(); ok(await c.from('lab_orders').delete().eq('id', id)); },

@@ -183,7 +183,8 @@
     return `<div class="labrow"><div><b>${esc(x.work)}</b>${x.tooth ? ' · ' + esc(t('tooth_n', { n: x.tooth })) : ''}${x.shade ? ' · ' + esc(x.shade) : ''}
       <small class="muted">${withName && x.patients ? `<button class="linkname" data-act="g-openp" data-id="${esc(x.patient_id)}">${esc(x.patients.full_name)}</button> · ` : ''}${esc(x.lab_name)}${x.due_at ? ' · ' + esc(t('lb_due_d', { d: fShort.format(new Date(x.due_at + 'T12:00:00')) })) : ''}</small>
       ${x.note ? `<small class="muted2">${esc(x.note)}</small>` : ''}</div>
-      <div class="side">${labStatus(x)}<div class="btnrow">${labActs(x)}</div></div></div>`;
+      <div class="side">${labStatus(x)}<div class="btnrow">${Array.isArray(x.stages) && x.stages.length ? '' : labActs(x)}</div></div>
+      ${window.RafiqDLab ? `<div class="labx">${window.RafiqDLab.orderExtra(x)}</div>` : ''}</div>`;
   }
   function labView(d, org) {
     if (!isDental(org)) return '';
@@ -200,6 +201,7 @@
         <div class="frow2"><label class="field"><span>${esc(t('lb_due'))}</span><input name="due_at" type="date" dir="ltr"></label>
           <label class="field"><span>${esc(t('lb_cost'))}</span><input name="cost" type="number" min="0" step="any" inputmode="decimal" dir="ltr"></label></div>
         <label class="field"><span>${esc(t('lb_note'))}</span><input name="note" maxlength="500"></label>
+        ${window.RafiqDLab ? window.RafiqDLab.formExtra() : ''}
         ${G.err ? `<p class="err" role="alert">${esc(G.err)}</p>` : ''}
         <div class="btnrow"><button class="btn primary" ${G.busy === 'lab' ? 'disabled' : ''}>${esc(G.busy === 'lab' ? t('saving') : t('save'))}</button><button type="button" class="btn" data-act="g-lab-close">${esc(t('back'))}</button></div>
       </form>` : ''}
@@ -453,8 +455,13 @@
       const x = { lab_name: String(fd.get('lab_name') || '').trim(), work: String(fd.get('work') || '').trim(), tooth: String(fd.get('tooth') || '').trim(), shade: String(fd.get('shade') || '').trim(),
         due_at: fd.get('due_at') || null, cost: fd.get('cost') || null, note: String(fd.get('note') || '').trim() };
       if (!x.lab_name || !x.work) { G.err = t('err_required'); return rr(); }
+      const DL = window.RafiqDLab; if (DL) x.stages = DL.stagesFromForm();
+      const files = form.querySelector('input[name="dl_files"]') ? Array.from(form.querySelector('input[name="dl_files"]').files || []) : [];
       G.busy = 'lab'; rr();
-      try { await store.addLab(G.f.pid, x); G.f.labOpen = false; } catch (e) { G.err = I18.err(e.message) || t('err_generic'); }
+      try {
+        const nid = await store.addLab(G.f.pid, x); G.f.labOpen = false; if (DL) DL.resetForm();
+        if (DL && nid && files.length) { DL.state.open[nid] = true; await DL.uploadFiles(nid, files); }
+      } catch (e) { G.err = I18.err(e.message) || t('err_generic'); }
       G.busy = ''; if (!G.err) return reloadFile(rr); return rr();
     }
     if (a === 'g-settings') {
@@ -465,5 +472,5 @@
     }
   }
 
-  window.RafiqGrowth = { state: G, modules, view, load, loadFile, caseFileBtn, xrayPanel, medSections, paySection, remindBar, rowBadges, rowActions, handle, submit, money, orgCur };
+  window.RafiqGrowth = { reload: () => (G.view === 'lab' && G.lab.rows ? load('lab', null, () => window.RafiqApp && window.RafiqApp.rerender()) : reloadFile(() => window.RafiqApp && window.RafiqApp.rerender())), state: G, modules, view, load, loadFile, caseFileBtn, xrayPanel, medSections, paySection, remindBar, rowBadges, rowActions, handle, submit, money, orgCur };
 })();

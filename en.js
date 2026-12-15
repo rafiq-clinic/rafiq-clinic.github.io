@@ -1276,6 +1276,8 @@ window.RAFIQ_I18N.en = {
   pb_no_fb: "No feedback.",
   m_hr: "HR",
   cp_tab_hr: "HR",
+  role_dlab: "Dental lab technician", tm_dlab_hint: "The dental lab technician only sees lab orders (patient first name and file number), downloads STL scans, uploads their own files, and updates each case stage: at the lab or sent to the clinic. They cannot see the medical file or contact details.",
+  m_dlab: "Dental lab", m_portfolio: "Portfolio & posts", tip_m_dlab: "Lab orders with their stages (bite, try-in, delivery) and STL files, tracked between the clinic and the lab.", tip_m_portfolio: "Your illustrated CV and ready before/after posts from your featured cases in one tap.",
   role_nurse: "Nursing", role_radtech: "Radiology technician",
   tm_nurse_hint: "Nursing finds a patient by file number or name, uploads radiology, sees today's appointments, calls patients in, prepares rooms, records vital signs and manages inventory. They cannot see the medical file, notes or accounts.",
   tm_radtech_hint: "The radiology technician finds a patient by file number or name and only uploads CBCT scans and images, which appear right away in the doctor's patient file.",

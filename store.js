@@ -573,7 +573,7 @@
     },
     async createConsent(patientId, x) {
       const { c, uid, org } = await this._me();
-      const { data, error } = await c.from('consents').insert({ org_id: org.id, patient_id: patientId, doctor_id: uid, template_id: x.template_id || null, procedure_name: x.procedure_name, body_snapshot: x.body, tooth: x.tooth || null, lang: x.lang === 'en' ? 'en' : 'ar' }).select('id,doc_no,sign_token,procedure_name,tooth,signed_at,created_at').single();
+      const { data, error } = await c.from('consents').insert({ org_id: org.id, patient_id: patientId, doctor_id: uid, template_id: x.template_id || null, procedure_name: x.procedure_name, body_snapshot: x.body, tooth: x.tooth || null, lang: x.lang === 'en' ? 'en' : 'ar', ...(x.scope ? { scope: x.scope } : {}) }).select('id,doc_no,sign_token,procedure_name,tooth,signed_at,created_at').single();
       if (error) throw new Error(error.message); return data;
     },
     async getConsent(id) {

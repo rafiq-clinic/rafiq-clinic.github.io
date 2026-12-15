@@ -890,3 +890,35 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 .nbx summary{cursor:pointer;font-weight:600;color:var(--muted,#5b6b68);padding:4px 0}
 .nbx[open] summary{margin-bottom:8px}
 .nbxedit{margin-top:6px}.nbxedit input{flex:1;min-width:140px}
+
+/* v77 dental lab */
+.labx{flex-basis:100%;margin-top:6px}.labrow{flex-wrap:wrap}
+.dlx{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dlmini{display:inline-flex;gap:3px}.dlmini i{width:14px;height:6px;border-radius:3px;background:var(--line,#d9e2e0)}
+.dlmini i.st-lab{background:#f0b44c}.dlmini i.st-clinic{background:#5aa9e6}.dlmini i.st-done{background:var(--t-brand,#0f6b5e)}.dlmini i.st-redo{background:#d9534f}
+.dlst{display:flex;flex-direction:column;gap:6px;width:100%;margin:6px 0}
+.dlstrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line,#d9e2e0);border-radius:12px}
+.dlstrow.st-done{background:color-mix(in srgb,var(--t-brand,#0f6b5e) 7%,transparent)}
+.dlnum{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;background:var(--line,#e6eeec);font-weight:700;font-size:13px}
+.dlname{font-weight:600}.dlstrow .btnrow{margin-inline-start:auto}
+.dlfiles{width:100%;margin-top:6px}.dlflist{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dlflist li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.dlftag{font-size:11px;font-weight:700;background:#12302b;color:#fff;border-radius:6px;padding:2px 6px}
+.dlfn{flex:1;min-width:120px;word-break:break-all}
+.dlpick{border:1px dashed var(--line,#d9e2e0);border-radius:12px;padding:8px 12px}.dlpick legend{padding:0 6px;color:var(--muted,#5b6b68);font-size:14px}
+.dlpick .chip b{background:var(--t-brand,#0f6b5e);color:#fff;border-radius:50%;padding:0 6px;font-size:12px}
+.dlpick input[name=dl_custom]{flex:1;min-width:120px}
+.dlcard .dlhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+/* v77 clinical photos */
+.phconsbox{display:flex;flex-direction:column;gap:6px;margin:8px 0;padding:8px 10px;border-radius:12px;background:var(--soft,#f4f7f6)}
+.phcons{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.phcons>span:first-child{min-width:130px}
+.phset{border:1px solid var(--line,#d9e2e0);border-radius:14px;padding:10px;margin-top:10px}.phset.feat{border-color:#e7b93c;box-shadow:0 0 0 2px #f6e2a6 inset}
+.phhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.phhead small{display:block}
+.phcols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}@media(max-width:560px){.phcols{grid-template-columns:1fr}}
+.phcol{display:flex;flex-direction:column;gap:6px}.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+.phit{position:relative;margin:0}.phit img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#eee}
+.phx{position:absolute;top:3px;inset-inline-end:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;line-height:1}
+.phx.danger{background:#d9534f}
+.phpromo{margin-top:10px}.phpromo img{width:100%;max-width:420px;border-radius:12px;display:block;margin-bottom:8px}
+.pflist{display:flex;flex-direction:column;gap:6px;margin:8px 0}.pfitem{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line,#e6eeec)}
+.pfitem small{flex:1}.pfacts{margin-top:10px}
+.pfposts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.pfposts figure{margin:0}.pfposts img{width:100%;border-radius:12px;display:block}.pfposts figcaption{margin-top:6px}
