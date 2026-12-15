@@ -1824,6 +1824,8 @@ window.RAFIQ_I18N.en = {
   pm_save: "Save patient",
   pm_cancel: "Cancel",
   pm_need: "Enter the name and a valid mobile number",
+  nbx_title: 'More details (optional)', nbx_legacy: 'File number in the old system', nbx_nid: 'National ID / Iqama', nbx_note: 'Note for the team',
+  nbx_err: 'Could not save, please try again', nbx_fail: 'Booked, but the extra details could not be saved', nbx_old: 'Old file {n}', nbx_add: '+ Old file number', nbx_edit: 'Edit',
   pm_birth_bad: "Invalid birth year",
   pm_dup: "A patient with this mobile number already exists",
   pm_limit: "You've reached your plan limit. Upgrade to add more patients",

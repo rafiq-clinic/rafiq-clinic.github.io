@@ -886,3 +886,7 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 .btn.sms,.btn.mail{text-decoration:none;display:inline-flex;align-items:center}
 .mrow+.shrow{margin:-4px 0 10px}
 .shrow .btnrow{margin-top:0}
+.nbx{border:1px dashed var(--line,#d9e2e0);border-radius:12px;padding:8px 12px}
+.nbx summary{cursor:pointer;font-weight:600;color:var(--muted,#5b6b68);padding:4px 0}
+.nbx[open] summary{margin-bottom:8px}
+.nbxedit{margin-top:6px}.nbxedit input{flex:1;min-width:140px}

@@ -99,16 +99,35 @@
         ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
         <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
         <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
+        ${extraFields(nb)}
         <button class="btn primary" ${nb.busy ? 'disabled' : ''}>${esc(nb.busy ? t('saving') : t('wk_add'))}</button></form>` : ''}
       ${!nb.walk && nb.day ? (nb.slots === null ? `<p class="muted small">${esc(t('b_loading'))}</p>` : nb.slots.length ? `<div class="grid3">${nb.slots.map(x => `<button class="chip ${nb.slot === x ? 'sel' : ''}" data-act="s-nb-slot" data-v="${esc(x)}">${esc(f.time.format(new Date(x)))}</button>`).join('')}</div>` : `<p class="muted small">${esc(t('b_no_slots'))}</p>`) : ''}
       ${!nb.walk && nb.slot ? `<form data-act="s-nb" class="stack">
         ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
         <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
         <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
+        ${extraFields(nb)}
         <button class="btn primary" ${nb.busy ? 'disabled' : ''}>${esc(nb.busy ? t('saving') : t('b_confirm') + ' · ' + f.time.format(new Date(nb.slot)))}</button>
       </form>` : ''}
       ${nb.err ? `<p class="err" role="alert">${esc(nb.err)}</p>` : ''}
     </div>`;
+  }
+
+  // v74: بيانات اختيارية عند الحجز (رقم الملف القديم، الهوية، سنة الميلاد، الجنس، ملاحظة)
+  function extraFields(nb) {
+    const x = nb.x || {}, open = Object.keys(x).some(k => x[k]);
+    return `<details class="nbx" ${open ? 'open' : ''}><summary>${esc(t('nbx_title'))}</summary><div class="stack">
+      <label class="field"><span>${esc(t('nbx_legacy'))}</span><input name="x_legacy" maxlength="40" dir="auto" autocomplete="off" value="${esc(x.legacy || '')}"></label>
+      <div class="row2"><label class="field"><span>${esc(t('nbx_nid'))}</span><input name="x_nid" maxlength="20" inputmode="numeric" dir="ltr" autocomplete="off" value="${esc(x.nid || '')}"></label>
+      <label class="field"><span>${esc(t('pm_birth'))}</span><input name="x_birth" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" dir="ltr" placeholder="1985" value="${esc(x.birth || '')}"></label></div>
+      <label class="field"><span>${esc(t('pm_sex'))}</span><select name="x_sex"><option value="">—</option><option value="m" ${x.sex === 'm' ? 'selected' : ''}>${esc(t('pm_male'))}</option><option value="f" ${x.sex === 'f' ? 'selected' : ''}>${esc(t('pm_female'))}</option></select></label>
+      <label class="field"><span>${esc(t('nbx_note'))}</span><textarea name="x_note" rows="2" maxlength="2000">${esc(x.note || '')}</textarea></label>
+    </div></details>`;
+  }
+  async function saveExtra(nb, patientId) {
+    const x = nb.x || {}; if (!Object.keys(x).some(k => x[k])) return;
+    try { await store.patientSetExtra({ patientId, phone: nb.phone, doctorId: nb.doctor, legacy: x.legacy, nid: x.nid, birth: x.birth, sex: x.sex, note: x.note }); nb.x = {}; }
+    catch (e) { nb.done += ' · ⚠️ ' + t('nbx_fail'); }
   }
 
   function viewUpcoming(org) {
@@ -321,18 +340,22 @@
     const fd = new FormData(form), nb = M.nb;
     nb.name = String(fd.get('name') || '').trim(); nb.phone = String(fd.get('phone') || '').trim();
     if (nb.name.length < 2 || nb.phone.replace(/\D/g, '').length < 8) { nb.err = t('b_err_data'); return rerender(); }
+    nb.x = { legacy: String(fd.get('x_legacy') || '').trim(), nid: String(fd.get('x_nid') || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s/g, ''), birth: String(fd.get('x_birth') || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(), sex: String(fd.get('x_sex') || ''), note: String(fd.get('x_note') || '').trim() };
+    if (nb.x.birth && (!/^\d{4}$/.test(nb.x.birth) || +nb.x.birth < 1900 || +nb.x.birth > new Date().getFullYear())) { nb.err = t('pm_birth_bad'); return rerender(); }
     nb.busy = true; nb.err = ''; rerender();
     if (nb.walk) {
       try {
         const r = await store.staffWalkin({ doctorId: nb.doctor, name: nb.name, phone: nb.phone, typeId: fd.get('type') || null });
         nb.done = nb.name + ' · ' + t('wk_queue_no', { n: (r && r.queue_no) || '—' }) + (M.doctors.length > 1 ? ' · ' + docName(nb.doctor) : '');
+        await saveExtra(nb, null);
         nb.busy = false; const from = new Date(); from.setHours(0, 0, 0, 0); try { M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString()); } catch (x) {} return rerender();
       } catch (e) { nb.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); nb.busy = false; return rerender(); }
     }
     try {
-      await store.staffBook({ doctorId: nb.doctor, startsAt: nb.slot, name: nb.name, phone: nb.phone, typeId: fd.get('type') || null });
+      const bk = await store.staffBook({ doctorId: nb.doctor, startsAt: nb.slot, name: nb.name, phone: nb.phone, typeId: fd.get('type') || null });
       const f = fmt(org);
       nb.done = nb.name + ' · ' + f.day.format(new Date(nb.slot)) + ' · ' + f.time.format(new Date(nb.slot)) + (M.doctors.length > 1 ? ' · ' + docName(nb.doctor) : '');
+      await saveExtra(nb, bk && bk.patient_id);
       const from = new Date(); from.setHours(0, 0, 0, 0);
       M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
     } catch (e) { nb.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); nb.slot = null; try { nb.slots = await store.freeSlots(nb.doctor, store.localDate(nb.day)); } catch (x) {} }

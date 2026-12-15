@@ -160,7 +160,7 @@
     async listPatients(q) {
       q = (q || '').trim();
       return (mem.patients || []).map((p, i) => ({ ...p, file_no: p.file_no || i + 1 }))
-        .filter(p => !q || p.full_name.includes(q) || p.phone.includes(/^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q) || String(p.file_no) === q || (mem.extras || []).some(x => x.patient_id === p.id && x.value.includes(q))).reverse();
+        .filter(p => !q || p.full_name.includes(q) || p.phone.includes(/^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q) || String(p.file_no) === q || (p.legacy_no && String(p.legacy_no).includes(q)) || (mem.extras || []).some(x => x.patient_id === p.id && x.value.includes(q))).reverse();
     },
     async getPatient(id) {
       const ps = await this.listPatients(''); const p = ps.find(x => x.id === id); if (!p) return null;
@@ -254,6 +254,14 @@
       mem.teamNotes = (mem.teamNotes || []).concat([n]); save(mem); return n;
     },
     async delTeamNote(id) { mem.teamNotes = (mem.teamNotes || []).filter(n => n.id !== id); save(mem); },
+    async patientClearLegacy(id) { const p = (mem.patients || []).find(x => x.id === id); if (p) { delete p.legacy_no; save(mem); } },
+    async patientSetExtra({ patientId, phone, doctorId, legacy, nid, birth, sex, note }) {
+      const ps = mem.patients || []; const n = String(phone || '').replace(/\D/g, '').replace(/^0+/, '');
+      const p = patientId ? ps.find(x => x.id === patientId) : ps.slice().reverse().find(x => String(x.phone || '').replace(/\D/g, '').replace(/^0+/, '').endsWith(n.slice(-9)));
+      if (!p) throw new Error('غير موجود');
+      if (legacy) p.legacy_no = String(legacy).trim().slice(0, 40); if (nid) p.national_id = String(nid).replace(/\s/g, ''); if (birth) p.birth_year = +birth; if (sex === 'm' || sex === 'f') p.sex = sex;
+      save(mem); if (note) await this.addTeamNote(mem.org.id, p.id, String(note).slice(0, 2000)); return p.id;
+    },
     async walkinCfg(slug) { const o = mem.org; if (!o || o.booking_slug !== slug) return null; return { enabled: o.walkin_enabled !== false, assign: o.walkin_assign || 'choose', fixed: false }; },
     async _demoWalkin(doctorId, name, phone, typeId) {
       if (!name || name.trim().length < 2 || String(phone || '').replace(/\D/g, '').length < 8) throw new Error('bad_data');
@@ -464,11 +472,11 @@
     async submitIntakeP(ptoken, answers) { const c = await client(); const { error } = await c.rpc('public_submit_intake_p', { p_token: ptoken, p_answers: answers }); if (error) throw new Error(error.message); },
     async listPatients(q) {
       const { c, org } = await this._me();
-      let qy = c.from('patients').select('id,file_no,full_name,phone,phone2,phone2_label,birth_year,sex,created_at,blocked_at').eq('org_id', org.id).order('created_at', { ascending: false }).limit(50);
+      let qy = c.from('patients').select('id,file_no,legacy_no,full_name,phone,phone2,phone2_label,birth_year,sex,created_at,blocked_at').eq('org_id', org.id).order('created_at', { ascending: false }).limit(50);
       q = (q || '').trim().replace(/[,()%]/g, '');
       const qp = /^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q;
       if (q) {
-        if (/^\d+$/.test(q) && q.length < 7) qy = qy.or(`file_no.eq.${q},phone.ilike.%${q}%`);
+        if (/^\d+$/.test(q) && q.length < 7) qy = qy.or(`file_no.eq.${q},phone.ilike.%${q}%,legacy_no.eq.${q}`);
         else {
           // بحث موحّد: الاسم/الجوال + عناوين الحالات والإجراءات (تحترم صلاحيات القراءة؛ أي فشل يتجاهل)
           let ids = [];
@@ -480,7 +488,7 @@
             ]);
             ids = [...new Set([...(a.data || []), ...(b.data || []), ...(x.data || [])].map(r => r.patient_id).filter(Boolean))];
           } catch (e) { ids = []; }
-          qy = qy.or(`full_name.ilike.%${q}%,phone.ilike.%${qp}%` + (ids.length ? `,id.in.(${ids.join(',')})` : ''));
+          qy = qy.or(`full_name.ilike.%${q}%,phone.ilike.%${qp}%,legacy_no.ilike.%${q}%` + (ids.length ? `,id.in.(${ids.join(',')})` : ''));
         }
       }
       const { data, error } = await qy; if (error) throw error; return data || [];
@@ -627,6 +635,12 @@
     async delTeamNote(id) { const c = await client(); const { error } = await c.from('patient_team_notes').delete().eq('id', id); if (error) throw new Error(error.message); },
     async walkinCfg(slug) { const c = await client(); const { data, error } = await c.rpc('public_walkin_cfg', { p_slug: slug }); if (error) throw error; return data; },
     async setWalkin(orgId, enabled, max, assign) { const c = await client(); const { error } = await c.rpc('set_walkin', { p_org: orgId, p_enabled: enabled, p_max: max, p_assign: assign || null }); if (error) throw new Error(error.message); },
+    async patientClearLegacy(id) { const c = await client(); const { error } = await c.from('patients').update({ legacy_no: null }).eq('id', id); if (error) throw new Error(error.message); },
+    async patientSetExtra({ patientId, phone, doctorId, legacy, nid, birth, sex, note }) {
+      const c = await client();
+      const { data, error } = await c.rpc('patient_set_extra', { p_patient: patientId || null, p_phone: patientId ? null : (phone || null), p_doctor: patientId ? null : (doctorId || null), p_legacy: legacy || null, p_nid: nid || null, p_birth: birth ? +birth : null, p_sex: sex || null, p_note: note || null });
+      if (error) throw new Error(error.message); return data;
+    },
     async staffBook({ doctorId, startsAt, name, phone, typeId }) {
       const c = await client();
       const { data, error } = await c.rpc('staff_book', { p_doctor: doctorId, p_starts_at: startsAt, p_full_name: name, p_phone: phone, p_type: typeId || null });

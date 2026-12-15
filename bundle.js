@@ -1859,6 +1859,8 @@ window.RAFIQ_I18N.ar = {
   pm_save: "حفظ المريض",
   pm_cancel: "إلغاء",
   pm_need: "أدخل الاسم ورقم جوال صحيح",
+  nbx_title: 'بيانات إضافية (اختياري)', nbx_legacy: 'رقم الملف في النظام القديم', nbx_nid: 'رقم الهوية / الإقامة', nbx_note: 'ملاحظة للفريق',
+  nbx_err: 'تعذّر الحفظ، حاول مرة أخرى', nbx_fail: 'حُجز الموعد، لكن تعذّر حفظ البيانات الإضافية', nbx_old: 'ملف قديم {n}', nbx_add: '+ رقم الملف القديم', nbx_edit: 'تعديل',
   pm_birth_bad: "سنة الميلاد غير صحيحة",
   pm_dup: "يوجد مريض مسجل بنفس رقم الجوال",
   pm_limit: "وصلت إلى حد باقتك. ارفع الباقة لإضافة مرضى أكثر",
@@ -3737,6 +3739,8 @@ window.RAFIQ_I18N.en = {
   pm_save: "Save patient",
   pm_cancel: "Cancel",
   pm_need: "Enter the name and a valid mobile number",
+  nbx_title: 'More details (optional)', nbx_legacy: 'File number in the old system', nbx_nid: 'National ID / Iqama', nbx_note: 'Note for the team',
+  nbx_err: 'Could not save, please try again', nbx_fail: 'Booked, but the extra details could not be saved', nbx_old: 'Old file {n}', nbx_add: '+ Old file number', nbx_edit: 'Edit',
   pm_birth_bad: "Invalid birth year",
   pm_dup: "A patient with this mobile number already exists",
   pm_limit: "You've reached your plan limit. Upgrade to add more patients",
@@ -4267,7 +4271,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async listPatients(q) {
       q = (q || '').trim();
       return (mem.patients || []).map((p, i) => ({ ...p, file_no: p.file_no || i + 1 }))
-        .filter(p => !q || p.full_name.includes(q) || p.phone.includes(/^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q) || String(p.file_no) === q || (mem.extras || []).some(x => x.patient_id === p.id && x.value.includes(q))).reverse();
+        .filter(p => !q || p.full_name.includes(q) || p.phone.includes(/^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q) || String(p.file_no) === q || (p.legacy_no && String(p.legacy_no).includes(q)) || (mem.extras || []).some(x => x.patient_id === p.id && x.value.includes(q))).reverse();
     },
     async getPatient(id) {
       const ps = await this.listPatients(''); const p = ps.find(x => x.id === id); if (!p) return null;
@@ -4361,6 +4365,14 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
       mem.teamNotes = (mem.teamNotes || []).concat([n]); save(mem); return n;
     },
     async delTeamNote(id) { mem.teamNotes = (mem.teamNotes || []).filter(n => n.id !== id); save(mem); },
+    async patientClearLegacy(id) { const p = (mem.patients || []).find(x => x.id === id); if (p) { delete p.legacy_no; save(mem); } },
+    async patientSetExtra({ patientId, phone, doctorId, legacy, nid, birth, sex, note }) {
+      const ps = mem.patients || []; const n = String(phone || '').replace(/\D/g, '').replace(/^0+/, '');
+      const p = patientId ? ps.find(x => x.id === patientId) : ps.slice().reverse().find(x => String(x.phone || '').replace(/\D/g, '').replace(/^0+/, '').endsWith(n.slice(-9)));
+      if (!p) throw new Error('غير موجود');
+      if (legacy) p.legacy_no = String(legacy).trim().slice(0, 40); if (nid) p.national_id = String(nid).replace(/\s/g, ''); if (birth) p.birth_year = +birth; if (sex === 'm' || sex === 'f') p.sex = sex;
+      save(mem); if (note) await this.addTeamNote(mem.org.id, p.id, String(note).slice(0, 2000)); return p.id;
+    },
     async walkinCfg(slug) { const o = mem.org; if (!o || o.booking_slug !== slug) return null; return { enabled: o.walkin_enabled !== false, assign: o.walkin_assign || 'choose', fixed: false }; },
     async _demoWalkin(doctorId, name, phone, typeId) {
       if (!name || name.trim().length < 2 || String(phone || '').replace(/\D/g, '').length < 8) throw new Error('bad_data');
@@ -4571,11 +4583,11 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async submitIntakeP(ptoken, answers) { const c = await client(); const { error } = await c.rpc('public_submit_intake_p', { p_token: ptoken, p_answers: answers }); if (error) throw new Error(error.message); },
     async listPatients(q) {
       const { c, org } = await this._me();
-      let qy = c.from('patients').select('id,file_no,full_name,phone,phone2,phone2_label,birth_year,sex,created_at,blocked_at').eq('org_id', org.id).order('created_at', { ascending: false }).limit(50);
+      let qy = c.from('patients').select('id,file_no,legacy_no,full_name,phone,phone2,phone2_label,birth_year,sex,created_at,blocked_at').eq('org_id', org.id).order('created_at', { ascending: false }).limit(50);
       q = (q || '').trim().replace(/[,()%]/g, '');
       const qp = /^\d{7,}$/.test(q) ? q.replace(/^0+/, '') : q;
       if (q) {
-        if (/^\d+$/.test(q) && q.length < 7) qy = qy.or(`file_no.eq.${q},phone.ilike.%${q}%`);
+        if (/^\d+$/.test(q) && q.length < 7) qy = qy.or(`file_no.eq.${q},phone.ilike.%${q}%,legacy_no.eq.${q}`);
         else {
           // بحث موحّد: الاسم/الجوال + عناوين الحالات والإجراءات (تحترم صلاحيات القراءة؛ أي فشل يتجاهل)
           let ids = [];
@@ -4587,7 +4599,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
             ]);
             ids = [...new Set([...(a.data || []), ...(b.data || []), ...(x.data || [])].map(r => r.patient_id).filter(Boolean))];
           } catch (e) { ids = []; }
-          qy = qy.or(`full_name.ilike.%${q}%,phone.ilike.%${qp}%` + (ids.length ? `,id.in.(${ids.join(',')})` : ''));
+          qy = qy.or(`full_name.ilike.%${q}%,phone.ilike.%${qp}%,legacy_no.ilike.%${q}%` + (ids.length ? `,id.in.(${ids.join(',')})` : ''));
         }
       }
       const { data, error } = await qy; if (error) throw error; return data || [];
@@ -4734,6 +4746,12 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async delTeamNote(id) { const c = await client(); const { error } = await c.from('patient_team_notes').delete().eq('id', id); if (error) throw new Error(error.message); },
     async walkinCfg(slug) { const c = await client(); const { data, error } = await c.rpc('public_walkin_cfg', { p_slug: slug }); if (error) throw error; return data; },
     async setWalkin(orgId, enabled, max, assign) { const c = await client(); const { error } = await c.rpc('set_walkin', { p_org: orgId, p_enabled: enabled, p_max: max, p_assign: assign || null }); if (error) throw new Error(error.message); },
+    async patientClearLegacy(id) { const c = await client(); const { error } = await c.from('patients').update({ legacy_no: null }).eq('id', id); if (error) throw new Error(error.message); },
+    async patientSetExtra({ patientId, phone, doctorId, legacy, nid, birth, sex, note }) {
+      const c = await client();
+      const { data, error } = await c.rpc('patient_set_extra', { p_patient: patientId || null, p_phone: patientId ? null : (phone || null), p_doctor: patientId ? null : (doctorId || null), p_legacy: legacy || null, p_nid: nid || null, p_birth: birth ? +birth : null, p_sex: sex || null, p_note: note || null });
+      if (error) throw new Error(error.message); return data;
+    },
     async staffBook({ doctorId, startsAt, name, phone, typeId }) {
       const c = await client();
       const { data, error } = await c.rpc('staff_book', { p_doctor: doctorId, p_starts_at: startsAt, p_full_name: name, p_phone: phone, p_type: typeId || null });
@@ -6498,16 +6516,35 @@ window.RAFIQ_EXPLAIN = {
         ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
         <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
         <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
+        ${extraFields(nb)}
         <button class="btn primary" ${nb.busy ? 'disabled' : ''}>${esc(nb.busy ? t('saving') : t('wk_add'))}</button></form>` : ''}
       ${!nb.walk && nb.day ? (nb.slots === null ? `<p class="muted small">${esc(t('b_loading'))}</p>` : nb.slots.length ? `<div class="grid3">${nb.slots.map(x => `<button class="chip ${nb.slot === x ? 'sel' : ''}" data-act="s-nb-slot" data-v="${esc(x)}">${esc(f.time.format(new Date(x)))}</button>`).join('')}</div>` : `<p class="muted small">${esc(t('b_no_slots'))}</p>`) : ''}
       ${!nb.walk && nb.slot ? `<form data-act="s-nb" class="stack">
         ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
         <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
         <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
+        ${extraFields(nb)}
         <button class="btn primary" ${nb.busy ? 'disabled' : ''}>${esc(nb.busy ? t('saving') : t('b_confirm') + ' · ' + f.time.format(new Date(nb.slot)))}</button>
       </form>` : ''}
       ${nb.err ? `<p class="err" role="alert">${esc(nb.err)}</p>` : ''}
     </div>`;
+  }
+
+  // v74: بيانات اختيارية عند الحجز (رقم الملف القديم، الهوية، سنة الميلاد، الجنس، ملاحظة)
+  function extraFields(nb) {
+    const x = nb.x || {}, open = Object.keys(x).some(k => x[k]);
+    return `<details class="nbx" ${open ? 'open' : ''}><summary>${esc(t('nbx_title'))}</summary><div class="stack">
+      <label class="field"><span>${esc(t('nbx_legacy'))}</span><input name="x_legacy" maxlength="40" dir="auto" autocomplete="off" value="${esc(x.legacy || '')}"></label>
+      <div class="row2"><label class="field"><span>${esc(t('nbx_nid'))}</span><input name="x_nid" maxlength="20" inputmode="numeric" dir="ltr" autocomplete="off" value="${esc(x.nid || '')}"></label>
+      <label class="field"><span>${esc(t('pm_birth'))}</span><input name="x_birth" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" dir="ltr" placeholder="1985" value="${esc(x.birth || '')}"></label></div>
+      <label class="field"><span>${esc(t('pm_sex'))}</span><select name="x_sex"><option value="">—</option><option value="m" ${x.sex === 'm' ? 'selected' : ''}>${esc(t('pm_male'))}</option><option value="f" ${x.sex === 'f' ? 'selected' : ''}>${esc(t('pm_female'))}</option></select></label>
+      <label class="field"><span>${esc(t('nbx_note'))}</span><textarea name="x_note" rows="2" maxlength="2000">${esc(x.note || '')}</textarea></label>
+    </div></details>`;
+  }
+  async function saveExtra(nb, patientId) {
+    const x = nb.x || {}; if (!Object.keys(x).some(k => x[k])) return;
+    try { await store.patientSetExtra({ patientId, phone: nb.phone, doctorId: nb.doctor, legacy: x.legacy, nid: x.nid, birth: x.birth, sex: x.sex, note: x.note }); nb.x = {}; }
+    catch (e) { nb.done += ' · ⚠️ ' + t('nbx_fail'); }
   }
 
   function viewUpcoming(org) {
@@ -6720,18 +6757,22 @@ window.RAFIQ_EXPLAIN = {
     const fd = new FormData(form), nb = M.nb;
     nb.name = String(fd.get('name') || '').trim(); nb.phone = String(fd.get('phone') || '').trim();
     if (nb.name.length < 2 || nb.phone.replace(/\D/g, '').length < 8) { nb.err = t('b_err_data'); return rerender(); }
+    nb.x = { legacy: String(fd.get('x_legacy') || '').trim(), nid: String(fd.get('x_nid') || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s/g, ''), birth: String(fd.get('x_birth') || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(), sex: String(fd.get('x_sex') || ''), note: String(fd.get('x_note') || '').trim() };
+    if (nb.x.birth && (!/^\d{4}$/.test(nb.x.birth) || +nb.x.birth < 1900 || +nb.x.birth > new Date().getFullYear())) { nb.err = t('pm_birth_bad'); return rerender(); }
     nb.busy = true; nb.err = ''; rerender();
     if (nb.walk) {
       try {
         const r = await store.staffWalkin({ doctorId: nb.doctor, name: nb.name, phone: nb.phone, typeId: fd.get('type') || null });
         nb.done = nb.name + ' · ' + t('wk_queue_no', { n: (r && r.queue_no) || '—' }) + (M.doctors.length > 1 ? ' · ' + docName(nb.doctor) : '');
+        await saveExtra(nb, null);
         nb.busy = false; const from = new Date(); from.setHours(0, 0, 0, 0); try { M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString()); } catch (x) {} return rerender();
       } catch (e) { nb.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); nb.busy = false; return rerender(); }
     }
     try {
-      await store.staffBook({ doctorId: nb.doctor, startsAt: nb.slot, name: nb.name, phone: nb.phone, typeId: fd.get('type') || null });
+      const bk = await store.staffBook({ doctorId: nb.doctor, startsAt: nb.slot, name: nb.name, phone: nb.phone, typeId: fd.get('type') || null });
       const f = fmt(org);
       nb.done = nb.name + ' · ' + f.day.format(new Date(nb.slot)) + ' · ' + f.time.format(new Date(nb.slot)) + (M.doctors.length > 1 ? ' · ' + docName(nb.doctor) : '');
+      await saveExtra(nb, bk && bk.patient_id);
       const from = new Date(); from.setHours(0, 0, 0, 0);
       M.appts = await store.listAppointments(from.toISOString(), new Date(from.getTime() + 8 * 864e5).toISOString());
     } catch (e) { nb.err = window.RAFIQ_I18N.err(e.message) || t('err_generic'); nb.slot = null; try { nb.slots = await store.freeSlots(nb.doctor, store.localDate(nb.day)); } catch (x) {} }
@@ -6994,7 +7035,7 @@ window.RAFIQ_EXPLAIN = {
       <button class="prow${P.data && P.data.patient && P.data.patient.id === p.id ? ' on' : ''}" data-act="p-open" data-id="${esc(p.id)}">
         <span class="av">${esc((p.full_name || '?').trim().charAt(0))}</span>
         <span class="pw"><b>${esc(p.full_name)}${p.blocked_at ? ` <span class="pill bad">⛔ ${esc(t('bk_short'))}</span>` : ''}</b><small dir="ltr">${esc(showPhone(p.phone))}</small></span>
-        <small class="fno">${esc(t('file_no', { n: p.file_no }))}</small>
+        <small class="fno">${esc(t('file_no', { n: p.file_no }))}${p.legacy_no ? ' · ' + esc(t('nbx_old', { n: p.legacy_no })) : ''}</small>
       </button>`).join('')}</div>`;
     return `<h1>${esc(t('m_patients_title'))}</h1>
       ${P.adding ? `<form data-act="p-add-save" class="card stack pm-add" data-noguard>
@@ -7003,6 +7044,7 @@ window.RAFIQ_EXPLAIN = {
         <label class="field"><span>${esc(t('pm_phone'))}</span><input name="phone" required inputmode="tel" dir="ltr" maxlength="20" autocomplete="off" value="${esc((P.addForm || {}).phone || '')}"></label>
         <div class="row2"><label class="field"><span>${esc(t('pm_sex'))}</span><select name="sex"><option value="">—</option><option value="m" ${(P.addForm || {}).sex === 'm' ? 'selected' : ''}>${esc(t('pm_male'))}</option><option value="f" ${(P.addForm || {}).sex === 'f' ? 'selected' : ''}>${esc(t('pm_female'))}</option></select></label>
         <label class="field"><span>${esc(t('pm_birth'))}</span><input name="birth_year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" dir="ltr" placeholder="1985" value="${esc((P.addForm || {}).birth_year || '')}"></label></div>
+        <label class="field"><span>${esc(t('nbx_legacy'))}</span><input name="legacy_no" maxlength="40" dir="auto" autocomplete="off" value="${esc((P.addForm || {}).legacy_no || '')}"></label>
         ${P.addErr ? `<p class="err" role="alert">${esc(P.addErr)}</p>` : ''}
         <div class="btnrow start"><button class="btn primary" ${P.addBusy ? 'disabled' : ''}>${esc(t('pm_save'))}</button>
           <button type="button" class="btn ghost" data-act="p-add-cancel">${esc(t('pm_cancel'))}</button></div>
@@ -7038,7 +7080,9 @@ window.RAFIQ_EXPLAIN = {
     return `
     <section class="phead card">
       <span class="av big">${esc((p.full_name || '?').trim().charAt(0))}</span>
-      <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
+      <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}${p.legacy_no ? ' · <b>' + esc(t('nbx_old', { n: p.legacy_no })) + '</b>' : ''}
+        <button type="button" class="btn link small" data-act="p-legacy-edit">${esc(t(p.legacy_no ? 'nbx_edit' : 'nbx_add'))}</button></p>
+        ${P.legacyEdit ? `<form data-act="p-legacy-save" class="btnrow start nbxedit" data-noguard><input name="legacy_no" maxlength="40" dir="auto" aria-label="${esc(t('nbx_legacy'))}" placeholder="${esc(t('nbx_legacy'))}" value="${esc(p.legacy_no || '')}"><button class="btn small primary">${esc(t('pm_save'))}</button><button type="button" class="btn small ghost" data-act="p-legacy-edit">${esc(t('pm_cancel'))}</button></form>${P.legacyErr ? `<p class="err small" role="alert">${esc(P.legacyErr)}</p>` : ''}` : ''}</div>
     </section>
     ${window.RafiqMods ? window.RafiqMods.notesCard(d) : ''}
     ${extrasCard(d)}
@@ -7150,6 +7194,7 @@ window.RAFIQ_EXPLAIN = {
     if (a === 'p-open') return ctx.openPatient(el.dataset.id);
     if (a === 'p-ai') { P.ai = !P.ai; P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
     if (a === 'p-intake-copy') { try { await navigator.clipboard.writeText(el.dataset.v); P.copied = 'intake'; ctx.rerender(); setTimeout(() => { P.copied = ''; ctx.rerender(); }, 1800); } catch (e) {} return; }
+    if (a === 'p-legacy-edit') { P.legacyEdit = !P.legacyEdit; P.legacyErr = ''; return ctx.rerender(); }
     if (a === 'p-add-open') { P.adding = true; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-add-cancel') { P.adding = false; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-kind') { P.kind = el.value; return; }
@@ -7198,15 +7243,26 @@ window.RAFIQ_EXPLAIN = {
   async function submit(form, ctx) {
     const a = form.dataset.act, fd = new FormData(form);
     if (a === 'p-search') { P.q = String(fd.get('q') || ''); P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
+    if (a === 'p-legacy-save') {
+      const v = String(fd.get('legacy_no') || '').trim(), p = P.data && P.data.patient; if (!p) return;
+      try {
+        if (v) await store.patientSetExtra({ patientId: p.id, legacy: v });
+        else await store.patientClearLegacy(p.id);
+        p.legacy_no = v || null; P.legacyEdit = false; P.legacyErr = '';
+      } catch (e) { P.legacyErr = t('nbx_err'); }
+      return ctx.rerender();
+    }
     if (a === 'p-add-save') {
       const full_name = String(fd.get('full_name') || '').trim(), phone = String(fd.get('phone') || '').replace(/\s/g, '');
       const by = String(fd.get('birth_year') || '').trim(), sex = String(fd.get('sex') || '') || null;
-      P.addForm = { full_name: String(fd.get('full_name') || ''), phone: String(fd.get('phone') || ''), sex: sex || '', birth_year: by };
+      const legacy = String(fd.get('legacy_no') || '').trim();
+      P.addForm = { full_name: String(fd.get('full_name') || ''), phone: String(fd.get('phone') || ''), sex: sex || '', birth_year: by, legacy_no: legacy };
       if (!full_name || phone.length < 7) { P.addErr = t('pm_need'); ctx.rerender(); return; }
       if (by && (!/^\d{4}$/.test(by) || +by < 1900 || +by > new Date().getFullYear())) { P.addErr = t('pm_birth_bad'); ctx.rerender(); return; }
       P.addErr = ''; P.addBusy = true; ctx.rerender();
       try {
         const row = await store.patientAdd({ full_name, phone, sex, birth_year: by ? +by : null });
+        if (legacy && row && row.id && store.patientSetExtra) { try { await store.patientSetExtra({ patientId: row.id, legacy }); } catch (x) {} }
         P.addBusy = false; P.adding = false; P.addForm = null; P.q = ''; P.list = null; ctx.rerender();
         await loadList(ctx.rerender);
         return ctx.openPatient(row.id);

@@ -237,7 +237,7 @@
       <button class="prow${P.data && P.data.patient && P.data.patient.id === p.id ? ' on' : ''}" data-act="p-open" data-id="${esc(p.id)}">
         <span class="av">${esc((p.full_name || '?').trim().charAt(0))}</span>
         <span class="pw"><b>${esc(p.full_name)}${p.blocked_at ? ` <span class="pill bad">⛔ ${esc(t('bk_short'))}</span>` : ''}</b><small dir="ltr">${esc(showPhone(p.phone))}</small></span>
-        <small class="fno">${esc(t('file_no', { n: p.file_no }))}</small>
+        <small class="fno">${esc(t('file_no', { n: p.file_no }))}${p.legacy_no ? ' · ' + esc(t('nbx_old', { n: p.legacy_no })) : ''}</small>
       </button>`).join('')}</div>`;
     return `<h1>${esc(t('m_patients_title'))}</h1>
       ${P.adding ? `<form data-act="p-add-save" class="card stack pm-add" data-noguard>
@@ -246,6 +246,7 @@
         <label class="field"><span>${esc(t('pm_phone'))}</span><input name="phone" required inputmode="tel" dir="ltr" maxlength="20" autocomplete="off" value="${esc((P.addForm || {}).phone || '')}"></label>
         <div class="row2"><label class="field"><span>${esc(t('pm_sex'))}</span><select name="sex"><option value="">—</option><option value="m" ${(P.addForm || {}).sex === 'm' ? 'selected' : ''}>${esc(t('pm_male'))}</option><option value="f" ${(P.addForm || {}).sex === 'f' ? 'selected' : ''}>${esc(t('pm_female'))}</option></select></label>
         <label class="field"><span>${esc(t('pm_birth'))}</span><input name="birth_year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" dir="ltr" placeholder="1985" value="${esc((P.addForm || {}).birth_year || '')}"></label></div>
+        <label class="field"><span>${esc(t('nbx_legacy'))}</span><input name="legacy_no" maxlength="40" dir="auto" autocomplete="off" value="${esc((P.addForm || {}).legacy_no || '')}"></label>
         ${P.addErr ? `<p class="err" role="alert">${esc(P.addErr)}</p>` : ''}
         <div class="btnrow start"><button class="btn primary" ${P.addBusy ? 'disabled' : ''}>${esc(t('pm_save'))}</button>
           <button type="button" class="btn ghost" data-act="p-add-cancel">${esc(t('pm_cancel'))}</button></div>
@@ -281,7 +282,9 @@
     return `
     <section class="phead card">
       <span class="av big">${esc((p.full_name || '?').trim().charAt(0))}</span>
-      <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}</p></div>
+      <div><h1>${esc(p.full_name)}</h1><p class="muted">${esc(age)}<span dir="ltr">${esc(showPhone(p.phone))}</span> · ${esc(t('file_no', { n: p.file_no }))}${p.legacy_no ? ' · <b>' + esc(t('nbx_old', { n: p.legacy_no })) + '</b>' : ''}
+        <button type="button" class="btn link small" data-act="p-legacy-edit">${esc(t(p.legacy_no ? 'nbx_edit' : 'nbx_add'))}</button></p>
+        ${P.legacyEdit ? `<form data-act="p-legacy-save" class="btnrow start nbxedit" data-noguard><input name="legacy_no" maxlength="40" dir="auto" aria-label="${esc(t('nbx_legacy'))}" placeholder="${esc(t('nbx_legacy'))}" value="${esc(p.legacy_no || '')}"><button class="btn small primary">${esc(t('pm_save'))}</button><button type="button" class="btn small ghost" data-act="p-legacy-edit">${esc(t('pm_cancel'))}</button></form>${P.legacyErr ? `<p class="err small" role="alert">${esc(P.legacyErr)}</p>` : ''}` : ''}</div>
     </section>
     ${window.RafiqMods ? window.RafiqMods.notesCard(d) : ''}
     ${extrasCard(d)}
@@ -393,6 +396,7 @@
     if (a === 'p-open') return ctx.openPatient(el.dataset.id);
     if (a === 'p-ai') { P.ai = !P.ai; P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
     if (a === 'p-intake-copy') { try { await navigator.clipboard.writeText(el.dataset.v); P.copied = 'intake'; ctx.rerender(); setTimeout(() => { P.copied = ''; ctx.rerender(); }, 1800); } catch (e) {} return; }
+    if (a === 'p-legacy-edit') { P.legacyEdit = !P.legacyEdit; P.legacyErr = ''; return ctx.rerender(); }
     if (a === 'p-add-open') { P.adding = true; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-add-cancel') { P.adding = false; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
     if (a === 'p-kind') { P.kind = el.value; return; }
@@ -441,15 +445,26 @@
   async function submit(form, ctx) {
     const a = form.dataset.act, fd = new FormData(form);
     if (a === 'p-search') { P.q = String(fd.get('q') || ''); P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
+    if (a === 'p-legacy-save') {
+      const v = String(fd.get('legacy_no') || '').trim(), p = P.data && P.data.patient; if (!p) return;
+      try {
+        if (v) await store.patientSetExtra({ patientId: p.id, legacy: v });
+        else await store.patientClearLegacy(p.id);
+        p.legacy_no = v || null; P.legacyEdit = false; P.legacyErr = '';
+      } catch (e) { P.legacyErr = t('nbx_err'); }
+      return ctx.rerender();
+    }
     if (a === 'p-add-save') {
       const full_name = String(fd.get('full_name') || '').trim(), phone = String(fd.get('phone') || '').replace(/\s/g, '');
       const by = String(fd.get('birth_year') || '').trim(), sex = String(fd.get('sex') || '') || null;
-      P.addForm = { full_name: String(fd.get('full_name') || ''), phone: String(fd.get('phone') || ''), sex: sex || '', birth_year: by };
+      const legacy = String(fd.get('legacy_no') || '').trim();
+      P.addForm = { full_name: String(fd.get('full_name') || ''), phone: String(fd.get('phone') || ''), sex: sex || '', birth_year: by, legacy_no: legacy };
       if (!full_name || phone.length < 7) { P.addErr = t('pm_need'); ctx.rerender(); return; }
       if (by && (!/^\d{4}$/.test(by) || +by < 1900 || +by > new Date().getFullYear())) { P.addErr = t('pm_birth_bad'); ctx.rerender(); return; }
       P.addErr = ''; P.addBusy = true; ctx.rerender();
       try {
         const row = await store.patientAdd({ full_name, phone, sex, birth_year: by ? +by : null });
+        if (legacy && row && row.id && store.patientSetExtra) { try { await store.patientSetExtra({ patientId: row.id, legacy }); } catch (x) {} }
         P.addBusy = false; P.adding = false; P.addForm = null; P.q = ''; P.list = null; ctx.rerender();
         await loadList(ctx.rerender);
         return ctx.openPatient(row.id);
