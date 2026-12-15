@@ -6,7 +6,7 @@
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
   const fDate = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'long' });
 
-  const T = { loaded: false, err: '', busy: false, members: [], invites: [], role: 'reception', dep: '', last: null, copied: '', selfDoc: false, selfDep: '', confirm: '' };
+  const T = { loaded: false, err: '', busy: false, members: [], invites: [], role: 'reception', dep: '', last: null, copied: '', share: '', selfDoc: false, selfDep: '', confirm: '' };
 
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   const inviteLink = (tok) => base() + 'index.html?invite=' + encodeURIComponent(tok);
@@ -22,10 +22,13 @@
     T.loaded = true; rerender();
   }
 
+  const msgFor = (org, inv) => t('tm_wa', { org: org.name, role: t('role_' + inv.role), link: inviteLink(inv.token) });
+  const shareRow = (text, link, fallback) => window.RafiqChan && window.RafiqChan.share ? window.RafiqChan.share(text, link) : `<div class="btnrow wrap start">${fallback}</div>`;
+
   function inviteCard(org) {
     const complex = org.kind === 'complex';
     const roles = (complex ? ['doctor', 'reception'] : ['reception']).concat(window.RafiqStore.orgHasLab && window.RafiqStore.orgHasLab(org) ? ['lab'] : []).concat(['hr', 'nurse', 'radtech']);
-    const wa = T.last ? 'https://wa.me/?text=' + encodeURIComponent(t('tm_wa', { org: org.name, role: t('role_' + T.last.role), link: inviteLink(T.last.token) })) : '';
+    const wa = T.last ? 'https://wa.me/?text=' + encodeURIComponent(msgFor(org, T.last)) : '';
     return `<section class="card">
       <h2>${esc(t('tm_invite_title'))}</h2>
       <form data-act="t-invite" class="stack">
@@ -39,10 +42,8 @@
         <p><b>${esc(t('tm_link_ready'))}</b></p>
         <p class="small muted">${esc(t('tm_link_hint'))}</p>
         <div class="linkrow"><code dir="ltr">${esc(inviteLink(T.last.token))}</code></div>
-        <div class="btnrow wrap start">
-          <a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('tm_send_wa'))}</a>
-          <button class="btn small" data-act="t-copy" data-v="${esc(inviteLink(T.last.token))}">${esc(T.copied === T.last.token ? t('copied') : t('copy'))}</button>
-        </div></div>` : ''}
+        ${shareRow(msgFor(org, T.last), inviteLink(T.last.token), `<a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('tm_send_wa'))}</a>
+          <button class="btn small" data-act="t-copy" data-v="${esc(inviteLink(T.last.token))}">${esc(T.copied === T.last.token ? t('copied') : t('copy'))}</button>`)}</div>` : ''}
       ${!complex ? `<p class="note small">${esc(t('tm_clinic_note'))}</p>` : ''}
     </section>`;
   }
@@ -55,8 +56,9 @@
           <small>${esc(t('tm_expires', { d: fDate.format(new Date(i.expires_at)) }))}</small></div>
         <div class="mact">
           <button class="btn small" data-act="t-copy" data-v="${esc(inviteLink(i.token))}">${esc(T.copied === i.token ? t('copied') : t('tm_copy_link'))}</button>
+          <button class="btn small" data-act="t-share" data-id="${esc(i.id)}" aria-expanded="${T.share === i.id}">${esc(t('tm_share'))}</button>
           <button class="btn small ${T.confirm === 'inv' + i.id ? 'danger' : 'ghost'}" data-act="t-revoke" data-id="${esc(i.id)}">${esc(T.confirm === 'inv' + i.id ? t('tm_confirm') : t('tm_revoke'))}</button>
-        </div></div>`).join('')}
+        </div></div>${T.share === i.id ? shareRow(msgFor(org, i), inviteLink(i.token), '') : ''}`).join('')}
     </section>`;
   }
 
@@ -93,6 +95,7 @@
     if (a === 't-role') { T.role = el.dataset.v; T.last = null; return ctx.rerender(); }
     if (a === 't-dep' && ev.type === 'change') { T.dep = el.value; return; }
     if (a === 't-selfdep' && ev.type === 'change') { T.selfDep = el.value; return; }
+    if (a === 't-share') { T.share = T.share === el.dataset.id ? '' : el.dataset.id; ctx.rerender(); return; }
     if (a === 't-copy') { try { await navigator.clipboard.writeText(el.dataset.v); } catch (x) {} T.copied = (el.dataset.v.match(/invite=([^&]+)/) || [])[1] || ''; T.copied = decodeURIComponent(T.copied); ctx.rerender(); setTimeout(() => { T.copied = ''; ctx.rerender(); }, 1500); return; }
     if (a === 't-revoke') {
       if (T.confirm !== 'inv' + el.dataset.id) { T.confirm = 'inv' + el.dataset.id; return ctx.rerender(); }

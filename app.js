@@ -370,6 +370,7 @@
         <h2>${esc(t(clinic ? 'booking_link' : 'booking_link_complex'))}</h2>
         <div class="linkrow"><code dir="ltr">${esc(link)}</code>
           <button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(S.copied === link ? t('copied') : t('copy'))}</button></div>
+        ${window.RafiqChan && window.RafiqChan.share ? window.RafiqChan.share(o.name + '\n' + link, link, { copy: false }) : ''}
         ${myLink ? `<h2 class="sub">${esc(t('booking_link_mine'))}</h2><div class="linkrow"><code dir="ltr">${esc(myLink)}</code>
           <button class="btn small" data-act="copy" data-v="${esc(myLink)}">${esc(S.copied === myLink ? t('copied') : t('copy'))}</button></div>` : ''}
       </div>`}

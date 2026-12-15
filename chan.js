@@ -13,6 +13,7 @@
     ch_hint_tg_off: 'غير مربوط بعد: عند أول إرسال يصله رابط واتساب ليربط حسابه بالبوت مرة واحدة.',
     ch_saved: 'تم حفظ القناة ✓', ch_err: 'تعذّر الحفظ', tg_sent: 'أُرسلت عبر تيليجرام ✓', tg_nobot: 'بوت تيليجرام غير مفعّل بعد',
     tg_invite: 'مرحباً، لتصلك مواعيدك وتقاريرك من {org} على تيليجرام دون رسوم افتح الرابط واضغط «ابدأ»:\n{link}',
+    sh_wa: 'واتساب', sh_tg: 'تيليجرام', sh_sms: 'رسالة SMS', sh_mail: 'بريد', sh_more: 'تطبيقات أخرى', sh_copy: 'نسخ', sh_copied: 'تم النسخ ✓', sh_subj: 'رابط من العيادة الذكية', sh_via: 'أرسل الرابط عبر:',
     tg_invited: 'المريض غير مربوط بعد: فتحنا واتساب برابط الربط. بعد أن يضغط «ابدأ» أعد الإرسال.', tg_fail: 'تعذّر الإرسال عبر تيليجرام'
   };
   const EN = {
@@ -27,6 +28,7 @@
     ch_hint_tg_off: 'Not linked yet: on the first send, a WhatsApp link lets the patient connect to the bot once.',
     ch_saved: 'Channel saved ✓', ch_err: 'Could not save', tg_sent: 'Sent on Telegram ✓', tg_nobot: 'The Telegram bot is not enabled yet',
     tg_invite: 'Hello, to get your appointments and reports from {org} on Telegram, free of charge, open this link and tap “Start”:\n{link}',
+    sh_wa: 'WhatsApp', sh_tg: 'Telegram', sh_sms: 'SMS', sh_mail: 'Email', sh_more: 'Other apps', sh_copy: 'Copy', sh_copied: 'Copied ✓', sh_subj: 'A link from Smart Clinic', sh_via: 'Send the link via:',
     tg_invited: 'The patient is not linked yet: WhatsApp opened with the link. Send again after they tap “Start”.', tg_fail: 'Could not send on Telegram'
   };
   const L = I18.lang === 'en' ? EN : AR;
@@ -182,11 +184,41 @@
     } catch (err) { if (was) map[n] = was; else delete map[n]; s.value = was ? was.ch : 'whatsapp'; toast(t('ch_err')); }
   });
 
+
+  // ---------- v73: أزرار مشاركة موحّدة (واتساب، تيليجرام، SMS، بريد، مشاركة الجهاز، نسخ) ----------
+  function share(text, link, o) {
+    o = o || {};
+    const full = String(text || ''), lk = String(link || ''), ph = o.phone ? norm(o.phone) : '';
+    const rest = lk ? full.split(lk).join('').trim() : full;
+    const enc = encodeURIComponent;
+    const wa = 'https://wa.me/' + ph + '?text=' + enc(full);
+    const tg = 'https://t.me/share/url?url=' + enc(lk || full) + (lk && rest ? '&text=' + enc(rest) : '');
+    const sms = 'sms:' + (ph ? '+' + ph : '') + '?&body=' + enc(full);
+    const mail = 'mailto:?subject=' + enc(o.subject || t('sh_subj')) + '&body=' + enc(full);
+    const nat = typeof navigator !== 'undefined' && !!navigator.share;
+    const b = (cls, href, lbl) => `<a class="btn small ${cls}" href="${esc(href)}" target="_blank" rel="noopener" data-sh="1">${esc(lbl)}</a>`;
+    return `<div class="shrow">${o.label === false ? '' : `<span class="small muted">${esc(t('sh_via'))}</span>`}<div class="btnrow wrap start">
+      ${b('wa', wa, t('sh_wa'))}${b('tg', tg, t('sh_tg'))}${b('sms', sms, t('sh_sms'))}${b('mail', mail, t('sh_mail'))}
+      ${nat ? `<button type="button" class="btn small" data-sh-native="1" data-t="${esc(rest || full)}" data-u="${esc(lk)}">${esc(t('sh_more'))}</button>` : ''}
+      ${o.copy === false ? '' : `<button type="button" class="btn small" data-sh-copy="${esc(lk || full)}">${esc(t('sh_copy'))}</button>`}
+    </div></div>`;
+  }
+  document.addEventListener('click', async (e) => {
+    const n = e.target.closest && e.target.closest('[data-sh-native]');
+    if (n) { e.preventDefault(); e.stopPropagation(); try { const d = { text: n.dataset.t }; if (n.dataset.u) d.url = n.dataset.u; await navigator.share(d); } catch (x) {} return; }
+    const c = e.target.closest && e.target.closest('[data-sh-copy]');
+    if (c) {
+      e.preventDefault(); e.stopPropagation(); const v = c.dataset.shCopy;
+      try { await navigator.clipboard.writeText(v); } catch (x) { try { const i = document.createElement('textarea'); i.value = v; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); } catch (y) {} }
+      const was = c.textContent; c.textContent = t('sh_copied'); setTimeout(() => { c.textContent = was; }, 1500);
+    }
+  }, true);
+
   // تحميل الخريطة بعد تسجيل الدخول، وتعبئة رقم الجوال عند فتح بطاقة كلمة السر
   let loaded = false;
   const obs = new MutationObserver(() => { fillPhone(); const inApp = !!document.querySelector('.shell'); if (inApp && !loaded) { loaded = true; loadMap(); } else if (!inApp) loaded = false; });
   const start = () => { const app = document.getElementById('app'); if (app) obs.observe(app, { childList: true, subtree: true }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-  window.RafiqChan = { url, picker, pwCard, norm, reload: loadMap };
+  window.RafiqChan = { url, picker, pwCard, norm, reload: loadMap, share };
 })();

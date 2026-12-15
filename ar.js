@@ -343,6 +343,7 @@ window.RAFIQ_I18N.ar = {
   tm_pending: 'دعوات بانتظار القبول',
   tm_expires: 'تنتهي {d}',
   tm_copy_link: 'نسخ الرابط',
+  tm_share: 'مشاركة',
   tm_revoke: 'إلغاء',
   tm_confirm: 'تأكيد؟',
   tm_members: 'الأعضاء',

@@ -879,3 +879,10 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 .tourbtn{align-self:flex-start}
 .taxmode{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;gap:6px 18px;flex-wrap:wrap;margin:0}
 .taxmode legend{padding:0 6px;color:var(--muted)}
+
+/* v73 share row */
+.shrow{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.btn.tg{background:#e8f4fb;border-color:#bfe0f2;color:#1b6fa0;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.btn.sms,.btn.mail{text-decoration:none;display:inline-flex;align-items:center}
+.mrow+.shrow{margin:-4px 0 10px}
+.shrow .btnrow{margin-top:0}

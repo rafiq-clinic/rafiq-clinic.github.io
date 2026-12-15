@@ -356,6 +356,7 @@ window.RAFIQ_I18N.ar = {
   tm_pending: 'دعوات بانتظار القبول',
   tm_expires: 'تنتهي {d}',
   tm_copy_link: 'نسخ الرابط',
+  tm_share: 'مشاركة',
   tm_revoke: 'إلغاء',
   tm_confirm: 'تأكيد؟',
   tm_members: 'الأعضاء',
@@ -2257,6 +2258,7 @@ window.RAFIQ_I18N.en = {
   tm_pending: 'Pending invitations',
   tm_expires: 'Expires {d}',
   tm_copy_link: 'Copy link',
+  tm_share: 'Share',
   tm_revoke: 'Revoke',
   tm_confirm: 'Confirm?',
   tm_members: 'Members',
@@ -7267,7 +7269,7 @@ window.RAFIQ_EXPLAIN = {
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
   const fDate = new Intl.DateTimeFormat(window.RAFIQ_I18N.loc, { day: 'numeric', month: 'long' });
 
-  const T = { loaded: false, err: '', busy: false, members: [], invites: [], role: 'reception', dep: '', last: null, copied: '', selfDoc: false, selfDep: '', confirm: '' };
+  const T = { loaded: false, err: '', busy: false, members: [], invites: [], role: 'reception', dep: '', last: null, copied: '', share: '', selfDoc: false, selfDep: '', confirm: '' };
 
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   const inviteLink = (tok) => base() + 'index.html?invite=' + encodeURIComponent(tok);
@@ -7283,10 +7285,13 @@ window.RAFIQ_EXPLAIN = {
     T.loaded = true; rerender();
   }
 
+  const msgFor = (org, inv) => t('tm_wa', { org: org.name, role: t('role_' + inv.role), link: inviteLink(inv.token) });
+  const shareRow = (text, link, fallback) => window.RafiqChan && window.RafiqChan.share ? window.RafiqChan.share(text, link) : `<div class="btnrow wrap start">${fallback}</div>`;
+
   function inviteCard(org) {
     const complex = org.kind === 'complex';
     const roles = (complex ? ['doctor', 'reception'] : ['reception']).concat(window.RafiqStore.orgHasLab && window.RafiqStore.orgHasLab(org) ? ['lab'] : []).concat(['hr', 'nurse', 'radtech']);
-    const wa = T.last ? 'https://wa.me/?text=' + encodeURIComponent(t('tm_wa', { org: org.name, role: t('role_' + T.last.role), link: inviteLink(T.last.token) })) : '';
+    const wa = T.last ? 'https://wa.me/?text=' + encodeURIComponent(msgFor(org, T.last)) : '';
     return `<section class="card">
       <h2>${esc(t('tm_invite_title'))}</h2>
       <form data-act="t-invite" class="stack">
@@ -7300,10 +7305,8 @@ window.RAFIQ_EXPLAIN = {
         <p><b>${esc(t('tm_link_ready'))}</b></p>
         <p class="small muted">${esc(t('tm_link_hint'))}</p>
         <div class="linkrow"><code dir="ltr">${esc(inviteLink(T.last.token))}</code></div>
-        <div class="btnrow wrap start">
-          <a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('tm_send_wa'))}</a>
-          <button class="btn small" data-act="t-copy" data-v="${esc(inviteLink(T.last.token))}">${esc(T.copied === T.last.token ? t('copied') : t('copy'))}</button>
-        </div></div>` : ''}
+        ${shareRow(msgFor(org, T.last), inviteLink(T.last.token), `<a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('tm_send_wa'))}</a>
+          <button class="btn small" data-act="t-copy" data-v="${esc(inviteLink(T.last.token))}">${esc(T.copied === T.last.token ? t('copied') : t('copy'))}</button>`)}</div>` : ''}
       ${!complex ? `<p class="note small">${esc(t('tm_clinic_note'))}</p>` : ''}
     </section>`;
   }
@@ -7316,8 +7319,9 @@ window.RAFIQ_EXPLAIN = {
           <small>${esc(t('tm_expires', { d: fDate.format(new Date(i.expires_at)) }))}</small></div>
         <div class="mact">
           <button class="btn small" data-act="t-copy" data-v="${esc(inviteLink(i.token))}">${esc(T.copied === i.token ? t('copied') : t('tm_copy_link'))}</button>
+          <button class="btn small" data-act="t-share" data-id="${esc(i.id)}" aria-expanded="${T.share === i.id}">${esc(t('tm_share'))}</button>
           <button class="btn small ${T.confirm === 'inv' + i.id ? 'danger' : 'ghost'}" data-act="t-revoke" data-id="${esc(i.id)}">${esc(T.confirm === 'inv' + i.id ? t('tm_confirm') : t('tm_revoke'))}</button>
-        </div></div>`).join('')}
+        </div></div>${T.share === i.id ? shareRow(msgFor(org, i), inviteLink(i.token), '') : ''}`).join('')}
     </section>`;
   }
 
@@ -7354,6 +7358,7 @@ window.RAFIQ_EXPLAIN = {
     if (a === 't-role') { T.role = el.dataset.v; T.last = null; return ctx.rerender(); }
     if (a === 't-dep' && ev.type === 'change') { T.dep = el.value; return; }
     if (a === 't-selfdep' && ev.type === 'change') { T.selfDep = el.value; return; }
+    if (a === 't-share') { T.share = T.share === el.dataset.id ? '' : el.dataset.id; ctx.rerender(); return; }
     if (a === 't-copy') { try { await navigator.clipboard.writeText(el.dataset.v); } catch (x) {} T.copied = (el.dataset.v.match(/invite=([^&]+)/) || [])[1] || ''; T.copied = decodeURIComponent(T.copied); ctx.rerender(); setTimeout(() => { T.copied = ''; ctx.rerender(); }, 1500); return; }
     if (a === 't-revoke') {
       if (T.confirm !== 'inv' + el.dataset.id) { T.confirm = 'inv' + el.dataset.id; return ctx.rerender(); }
@@ -8077,7 +8082,7 @@ window.RAFIQ_EXPLAIN = {
       const link = base() + 'index.html?ref=' + encodeURIComponent(r.code);
       out += `<div class="card refcard"><h2>🎁 ${esc(t('rf_title'))}</h2><p class="small">${esc(t('rf_hint'))}</p>
         <div class="linkrow"><code dir="ltr">${esc(link)}</code><button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(t('copy'))}</button></div>
-        <div class="btnrow start"><a class="btn small wa" href="${esc(waShare(t('rf_msg', { link })))}" target="_blank" rel="noopener">${esc(t('rf_share'))}</a></div>
+        ${window.RafiqChan && window.RafiqChan.share ? window.RafiqChan.share(t('rf_msg', { link }), link, { copy: false }) : `<div class="btnrow start"><a class="btn small wa" href="${esc(waShare(t('rf_msg', { link })))}" target="_blank" rel="noopener">${esc(t('rf_share'))}</a></div>`}
         <p class="small muted">${esc(t('rf_count', { n: r.count || 0, p: r.paid || 0 }))}</p></div>`;
     }
     return out;
@@ -8712,7 +8717,8 @@ window.RAFIQ_EXPLAIN = {
             <button class="btn small" data-act="k-xl-edit" data-id="${esc(l.id)}">${esc(t('k_edit'))}</button>
             <button class="btn small" data-act="k-xl-rotate" data-id="${esc(l.id)}" title="${esc(t('xl_rotate_d'))}">${esc(t('xl_rotate'))}</button>
             <button class="btn small bad" data-act="k-xl-revoke" data-id="${esc(l.id)}">${esc(t('xl_revoke'))}</button>
-          </div>`}
+          </div>
+            ${window.RafiqChan && window.RafiqChan.share ? window.RafiqChan.share(t('xl_wa_msg', { doc: I18.dr(docName(l.doctor_id)), link: linkUrl(l) }), linkUrl(l), { phone: l.reception_phone || '', copy: false }) : ''}`}
         </section>`).join('') : `<div class="card empty">${esc(t('xl_empty'))}</div>`}`;
   }
 
@@ -9389,7 +9395,7 @@ window.RAFIQ_EXPLAIN = {
       <label><span>${esc(t('cp_inv_note'))}</span><input name="note" maxlength="80" value="${esc(inv.note || '')}" placeholder="${esc(t('cp_inv_note_ph'))}"></label>
       ${inv.err ? `<p class="err" role="alert">${esc(inv.err)}</p>` : ''}
       <button class="btn primary" ${C.busy ? 'disabled' : ''}>${esc(t('cp_inv_create'))}</button>
-      ${C.invLink ? `<div class="cp-link"><input readonly dir="ltr" value="${esc(C.invLink)}" aria-label="${esc(t('cp_inv_link'))}"><div class="btnrow start"><button type="button" class="btn small" data-act="c-copy">${esc(t('cp_copy'))}</button><a class="btn small wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t('cp_inv_msg', { co: co().name }) + '\n' + C.invLink)}">${esc(t('cp_share_wa'))}</a></div><p class="small muted">${esc(t('cp_inv_valid'))}</p></div>` : ''}
+      ${C.invLink ? `<div class="cp-link"><input readonly dir="ltr" value="${esc(C.invLink)}" aria-label="${esc(t('cp_inv_link'))}"><div class="btnrow start"><button type="button" class="btn small" data-act="c-copy">${esc(t('cp_copy'))}</button>${window.RafiqChan && window.RafiqChan.share ? '' : `<a class="btn small wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t('cp_inv_msg', { co: co().name }) + '\n' + C.invLink)}">${esc(t('cp_share_wa'))}</a>`}</div>${window.RafiqChan && window.RafiqChan.share ? window.RafiqChan.share(t('cp_inv_msg', { co: co().name }) + '\n' + C.invLink, C.invLink, { copy: false }) : ''}<p class="small muted">${esc(t('cp_inv_valid'))}</p></div>` : ''}
     </form>`;
     const open = C.invites && C.invites.length ? `<h2 class="cp-h2">${esc(t('cp_open_invites'))}</h2><div class="card list">${C.invites.map(i => `<div class="kv"><span><b>${esc(roleName(i.role))}</b>${i.note ? ` · ${esc(i.note)}` : ''} <small class="muted">${esc(t('cp_until', { d: fDate.format(new Date(i.expires_at)) }))}</small></span><button class="btn small ghost" data-act="c-inv-revoke" data-v="${esc(i.id)}">${esc(t('cp_revoke'))}</button></div>`).join('')}</div>` : '';
     return `<h2 class="cp-h2">${esc(t('cp_mgmt_members'))}</h2>${members}${invForm}${open}
@@ -10742,6 +10748,7 @@ window.RAFIQ_EXPLAIN = {
     ch_hint_tg_off: 'غير مربوط بعد: عند أول إرسال يصله رابط واتساب ليربط حسابه بالبوت مرة واحدة.',
     ch_saved: 'تم حفظ القناة ✓', ch_err: 'تعذّر الحفظ', tg_sent: 'أُرسلت عبر تيليجرام ✓', tg_nobot: 'بوت تيليجرام غير مفعّل بعد',
     tg_invite: 'مرحباً، لتصلك مواعيدك وتقاريرك من {org} على تيليجرام دون رسوم افتح الرابط واضغط «ابدأ»:\n{link}',
+    sh_wa: 'واتساب', sh_tg: 'تيليجرام', sh_sms: 'رسالة SMS', sh_mail: 'بريد', sh_more: 'تطبيقات أخرى', sh_copy: 'نسخ', sh_copied: 'تم النسخ ✓', sh_subj: 'رابط من العيادة الذكية', sh_via: 'أرسل الرابط عبر:',
     tg_invited: 'المريض غير مربوط بعد: فتحنا واتساب برابط الربط. بعد أن يضغط «ابدأ» أعد الإرسال.', tg_fail: 'تعذّر الإرسال عبر تيليجرام'
   };
   const EN = {
@@ -10756,6 +10763,7 @@ window.RAFIQ_EXPLAIN = {
     ch_hint_tg_off: 'Not linked yet: on the first send, a WhatsApp link lets the patient connect to the bot once.',
     ch_saved: 'Channel saved ✓', ch_err: 'Could not save', tg_sent: 'Sent on Telegram ✓', tg_nobot: 'The Telegram bot is not enabled yet',
     tg_invite: 'Hello, to get your appointments and reports from {org} on Telegram, free of charge, open this link and tap “Start”:\n{link}',
+    sh_wa: 'WhatsApp', sh_tg: 'Telegram', sh_sms: 'SMS', sh_mail: 'Email', sh_more: 'Other apps', sh_copy: 'Copy', sh_copied: 'Copied ✓', sh_subj: 'A link from Smart Clinic', sh_via: 'Send the link via:',
     tg_invited: 'The patient is not linked yet: WhatsApp opened with the link. Send again after they tap “Start”.', tg_fail: 'Could not send on Telegram'
   };
   const L = I18.lang === 'en' ? EN : AR;
@@ -10911,13 +10919,43 @@ window.RAFIQ_EXPLAIN = {
     } catch (err) { if (was) map[n] = was; else delete map[n]; s.value = was ? was.ch : 'whatsapp'; toast(t('ch_err')); }
   });
 
+
+  // ---------- v73: أزرار مشاركة موحّدة (واتساب، تيليجرام، SMS، بريد، مشاركة الجهاز، نسخ) ----------
+  function share(text, link, o) {
+    o = o || {};
+    const full = String(text || ''), lk = String(link || ''), ph = o.phone ? norm(o.phone) : '';
+    const rest = lk ? full.split(lk).join('').trim() : full;
+    const enc = encodeURIComponent;
+    const wa = 'https://wa.me/' + ph + '?text=' + enc(full);
+    const tg = 'https://t.me/share/url?url=' + enc(lk || full) + (lk && rest ? '&text=' + enc(rest) : '');
+    const sms = 'sms:' + (ph ? '+' + ph : '') + '?&body=' + enc(full);
+    const mail = 'mailto:?subject=' + enc(o.subject || t('sh_subj')) + '&body=' + enc(full);
+    const nat = typeof navigator !== 'undefined' && !!navigator.share;
+    const b = (cls, href, lbl) => `<a class="btn small ${cls}" href="${esc(href)}" target="_blank" rel="noopener" data-sh="1">${esc(lbl)}</a>`;
+    return `<div class="shrow">${o.label === false ? '' : `<span class="small muted">${esc(t('sh_via'))}</span>`}<div class="btnrow wrap start">
+      ${b('wa', wa, t('sh_wa'))}${b('tg', tg, t('sh_tg'))}${b('sms', sms, t('sh_sms'))}${b('mail', mail, t('sh_mail'))}
+      ${nat ? `<button type="button" class="btn small" data-sh-native="1" data-t="${esc(rest || full)}" data-u="${esc(lk)}">${esc(t('sh_more'))}</button>` : ''}
+      ${o.copy === false ? '' : `<button type="button" class="btn small" data-sh-copy="${esc(lk || full)}">${esc(t('sh_copy'))}</button>`}
+    </div></div>`;
+  }
+  document.addEventListener('click', async (e) => {
+    const n = e.target.closest && e.target.closest('[data-sh-native]');
+    if (n) { e.preventDefault(); e.stopPropagation(); try { const d = { text: n.dataset.t }; if (n.dataset.u) d.url = n.dataset.u; await navigator.share(d); } catch (x) {} return; }
+    const c = e.target.closest && e.target.closest('[data-sh-copy]');
+    if (c) {
+      e.preventDefault(); e.stopPropagation(); const v = c.dataset.shCopy;
+      try { await navigator.clipboard.writeText(v); } catch (x) { try { const i = document.createElement('textarea'); i.value = v; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); } catch (y) {} }
+      const was = c.textContent; c.textContent = t('sh_copied'); setTimeout(() => { c.textContent = was; }, 1500);
+    }
+  }, true);
+
   // تحميل الخريطة بعد تسجيل الدخول، وتعبئة رقم الجوال عند فتح بطاقة كلمة السر
   let loaded = false;
   const obs = new MutationObserver(() => { fillPhone(); const inApp = !!document.querySelector('.shell'); if (inApp && !loaded) { loaded = true; loadMap(); } else if (!inApp) loaded = false; });
   const start = () => { const app = document.getElementById('app'); if (app) obs.observe(app, { childList: true, subtree: true }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-  window.RafiqChan = { url, picker, pwCard, norm, reload: loadMap };
+  window.RafiqChan = { url, picker, pwCard, norm, reload: loadMap, share };
 })();
 
 ;
@@ -13549,6 +13587,7 @@ window.RAFIQ_EXPLAIN = {
         <h2>${esc(t(clinic ? 'booking_link' : 'booking_link_complex'))}</h2>
         <div class="linkrow"><code dir="ltr">${esc(link)}</code>
           <button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(S.copied === link ? t('copied') : t('copy'))}</button></div>
+        ${window.RafiqChan && window.RafiqChan.share ? window.RafiqChan.share(o.name + '\n' + link, link, { copy: false }) : ''}
         ${myLink ? `<h2 class="sub">${esc(t('booking_link_mine'))}</h2><div class="linkrow"><code dir="ltr">${esc(myLink)}</code>
           <button class="btn small" data-act="copy" data-v="${esc(myLink)}">${esc(S.copied === myLink ? t('copied') : t('copy'))}</button></div>` : ''}
       </div>`}

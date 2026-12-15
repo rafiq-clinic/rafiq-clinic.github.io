@@ -345,6 +345,7 @@ window.RAFIQ_I18N.en = {
   tm_pending: 'Pending invitations',
   tm_expires: 'Expires {d}',
   tm_copy_link: 'Copy link',
+  tm_share: 'Share',
   tm_revoke: 'Revoke',
   tm_confirm: 'Confirm?',
   tm_members: 'Members',

@@ -53,7 +53,7 @@
       const link = base() + 'index.html?ref=' + encodeURIComponent(r.code);
       out += `<div class="card refcard"><h2>🎁 ${esc(t('rf_title'))}</h2><p class="small">${esc(t('rf_hint'))}</p>
         <div class="linkrow"><code dir="ltr">${esc(link)}</code><button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(t('copy'))}</button></div>
-        <div class="btnrow start"><a class="btn small wa" href="${esc(waShare(t('rf_msg', { link })))}" target="_blank" rel="noopener">${esc(t('rf_share'))}</a></div>
+        ${window.RafiqChan && window.RafiqChan.share ? window.RafiqChan.share(t('rf_msg', { link }), link, { copy: false }) : `<div class="btnrow start"><a class="btn small wa" href="${esc(waShare(t('rf_msg', { link })))}" target="_blank" rel="noopener">${esc(t('rf_share'))}</a></div>`}
         <p class="small muted">${esc(t('rf_count', { n: r.count || 0, p: r.paid || 0 }))}</p></div>`;
     }
     return out;

@@ -159,7 +159,8 @@
             <button class="btn small" data-act="k-xl-edit" data-id="${esc(l.id)}">${esc(t('k_edit'))}</button>
             <button class="btn small" data-act="k-xl-rotate" data-id="${esc(l.id)}" title="${esc(t('xl_rotate_d'))}">${esc(t('xl_rotate'))}</button>
             <button class="btn small bad" data-act="k-xl-revoke" data-id="${esc(l.id)}">${esc(t('xl_revoke'))}</button>
-          </div>`}
+          </div>
+            ${window.RafiqChan && window.RafiqChan.share ? window.RafiqChan.share(t('xl_wa_msg', { doc: I18.dr(docName(l.doctor_id)), link: linkUrl(l) }), linkUrl(l), { phone: l.reception_phone || '', copy: false }) : ''}`}
         </section>`).join('') : `<div class="card empty">${esc(t('xl_empty'))}</div>`}`;
   }
 
