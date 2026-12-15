@@ -10,7 +10,7 @@
     whole: 'الحالة كاملة', files: 'الملفات', files_n: '{n} ملف', nofiles: 'لا توجد ملفات بعد.', up: 'رفع ملف (STL، صور، PDF)', uploading: 'جارٍ الرفع… {p}%',
     dl: 'تحميل', del: 'حذف', up_err: 'تعذّر رفع الملف ({c}).', big: 'الملف أكبر من 200 ميجا.', demo: 'رفع الملفات غير متاح في الوضع التجريبي.',
     show: 'المراحل والملفات', hide: 'إخفاء', st_err: 'تعذّر تحديث المرحلة.', by: 'بواسطة {n}',
-    p_impression: 'بصمة', p_bite: 'عضة', p_metal: 'بروفة معدن', p_bisque: 'بروفة بورسلين', p_tryin: 'بروفة', p_delivery: 'تسليم',
+    p_impression: 'بصمة', p_design: 'اعتماد التصميم', p_bite: 'عضة', v3d: 'العارض ثلاثي الأبعاد', v3d1: 'عرض 3D', review: 'مراجعة التصميم', p_metal: 'بروفة معدن', p_bisque: 'بروفة بورسلين', p_tryin: 'بروفة', p_delivery: 'تسليم',
     pick_stages: 'مراحل الحالة (اختر بالترتيب)', custom: 'مرحلة أخرى', add: 'إضافة', files_new: 'ملفات المسح (STL) أو صور (اختياري)',
     privacy: 'تظهر لك أسماء المرضى الأولى وأرقام ملفاتهم فقط.'
   };
@@ -23,7 +23,7 @@
     whole: 'Whole case', files: 'Files', files_n: '{n} files', nofiles: 'No files yet.', up: 'Upload file (STL, photos, PDF)', uploading: 'Uploading… {p}%',
     dl: 'Download', del: 'Delete', up_err: 'Could not upload the file ({c}).', big: 'The file is larger than 200 MB.', demo: 'File upload is not available in demo mode.',
     show: 'Stages & files', hide: 'Hide', st_err: 'Could not update the stage.', by: 'by {n}',
-    p_impression: 'Impression', p_bite: 'Bite', p_metal: 'Metal try-in', p_bisque: 'Bisque try-in', p_tryin: 'Try-in', p_delivery: 'Delivery',
+    p_impression: 'Impression', p_design: 'Design approval', p_bite: 'Bite', v3d: '3D viewer', v3d1: 'View 3D', review: 'Review design', p_metal: 'Metal try-in', p_bisque: 'Bisque try-in', p_tryin: 'Try-in', p_delivery: 'Delivery',
     pick_stages: 'Case stages (pick in order)', custom: 'Other stage', add: 'Add', files_new: 'Scan files (STL) or photos (optional)',
     privacy: 'You only see patients’ first names and file numbers.'
   };
@@ -33,7 +33,7 @@
   const rr = () => window.RafiqApp && window.RafiqApp.rerender && window.RafiqApp.rerender();
   const org = () => (window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org()) || {};
   const BUCKET = 'labfiles', MAX = 200 * 1024 * 1024;
-  const PRESETS = ['impression', 'bite', 'metal', 'bisque', 'tryin', 'delivery'];
+  const PRESETS = ['impression', 'design', 'bite', 'metal', 'bisque', 'tryin', 'delivery'];
   const DEF = ['bite', 'tryin', 'delivery'];
   const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
   const ext = (n) => { const m = /\.([A-Za-z0-9]{1,5})$/.exec(n || ''); return m ? m[1].toLowerCase() : ''; };
@@ -148,15 +148,16 @@
       return `<div class="dlstrow st-${esc(cur)}" role="listitem"><span class="dlnum">${i + 1}</span><span class="dlname">${esc(stageName(s))}</span>
         <span class="pill ${cur === 'done' ? 'ok' : cur === 'redo' ? 'bad' : cur === 'clinic' ? 'wait' : ''}">${esc(stLabel(cur))}</span>
         ${s.at && cur !== 'todo' ? `<small class="muted">${esc(fD().format(new Date(s.at)))}${s.by ? ' · ' + esc(t('by', { n: s.by })) : ''}</small>` : ''}
-        <span class="btnrow">${acts(i, cur)}</span></div>`;
+        <span class="btnrow">${s.key === 'design' && cur === 'clinic' && who !== 'tech' ? `<a class="btn small primary" href="model-view.html?o=${encodeURIComponent(x.id)}">${esc(t('review'))}</a>` : ''}${acts(i, cur)}</span></div>`;
     }).join('')}</div>`;
   }
   function filesBox(x, canUpload) {
     const fl = D.files[x.id];
     const busy = D.up && D.up.id === x.id;
-    return `<div class="dlfiles"><b class="small">${esc(t('files'))}</b>
+    const mesh = (fl || []).some(f => /\.(stl|ply|obj|zip)$/i.test(f.file_name));
+    return `<div class="dlfiles"><b class="small">${esc(t('files'))}</b>${mesh ? ` <a class="btn small primary" href="model-view.html?o=${encodeURIComponent(x.id)}">${esc(t('v3d'))}</a>` : ''}
       ${fl === undefined ? '<p class="small muted">…</p>' : fl.length ? `<ul class="dlflist">${fl.map(f => `<li><span class="dlftag">${esc((ext(f.file_name) || 'file').toUpperCase())}</span><span class="dlfn" dir="auto">${esc(f.file_name)}</span><small class="muted">${esc(sz(f.size_bytes))}</small>
-          <a class="btn small" href="${esc(f.url || '#')}" download="${esc(f.file_name)}" rel="noopener">${esc(t('dl'))}</a>
+          ${/\.(stl|ply|obj|zip)$/i.test(f.file_name) ? `<a class="btn small" href="model-view.html?o=${encodeURIComponent(x.id)}&amp;f=${encodeURIComponent(f.id)}">${esc(t('v3d1'))}</a>` : ''}<a class="btn small" href="${esc(f.url || '#')}" download="${esc(f.file_name)}" rel="noopener">${esc(t('dl'))}</a>
           ${D.delAsk === f.id ? `<button type="button" class="btn small danger" data-dl="fdel-yes" data-id="${esc(x.id)}" data-f="${esc(f.id)}">${esc(t('del'))} ✓</button>` : `<button type="button" class="btn small link" data-dl="fdel" data-f="${esc(f.id)}">${esc(t('del'))}</button>`}</li>`).join('')}</ul>` : `<p class="small muted">${esc(t('nofiles'))}</p>`}
       ${canUpload ? (I.isDemo ? `<p class="small muted">${esc(t('demo'))}</p>` : `<label class="btn small upbtn ${busy ? 'dis' : ''}">${esc(busy ? t('uploading', { p: D.up.p }) : t('up'))}<input type="file" multiple hidden data-dl="file" data-id="${esc(x.id)}" accept=".stl,.ply,.obj,.3mf,.zip,.dcm,image/*,application/pdf" ${busy ? 'disabled' : ''}></label>`) : ''}
     </div>`;

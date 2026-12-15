@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b1211">
+<meta name="robots" content="noindex">
+<title>العارض ثلاثي الأبعاد — العيادة الذكية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://vsqenmompxfskyesltwr.supabase.co" crossorigin>
+<style>
+html,body{margin:0;height:100%;background:#0b1211;color:#e4ecea;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+#app{height:100%}.langbtn{display:none!important}
+.mv{display:flex;flex-direction:column;height:100dvh;min-height:0}
+.mvhead{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #253330;flex-wrap:wrap}
+.mvtitle{font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mvtitle small{color:#9badaa}
+.mvdesign{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mvdesign:empty{display:none}
+input[type=range]{direction:ltr}
+.mvpill{font-size:12px;border-radius:99px;padding:4px 10px;background:#253330;color:#cfe}.mvpill.st-clinic{background:#1e3a5f;color:#bfdbfe}.mvpill.st-done{background:#14532d;color:#bbf7d0}.mvpill.st-redo{background:#7f1d1d;color:#fecaca}
+.mvdnote{display:flex;gap:6px;flex-wrap:wrap;width:100%}.mvdnote textarea{flex:1;min-width:200px;background:#0f1816;color:#e4ecea;border:1px solid #2f4440;border-radius:10px;font:inherit;padding:6px}
+.mvbtn{font:inherit;font-size:13px;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid #2f4440;background:#141e1c;color:#e4ecea;cursor:pointer;display:inline-flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap}
+.mvbtn.on{background:#0f766e;border-color:#3fc7b8;color:#fff}.mvbtn.ok{background:#15803d;border-color:#4ade80;color:#fff}.mvbtn.sm{min-height:30px;font-size:12px;padding:0 8px}
+.mvtools{display:flex;gap:6px;padding:8px 12px;align-items:center;border-bottom:1px solid #253330;overflow-x:auto;-webkit-overflow-scrolling:touch}.mvtools>*{flex:0 0 auto}
+.mvsep{width:1px;height:26px;background:#2f4440}.mvrange{width:130px;accent-color:#3fc7b8}
+.mvbody{flex:1;min-height:0;display:flex}
+.mvstage{flex:1;min-width:0;position:relative;overflow:hidden}
+.mvstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.mvov{position:absolute;inset:0;pointer-events:none}.mvsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mvsvg line{stroke:#38bdf8;stroke-width:2}.mvsvg circle{fill:#38bdf8}.mvsvg text{fill:#e0f2fe;font-size:13px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#0b1211;stroke-width:3px}
+.mvpin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px solid #111;background:#f59e0b;color:#111;font:700 12px sans-serif;pointer-events:auto;cursor:pointer;display:grid;place-items:center;padding:0}
+.mvpin.res{background:#64748b}.mvpin.focus{box-shadow:0 0 0 4px rgba(245,158,11,.45)}.mvpin.new{background:#3fc7b8}
+.mvprog{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:rgba(11,18,17,.85);padding:20px}.mvprog p{margin:0 0 10px}
+.mvtrack{width:240px;height:8px;border-radius:99px;background:#253330;overflow:hidden}.mvfill{height:100%;background:#3fc7b8;transition:width .2s}
+.mvhint{position:absolute;bottom:10px;inset-inline:12px;margin:0;font-size:12px;color:#9badaa;text-align:center;pointer-events:none}
+.mvflash{position:absolute;top:12px;inset-inline:12px;margin:0 auto;max-width:420px;text-align:center;background:#0f766e;color:#fff;border-radius:12px;padding:8px 12px;opacity:0;transition:opacity .3s;pointer-events:none}.mvflash.on{opacity:1}
+.mvnf{position:absolute;bottom:40px;inset-inline:12px;max-width:520px;margin:0 auto;background:#141e1c;border:1px solid #3fc7b8;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.mvnf textarea{background:#0b1211;color:#e4ecea;border:1px solid #2f4440;border-radius:10px;font:inherit;padding:8px;resize:vertical}
+.mvpanel{width:300px;flex:0 0 300px;overflow-y:auto;border-inline-start:1px solid #253330;padding:10px 12px;background:#0f1816}.mvpanel.hid{display:none}
+.mvpanel h3{font-size:14px;margin:12px 0 6px;color:#3fc7b8}
+.mvlayer{border:1px solid #253330;border-radius:12px;padding:8px;margin-bottom:8px}.mvlayer small{color:#9badaa;font-size:11px}
+.mvchk{display:flex;align-items:center;gap:6px;font-size:13px;word-break:break-all}
+.mvlrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}.mvlrow input[type=range]{flex:1;min-width:80px;accent-color:#3fc7b8}.mvlrow input[type=color]{width:34px;height:28px;border:0;background:none;padding:0}
+.mvmore{display:flex;flex-direction:column;gap:6px}
+.mvheat label{display:flex;flex-direction:column;gap:4px;font-size:13px;margin-bottom:6px}.mvheat select{font:inherit;background:#141e1c;color:#e4ecea;border:1px solid #2f4440;border-radius:8px;min-height:34px}
+.mvleg{display:flex;flex-direction:column;gap:3px;margin:8px 0;font-size:12px}.mvleg span{display:flex;align-items:center;gap:6px}.mvleg i{width:16px;height:10px;border-radius:3px;display:inline-block}
+.mvheat small,.mvsmall{color:#9badaa;font-size:12px}
+.mvnote{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid #1d2a27;padding:6px 0;font-size:13px}.mvnote p{margin:0}.mvnote small{color:#9badaa;font-size:11px}.mvnote.res p{text-decoration:line-through;opacity:.6}
+.mvnote .pinn{min-width:22px;height:22px;border-radius:50%;background:#f59e0b;color:#111;display:grid;place-items:center;font-size:12px;cursor:pointer}
+.mvfoot{margin:0;padding:6px 12px;font-size:11px;color:#9badaa;border-top:1px solid #253330}
+.mvmsg{max-width:560px;margin:18vh auto;padding:0 18px;text-align:center;line-height:1.9}
+.mvpanbtn{display:none}
+@media (max-width:900px){
+  .mvbody{flex-direction:column}.mvpanel{width:auto;flex:0 0 auto;max-height:42vh;border-inline-start:0;border-top:1px solid #253330}
+  .mvpanbtn{display:inline-flex}.mvdesign{width:100%}.mvdesign .mvbtn{min-height:34px}.mvpill{font-size:11px}
+  .mvhead{gap:8px;padding:6px 10px}.mvtools{padding:6px 10px}.mvfoot{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="mvmsg"><p>…</p></div></div>
+<script src="config.js?v=78"></script>
+<script src="ar.js?v=78"></script>
+<script src="en.js?v=78"></script>
+<script src="i18n.js?v=78"></script>
+<script src="store.js?v=78"></script>
+<script src="model-core.js?v=78"></script>
+<script src="model-view.js?v=78"></script>
+</body>
+</html>
