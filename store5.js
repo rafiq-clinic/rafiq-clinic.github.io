@@ -62,4 +62,26 @@
   window.addEventListener('error', (e) => { if (e && e.message) report(e.message, e.filename, e.lineno); });
   window.addEventListener('unhandledrejection', (e) => { const r = e && e.reason; report(r && (r.stack || r.message) ? String(r.message || r) : String(r), r && r.stack ? String(r.stack).split('\n')[1] : '', null); });
   S._report = report;
+
+  // v76: رصد أخطاء قاعدة البيانات التقنية (صلاحيات، أعمدة، دوال) حتى لو عرضتها الواجهة كرسالة عادية
+  const TECH = /^(42\d{3}|22P02|23502|PGRST2\d\d|P0001x)$/;
+  if (window.fetch && !window.fetch.__sc) {
+    const of = window.fetch.bind(window);
+    const nf = async function (input, init) {
+      const res = await of(input, init);
+      try {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (res.status >= 400 && /\/rest\/v1\//.test(url) && !/report_error/.test(url)) {
+          res.clone().json().then(j => {
+            const code = j && (j.code || '');
+            if (!TECH.test(String(code))) return;
+            const path = url.replace(/^.*\/rest\/v1\//, '').split('?')[0];
+            report('DB ' + code + ' ' + path + ': ' + String(j.message || '').slice(0, 200), path, null);
+          }).catch(() => {});
+        }
+      } catch (e) {}
+      return res;
+    };
+    nf.__sc = true; window.fetch = nf;
+  }
 })();

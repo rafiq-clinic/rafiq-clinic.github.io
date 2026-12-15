@@ -254,10 +254,13 @@
   const LIVE_ACT = { m_accounting: 'f-open', m_hr: 'h-open', m_company: 'c-open', m_templates: 'v-open', m_labtests: 'l-open', m_platform: 'open-platform', m_schedule: 'open-sched', m_patients: 'open-patients', m_team: 'open-team', m_team_clinic: 'open-team', m_finance: 'g-open', m_recall: 'g-open', m_lab: 'g-open', m_reviews: 'g-open', m_settings: 'g-open', m_inventory: 'x-open', m_kpi: 'x-open', m_radup: 'ru-open', m_nurse: 'nu-open' };
   const GV = { m_finance: 'finance', m_recall: 'recall', m_lab: 'lab', m_reviews: 'reviews', m_settings: 'settings', m_inventory: 'inventory', m_kpi: 'kpi' };
   // v65: التمريض وفني الأشعة — قائمة مختصرة
-  const pureStaff = () => { const r = roles(); return r.length > 0 && r.every(x => x === 'nurse' || x === 'radtech'); };
+  // v76: المختبر والموارد البشرية أيضاً لا يرون المواعيد ولا المرضى، فقائمتهم مختصرة على صفحاتهم
+  const pureStaff = () => { const r = roles(); return r.length > 0 && r.every(x => x === 'nurse' || x === 'radtech' || x === 'lab' || x === 'hr'); };
+  const labOk = (o) => !!(window.RafiqLab && window.RafiqLab.isOn(o));
+  const staffItems = (o) => (isRole('nurse') ? [['cal', 'm_nurse']] : []).concat((isRole('nurse') || isRole('radtech')) && radOk(o) ? [['scan', 'm_radup']] : []).concat(isRole('lab') && labOk(o) ? [['lab', 'm_labtests']] : []).concat(isRole('hr') ? [['team', 'm_hr']] : []).concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
   const radOk = (o) => !window.RafiqMods || window.RafiqMods.radOn(o);
   function navItems(o) {
-    if (pureStaff()) return (isRole('nurse') ? [['cal', 'm_nurse']] : []).concat(radOk(o) ? [['scan', 'm_radup']] : []).concat(isRole('nurse') ? [['box', 'm_inventory']] : []);
+    if (pureStaff()) return staffItems(o);
     const clinic = o.kind === 'clinic', admin = isRole('admin');
     const mods = (o.platform_admin ? [['chart', 'm_platform']] : []).concat(o.company && (o.company.roles || []).length ? [['complex', 'm_company']] : []).concat([['cal', 'm_schedule'], ['user', 'm_patients']]).concat(admin ? [['team', clinic ? 'm_team_clinic' : 'm_team']] : []).concat(admin || isRole('hr') ? [['team', 'm_hr']] : []).concat(window.RafiqAcc && window.RafiqAcc.canAcc(o) ? [['money', 'm_accounting']] : []).concat(admin || isRole('doctor') ? [['doc', 'm_templates']] : []).concat(window.RafiqLab && window.RafiqLab.isOn(o) && (admin || isRole('doctor') || isRole('lab') || isRole('reception')) ? [['lab', 'm_labtests']] : []);
     const gm = window.RafiqGrowth ? window.RafiqGrowth.modules(o) : [];
@@ -316,7 +319,7 @@
     const act = activeKey(), on = (k) => act === k ? ' on' : '';
     const b = (k, a, ic, label, extra) => `<button type="button" class="bn${on(k)}${extra || ''}" data-act="${a}" data-mod="${k}"${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic]}</span><span>${esc(label)}</span></button>`;
     const main = ['home', 'm_schedule', 'm_patients'];
-    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${isRole('nurse') ? b('m_nurse', 'nu-open', 'cal', t('nu_short')) : ''}${radOk(S.org) ? b('m_radup', 'ru-open', 'scan', t('m_radup')) : ''}${isRole('nurse') ? `<button type="button" class="bn${on('m_inventory')}" data-act="x-open" data-mod="m_inventory" data-v="inventory"><span class="ic">${icon.box}</span><span>${esc(t('m_inventory'))}</span></button>` : ''}</nav>`;
+    if (pureStaff()) return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">${b('home', 'home', 'home', t('nav_home'))}${staffItems(o).slice(0, 4).map(([ic, k]) => `<button type="button" class="bn${on(k)}" data-act="${LIVE_ACT[k]}" data-mod="${k}"${GV[k] ? ` data-v="${GV[k]}"` : ''}${act === k ? ' aria-current="page"' : ''}><span class="ic">${icon[ic] || ''}</span><span>${esc(k === 'm_nurse' ? t('nu_short') : t(k))}</span></button>`).join('')}</nav>`;
     return `<nav class="bnav noprint" aria-label="${esc(t('nav_main'))}">
       ${b('home', 'home', 'home', t('nav_home'))}${b('m_schedule', 'open-sched', 'cal', t('nav_sched'))}${b('m_patients', 'open-patients', 'user', t('m_patients'))}
       <button type="button" class="bn${S.moreOpen || !main.includes(act) ? ' on' : ''}" data-act="more-menu" aria-expanded="${S.moreOpen ? 'true' : 'false'}"><span class="ic">${icon.more}</span><span>${esc(t('nav_more'))}</span></button>
