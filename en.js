@@ -16,6 +16,8 @@ window.RAFIQ_I18N.en = {
   email: 'Email',
   send_code: 'Send verification code',
   lg_id: 'Email or mobile number', lg_pass: 'Password', lg_enter: 'Sign in', lg_use_code: 'Sign in with an emailed code', lg_use_pw: 'Sign in with a password', lg_forgot: 'Forgot your password?', lg_forgot_hint: 'Sign in with the emailed code, then set a new password in “My account → Security”.', pw_err: 'The email, number or password is incorrect',
+  lg_how: 'Sign-in method', lg_tab_code: 'Email code', lg_tab_pw: 'Password', lg_or_other: 'or another way', lg_sub: 'Choose how to sign in to your clinic.', lg_sub_pk: 'Sign in with one touch, or with an email code or password.', lg_sub_code: 'Last step: enter the code you received.',
+  pk_sub: 'One touch — no code, no password', pk_first: 'First time? Sign in with the email code, then enable fingerprint in “My account → Security”.', lg_secure: 'Encrypted connection that protects your patients’ data',
   pk_or: 'or', pk_login: 'Sign in with fingerprint or Face ID', pk_err: 'Passkey sign-in failed. Use the email code, or enable it first from Settings.',
   code: 'Verification code',
   code_sent: 'We sent the code to {email}',

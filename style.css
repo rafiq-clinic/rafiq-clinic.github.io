@@ -925,3 +925,39 @@ button.sbrand{width:100%;border-bottom:1px solid var(--line);border-radius:0}
 
 .dlfin{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}.upbtn .dlbar{position:absolute;inset-inline-start:0;bottom:0;height:3px;background:var(--brand);transition:width .2s}
 .req{color:var(--danger,#d93025);font-weight:700}input[aria-invalid=true]{border-color:var(--danger,#d93025)!important;box-shadow:0 0 0 3px rgba(217,48,37,.18)}
+/* v80 — شاشة الدخول */
+.authwrap{padding-top:clamp(12px,4vh,40px)}
+.authcard{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:clamp(18px,4vw,28px);display:flex;flex-direction:column;gap:14px}
+.authhead{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.authhead h1{margin:6px 0 0;font-size:clamp(22px,5vw,28px)}.authhead p{margin:0}
+.fpbtn{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px auto 0;padding:14px 18px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;border-radius:20px;width:100%;max-width:320px;-webkit-tap-highlight-color:transparent}
+.fpbtn b{font-size:16px}.fpbtn small{color:var(--muted);font-size:13px}
+.fpring{position:relative;display:grid;place-items:center;width:104px;height:104px;border-radius:50%;background:var(--brand-s);color:var(--t-brand);border:2px solid var(--brand);margin-bottom:6px;transition:transform .15s}
+.fpring::before,.fpring::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--brand);opacity:.0;animation:fppulse 2.6s ease-out infinite}
+.fpring::after{animation-delay:1.3s}
+@keyframes fppulse{0%{transform:scale(.92);opacity:.45}100%{transform:scale(1.22);opacity:0}}
+.fpbtn:hover .fpring,.fpbtn:focus-visible .fpring{transform:scale(1.04)}.fpbtn:active .fpring{transform:scale(.96)}
+.fpbtn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}.fpbtn[disabled]{opacity:.6;cursor:wait}
+@media (prefers-reduced-motion:reduce){.fpring::before,.fpring::after{animation:none}}
+.author{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.author::before,.author::after{content:"";flex:1;height:1px;background:var(--line)}
+.authseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--bg)}
+.authseg button{min-height:42px;border:0;border-radius:11px;background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+.authseg button.on{background:var(--card);color:var(--t-brand-d);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.authcard .stack{margin:0}.authcard .btn.link.small{align-self:center}
+.authtip{text-align:center;margin:0}
+.authfoot{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 4px;text-align:center}
+.authfoot .lock{width:12px;height:10px;border:2px solid currentColor;border-radius:2px;position:relative;margin-top:4px}.authfoot .lock::before{content:"";position:absolute;left:1px;right:1px;top:-8px;height:7px;border:2px solid currentColor;border-bottom:0;border-radius:6px 6px 0 0}
+.authwrap .legallinks{text-align:center}
+/* v80 — مفاتيح تشغيل بدل مربعات الاختيار الكبيرة، ونص موحّد للحقول */
+.switch{justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.switch:last-child{border-bottom:0}
+.switch b{font-weight:600;flex:1;order:0}
+.switch input{order:1;-webkit-appearance:none;appearance:none;flex:0 0 auto;width:46px;height:28px;border-radius:99px;background:var(--bd-c9d4d2);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .2s}
+.switch input:checked{background:var(--brand)}.switch input:checked::after{inset-inline-start:21px}
+.switch input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}.switch input:disabled{opacity:.5}
+main textarea{font:inherit;font-size:16px;line-height:1.7;color:var(--ink);border:1px solid var(--bd-cfdad8);border-radius:12px;padding:10px 12px;background:var(--bg-ffffff);width:100%;min-height:76px;box-sizing:border-box}
+input,select,textarea,button{font-family:inherit}
+.dayrow .switch{justify-content:flex-start;border:0;padding:0}.dayrow .switch input{order:-1}.dayrow .switch b{flex:0 1 auto}
+/* v80 — بطاقات الأرقام واضحة خارج البطاقات، ومرنة على الشاشات الواسعة */
+.stat{background:var(--card);border:1px solid var(--line)}
+.card .stat{background:var(--bg-f6f9f9);border-color:transparent}
+@media (min-width:700px){.statgrid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.statgrid .stat.big{grid-column:auto}}

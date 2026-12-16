@@ -145,45 +145,61 @@
   }
 
   const lmode = () => S.lmode || (function () { try { return localStorage.getItem('sc_haspw') ? 'pw' : 'code'; } catch (e) { return 'code'; } })();
+  // بصمة: رسم أصلي بخطوط منحنية (يرث لون النص)
+  const FP_SVG = '<svg viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">'
+    + '<path d="M14 24c4-8 11-12 18-12s14 4 18 12"/><path d="M10 34c0-3 .4-5 1.2-7"/><path d="M53 27c.7 2 1 4.4 1 7"/>'
+    + '<path d="M19 44c-1.4-3-2-6-2-10 0-8.5 6.7-15 15-15s15 6.5 15 15c0 2.6-.3 5-.8 7"/>'
+    + '<path d="M25 51c-1.8-3.5-3-8-3-13 0-6 4.5-10.5 10-10.5S42 32 42 38c0 4.6-.8 8.4-2.3 11.6"/>'
+    + '<path d="M32 36v4c0 6-1.4 11-4 15"/><path d="M37 41c0 6.2-1.3 11-3.4 15"/><path d="M46.5 47.5c-.9 3-2.2 5.8-3.8 8.3"/></svg>';
   function viewLogin() {
+    const pk = !!(store.passkeySupported && store.passkeySupported());
+    const mode = lmode();
+    const tabs = !S.codeSent ? `<div class="authseg" role="tablist" aria-label="${esc(t('lg_how'))}">
+        <button type="button" role="tab" aria-selected="${mode !== 'pw'}" class="${mode !== 'pw' ? 'on' : ''}" data-act="login-mode" data-v="code">${esc(t('lg_tab_code'))}</button>
+        <button type="button" role="tab" aria-selected="${mode === 'pw'}" class="${mode === 'pw' ? 'on' : ''}" data-act="login-mode" data-v="pw">${esc(t('lg_tab_pw'))}</button>
+      </div>` : '';
     return `${header()}
-    <main class="wrap narrow">
+    <main class="wrap narrow authwrap">
       ${S.invite && S.invite.valid ? `<div class="invbanner">${esc(t('jn_banner', { org: S.invite.org, role: t('role_' + S.invite.role) }))}</div>` : ''}
-      <h1>${esc(t('login_title'))}</h1>
-      <p class="muted">${esc(t('login_sub'))}</p>
-      ${!S.codeSent && lmode() === 'pw' ? `
+      <section class="authcard">
+        <div class="authhead"><span class="logo big" aria-hidden="true"></span>
+          <h1>${esc(t('login_title'))}</h1>
+          <p class="muted">${esc(S.codeSent ? t('lg_sub_code') : (pk ? t('lg_sub_pk') : t('lg_sub')))}</p></div>
+        ${pk && !S.codeSent ? `<button type="button" class="fpbtn" data-act="pk-login" ${S.busy ? 'disabled' : ''}>
+            <span class="fpring">${FP_SVG}</span>
+            <b>${esc(t('pk_login'))}</b><small>${esc(t('pk_sub'))}</small></button>
+          <div class="author" role="separator"><span>${esc(t('lg_or_other'))}</span></div>` : ''}
+        ${tabs}
+        ${!S.codeSent && mode === 'pw' ? `
         <form data-act="pwlogin" class="stack" novalidate>
           <label class="field"><span>${esc(t('lg_id'))}</span>
             <input name="id" type="text" inputmode="email" autocomplete="username" dir="ltr" value="${esc(S.email)}" required></label>
           <label class="field"><span>${esc(t('lg_pass'))}</span>
             <input name="pw" type="password" autocomplete="current-password" dir="ltr" required></label>
           ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
-          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('lg_enter'))}</button>
-          <button type="button" class="btn link" data-act="login-mode" data-v="code" data-f="1">${esc(t('lg_forgot'))}</button>
-        </form>
-        <button type="button" class="btn link" data-act="login-mode" data-v="code">${esc(t('lg_use_code'))}</button>
-        ${store.passkeySupported && store.passkeySupported() ? `<p class="pkor muted small">${esc(t('pk_or'))}</p>
-        <button type="button" class="btn" data-act="pk-login" ${S.busy ? 'disabled' : ''}>${esc(t('pk_login'))}</button>` : ''}` : ''}
-      ${S.codeSent ? `
+          <button class="btn primary big" ${S.busy ? 'disabled' : ''}>${esc(t('lg_enter'))}</button>
+          <button type="button" class="btn link small" data-act="login-mode" data-v="code" data-f="1">${esc(t('lg_forgot'))}</button>
+        </form>` : ''}
+        ${S.codeSent ? `
         <form data-act="verify" class="stack" novalidate>
           <p class="note">${esc(t('code_sent', { email: S.email }))}<br><b>${esc(store.isDemo ? t('demo_code_hint') : t('link_sent_hint'))}</b></p>
           <label class="field"><span>${esc(t('code'))}</span>
             <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" class="code" required></label>
           ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
-          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('verify'))}</button>
-          <button type="button" class="btn link" data-act="change-email">${esc(t('change_email'))}</button>
+          <button class="btn primary big" ${S.busy ? 'disabled' : ''}>${esc(t('verify'))}</button>
+          <button type="button" class="btn link small" data-act="change-email">${esc(t('change_email'))}</button>
         </form>` : ''}
-      ${!S.codeSent && lmode() !== 'pw' ? `
+        ${!S.codeSent && mode !== 'pw' ? `
         ${S.forgot ? `<p class="note">${esc(t('lg_forgot_hint'))}</p>` : ''}
         <form data-act="send" class="stack" novalidate>
           <label class="field"><span>${esc(t('email'))}</span>
             <input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" value="${esc(S.email)}" required></label>
           ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p>` : ''}
-          <button class="btn primary" ${S.busy ? 'disabled' : ''}>${esc(t('send_code'))}</button>
-        </form>
-        <button type="button" class="btn link" data-act="login-mode" data-v="pw">${esc(t('lg_use_pw'))}</button>
-        ${store.passkeySupported && store.passkeySupported() ? `<p class="pkor muted small">${esc(t('pk_or'))}</p>
-        <button type="button" class="btn" data-act="pk-login" ${S.busy ? 'disabled' : ''}>${esc(t('pk_login'))}</button>` : ''}` : ''}
+          <button class="btn primary big" ${S.busy ? 'disabled' : ''}>${esc(t('send_code'))}</button>
+        </form>` : ''}
+        ${pk && !S.codeSent ? `<p class="authtip small muted">${esc(t('pk_first'))}</p>` : ''}
+      </section>
+      <p class="authfoot small muted"><span class="lock" aria-hidden="true"></span>${esc(t('lg_secure'))}</p>
       <p class="legallinks"><a href="privacy.html">${esc(t('lg_privacy'))}</a> · <a href="terms.html">${esc(t('lg_terms'))}</a></p>
     </main>`;
   }
