@@ -604,6 +604,8 @@ window.RAFIQ_I18N.ar = {
   lb_lab: "اسم المعمل",
   lb_work: "العمل المطلوب",
   lb_work_ph: "مثال: تاج زيركون",
+  lb_need_lab: "اكتب اسم المعمل أولاً.",
+  lb_need_work: "اكتب العمل المطلوب أولاً (مثال: تاج زيركون).",
   lb_shade: "اللون",
   lb_due: "موعد الاستلام",
   lb_cost: "تكلفة المعمل (اختياري)",
@@ -2487,6 +2489,8 @@ window.RAFIQ_I18N.en = {
   lb_lab: "Lab name",
   lb_work: "Work",
   lb_work_ph: "e.g. Zirconia crown",
+  lb_need_lab: "Enter the lab name first.",
+  lb_need_work: "Enter the requested work first (e.g. Zirconia crown).",
   lb_shade: "Shade",
   lb_due: "Due date",
   lb_cost: "Lab cost (optional)",
@@ -7835,8 +7839,8 @@ window.RAFIQ_EXPLAIN = {
       <div class="shead"><h2>${esc(t('lb_title'))}</h2>${!G.f.labOpen ? `<button class="btn link small" data-act="g-lab-open">${esc(t('lb_new'))}</button>` : ''}</div>
       ${G.f.labOpen ? `<form data-act="g-lab" class="stack note-form" novalidate>
         <datalist id="glabs">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-        <label class="field"><span>${esc(t('lb_lab'))}</span><input name="lab_name" list="glabs" required maxlength="120"></label>
-        <label class="field"><span>${esc(t('lb_work'))}</span><input name="work" required maxlength="300" placeholder="${esc(t('lb_work_ph'))}"></label>
+        <label class="field"><span>${esc(t('lb_lab'))} <b class="req">*</b></span><input name="lab_name" list="glabs" required maxlength="120" value="${esc(names[names.length - 1] || '')}"></label>
+        <label class="field"><span>${esc(t('lb_work'))} <b class="req">*</b></span><input name="work" required maxlength="300" placeholder="${esc(t('lb_work_ph'))}"></label>
         <div class="frow2"><label class="field"><span>${esc(t('tp_tooth'))}</span><input name="tooth" dir="ltr" maxlength="40"></label>
           <label class="field"><span>${esc(t('lb_shade'))}</span><input name="shade" dir="ltr" maxlength="20"></label></div>
         <div class="frow2"><label class="field"><span>${esc(t('lb_due'))}</span><input name="due_at" type="date" dir="ltr"></label>
@@ -8095,13 +8099,27 @@ window.RAFIQ_EXPLAIN = {
     if (a === 'g-lab') {
       const x = { lab_name: String(fd.get('lab_name') || '').trim(), work: String(fd.get('work') || '').trim(), tooth: String(fd.get('tooth') || '').trim(), shade: String(fd.get('shade') || '').trim(),
         due_at: fd.get('due_at') || null, cost: fd.get('cost') || null, note: String(fd.get('note') || '').trim() };
-      if (!x.lab_name || !x.work) { G.err = t('err_required'); return rr(); }
+      if (!x.lab_name || !x.work) {
+        // لا نعيد الرسم: نُبرز الحقل الفارغ نفسه ونذهب إليه حتى لا يضيع ما اختير من ملفات
+        const nm = !x.lab_name ? 'lab_name' : 'work';
+        form.querySelectorAll('.ferr').forEach(e => e.remove());
+        const inp = form.querySelector('input[name="' + nm + '"]');
+        if (inp) {
+          inp.setAttribute('aria-invalid', 'true');
+          const m = document.createElement('p'); m.className = 'err small ferr'; m.setAttribute('role', 'alert');
+          m.textContent = t(nm === 'lab_name' ? 'lb_need_lab' : 'lb_need_work');
+          inp.insertAdjacentElement('afterend', m);
+          inp.addEventListener('input', () => { inp.removeAttribute('aria-invalid'); m.remove(); }, { once: true });
+          inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (_) {} }, 350);
+        }
+        return;
+      }
       const DL = window.RafiqDLab; if (DL) x.stages = DL.stagesFromForm();
       const files = form.querySelector('input[name="dl_files"]') ? Array.from(form.querySelector('input[name="dl_files"]').files || []) : [];
       G.busy = 'lab'; rr();
       try {
         const nid = await store.addLab(G.f.pid, x); G.f.labOpen = false; if (DL) DL.resetForm();
-        if (DL && nid && files.length) { DL.state.open[nid] = true; await DL.uploadFiles(nid, files); }
+        if (DL && nid && files.length) { DL.state.open[nid] = true; const u = await DL.uploadFiles(nid, files); if (u && u.errs && u.errs.length) { G.busy = ''; await reloadFile(rr); G.err = u.errs.join(' · '); return rr(); } }
       } catch (e) { G.err = I18.err(e.message) || t('err_generic'); }
       G.busy = ''; if (!G.err) return reloadFile(rr); return rr();
     }
@@ -11426,7 +11444,7 @@ window.RAFIQ_EXPLAIN = {
     stages: 'مراحل الحالة', st_todo: 'لم تبدأ', st_lab: 'في المعمل', st_clinic: 'وصلت العيادة', st_done: 'تمت ✓', st_redo: 'إعادة',
     a_lab: 'استلمها المعمل', a_clinic: 'أرسلتها للعيادة', a_tolab: 'أُرسلت للمعمل', a_arrived: 'وصلت العيادة', a_done: 'تمت مع المريض', a_redo: 'إعادة',
     whole: 'الحالة كاملة', files: 'الملفات', files_n: '{n} ملف', nofiles: 'لا توجد ملفات بعد.', up: 'رفع ملف (STL، صور، PDF)', uploading: 'جارٍ الرفع… {p}%',
-    dl: 'تحميل', del: 'حذف', up_err: 'تعذّر رفع الملف ({c}).', big: 'الملف أكبر من 200 ميجا.', demo: 'رفع الملفات غير متاح في الوضع التجريبي.',
+    dl: 'تحميل', del: 'حذف', up_err: 'تعذّر رفع الملف ({c}).', big: 'الملف أكبر من 200 ميجا.', too_big: 'الملف «{n}» أكبر من الحد الذي يسمح به الخادم. اضغطه ZIP أو صدّره بدقة أقل ثم أعد الرفع.', net: 'انقطع الاتصال أثناء رفع «{n}». تأكد من الإنترنت وأعد المحاولة.', bad_type: 'نوع الملف «{n}» غير مدعوم. المسموح: STL، PLY، OBJ، 3MF، ZIP، DICOM، صور، PDF.', up_ok: 'تم رفع {n} ملف ✓', demo: 'رفع الملفات غير متاح في الوضع التجريبي.',
     show: 'المراحل والملفات', hide: 'إخفاء', st_err: 'تعذّر تحديث المرحلة.', by: 'بواسطة {n}',
     p_impression: 'بصمة', p_design: 'اعتماد التصميم', p_bite: 'عضة', v3d: 'العارض ثلاثي الأبعاد', v3d1: 'عرض 3D', review: 'مراجعة التصميم', p_metal: 'بروفة معدن', p_bisque: 'بروفة بورسلين', p_tryin: 'بروفة', p_delivery: 'تسليم',
     pick_stages: 'مراحل الحالة (اختر بالترتيب)', custom: 'مرحلة أخرى', add: 'إضافة', files_new: 'ملفات المسح (STL) أو صور (اختياري)',
@@ -11439,7 +11457,7 @@ window.RAFIQ_EXPLAIN = {
     stages: 'Case stages', st_todo: 'Not started', st_lab: 'At the lab', st_clinic: 'At the clinic', st_done: 'Done ✓', st_redo: 'Redo',
     a_lab: 'Received at lab', a_clinic: 'Sent to clinic', a_tolab: 'Sent to lab', a_arrived: 'Arrived at clinic', a_done: 'Done with patient', a_redo: 'Redo',
     whole: 'Whole case', files: 'Files', files_n: '{n} files', nofiles: 'No files yet.', up: 'Upload file (STL, photos, PDF)', uploading: 'Uploading… {p}%',
-    dl: 'Download', del: 'Delete', up_err: 'Could not upload the file ({c}).', big: 'The file is larger than 200 MB.', demo: 'File upload is not available in demo mode.',
+    dl: 'Download', del: 'Delete', up_err: 'Could not upload the file ({c}).', big: 'The file is larger than 200 MB.', too_big: '"{n}" is larger than the server allows. Zip it or export at lower resolution and try again.', net: 'Connection lost while uploading "{n}". Check the internet and try again.', bad_type: '"{n}" is not a supported type. Allowed: STL, PLY, OBJ, 3MF, ZIP, DICOM, images, PDF.', up_ok: '{n} file(s) uploaded ✓', demo: 'File upload is not available in demo mode.',
     show: 'Stages & files', hide: 'Hide', st_err: 'Could not update the stage.', by: 'by {n}',
     p_impression: 'Impression', p_design: 'Design approval', p_bite: 'Bite', v3d: '3D viewer', v3d1: 'View 3D', review: 'Review design', p_metal: 'Metal try-in', p_bisque: 'Bisque try-in', p_tryin: 'Try-in', p_delivery: 'Delivery',
     pick_stages: 'Case stages (pick in order)', custom: 'Other stage', add: 'Add', files_new: 'Scan files (STL) or photos (optional)',
@@ -11496,26 +11514,69 @@ window.RAFIQ_EXPLAIN = {
     } catch (e) { D.files[orderId] = []; D.err = t('load_err'); }
     rr();
   }
+  const OKX = /^(stl|ply|obj|3mf|zip|dcm|dicom|pdf|jpe?g|png|heic|heif|webp|gif|bmp|tiff?)$/;
+  const mimeOf = (f) => f.type || ({ stl: 'model/stl', ply: 'application/octet-stream', obj: 'text/plain', zip: 'application/zip', pdf: 'application/pdf', dcm: 'application/dicom' })[ext(f.name)] || 'application/octet-stream';
+  // رفع مباشر مع نسبة تقدم حقيقية (الملفات الكبيرة من الجوال تأخذ وقتاً)
+  async function putFile(c, path, f, onp) {
+    const cfg = window.RAFIQ_CONFIG || {};
+    const { data } = await c.auth.getSession(); const tok = data && data.session && data.session.access_token;
+    if (!tok || typeof XMLHttpRequest === 'undefined') {
+      const r = await c.storage.from(BUCKET).upload(path, f, { contentType: mimeOf(f), upsert: false });
+      if (r.error) throw { status: Number(r.error.statusCode) || 0, message: r.error.message || '' };
+      return;
+    }
+    await new Promise((res, rej) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', cfg.SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + path.split('/').map(encodeURIComponent).join('/'));
+      x.setRequestHeader('authorization', 'Bearer ' + tok); x.setRequestHeader('apikey', cfg.SUPABASE_ANON_KEY);
+      x.setRequestHeader('x-upsert', 'false'); x.setRequestHeader('content-type', mimeOf(f)); x.setRequestHeader('cache-control', 'max-age=3600');
+      x.upload.onprogress = (e) => { if (e.lengthComputable && onp) onp(e.loaded / e.total); };
+      x.onload = () => { if (x.status >= 200 && x.status < 300) return res(); let m = ''; try { const j = JSON.parse(x.responseText); m = j.message || j.error || ''; if (j.statusCode) m += ' ' + j.statusCode; } catch (_) { m = x.responseText.slice(0, 80); } rej({ status: x.status, message: m }); };
+      x.onerror = () => rej({ status: 0, message: 'network' }); x.onabort = () => rej({ status: 0, message: 'abort' });
+      x.send(f);
+    });
+  }
+  function upMsg(e, name) {
+    const st = Number(e && e.status) || 0, m = String(e && e.message || '');
+    if (st === 413 || /too large|maximum allowed size|exceeded/i.test(m)) return t('too_big', { n: name });
+    if (st === 0) return t('net', { n: name });
+    return t('up_err', { c: (st ? st + ' ' : '') + m.slice(0, 50) });
+  }
   async function uploadFiles(orderId, files) {
     if (I.isDemo) { D.err = t('demo'); return rr(); }
     const list = Array.from(files || []); if (!list.length) return;
-    D.err = ''; D.msg = '';
-    const me = await S._me(); const c = me.c;
-    const oid = await orgOf(orderId, me);
-    for (let i = 0; i < list.length; i++) {
-      const f = list[i];
-      if (f.size > MAX) { D.err = t('big'); continue; }
-      D.up = { id: orderId, p: Math.round(i / list.length * 100) }; rr();
-      const path = `${oid}/${orderId}/${uuid()}${ext(f.name) ? '.' + ext(f.name) : ''}`;
-      const up = await c.storage.from(BUCKET).upload(path, f, { contentType: f.type || 'application/octet-stream', upsert: false });
-      if (up.error) { D.err = t('up_err', { c: String(up.error.statusCode || up.error.message || '?').slice(0, 40) }); continue; }
-      const ins = await c.from('lab_order_files').insert({ org_id: oid, order_id: orderId, file_name: f.name.slice(0, 300), storage_path: path, mime: f.type || null, size_bytes: f.size, kind: kindOf(f.name, f.type), uploaded_by: me.uid });
-      if (ins.error) { await c.storage.from(BUCKET).remove([path]).catch(() => {}); D.err = t('up_err', { c: ins.error.code || '?' }); }
-    }
+    D.err = ''; D.msg = ''; D.open[orderId] = true;
+    const errs = []; let ok = 0;
+    D.up = { id: orderId, p: 0 }; rr();
+    try {
+      const me = await S._me(); const c = me.c;
+      const oid = await orgOf(orderId, me);
+      const total = list.reduce((a, f) => a + (f.size || 1), 0); let done = 0, last = -1;
+      for (let i = 0; i < list.length; i++) {
+        const f = list[i];
+        if (!OKX.test(ext(f.name)) && !/^image\//.test(f.type || '')) { errs.push(t('bad_type', { n: f.name })); done += f.size || 1; continue; }
+        if (f.size > MAX) { errs.push(t('big')); done += f.size || 1; continue; }
+        const path = `${oid}/${orderId}/${uuid()}${ext(f.name) ? '.' + ext(f.name) : ''}`;
+        try {
+          await putFile(c, path, f, (q) => { const p = Math.min(99, Math.round((done + q * (f.size || 1)) / total * 100)); if (p !== last) { last = p; D.up = { id: orderId, p }; rr(); } });
+        } catch (e) { errs.push(upMsg(e, f.name)); try { report('upload', e, f); } catch (_) {} done += f.size || 1; continue; }
+        done += f.size || 1;
+        const ins = await c.from('lab_order_files').insert({ org_id: oid, order_id: orderId, file_name: f.name.slice(0, 300), storage_path: path, mime: mimeOf(f), size_bytes: f.size, kind: kindOf(f.name, f.type), uploaded_by: me.uid });
+        if (ins.error) { await c.storage.from(BUCKET).remove([path]).catch(() => {}); errs.push(t('up_err', { c: ins.error.code || '?' })); try { report('insert', ins.error, f); } catch (_) {} continue; }
+        ok++;
+      }
+    } catch (e) { errs.push(upMsg(e, '')); }
     D.up = null;
+    D.err = errs.join(' · '); D.msg = ok ? t('up_ok', { n: ok }) : '';
     await loadFiles(orderId);
+    if (errs.length) D.err = errs.join(' · ');
     if (D.rows) { const r = D.rows.find(x => x.id === orderId); if (r) r.files = (D.files[orderId] || []).length; }
     rr();
+    return { ok, errs };
+  }
+  function report(where, e, f) {
+    if (!S.reportError) return;
+    S.reportError({ page: 'dlab_' + where, msg: String(((e && (e.status || e.code)) || '') + ' ' + ((e && e.message) || '')).slice(0, 300), src: (f ? ext(f.name) + ' ' + (f.type || '-') + ' ' + f.size : ''), ua: navigator.userAgent.slice(0, 200) }).catch(() => {});
   }
   async function orgOf(orderId, me) {
     const r = (D.rows || []).find(x => x.id === orderId); if (r && r.org_id) return r.org_id;
@@ -11577,7 +11638,7 @@ window.RAFIQ_EXPLAIN = {
       ${fl === undefined ? '<p class="small muted">…</p>' : fl.length ? `<ul class="dlflist">${fl.map(f => `<li><span class="dlftag">${esc((ext(f.file_name) || 'file').toUpperCase())}</span><span class="dlfn" dir="auto">${esc(f.file_name)}</span><small class="muted">${esc(sz(f.size_bytes))}</small>
           ${/\.(stl|ply|obj|zip)$/i.test(f.file_name) ? `<a class="btn small" href="model-view.html?o=${encodeURIComponent(x.id)}&amp;f=${encodeURIComponent(f.id)}">${esc(t('v3d1'))}</a>` : ''}<a class="btn small" href="${esc(f.url || '#')}" download="${esc(f.file_name)}" rel="noopener">${esc(t('dl'))}</a>
           ${D.delAsk === f.id ? `<button type="button" class="btn small danger" data-dl="fdel-yes" data-id="${esc(x.id)}" data-f="${esc(f.id)}">${esc(t('del'))} ✓</button>` : `<button type="button" class="btn small link" data-dl="fdel" data-f="${esc(f.id)}">${esc(t('del'))}</button>`}</li>`).join('')}</ul>` : `<p class="small muted">${esc(t('nofiles'))}</p>`}
-      ${canUpload ? (I.isDemo ? `<p class="small muted">${esc(t('demo'))}</p>` : `<label class="btn small upbtn ${busy ? 'dis' : ''}">${esc(busy ? t('uploading', { p: D.up.p }) : t('up'))}<input type="file" multiple hidden data-dl="file" data-id="${esc(x.id)}" accept=".stl,.ply,.obj,.3mf,.zip,.dcm,image/*,application/pdf" ${busy ? 'disabled' : ''}></label>`) : ''}
+      ${canUpload ? (I.isDemo ? `<p class="small muted">${esc(t('demo'))}</p>` : `<label class="btn small upbtn ${busy ? 'dis' : ''}">${esc(busy ? t('uploading', { p: D.up.p }) : t('up'))}${busy ? `<i class="dlbar" style="width:${D.up.p}%"></i>` : ''}<input type="file" multiple class="dlfin" data-dl="file" data-id="${esc(x.id)}"  ${busy ? 'disabled' : ''}></label>`) : ''}
     </div>`;
   }
 
@@ -11588,11 +11649,11 @@ window.RAFIQ_EXPLAIN = {
     const done = st.filter(s => s.status === 'done').length;
     const head = st.length ? `<span class="dlmini">${st.map(s => `<i class="st-${esc(s.status || 'todo')}" title="${esc(stageName(s))}: ${esc(stLabel(s.status))}"></i>`).join('')}</span><small class="muted">${done}/${st.length}</small>` : '';
     return `<div class="dlx">${head}<button type="button" class="btn link small" data-dl="toggle" data-id="${esc(x.id)}" aria-expanded="${isOpen}">${esc(isOpen ? t('hide') : t('show'))}</button>
-      ${isOpen ? `${stagesBar(x, 'doc')}${filesBox(x, true)}${D.err ? `<p class="err small" role="alert">${esc(D.err)}</p>` : ''}` : ''}</div>`;
+      ${isOpen ? `${stagesBar(x, 'doc')}${filesBox(x, true)}${D.err ? `<p class="err small" role="alert">${esc(D.err)}</p>` : ''}${D.msg ? `<p class="small" style="color:var(--t-brand)" role="status">${esc(D.msg)}</p>` : ''}` : ''}</div>`;
   }
   // ترتيب طبيعي: بصمة ← عضة ← بروفة معدن ← بروفة بورسلين ← بروفة ← (مراحل مضافة) ← تسليم
   const ordered = () => { const rank = (k) => PRESETS.includes(k) ? (k === 'delivery' ? 100 : PRESETS.indexOf(k)) : 50 + D.custom.indexOf(k) / 100; return D.newStages.slice().sort((a, b) => rank(a) - rank(b)); };
-  function formExtra() { return pickHtml() + `<label class="field"><span>${esc(t('files_new'))}</span><input type="file" name="dl_files" multiple accept=".stl,.ply,.obj,.3mf,.zip,.dcm,image/*,application/pdf"></label>`; }
+  function formExtra() { return pickHtml() + `<label class="field"><span>${esc(t('files_new'))}</span><input type="file" name="dl_files" multiple ></label>`; }
   function pickHtml() {
     const chosen = ordered();
     const all = PRESETS.concat(D.custom.filter(c => !PRESETS.includes(c)));
@@ -11612,7 +11673,7 @@ window.RAFIQ_EXPLAIN = {
     const rows = D.rows;
     return `<h1>${esc(t('title'))}</h1><p class="muted">${esc(t('hint'))}</p>
       <div class="tabs" role="tablist">${[['open', 'open'], ['done', 'done']].map(([k, l]) => `<button role="tab" aria-selected="${D.tab === k}" class="${D.tab === k ? 'on' : ''}" data-dl="tab" data-v="${k}">${esc(t(l))}</button>`).join('')}</div>
-      ${D.err ? `<p class="err" role="alert">${esc(D.err)}</p>` : ''}
+      ${D.err ? `<p class="err" role="alert">${esc(D.err)}</p>` : ''}${D.msg ? `<p style="color:var(--t-brand)" role="status">${esc(D.msg)}</p>` : ''}
       ${rows === null ? `<div class="loading small" aria-busy="true"><span class="logo big"></span></div>` : rows.length ? rows.map(x => {
         const overdue = x.status !== 'fitted' && x.due_at && x.due_at < S.localDate(new Date());
         return `<section class="card dlcard">

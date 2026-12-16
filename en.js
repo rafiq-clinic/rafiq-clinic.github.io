@@ -570,6 +570,8 @@ window.RAFIQ_I18N.en = {
   lb_lab: "Lab name",
   lb_work: "Work",
   lb_work_ph: "e.g. Zirconia crown",
+  lb_need_lab: "Enter the lab name first.",
+  lb_need_work: "Enter the requested work first (e.g. Zirconia crown).",
   lb_shade: "Shade",
   lb_due: "Due date",
   lb_cost: "Lab cost (optional)",

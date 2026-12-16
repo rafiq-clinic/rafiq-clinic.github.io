@@ -194,8 +194,8 @@
       <div class="shead"><h2>${esc(t('lb_title'))}</h2>${!G.f.labOpen ? `<button class="btn link small" data-act="g-lab-open">${esc(t('lb_new'))}</button>` : ''}</div>
       ${G.f.labOpen ? `<form data-act="g-lab" class="stack note-form" novalidate>
         <datalist id="glabs">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-        <label class="field"><span>${esc(t('lb_lab'))}</span><input name="lab_name" list="glabs" required maxlength="120"></label>
-        <label class="field"><span>${esc(t('lb_work'))}</span><input name="work" required maxlength="300" placeholder="${esc(t('lb_work_ph'))}"></label>
+        <label class="field"><span>${esc(t('lb_lab'))} <b class="req">*</b></span><input name="lab_name" list="glabs" required maxlength="120" value="${esc(names[names.length - 1] || '')}"></label>
+        <label class="field"><span>${esc(t('lb_work'))} <b class="req">*</b></span><input name="work" required maxlength="300" placeholder="${esc(t('lb_work_ph'))}"></label>
         <div class="frow2"><label class="field"><span>${esc(t('tp_tooth'))}</span><input name="tooth" dir="ltr" maxlength="40"></label>
           <label class="field"><span>${esc(t('lb_shade'))}</span><input name="shade" dir="ltr" maxlength="20"></label></div>
         <div class="frow2"><label class="field"><span>${esc(t('lb_due'))}</span><input name="due_at" type="date" dir="ltr"></label>
@@ -454,13 +454,27 @@
     if (a === 'g-lab') {
       const x = { lab_name: String(fd.get('lab_name') || '').trim(), work: String(fd.get('work') || '').trim(), tooth: String(fd.get('tooth') || '').trim(), shade: String(fd.get('shade') || '').trim(),
         due_at: fd.get('due_at') || null, cost: fd.get('cost') || null, note: String(fd.get('note') || '').trim() };
-      if (!x.lab_name || !x.work) { G.err = t('err_required'); return rr(); }
+      if (!x.lab_name || !x.work) {
+        // لا نعيد الرسم: نُبرز الحقل الفارغ نفسه ونذهب إليه حتى لا يضيع ما اختير من ملفات
+        const nm = !x.lab_name ? 'lab_name' : 'work';
+        form.querySelectorAll('.ferr').forEach(e => e.remove());
+        const inp = form.querySelector('input[name="' + nm + '"]');
+        if (inp) {
+          inp.setAttribute('aria-invalid', 'true');
+          const m = document.createElement('p'); m.className = 'err small ferr'; m.setAttribute('role', 'alert');
+          m.textContent = t(nm === 'lab_name' ? 'lb_need_lab' : 'lb_need_work');
+          inp.insertAdjacentElement('afterend', m);
+          inp.addEventListener('input', () => { inp.removeAttribute('aria-invalid'); m.remove(); }, { once: true });
+          inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (_) {} }, 350);
+        }
+        return;
+      }
       const DL = window.RafiqDLab; if (DL) x.stages = DL.stagesFromForm();
       const files = form.querySelector('input[name="dl_files"]') ? Array.from(form.querySelector('input[name="dl_files"]').files || []) : [];
       G.busy = 'lab'; rr();
       try {
         const nid = await store.addLab(G.f.pid, x); G.f.labOpen = false; if (DL) DL.resetForm();
-        if (DL && nid && files.length) { DL.state.open[nid] = true; await DL.uploadFiles(nid, files); }
+        if (DL && nid && files.length) { DL.state.open[nid] = true; const u = await DL.uploadFiles(nid, files); if (u && u.errs && u.errs.length) { G.busy = ''; await reloadFile(rr); G.err = u.errs.join(' · '); return rr(); } }
       } catch (e) { G.err = I18.err(e.message) || t('err_generic'); }
       G.busy = ''; if (!G.err) return reloadFile(rr); return rr();
     }
