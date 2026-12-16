@@ -56,6 +56,7 @@
     const s = await r.json();
     const { data, error } = await c.auth.setSession({ access_token: s.access_token, refresh_token: s.refresh_token });
     if (error || !data.user) throw new Error('pw');
+    try { localStorage.setItem('sc_haspw', '1'); } catch (e) {}
     return data.user;
   }
   async function setPassword(pw) { const c = await I.client(); const { error } = await c.auth.updateUser({ password: pw }); if (error) { const e = new Error('pwx'); e.code = error.code || error.message || 'unknown'; throw e; } try { localStorage.setItem('sc_haspw', '1'); } catch (e) {} }

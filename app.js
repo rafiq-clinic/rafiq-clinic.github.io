@@ -522,7 +522,12 @@
     if (first && (S.view === 'login' || S.step === 2) && !S._focused) { first.focus(); S._focused = true; }
     // يظهر التبويب المختار دائماً حتى في الشريط القابل للتمرير
     showActiveTabs();
-    if (S.view === 'dashboard' && S.org && window.RafiqTour) window.RafiqTour.maybe(S.org);
+    // v81: أول فتح — اقتراح البصمة وكلمة السر أولاً، ثم الجولة التعريفية بعد إغلاقه
+    const tourNext = () => { if (S.view === 'dashboard' && S.org && window.RafiqTour) window.RafiqTour.maybe(S.org); };
+    if (S.org && window.RafiqSec && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) {
+      if (window.RafiqSec.active()) return;
+      window.RafiqSec.maybe(S.org, tourNext).then(shown => { if (!shown) tourNext(); }, tourNext);
+    } else tourNext();
   }
   // v46: تحديث لحظي — عند أي تغيير في مواعيد المنشأة يُحدَّث «يومك» أو قائمة المواعيد، ما لم يكن المستخدم يكتب
   const RT = { org: null, ch: null, timer: 0, pending: false };

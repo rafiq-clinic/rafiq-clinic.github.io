@@ -99,9 +99,9 @@
     draw();
   }
   function maybe(o) {
-    if (T.on || !o || !o.me || navigator.webdriver) return;
+    if (T.on || !o || !o.me || navigator.webdriver || (window.RafiqSec && window.RafiqSec.active())) return;
     if (ls.get(key(o))) return;
-    setTimeout(() => { if (!T.on && !ls.get(key(o)) && app() && app().view && app().view() === 'dashboard') start(o); }, 700);
+    setTimeout(() => { if (!T.on && !(window.RafiqSec && window.RafiqSec.active()) && !ls.get(key(o)) && app() && app().view && app().view() === 'dashboard') start(o); }, 700);
   }
   window.RafiqTour = { start, maybe, close, active: () => T.on };
 })();
