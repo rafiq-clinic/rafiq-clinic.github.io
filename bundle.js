@@ -1293,6 +1293,19 @@ window.RAFIQ_I18N.ar = {
   fb_err: "اكتب التفاصيل (٥ أحرف على الأقل)",
   fb_reply_new: "وصلك رد من فريق العيادة الذكية على بلاغك",
   fb_reply_view: "عرض الرد",
+  pb_mailed: "أُرسل الرد إلى بريد المستخدم {e} ✓",
+  pb_mailed_s: "أُرسل بالبريد",
+  pb_mail_fail: "حُفظ الرد ويظهر للمستخدم في التطبيق، لكن تعذّر إرساله بالبريد",
+  pb_mail_nokey: "أضف مفتاح RESEND_API_KEY في إعدادات الدوال",
+  pb_mail_noemail: "لا يوجد بريد لهذا المستخدم",
+  pb_send_via: "إرسال الرد:",
+  pb_send_app: "في المنصة",
+  pb_send_mail: "بالإيميل",
+  pb_send_both: "الاثنين",
+  pb_reply_empty: "اكتب الرد أولاً",
+  pb_done_app: "ظهر الرد للمستخدم في المنصة ✓",
+  pb_sent_app: "الرد ظاهر للمستخدم في المنصة",
+  pb_sent_mailonly: "الرد أُرسل بالإيميل فقط",
   fb_mine: "بلاغاتي السابقة",
   fb_s_new: "جديد",
   fb_s_seen: "قيد المتابعة",
@@ -3181,6 +3194,19 @@ window.RAFIQ_I18N.en = {
   fb_err: "Enter details (at least 5 characters)",
   fb_reply_new: "The Smart Clinic team replied to your report",
   fb_reply_view: "View reply",
+  pb_mailed: "Reply emailed to {e} ✓",
+  pb_mailed_s: "emailed",
+  pb_mail_fail: "Reply saved and shown in the app, but the email could not be sent",
+  pb_mail_nokey: "add RESEND_API_KEY to the function secrets",
+  pb_mail_noemail: "this user has no email",
+  pb_send_via: "Send reply:",
+  pb_send_app: "In the app",
+  pb_send_mail: "By email",
+  pb_send_both: "Both",
+  pb_reply_empty: "Write the reply first",
+  pb_done_app: "Reply shown to the user in the app ✓",
+  pb_sent_app: "Reply visible to the user in the app",
+  pb_sent_mailonly: "Reply sent by email only",
   fb_mine: "My previous reports",
   fb_s_new: "New",
   fb_s_seen: "In progress",
@@ -6045,9 +6071,11 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
       if (String(msg || '').trim().length < 5) throw E('اكتب التفاصيل (٥ أحرف على الأقل)');
       const m = this._m(); (m.feedback = m.feedback || []).push({ id: I.rid(), kind, message: msg.trim(), page, status: 'new', created_at: nowIso(), org: (m.org || {}).name, name: ((m.org || {}).me || {}).display_name, ver: VER }); I.save();
     },
-    async myFeedback() { return ((this._m().feedback) || []).slice().reverse(); },
+    async myFeedback() { return ((this._m().feedback) || []).slice().reverse().map(f => ({ ...f, reply: f.in_app === false ? null : f.reply })); },
+    async adminFeedbackReply(id, reply, inApp) { if (!String(reply || '').trim()) throw new Error('اكتب الرد أولاً'); const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.reply = String(reply).trim(); f.in_app = inApp !== false; f.status = 'done'; f.updated_at = nowIso(); I.save(); } },
     async adminFeedback(status) { return ((this._m().feedback) || []).filter(f => !status || f.status === status).slice().reverse(); },
-    async adminFeedbackUpdate(id, status, reply) { const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.status = status; f.reply = reply || null; f.updated_at = nowIso(); I.save(); } }
+    async adminFeedbackUpdate(id, status, reply) { const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.status = status; f.reply = reply || null; f.updated_at = nowIso(); I.save(); } },
+    async feedbackMail(id) { const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.mailed_at = nowIso(); I.save(); } return { ok: true, demo: true }; }
   };
 
   const ok = (r) => { if (r.error) throw E(r.error.message); return r.data; };
@@ -6066,9 +6094,11 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async adminGrantAddon(d) { const c = await I.client(); return ok(await c.rpc('admin_grant_addon', { p_code: d.code, p_payer: d.payer, p_org: d.org || null, p_user: d.user || null, p_days: +d.days, p_sessions: d.sessions ? +d.sessions : null, p_plan: d.plan || null, p_note: d.note || null, p_request: d.request || null })); },
     async adminCloseRequest(id, status, note) { const c = await I.client(); ok(await c.rpc('admin_close_request', { p_id: id, p_status: status, p_note: note || null })); },
     async sendFeedback(kind, msg, page) { const c = await I.client(); return ok(await c.rpc('send_feedback', { p_kind: kind, p_message: msg, p_page: page || null, p_ua: navigator.userAgent.slice(0, 300), p_ver: VER })); },
-    async myFeedback() { const c = await I.client(); return ok(await c.from('feedback').select('id,kind,message,status,admin_reply,created_at,updated_at').order('created_at', { ascending: false }).limit(30)).map(f => ({ ...f, reply: f.admin_reply })); },
+    async myFeedback() { const c = await I.client(); return ok(await c.from('feedback').select('id,kind,message,status,admin_reply,reply_in_app,created_at,updated_at').order('created_at', { ascending: false }).limit(30)).map(f => ({ ...f, reply: f.reply_in_app === false ? null : f.admin_reply })); },
     async adminFeedback(status) { const c = await I.client(); return ok(await c.rpc('admin_feedback', { p_status: status || null })) || []; },
-    async adminFeedbackUpdate(id, status, reply) { const c = await I.client(); ok(await c.rpc('admin_feedback_update', { p_id: id, p_status: status, p_reply: reply || null })); }
+    async adminFeedbackUpdate(id, status, reply) { const c = await I.client(); ok(await c.rpc('admin_feedback_update', { p_id: id, p_status: status, p_reply: reply || null })); },
+    async adminFeedbackReply(id, reply, inApp) { const c = await I.client(); ok(await c.rpc('admin_feedback_reply', { p_id: id, p_reply: reply, p_in_app: inApp !== false })); },
+    async feedbackMail(id) { const c = await I.client(); const { data, error } = await c.functions.invoke('feedback-mail', { body: { id, lang: (window.RAFIQ_I18N || {}).lang === 'en' ? 'en' : 'ar' } }); if (error) { let code = 'server'; try { code = (await error.context.json()).error || code; } catch (e) {} const x = new Error(code); x.code = code; throw x; } return data; },
   };
   Object.assign(S, I.isDemo ? Demo : Supa);
   // في التجريبي myOrg الأصلية متزامنة الشكل؛ نعيد التغليف بعد الدمج
@@ -10463,7 +10493,9 @@ window.RAFIQ_EXPLAIN = {
       ${(P.fbs || []).map(f => `<div class="pbfb"><div class="kv"><span><b>${esc(t('fb_k_' + f.kind))}</b> · ${esc(f.org || '—')} · ${esc(f.name || '')} <small class="muted" dir="ltr">${esc(f.email || '')}</small></span><small class="muted">${esc(fWhen.format(new Date(f.created_at)))}${f.page ? ' · ' + esc(f.page) : ''}${f.ver ? ' · v' + esc(f.ver) : ''}</small></div>
         <p class="small">${esc(f.message)}</p>
         <div class="pbgrant"><input data-act="q-pa-reply" data-id="${esc(f.id)}" value="${esc(f.reply || '')}" placeholder="${esc(t('pb_reply'))}" maxlength="1000">
-          ${['seen', 'done'].map(s => `<button class="btn small ${f.status === s ? 'ok' : 'ghost'}" data-act="q-pa-fbset" data-id="${esc(f.id)}" data-v="${s}">${esc(t('fb_s_' + s))}</button>`).join('')}</div></div>`).join('') || `<p class="small muted">${esc(t('pb_no_fb'))}</p>`}
+          ${['seen', 'done'].map(s => `<button class="btn small ${f.status === s ? 'ok' : 'ghost'}" data-act="q-pa-fbset" data-id="${esc(f.id)}" data-v="${s}">${esc(t('fb_s_' + s))}</button>`).join('')}</div>
+        <div class="btnrow pbsend"><small class="muted">${esc(t('pb_send_via'))}</small>${[['app', '📲'], ['mail', '📧'], ['both', '📲📧']].map(([k, ic]) => `<button class="btn small ${k === 'both' ? 'primary' : ''}" data-act="q-pa-send" data-id="${esc(f.id)}" data-v="${k}" ${k !== 'app' && !f.email ? 'disabled' : ''}>${ic} ${esc(t('pb_send_' + k))}</button>`).join('')}</div>
+        ${f.reply ? `<small class="muted">${esc(f.in_app === false ? t('pb_sent_mailonly') : t('pb_sent_app'))}${f.mailed_at ? ' · 📧 ' + esc(t('pb_mailed_s')) + ' ' + esc(fWhen.format(new Date(f.mailed_at))) : ''}</small>` : ''}</div>`).join('') || `<p class="small muted">${esc(t('pb_no_fb'))}</p>`}
     </section>`;
   }
 
@@ -10489,7 +10521,27 @@ window.RAFIQ_EXPLAIN = {
     if (a === 'q-pa-reject') { try { await store.adminCloseRequest(id, 'rejected', null); P.reqs = null; } catch (e) { P.err = errOf(e); } return rr(); }
     if (a === 'q-pa-fbset') {
       const reply = (document.querySelector(`[data-act=q-pa-reply][data-id="${id}"]`) || {}).value || '';
+      P.msg = ''; P.err = '';
       try { await store.adminFeedbackUpdate(id, v, reply); P.fbs = null; } catch (e) { P.err = errOf(e); }
+      return rr();
+    }
+    // v82: إرسال الرد — داخل المنصة، أو بالإيميل، أو الاثنين
+    if (a === 'q-pa-send') {
+      const reply = ((document.querySelector(`[data-act=q-pa-reply][data-id="${id}"]`) || {}).value || '').trim();
+      const prev = (P.fbs || []).find(x => x.id === id) || {};
+      P.msg = ''; P.err = '';
+      if (!reply) { P.err = t('pb_reply_empty'); return rr(); }
+      el.disabled = true;
+      try {
+        await store.adminFeedbackReply(id, reply, v !== 'mail');
+        const done = [];
+        if (v !== 'mail') done.push(t('pb_done_app'));
+        if (v !== 'app') {
+          try { const r = await store.feedbackMail(id); done.push(t('pb_mailed', { e: (r && r.to) || prev.email || '' })); }
+          catch (e) { P.err = t('pb_mail_fail') + (e && e.message === 'mail_not_configured' ? ' — ' + t('pb_mail_nokey') : e && e.message === 'no_email' ? ' — ' + t('pb_mail_noemail') : ''); }
+        }
+        P.msg = done.join(' · '); P.fbs = null;
+      } catch (e) { P.err = errOf(e); }
       return rr();
     }
   }
