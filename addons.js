@@ -33,7 +33,7 @@
     if (!org() && !(window.RafiqApp.co && window.RafiqApp.co())) return '';
     const f = Q.fb;
     // v45: لا زر عائم؛ البلاغات تُفتح من «حسابي ← الدعم والمساعدة» ومن شريط النسخة التجريبية
-    const fab = '';
+    const fab = replyToast();
     if (!f.open) return fab;
     if (f.mine === null) { f.mine = undefined; store.myFeedback().then(x => { f.mine = x; rr(); }).catch(() => { f.mine = []; rr(); }); }
     return fab + `<div class="fbsheet" role="dialog" aria-modal="true" aria-label="${esc(t('fb_title'))}"><div class="fbpanel card">
@@ -49,6 +49,33 @@
       ${f.mine && f.mine.length ? `<h3 class="dayh">${esc(t('fb_mine'))}</h3><div class="list">${f.mine.map(x => `<div class="fbitem"><div class="kv"><span><b>${esc(t('fb_k_' + x.kind))}</b> <small class="muted">${esc(fWhen.format(new Date(x.created_at)))}</small></span><span class="lb-st st-${x.status === 'done' ? 'completed' : x.status === 'seen' ? 'collected' : 'requested'}">${esc(t('fb_s_' + x.status))}</span></div>
         <p class="small">${esc(x.message)}</p>${x.reply ? `<p class="small fbreply">↩ ${esc(x.reply)}</p>` : ''}</div>`).join('')}</div>` : ''}
     </div></div>`;
+  }
+
+  // v82: إشعار المستخدم بوصول رد على بلاغه (كان الرد يُحفظ ولا يراه إلا إذا فتح نافذة البلاغات بنفسه)
+  const lsP = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const seenKey = 'fb_reply_seen';
+  const replySig = (x) => x.id + ':' + String(x.reply || '').length + ':' + (x.updated_at || '');
+  const seenSet = () => { try { return JSON.parse(lsP.get(seenKey) || '[]'); } catch (e) { return []; } };
+  const R = { at: 0, busy: false, n: 0, items: [] };
+  function checkReplies(force) {
+    if (R.busy || (!force && Date.now() - R.at < 10 * 60 * 1000)) return;
+    R.busy = true; R.at = Date.now();
+    store.myFeedback().then(list => {
+      const seen = seenSet();
+      R.items = (list || []).filter(x => x.reply && !seen.includes(replySig(x)));
+      const n = R.items.length; const ch = n !== R.n; R.n = n; R.busy = false; if (ch) rr();
+    }).catch(() => { R.busy = false; });
+  }
+  function markRepliesSeen() {
+    if (!R.items.length) return;
+    const seen = seenSet().concat(R.items.map(replySig)).slice(-200);
+    lsP.set(seenKey, JSON.stringify(seen)); R.items = []; R.n = 0;
+  }
+  function replyToast() {
+    checkReplies(false);
+    if (!R.n || Q.fb.open) return '';
+    return `<div class="fbtoast card" role="status"><span>📩 ${esc(t('fb_reply_new', { n: R.n }))}</span>
+      <div class="btnrow"><button class="btn small primary" data-act="q-fb-open">${esc(t('fb_reply_view'))}</button><button class="btn small ghost" data-act="q-fb-toast-x" aria-label="${esc(t('dp_cancel'))}">✕</button></div></div>`;
   }
 
   // ---------- الإضافات الذكية (الإعدادات) ----------
@@ -148,7 +175,8 @@
   async function handle(el) {
     const a = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
     if (a === 'q-beta-hide') { ls.set('beta_hide', '1'); return rr(); }
-    if (a === 'q-fb-open') { Object.assign(Q.fb, { open: true, sent: false, err: '', mine: null }); rr(); const ta = document.querySelector('.fbsheet textarea'); if (ta) ta.focus(); return; }
+    if (a === 'q-fb-toast-x') { markRepliesSeen(); return rr(); }
+    if (a === 'q-fb-open') { markRepliesSeen(); Object.assign(Q.fb, { open: true, sent: false, err: '', mine: null }); rr(); const ta = document.querySelector('.fbsheet textarea'); if (ta) ta.focus(); return; }
     if (a === 'q-fb-close') { Q.fb.open = false; return rr(); }
     if (a === 'q-fb-kind') { const ta = document.querySelector('.fbsheet textarea'); if (ta) Q.fb.msg = ta.value; Q.fb.kind = v; return rr(); }
     if (a === 'q-req') { Q.req = { payer: v, code: 'scribe' }; Q.adErr = ''; Q.adMsg = ''; return rr(); }

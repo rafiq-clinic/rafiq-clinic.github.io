@@ -983,3 +983,7 @@ input,select,textarea,button{font-family:inherit}
 .secnote{text-align:center;margin:-4px 0 0}
 html[dir=rtl] .secpwrow input::placeholder{direction:rtl;text-align:right}
 .secbody .btn.secalt{background:var(--card);color:var(--t-brand,var(--brand));border:1.5px solid var(--t-brand,var(--brand));font-weight:700}
+
+/* v82: إشعار رد البلاغ */
+.fbtoast{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:560px;margin-inline:auto;box-shadow:0 10px 30px rgba(0,0,0,.18);border:1px solid var(--brand,#0f766e)}
+.fbtoast .btnrow{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}.fbtoast>span{font-weight:600}

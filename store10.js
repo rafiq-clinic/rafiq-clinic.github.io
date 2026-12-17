@@ -74,7 +74,7 @@
     },
     async myFeedback() { return ((this._m().feedback) || []).slice().reverse(); },
     async adminFeedback(status) { return ((this._m().feedback) || []).filter(f => !status || f.status === status).slice().reverse(); },
-    async adminFeedbackUpdate(id, status, reply) { const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.status = status; f.reply = reply || null; I.save(); } }
+    async adminFeedbackUpdate(id, status, reply) { const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.status = status; f.reply = reply || null; f.updated_at = nowIso(); I.save(); } }
   };
 
   const ok = (r) => { if (r.error) throw E(r.error.message); return r.data; };
@@ -93,7 +93,7 @@
     async adminGrantAddon(d) { const c = await I.client(); return ok(await c.rpc('admin_grant_addon', { p_code: d.code, p_payer: d.payer, p_org: d.org || null, p_user: d.user || null, p_days: +d.days, p_sessions: d.sessions ? +d.sessions : null, p_plan: d.plan || null, p_note: d.note || null, p_request: d.request || null })); },
     async adminCloseRequest(id, status, note) { const c = await I.client(); ok(await c.rpc('admin_close_request', { p_id: id, p_status: status, p_note: note || null })); },
     async sendFeedback(kind, msg, page) { const c = await I.client(); return ok(await c.rpc('send_feedback', { p_kind: kind, p_message: msg, p_page: page || null, p_ua: navigator.userAgent.slice(0, 300), p_ver: VER })); },
-    async myFeedback() { const c = await I.client(); return ok(await c.from('feedback').select('id,kind,message,status,admin_reply,created_at').order('created_at', { ascending: false }).limit(30)).map(f => ({ ...f, reply: f.admin_reply })); },
+    async myFeedback() { const c = await I.client(); return ok(await c.from('feedback').select('id,kind,message,status,admin_reply,created_at,updated_at').order('created_at', { ascending: false }).limit(30)).map(f => ({ ...f, reply: f.admin_reply })); },
     async adminFeedback(status) { const c = await I.client(); return ok(await c.rpc('admin_feedback', { p_status: status || null })) || []; },
     async adminFeedbackUpdate(id, status, reply) { const c = await I.client(); ok(await c.rpc('admin_feedback_update', { p_id: id, p_status: status, p_reply: reply || null })); }
   };

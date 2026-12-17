@@ -3,6 +3,9 @@
   const store = window.RafiqStore;
   const I18 = window.RAFIQ_I18N, L = I18.cur;
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  // v82: المسميات الافتراضية عند استيراد الفريق تُحفظ بالعربية — تظهر مترجمة في الواجهة الإنجليزية
+  const JT_EN = { 'طبيب': 'Doctor', 'استقبال': 'Reception', 'فني مختبر': 'Lab technician', 'موارد بشرية': 'HR', 'إداري': 'Admin' };
+  const jt = (x) => (window.RAFIQ_I18N.lang === 'en' && x && JT_EN[String(x).trim()]) || x;
   const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rr = () => window.RafiqApp && window.RafiqApp.rerender && window.RafiqApp.rerender();
   const errOf = (e) => I18.err(e && e.message) || t('err_generic');
@@ -77,7 +80,7 @@
         ${d.unlinked_members && d.unlinked_members.length ? `<button class="btn small" data-act="h-import">${esc(t('hr_import', { n: d.unlinked_members.length }))}</button>` : ''}</div>
       ${list.length ? `<div class="card list">${list.map(e => `<button class="hrrow${e.status === 'terminated' ? ' off' : ''}" data-act="h-edit" data-id="${esc(e.id)}">
           <span class="hrdot ${e.today && e.today.in ? (e.today.out ? 'out' : 'in') : ''}" title="${esc(e.today && e.today.in ? t('hr_in_at', { t: fT.format(new Date(e.today.in)) }) : t('hr_not_in'))}"></span>
-          <span class="hrmain"><b>${esc(e.full_name)}</b><small class="muted">${esc([e.job_title, depName(e.department_id), e.status === 'terminated' ? t('hr_terminated') : ''].filter(Boolean).join(' · '))}</small></span>
+          <span class="hrmain"><b>${esc(e.full_name)}</b><small class="muted">${esc([jt(e.job_title), depName(e.department_id), e.status === 'terminated' ? t('hr_terminated') : ''].filter(Boolean).join(' · '))}</small></span>
           ${docState(e)}${e.user_id ? `<span class="tp-badge s-branch">${esc(t('hr_has_app'))}</span>` : ''}</button>`).join('')}</div>` : `<div class="card empty">${esc(t('hr_empty'))}</div>`}
       <p class="small muted">${esc(t('hr_privacy'))}</p>`;
   }
@@ -133,7 +136,7 @@
         <button class="btn small ghost" data-act="h-attmonth">${esc(t('hr_month_sum'))}</button></div>
       <p class="small muted">${esc(t('hr_att_hint'))}</p>
       ${H.att === undefined ? `<div class="loading small"><span class="logo big"></span></div>` : `<div class="card list">${active().map(e => { const a = by[e.employee_id || e.id] || by[e.id]; return `<div class="hratt" data-emp="${esc(e.id)}">
-        <span class="hrmain"><b>${esc(e.full_name)}</b><small class="muted">${esc(e.job_title || '')}${e.shift_start ? ' · ' + esc(e.shift_start) + '–' + esc(e.shift_end || '') : ''}${off(e) ? ' · ' + esc(t('hr_dayoff')) : ''}</small></span>
+        <span class="hrmain"><b>${esc(e.full_name)}</b><small class="muted">${esc(jt(e.job_title) || '')}${e.shift_start ? ' · ' + esc(e.shift_start) + '–' + esc(e.shift_end || '') : ''}${off(e) ? ' · ' + esc(t('hr_dayoff')) : ''}</small></span>
         <span class="hrtimes"><input type="time" data-k="in" value="${esc(hm(a && a.in))}" aria-label="${esc(t('hr_in'))}"><input type="time" data-k="out" value="${esc(hm(a && a.out))}" aria-label="${esc(t('hr_out'))}">
           ${a && a.late_min ? `<span class="hrdoc warn">${esc(t('hr_late', { n: a.late_min }))}</span>` : ''}${a && a.source === 'manual' ? `<small class="muted">${esc(t('hr_manual'))}</small>` : ''}
           <button class="btn small ghost" data-act="h-attsave" data-id="${esc(e.id)}">${esc(t('save'))}</button></span></div>`; }).join('') || `<p class="small muted">${esc(t('hr_empty'))}</p>`}</div>`}
@@ -174,7 +177,7 @@
       <div class="cp-tiles"><div class="cp-tile"><small>${esc(t('hr_gross'))}</small><b>${esc(money(sum('gross')))}</b></div><div class="cp-tile"><small>${esc(t('hr_deductions'))}</small><b>${esc(money(sum('total_deductions')))}</b></div><div class="cp-tile"><small>${esc(t('hr_net'))}</small><b>${esc(money(sum('net')))}</b></div>
         <div class="cp-tile"><small>${esc(t('hr_f_status'))}</small><b class="small">${esc(t('hrp_' + p.status))}</b></div></div>
       <div class="hrpay-wrap"><table class="hrpay"><thead><tr><th>${esc(t('hr_emp'))}</th><th>${esc(t('hr_f_basic'))}</th><th>${esc(t('hr_allowances'))}</th><th>${esc(t('hr_additions'))}</th><th>${esc(t('hr_unpaid'))}</th><th>${esc(t('hr_gosi'))}</th><th>${esc(t('hr_other_ded'))}</th><th>${esc(t('hr_net'))}</th></tr></thead><tbody>
-        ${lines.map((l, i) => `<tr data-i="${i}"><td><b>${esc(l.name)}</b><small class="muted">${esc(l.job_title || '')}</small></td><td>${esc(money(l.basic))}</td><td>${esc(money((+l.housing || 0) + (+l.transport || 0) + (+l.other || 0)))}</td>
+        ${lines.map((l, i) => `<tr data-i="${i}"><td><b>${esc(l.name)}</b><small class="muted">${esc(jt(l.job_title) || '')}</small></td><td>${esc(money(l.basic))}</td><td>${esc(money((+l.housing || 0) + (+l.transport || 0) + (+l.other || 0)))}</td>
           <td><input type="number" min="0" step="0.01" data-pk="additions" value="${esc(l.additions || 0)}" ${lock ? 'disabled' : ''}></td>
           <td><input type="number" min="0" max="31" data-pk="unpaid_days" value="${esc(l.unpaid_days || 0)}" ${lock ? 'disabled' : ''}></td>
           <td><input type="number" min="0" max="30" step="0.01" data-pk="gosi_pct" value="${esc(l.gosi_pct || 0)}" ${lock ? 'disabled' : ''}>%</td>

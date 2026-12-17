@@ -1256,6 +1256,8 @@ window.RAFIQ_I18N.en = {
   fb_send: "Send",
   fb_sent: "Thanks — we got it! Replies appear here.",
   fb_err: "Enter details (at least 5 characters)",
+  fb_reply_new: "The Smart Clinic team replied to your report",
+  fb_reply_view: "View reply",
   fb_mine: "My previous reports",
   fb_s_new: "New",
   fb_s_seen: "In progress",
