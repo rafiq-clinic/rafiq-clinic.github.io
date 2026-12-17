@@ -73,6 +73,13 @@
       const m = this._m(); (m.feedback = m.feedback || []).push({ id: I.rid(), kind, message: msg.trim(), page, status: 'new', created_at: nowIso(), org: (m.org || {}).name, name: ((m.org || {}).me || {}).display_name, ver: VER }); I.save();
     },
     async feedbackNotify() { return true; },
+    // v85: رسائل المنصة لكل المشتركين
+    async latestAnnouncement() { const a = (this._m().ann || []).filter(x => x.active && x.in_app); return a[a.length - 1] || null; },
+    async adminAnnounceAudience() { return { members: 1, emails: 1 }; },
+    async adminAnnounce(title, body, inApp) { const m = this._m(); m.ann = m.ann || []; const a = { id: I.rid(), title: String(title).trim(), body: String(body).trim(), in_app: inApp !== false, active: true, created_at: nowIso(), mailed: 0 }; m.ann.push(a); I.save(); return a.id; },
+    async adminAnnouncements() { return (this._m().ann || []).slice().reverse().map(a => ({ ...a, audience: 1 })); },
+    async adminAnnounceOff(id) { const a = (this._m().ann || []).find(x => x.id === id); if (a) { a.active = false; I.save(); } },
+    async announceMail(id) { const a = (this._m().ann || []).find(x => x.id === id); if (a) { a.mailed = 1; I.save(); } return { ok: true, sent: a ? 1 : 0, remaining: 0, demo: true }; },
     async myFeedback() { return ((this._m().feedback) || []).slice().reverse().map(f => ({ ...f, reply: f.in_app === false ? null : f.reply })); },
     async adminFeedbackReply(id, reply, inApp) { if (!String(reply || '').trim()) throw new Error('اكتب الرد أولاً'); const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.reply = String(reply).trim(); f.in_app = inApp !== false; f.status = 'done'; f.updated_at = nowIso(); I.save(); } },
     async adminFeedback(status) { return ((this._m().feedback) || []).filter(f => !status || f.status === status).slice().reverse(); },
@@ -100,6 +107,12 @@
     async adminFeedback(status) { const c = await I.client(); return ok(await c.rpc('admin_feedback', { p_status: status || null })) || []; },
     async adminFeedbackUpdate(id, status, reply) { const c = await I.client(); ok(await c.rpc('admin_feedback_update', { p_id: id, p_status: status, p_reply: reply || null })); },
     async adminFeedbackReply(id, reply, inApp) { const c = await I.client(); ok(await c.rpc('admin_feedback_reply', { p_id: id, p_reply: reply, p_in_app: inApp !== false })); },
+    async latestAnnouncement() { const c = await I.client(); const { data, error } = await c.from('announcements').select('id,title,body,created_at').order('created_at', { ascending: false }).limit(1); if (error) throw error; const a = (data || [])[0]; return a && Date.now() - new Date(a.created_at) < 60 * 864e5 ? a : null; },
+    async adminAnnounceAudience() { const c = await I.client(); return ok(await c.rpc('admin_announce_audience')); },
+    async adminAnnounce(title, body, inApp) { const c = await I.client(); return ok(await c.rpc('admin_announce', { p_title: title, p_body: body, p_in_app: inApp !== false })); },
+    async adminAnnouncements() { const c = await I.client(); return ok(await c.rpc('admin_announcements')) || []; },
+    async adminAnnounceOff(id) { const c = await I.client(); ok(await c.rpc('admin_announce_off', { p_id: id })); },
+    async announceMail(id) { const c = await I.client(); const { data, error } = await c.functions.invoke('broadcast-mail', { body: { id } }); if (error) { let code = 'server', j = {}; try { j = await error.context.json(); code = j.error || code; } catch (e) {} const x = new Error(code); x.code = code; x.remaining = j.remaining; throw x; } return data; },
     async feedbackNotify(id) { const c = await I.client(); await c.functions.invoke('feedback-notify', { body: { id } }); },
     async feedbackMail(id) { const c = await I.client(); const { data, error } = await c.functions.invoke('feedback-mail', { body: { id, lang: (window.RAFIQ_I18N || {}).lang === 'en' ? 'en' : 'ar' } }); if (error) { let code = 'server'; try { code = (await error.context.json()).error || code; } catch (e) {} const x = new Error(code); x.code = code; throw x; } return data; },
   };

@@ -990,3 +990,18 @@ html[dir=rtl] .secpwrow input::placeholder{direction:rtl;text-align:right}
 .pbsend{align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px}
 .adtoast>span{display:flex;flex-direction:column;gap:2px;min-width:0}.adtoast small{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shell~.fbtoast,.fbtoast+.fbtoast{bottom:calc(150px + env(safe-area-inset-bottom))}
+
+/* v85: تقدّم الإحالات + رسائل المنصة */
+.refprog{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.refbar{height:8px;border-radius:99px;background:var(--line,#dce8e5);overflow:hidden}
+.refbar i{display:block;height:100%;border-radius:99px;background:var(--brand,#0f766e);transition:width .4s}
+.refbar.y i{background:#d4a017}
+.annsheet{gap:14px}
+.annbody{white-space:normal;line-height:1.85;font-size:15px;background:var(--bg-f6f9f9,#f6f9f9);border-radius:14px;padding:14px 16px;overflow-wrap:anywhere}
+.annbody a{color:var(--t-brand,var(--brand));overflow-wrap:anywhere}
+.annsheet .btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.annsheet .btnrow .btn{flex:1 1 auto}
+.pbann textarea{min-height:220px;line-height:1.7}
+.pbannrow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px;flex-wrap:wrap}
+.pbannrow .btnrow{display:flex;gap:6px}
+.anconfirm{border:1px solid var(--brand,#0f766e);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}

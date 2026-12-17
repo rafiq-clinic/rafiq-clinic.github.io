@@ -15,7 +15,8 @@
 
   const Q = { fb: { open: false, kind: 'bug', msg: '', err: '', sent: false, busy: false, mine: null },
     ad: null, adBusy: false, adErr: '', adMsg: '', req: null, mineReq: null,
-    pa: { beta: null, reqs: null, fbs: null, fbF: 'new', grant: {}, msg: '', err: '' } };
+    pa: { beta: null, reqs: null, fbs: null, fbF: 'new', grant: {}, msg: '', err: '',
+      an: { title: '', body: '', aud: null, list: null, confirm: null, busy: false, prog: '', msg: '', err: '' } } };
 
   // ---------- شريط النسخة التجريبية ----------
   function betaBanner(o) {
@@ -106,6 +107,39 @@
       <div class="btnrow"><button class="btn small primary" data-act="q-ad-open">${esc(t('pb_new_view'))}</button><button class="btn small ghost" data-act="q-ad-x" aria-label="${esc(t('dp_cancel'))}">✕</button></div></div>`;
   }
 
+  // v85: رسالة المنصة لكل المشتركين — تظهر مرة واحدة لكل عضو
+  const AN = { at: 0, busy: false, item: null, ref: undefined, copied: false };
+  const anKey = 'ann_seen';
+  const anSeen = () => { try { return JSON.parse(lsP.get(anKey) || '[]'); } catch (e) { return []; } };
+  function checkAnn() {
+    if (AN.busy || !store.latestAnnouncement || Date.now() - AN.at < 10 * 60 * 1000) return;
+    AN.busy = true; AN.at = Date.now();
+    store.latestAnnouncement().then(a => {
+      AN.busy = false;
+      const it = a && !anSeen().includes(a.id) ? a : null;
+      if ((it && it.id) !== (AN.item && AN.item.id)) { AN.item = it; rr(); }
+    }).catch(() => { AN.busy = false; });
+  }
+  const shortName = (n) => { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return (/^(د\.?|dr\.?|أ\.?|م\.?)$/i.test(w[0] || '') ? w.slice(0, 2) : w.slice(0, 1)).join(' '); };
+  const annLink = () => (AN.ref ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html?ref=' + encodeURIComponent(AN.ref) : '');
+  function annFill(txt) {
+    const o = org() || {}, me = o.me || {}, link = annLink(), nm = shortName(me.display_name) || o.name || '';
+    return String(txt || '').split('\n').filter(l => link || !l.includes('{link}')).join('\n').replace(/\{name\}/g, nm).replace(/\{link\}/g, link).replace(/[ \t]+([،,])/g, '$1');
+  }
+  const linkify = (txt) => esc(txt).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" dir="ltr">$1</a>').replace(/\n/g, '<br>');
+  function annSheet() {
+    checkAnn();
+    const a = AN.item; if (!a || Q.fb.open || (window.RafiqSec && window.RafiqSec.active()) || (window.RafiqTour && window.RafiqTour.active && window.RafiqTour.active())) return '';
+    if (AN.ref === undefined) { AN.ref = null; const o = org(); if (o && (o.me && (o.me.roles || []).includes('admin')) && store.myReferrals) store.myReferrals().then(r => { AN.ref = (r && r.code) || null; if (AN.ref) rr(); }).catch(() => {}); }
+    const link = annLink(), wa = link ? 'https://wa.me/?text=' + encodeURIComponent(t('rf_msg', { link })) : '';
+    return `<div class="accsheet noprint" id="annsheet"><div class="sheet annsheet" role="dialog" aria-modal="true" aria-labelledby="ann-h">
+      <div class="sechead"><span class="secbadge" aria-hidden="true">📣</span><h2 id="ann-h">${esc(annFill(a.title))}</h2></div>
+      <div class="annbody">${linkify(annFill(a.body))}</div>
+      ${link ? `<div class="btnrow"><button class="btn small" data-act="q-ann-copy">🔗 ${esc(AN.copied ? t('an_copied') : t('an_invite'))}</button><a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('rf_share'))}</a></div>` : ''}
+      <div class="btnrow"><button class="btn" data-act="q-ann-fb">💬 ${esc(t('an_fb'))}</button><button class="btn primary" data-act="q-ann-x">${esc(t('an_ok'))}</button></div></div></div>`;
+  }
+  function annDone() { const s = anSeen(); if (AN.item && !s.includes(AN.item.id)) { s.push(AN.item.id); lsP.set(anKey, JSON.stringify(s.slice(-30))); } AN.item = null; AN.copied = false; }
+
   // ---------- الإضافات الذكية (الإعدادات) ----------
   function accessChip(a) {
     if (!a) return '';
@@ -174,6 +208,22 @@
     if (P.reqs === null) { P.reqs = undefined; store.adminAddonRequests('new').then(x => { P.reqs = x; rr(); }).catch(() => { P.reqs = []; rr(); }); }
     if (P.fbs === null) { P.fbs = undefined; store.adminFeedback(P.fbF === 'all' ? null : P.fbF).then(x => { P.fbs = x; rr(); }).catch(() => { P.fbs = []; rr(); }); }
     const b = P.beta || {}, names = { scribe: t('ax_scribe'), xray_ai: t('ax_xray') };
+    const N = P.an;
+    if (N.aud === null) { N.aud = undefined; (store.adminAnnounceAudience ? store.adminAnnounceAudience() : Promise.resolve(null)).then(x => { N.aud = x || {}; rr(); }).catch(() => { N.aud = {}; rr(); }); }
+    if (N.list === null) { N.list = undefined; (store.adminAnnouncements ? store.adminAnnouncements() : Promise.resolve([])).then(x => { N.list = x || []; rr(); }).catch(() => { N.list = []; rr(); }); }
+    const aud = N.aud || {};
+    const annSec = `<section class="card stack pbann"><h2>📣 ${esc(t('an_title'))}</h2><p class="small muted">${esc(t('an_hint'))}</p>
+      ${aud.members != null ? `<p class="small"><b>${esc(t('an_aud', { m: aud.members, e: aud.emails }))}</b></p>` : ''}
+      <button type="button" class="btn small ghost" data-act="q-pa-ann-tpl">✍️ ${esc(t('an_tpl'))}</button>
+      <label><span>${esc(t('an_t'))}</span><input name="an_title" maxlength="140" value="${esc(N.title)}"></label>
+      <label><span>${esc(t('an_b'))}</span><textarea name="an_body" maxlength="5000">${esc(N.body)}</textarea></label>
+      ${N.confirm ? `<div class="anconfirm" role="alert"><b>${esc(t('an_confirm', { via: t('an_via_' + N.confirm) }))}</b>${N.confirm !== 'app' && aud.emails != null ? `<small class="muted">${esc(t('an_aud', { m: aud.members, e: aud.emails }))}</small>` : ''}
+        <div class="btnrow"><button class="btn primary" data-act="q-pa-ann-go" ${N.busy ? 'disabled' : ''}>${esc(t('an_go'))}</button><button class="btn ghost" data-act="q-pa-ann-cancel">${esc(t('an_cancel'))}</button></div></div>`
+      : `<div class="btnrow pbsend"><small class="muted">${esc(t('pb_send_via'))}</small>${[['app', '📲'], ['mail', '📧'], ['both', '📲📧']].map(([k, ic]) => `<button class="btn small ${k === 'both' ? 'primary' : ''}" data-act="q-pa-ann-send" data-v="${k}" ${N.busy ? 'disabled' : ''}>${ic} ${esc(t('pb_send_' + k))}</button>`).join('')}</div>`}
+      ${N.prog ? `<p class="small" role="status">${esc(N.prog)}</p>` : ''}${N.msg ? `<p class="okmsg">${esc(N.msg)}</p>` : ''}${N.err ? `<p class="err">${esc(N.err)}</p>` : ''}
+      ${(N.list || []).length ? `<h3 class="small">${esc(t('an_past'))}</h3>${(N.list || []).map(x => `<div class="pbannrow"><span><b>${esc(x.title)}</b><br><small class="muted">${esc(fWhen.format(new Date(x.created_at)))} · ${x.in_app ? (x.active ? esc(t('an_app_only')) : esc(t('an_offd'))) : ''}${x.mailed ? ' · ' + esc(t('an_mailed', { n: x.mailed, t: x.audience })) : ''}</small></span>
+        <span class="btnrow">${x.mailed && x.mailed < x.audience ? `<button class="btn small" data-act="q-pa-ann-resume" data-id="${esc(x.id)}" ${N.busy ? 'disabled' : ''}>📧 ${esc(t('an_resume'))}</button>` : ''}${x.in_app && x.active ? `<button class="btn small ghost" data-act="q-pa-ann-off" data-id="${esc(x.id)}">${esc(t('an_off'))}</button>` : ''}</span></div>`).join('')}` : ''}
+    </section>`;
     return `<section class="card stack k17"><h2>🚀 ${esc(t('pb_title'))}</h2><p class="small muted">${esc(t('pb_hint'))}</p>
       <form class="stack" data-act="q-pa-beta" novalidate><div class="row2">
         <label><span>${esc(t('pb_until'))}</span><input type="date" name="until" value="${esc(b.beta_until || '')}"></label>
@@ -182,6 +232,7 @@
         <button class="btn primary">${esc(t('save'))}</button></form>
       ${P.msg ? `<p class="okmsg">${esc(P.msg)}</p>` : ''}${P.err ? `<p class="err">${esc(P.err)}</p>` : ''}
     </section>
+    ${annSec}
     <section class="card stack k17"><h2>✨ ${esc(t('pb_reqs'))} <small class="muted">(${(P.reqs || []).length})</small></h2><p class="small muted">${esc(t('pb_reqs_hint'))}</p>
       ${(P.reqs || []).length ? (P.reqs || []).map(r => { const g = P.grant[r.id] || {}; return `<div class="pbreq"><div><b>${esc(names[r.code] || r.code)}</b> · ${esc(t(r.payer === 'org' ? 'pb_payer_org' : 'pb_payer_doc'))} · ${esc(r.org || '')}${r.city ? ' (' + esc(r.city) + ')' : ''}
           <div class="small muted">${esc(r.target_name ? t('ax_for') + ': ' + r.target_name : (r.payer === 'org' ? t('ax_all_doctors') : ''))} · ${esc(r.requested_by || '')} <span dir="ltr">${esc(r.email || '')}</span> ${r.contact ? '· <span dir="ltr">' + esc(r.contact) + '</span>' : ''} · ${esc(fWhen.format(new Date(r.created_at)))}</div>
@@ -201,12 +252,49 @@
     </section>`;
   }
 
+  // v85: إرسال رسالة المنصة (مدير المنصة)
+  function annRead() { const N = Q.pa.an, ti = document.querySelector('.pbann [name=an_title]'), bo = document.querySelector('.pbann [name=an_body]'); if (ti) N.title = ti.value; if (bo) N.body = bo.value; }
+  async function annMailLoop(annId) {
+    const N = Q.pa.an; let sent = 0, total = null;
+    try {
+      for (let i = 0; i < 40; i++) {
+        const r = await store.announceMail(annId) || {};
+        sent += r.sent || 0; if (total == null) total = sent + (r.remaining || 0);
+        N.prog = t('an_sending', { s: sent, t: total }); rr();
+        if (!r.remaining || !r.sent) break;
+      }
+      N.msg = (N.msg ? N.msg + ' · ' : '') + t('an_done_mail', { n: sent }); N.prog = '';
+    } catch (e) { N.prog = ''; N.err = e && e.message === 'rate' ? t('an_rate', { n: sent, r: e.remaining != null ? e.remaining : '—' }) : t('an_fail') + (e && e.message === 'mail_not_configured' ? ' — ' + t('pb_mail_nokey') : ''); }
+  }
+  async function annAdmin(a, v, id) {
+    const N = Q.pa.an; annRead();
+    if (a === 'q-pa-ann-tpl') { N.title = t('an_tpl_t'); N.body = t('an_tpl_b'); N.msg = N.err = ''; return rr(); }
+    if (a === 'q-pa-ann-cancel') { N.confirm = null; return rr(); }
+    if (a === 'q-pa-ann-send') { N.msg = N.err = ''; if (N.title.trim().length < 2 || N.body.trim().length < 5) { N.err = t('an_empty'); return rr(); } N.confirm = v; return rr(); }
+    if (a === 'q-pa-ann-off') { try { await store.adminAnnounceOff(id); } catch (e) { N.err = errOf(e); } N.list = null; return rr(); }
+    if (a === 'q-pa-ann-resume') { if (N.busy) return; N.busy = true; N.msg = N.err = ''; rr(); await annMailLoop(id); N.busy = false; N.list = null; return rr(); }
+    if (a === 'q-pa-ann-go') {
+      if (N.busy) return; const via = N.confirm; N.busy = true; N.msg = N.err = ''; rr();
+      try {
+        const annId = await store.adminAnnounce(N.title.trim(), N.body.trim(), via !== 'mail');
+        N.confirm = null; if (via !== 'mail') N.msg = t('an_done_app');
+        if (via !== 'app') await annMailLoop(annId);
+        if (!N.err) { N.title = ''; N.body = ''; }
+      } catch (e) { N.err = errOf(e); }
+      N.busy = false; N.list = null; return rr();
+    }
+  }
+
   // ---------- الأحداث ----------
   async function handle(el) {
     const a = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
     if (a === 'q-beta-hide') { ls.set('beta_hide', '1'); return rr(); }
     if (a === 'q-ad-x') { markAdminSeen(); return rr(); }
     if (a === 'q-ad-open') { markAdminSeen(); Q.pa.fbF = 'new'; Q.pa.fbs = null; if (window.RafiqApp.view && window.RafiqApp.view() === 'platform') { rr(); const s = document.querySelector('.pbfb'); if (s) s.scrollIntoView({ block: 'center' }); return; } const root = document.getElementById('app') || document.querySelector('[data-root]') || document.body.firstElementChild; const b = document.createElement('button'); b.dataset.act = 'open-platform'; b.hidden = true; root.appendChild(b); b.click(); b.remove(); return; }
+    if (a === 'q-ann-x') { annDone(); return rr(); }
+    if (a === 'q-ann-fb') { annDone(); Object.assign(Q.fb, { open: true, sent: false, err: '', mine: null }); rr(); const ta = document.querySelector('.fbsheet textarea'); if (ta) ta.focus(); return; }
+    if (a === 'q-ann-copy') { const l = annLink(); try { await navigator.clipboard.writeText(l); } catch (x) { const i = document.createElement('textarea'); i.value = l; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); } catch (y) {} i.remove(); } AN.copied = true; return rr(); }
+    if (a && a.startsWith('q-pa-ann')) return annAdmin(a, v, id);
     if (a === 'q-fb-toast-x') { markRepliesSeen(); return rr(); }
     if (a === 'q-fb-open') { markRepliesSeen(); Object.assign(Q.fb, { open: true, sent: false, err: '', mine: null }); rr(); const ta = document.querySelector('.fbsheet textarea'); if (ta) ta.focus(); return; }
     if (a === 'q-fb-close') { Q.fb.open = false; return rr(); }
@@ -251,6 +339,7 @@
   }
   document.addEventListener('input', (e) => {
     const el = e.target; if (!el || !el.dataset) return;
+    if ((el.name === 'an_title' || el.name === 'an_body') && el.closest('.pbann')) { Q.pa.an[el.name === 'an_title' ? 'title' : 'body'] = el.value; return; }
     if (el.dataset.act === 'q-pa-g') { const g = Q.pa.grant[el.dataset.id] = Q.pa.grant[el.dataset.id] || {}; g[el.dataset.k] = el.value ? +el.value : null; }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && Q.fb.open) { Q.fb.open = false; rr(); } });
@@ -279,5 +368,5 @@
     }
   }
 
-  window.RafiqAddons = { betaBanner, feedback, adminAlert, addonsCard, platformSection, handle, submit, state: Q };
+  window.RafiqAddons = { betaBanner, feedback, adminAlert, annSheet, addonsCard, platformSection, handle, submit, state: Q };
 })();
