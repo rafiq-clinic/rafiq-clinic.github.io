@@ -72,6 +72,7 @@
       if (String(msg || '').trim().length < 5) throw E('اكتب التفاصيل (٥ أحرف على الأقل)');
       const m = this._m(); (m.feedback = m.feedback || []).push({ id: I.rid(), kind, message: msg.trim(), page, status: 'new', created_at: nowIso(), org: (m.org || {}).name, name: ((m.org || {}).me || {}).display_name, ver: VER }); I.save();
     },
+    async feedbackNotify() { return true; },
     async myFeedback() { return ((this._m().feedback) || []).slice().reverse().map(f => ({ ...f, reply: f.in_app === false ? null : f.reply })); },
     async adminFeedbackReply(id, reply, inApp) { if (!String(reply || '').trim()) throw new Error('اكتب الرد أولاً'); const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.reply = String(reply).trim(); f.in_app = inApp !== false; f.status = 'done'; f.updated_at = nowIso(); I.save(); } },
     async adminFeedback(status) { return ((this._m().feedback) || []).filter(f => !status || f.status === status).slice().reverse(); },
@@ -99,6 +100,7 @@
     async adminFeedback(status) { const c = await I.client(); return ok(await c.rpc('admin_feedback', { p_status: status || null })) || []; },
     async adminFeedbackUpdate(id, status, reply) { const c = await I.client(); ok(await c.rpc('admin_feedback_update', { p_id: id, p_status: status, p_reply: reply || null })); },
     async adminFeedbackReply(id, reply, inApp) { const c = await I.client(); ok(await c.rpc('admin_feedback_reply', { p_id: id, p_reply: reply, p_in_app: inApp !== false })); },
+    async feedbackNotify(id) { const c = await I.client(); await c.functions.invoke('feedback-notify', { body: { id } }); },
     async feedbackMail(id) { const c = await I.client(); const { data, error } = await c.functions.invoke('feedback-mail', { body: { id, lang: (window.RAFIQ_I18N || {}).lang === 'en' ? 'en' : 'ar' } }); if (error) { let code = 'server'; try { code = (await error.context.json()).error || code; } catch (e) {} const x = new Error(code); x.code = code; throw x; } return data; },
   };
   Object.assign(S, I.isDemo ? Demo : Supa);

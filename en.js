@@ -1271,6 +1271,8 @@ window.RAFIQ_I18N.en = {
   pb_done_app: "Reply shown to the user in the app ✓",
   pb_sent_app: "Reply visible to the user in the app",
   pb_sent_mailonly: "Reply sent by email only",
+  pb_new_fb: "{n} new report(s) or suggestion(s)",
+  pb_new_view: "View",
   fb_mine: "My previous reports",
   fb_s_new: "New",
   fb_s_seen: "In progress",

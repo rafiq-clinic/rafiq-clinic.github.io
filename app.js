@@ -516,6 +516,7 @@
     else html = viewDashboard();
     if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc', 'radup', 'nurse', 'dlab', 'portfolio'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
+    if (window.RafiqAddons && window.RafiqAddons.adminAlert && ((S.org && S.org.platform_admin) || S.view === 'platform')) html += window.RafiqAddons.adminAlert();
     root.innerHTML = html;
     rtSync();
     const first = root.querySelector('input:not([type=checkbox])');

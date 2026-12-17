@@ -78,6 +78,34 @@
       <div class="btnrow"><button class="btn small primary" data-act="q-fb-open">${esc(t('fb_reply_view'))}</button><button class="btn small ghost" data-act="q-fb-toast-x" aria-label="${esc(t('dp_cancel'))}">✕</button></div></div>`;
   }
 
+  // v84: تنبيه مدير المنصة بوصول بلاغ أو اقتراح جديد (يُفحص كل دقيقتين)
+  const AD = { at: 0, busy: false, items: [], n: 0 };
+  const adSeenKey = 'fb_admin_seen';
+  const isAdmin = () => { const o = org(); const v = window.RafiqApp && window.RafiqApp.view && window.RafiqApp.view(); return !!((o && o.platform_admin) || v === 'platform'); };
+  function checkAdmin(force) {
+    if (!isAdmin() || AD.busy || (!force && Date.now() - AD.at < 2 * 60 * 1000)) return;
+    AD.busy = true; AD.at = Date.now();
+    store.adminFeedback('new').then(list => {
+      const seen = lsP.get(adSeenKey) || '';
+      AD.items = (list || []).filter(x => !seen || String(x.created_at) > seen);
+      const n = AD.items.length, ch = n !== AD.n; AD.n = n; AD.busy = false;
+      const onPlat = window.RafiqApp.view && window.RafiqApp.view() === 'platform';
+      if (ch && onPlat && Q.pa) Q.pa.fbs = null; // حدّث القائمة المفتوحة
+      if (ch) rr();
+    }).catch(() => { AD.busy = false; });
+  }
+  function markAdminSeen() {
+    const max = AD.items.reduce((m, x) => (String(x.created_at) > m ? String(x.created_at) : m), lsP.get(adSeenKey) || '');
+    if (max) lsP.set(adSeenKey, max); AD.items = []; AD.n = 0;
+  }
+  function adminAlert() {
+    checkAdmin(false);
+    if (!AD.n) return '';
+    const k = AD.items[0] || {};
+    return `<div class="fbtoast adtoast card" role="status"><span>🔔 ${esc(t('pb_new_fb', { n: AD.n }))}<small class="muted">${esc((k.org || k.name || '') + (k.message ? ' — ' + String(k.message).slice(0, 60) : ''))}</small></span>
+      <div class="btnrow"><button class="btn small primary" data-act="q-ad-open">${esc(t('pb_new_view'))}</button><button class="btn small ghost" data-act="q-ad-x" aria-label="${esc(t('dp_cancel'))}">✕</button></div></div>`;
+  }
+
   // ---------- الإضافات الذكية (الإعدادات) ----------
   function accessChip(a) {
     if (!a) return '';
@@ -177,6 +205,8 @@
   async function handle(el) {
     const a = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
     if (a === 'q-beta-hide') { ls.set('beta_hide', '1'); return rr(); }
+    if (a === 'q-ad-x') { markAdminSeen(); return rr(); }
+    if (a === 'q-ad-open') { markAdminSeen(); Q.pa.fbF = 'new'; Q.pa.fbs = null; if (window.RafiqApp.view && window.RafiqApp.view() === 'platform') { rr(); const s = document.querySelector('.pbfb'); if (s) s.scrollIntoView({ block: 'center' }); return; } const root = document.getElementById('app') || document.querySelector('[data-root]') || document.body.firstElementChild; const b = document.createElement('button'); b.dataset.act = 'open-platform'; b.hidden = true; root.appendChild(b); b.click(); b.remove(); return; }
     if (a === 'q-fb-toast-x') { markRepliesSeen(); return rr(); }
     if (a === 'q-fb-open') { markRepliesSeen(); Object.assign(Q.fb, { open: true, sent: false, err: '', mine: null }); rr(); const ta = document.querySelector('.fbsheet textarea'); if (ta) ta.focus(); return; }
     if (a === 'q-fb-close') { Q.fb.open = false; return rr(); }
@@ -232,7 +262,7 @@
       const f = Q.fb; f.msg = String(fd.get('msg') || ''); f.err = '';
       if (f.msg.trim().length < 5) { f.err = t('fb_err'); return rr(); }
       f.busy = true; rr();
-      try { await store.sendFeedback(f.kind, f.msg.trim(), (window.RafiqApp.view && window.RafiqApp.view()) || ''); f.msg = ''; f.sent = true; f.mine = null; }
+      try { const fid = await store.sendFeedback(f.kind, f.msg.trim(), (window.RafiqApp.view && window.RafiqApp.view()) || ''); f.msg = ''; f.sent = true; f.mine = null; if (fid && store.feedbackNotify) store.feedbackNotify(fid).catch(() => {}); }
       catch (e) { f.err = errOf(e); }
       f.busy = false; return rr();
     }
@@ -249,5 +279,5 @@
     }
   }
 
-  window.RafiqAddons = { betaBanner, feedback, addonsCard, platformSection, handle, submit, state: Q };
+  window.RafiqAddons = { betaBanner, feedback, adminAlert, addonsCard, platformSection, handle, submit, state: Q };
 })();
