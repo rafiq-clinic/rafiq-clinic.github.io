@@ -1291,6 +1291,8 @@ window.RAFIQ_I18N.ar = {
   fb_send: "إرسال",
   fb_sent: "وصلنا بلاغك، شكراً لك! ستجد الرد هنا.",
   fb_err: "اكتب التفاصيل (٥ أحرف على الأقل)",
+  fb_reply_new: "وصلك رد من فريق العيادة الذكية على بلاغك",
+  fb_reply_view: "عرض الرد",
   fb_mine: "بلاغاتي السابقة",
   fb_s_new: "جديد",
   fb_s_seen: "قيد المتابعة",
@@ -3177,6 +3179,8 @@ window.RAFIQ_I18N.en = {
   fb_send: "Send",
   fb_sent: "Thanks — we got it! Replies appear here.",
   fb_err: "Enter details (at least 5 characters)",
+  fb_reply_new: "The Smart Clinic team replied to your report",
+  fb_reply_view: "View reply",
   fb_mine: "My previous reports",
   fb_s_new: "New",
   fb_s_seen: "In progress",
@@ -6043,7 +6047,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     },
     async myFeedback() { return ((this._m().feedback) || []).slice().reverse(); },
     async adminFeedback(status) { return ((this._m().feedback) || []).filter(f => !status || f.status === status).slice().reverse(); },
-    async adminFeedbackUpdate(id, status, reply) { const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.status = status; f.reply = reply || null; I.save(); } }
+    async adminFeedbackUpdate(id, status, reply) { const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.status = status; f.reply = reply || null; f.updated_at = nowIso(); I.save(); } }
   };
 
   const ok = (r) => { if (r.error) throw E(r.error.message); return r.data; };
@@ -6062,7 +6066,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async adminGrantAddon(d) { const c = await I.client(); return ok(await c.rpc('admin_grant_addon', { p_code: d.code, p_payer: d.payer, p_org: d.org || null, p_user: d.user || null, p_days: +d.days, p_sessions: d.sessions ? +d.sessions : null, p_plan: d.plan || null, p_note: d.note || null, p_request: d.request || null })); },
     async adminCloseRequest(id, status, note) { const c = await I.client(); ok(await c.rpc('admin_close_request', { p_id: id, p_status: status, p_note: note || null })); },
     async sendFeedback(kind, msg, page) { const c = await I.client(); return ok(await c.rpc('send_feedback', { p_kind: kind, p_message: msg, p_page: page || null, p_ua: navigator.userAgent.slice(0, 300), p_ver: VER })); },
-    async myFeedback() { const c = await I.client(); return ok(await c.from('feedback').select('id,kind,message,status,admin_reply,created_at').order('created_at', { ascending: false }).limit(30)).map(f => ({ ...f, reply: f.admin_reply })); },
+    async myFeedback() { const c = await I.client(); return ok(await c.from('feedback').select('id,kind,message,status,admin_reply,created_at,updated_at').order('created_at', { ascending: false }).limit(30)).map(f => ({ ...f, reply: f.admin_reply })); },
     async adminFeedback(status) { const c = await I.client(); return ok(await c.rpc('admin_feedback', { p_status: status || null })) || []; },
     async adminFeedbackUpdate(id, status, reply) { const c = await I.client(); ok(await c.rpc('admin_feedback_update', { p_id: id, p_status: status, p_reply: reply || null })); }
   };
@@ -10325,7 +10329,7 @@ window.RAFIQ_EXPLAIN = {
     if (!org() && !(window.RafiqApp.co && window.RafiqApp.co())) return '';
     const f = Q.fb;
     // v45: لا زر عائم؛ البلاغات تُفتح من «حسابي ← الدعم والمساعدة» ومن شريط النسخة التجريبية
-    const fab = '';
+    const fab = replyToast();
     if (!f.open) return fab;
     if (f.mine === null) { f.mine = undefined; store.myFeedback().then(x => { f.mine = x; rr(); }).catch(() => { f.mine = []; rr(); }); }
     return fab + `<div class="fbsheet" role="dialog" aria-modal="true" aria-label="${esc(t('fb_title'))}"><div class="fbpanel card">
@@ -10341,6 +10345,33 @@ window.RAFIQ_EXPLAIN = {
       ${f.mine && f.mine.length ? `<h3 class="dayh">${esc(t('fb_mine'))}</h3><div class="list">${f.mine.map(x => `<div class="fbitem"><div class="kv"><span><b>${esc(t('fb_k_' + x.kind))}</b> <small class="muted">${esc(fWhen.format(new Date(x.created_at)))}</small></span><span class="lb-st st-${x.status === 'done' ? 'completed' : x.status === 'seen' ? 'collected' : 'requested'}">${esc(t('fb_s_' + x.status))}</span></div>
         <p class="small">${esc(x.message)}</p>${x.reply ? `<p class="small fbreply">↩ ${esc(x.reply)}</p>` : ''}</div>`).join('')}</div>` : ''}
     </div></div>`;
+  }
+
+  // v82: إشعار المستخدم بوصول رد على بلاغه (كان الرد يُحفظ ولا يراه إلا إذا فتح نافذة البلاغات بنفسه)
+  const lsP = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const seenKey = 'fb_reply_seen';
+  const replySig = (x) => x.id + ':' + String(x.reply || '').length + ':' + (x.updated_at || '');
+  const seenSet = () => { try { return JSON.parse(lsP.get(seenKey) || '[]'); } catch (e) { return []; } };
+  const R = { at: 0, busy: false, n: 0, items: [] };
+  function checkReplies(force) {
+    if (R.busy || (!force && Date.now() - R.at < 10 * 60 * 1000)) return;
+    R.busy = true; R.at = Date.now();
+    store.myFeedback().then(list => {
+      const seen = seenSet();
+      R.items = (list || []).filter(x => x.reply && !seen.includes(replySig(x)));
+      const n = R.items.length; const ch = n !== R.n; R.n = n; R.busy = false; if (ch) rr();
+    }).catch(() => { R.busy = false; });
+  }
+  function markRepliesSeen() {
+    if (!R.items.length) return;
+    const seen = seenSet().concat(R.items.map(replySig)).slice(-200);
+    lsP.set(seenKey, JSON.stringify(seen)); R.items = []; R.n = 0;
+  }
+  function replyToast() {
+    checkReplies(false);
+    if (!R.n || Q.fb.open) return '';
+    return `<div class="fbtoast card" role="status"><span>📩 ${esc(t('fb_reply_new', { n: R.n }))}</span>
+      <div class="btnrow"><button class="btn small primary" data-act="q-fb-open">${esc(t('fb_reply_view'))}</button><button class="btn small ghost" data-act="q-fb-toast-x" aria-label="${esc(t('dp_cancel'))}">✕</button></div></div>`;
   }
 
   // ---------- الإضافات الذكية (الإعدادات) ----------
@@ -10440,7 +10471,8 @@ window.RAFIQ_EXPLAIN = {
   async function handle(el) {
     const a = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
     if (a === 'q-beta-hide') { ls.set('beta_hide', '1'); return rr(); }
-    if (a === 'q-fb-open') { Object.assign(Q.fb, { open: true, sent: false, err: '', mine: null }); rr(); const ta = document.querySelector('.fbsheet textarea'); if (ta) ta.focus(); return; }
+    if (a === 'q-fb-toast-x') { markRepliesSeen(); return rr(); }
+    if (a === 'q-fb-open') { markRepliesSeen(); Object.assign(Q.fb, { open: true, sent: false, err: '', mine: null }); rr(); const ta = document.querySelector('.fbsheet textarea'); if (ta) ta.focus(); return; }
     if (a === 'q-fb-close') { Q.fb.open = false; return rr(); }
     if (a === 'q-fb-kind') { const ta = document.querySelector('.fbsheet textarea'); if (ta) Q.fb.msg = ta.value; Q.fb.kind = v; return rr(); }
     if (a === 'q-req') { Q.req = { payer: v, code: 'scribe' }; Q.adErr = ''; Q.adMsg = ''; return rr(); }
@@ -10502,6 +10534,9 @@ window.RAFIQ_EXPLAIN = {
   const store = window.RafiqStore;
   const I18 = window.RAFIQ_I18N, L = I18.cur;
   const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  // v82: المسميات الافتراضية عند استيراد الفريق تُحفظ بالعربية — تظهر مترجمة في الواجهة الإنجليزية
+  const JT_EN = { 'طبيب': 'Doctor', 'استقبال': 'Reception', 'فني مختبر': 'Lab technician', 'موارد بشرية': 'HR', 'إداري': 'Admin' };
+  const jt = (x) => (window.RAFIQ_I18N.lang === 'en' && x && JT_EN[String(x).trim()]) || x;
   const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rr = () => window.RafiqApp && window.RafiqApp.rerender && window.RafiqApp.rerender();
   const errOf = (e) => I18.err(e && e.message) || t('err_generic');
@@ -10576,7 +10611,7 @@ window.RAFIQ_EXPLAIN = {
         ${d.unlinked_members && d.unlinked_members.length ? `<button class="btn small" data-act="h-import">${esc(t('hr_import', { n: d.unlinked_members.length }))}</button>` : ''}</div>
       ${list.length ? `<div class="card list">${list.map(e => `<button class="hrrow${e.status === 'terminated' ? ' off' : ''}" data-act="h-edit" data-id="${esc(e.id)}">
           <span class="hrdot ${e.today && e.today.in ? (e.today.out ? 'out' : 'in') : ''}" title="${esc(e.today && e.today.in ? t('hr_in_at', { t: fT.format(new Date(e.today.in)) }) : t('hr_not_in'))}"></span>
-          <span class="hrmain"><b>${esc(e.full_name)}</b><small class="muted">${esc([e.job_title, depName(e.department_id), e.status === 'terminated' ? t('hr_terminated') : ''].filter(Boolean).join(' · '))}</small></span>
+          <span class="hrmain"><b>${esc(e.full_name)}</b><small class="muted">${esc([jt(e.job_title), depName(e.department_id), e.status === 'terminated' ? t('hr_terminated') : ''].filter(Boolean).join(' · '))}</small></span>
           ${docState(e)}${e.user_id ? `<span class="tp-badge s-branch">${esc(t('hr_has_app'))}</span>` : ''}</button>`).join('')}</div>` : `<div class="card empty">${esc(t('hr_empty'))}</div>`}
       <p class="small muted">${esc(t('hr_privacy'))}</p>`;
   }
@@ -10632,7 +10667,7 @@ window.RAFIQ_EXPLAIN = {
         <button class="btn small ghost" data-act="h-attmonth">${esc(t('hr_month_sum'))}</button></div>
       <p class="small muted">${esc(t('hr_att_hint'))}</p>
       ${H.att === undefined ? `<div class="loading small"><span class="logo big"></span></div>` : `<div class="card list">${active().map(e => { const a = by[e.employee_id || e.id] || by[e.id]; return `<div class="hratt" data-emp="${esc(e.id)}">
-        <span class="hrmain"><b>${esc(e.full_name)}</b><small class="muted">${esc(e.job_title || '')}${e.shift_start ? ' · ' + esc(e.shift_start) + '–' + esc(e.shift_end || '') : ''}${off(e) ? ' · ' + esc(t('hr_dayoff')) : ''}</small></span>
+        <span class="hrmain"><b>${esc(e.full_name)}</b><small class="muted">${esc(jt(e.job_title) || '')}${e.shift_start ? ' · ' + esc(e.shift_start) + '–' + esc(e.shift_end || '') : ''}${off(e) ? ' · ' + esc(t('hr_dayoff')) : ''}</small></span>
         <span class="hrtimes"><input type="time" data-k="in" value="${esc(hm(a && a.in))}" aria-label="${esc(t('hr_in'))}"><input type="time" data-k="out" value="${esc(hm(a && a.out))}" aria-label="${esc(t('hr_out'))}">
           ${a && a.late_min ? `<span class="hrdoc warn">${esc(t('hr_late', { n: a.late_min }))}</span>` : ''}${a && a.source === 'manual' ? `<small class="muted">${esc(t('hr_manual'))}</small>` : ''}
           <button class="btn small ghost" data-act="h-attsave" data-id="${esc(e.id)}">${esc(t('save'))}</button></span></div>`; }).join('') || `<p class="small muted">${esc(t('hr_empty'))}</p>`}</div>`}
@@ -10673,7 +10708,7 @@ window.RAFIQ_EXPLAIN = {
       <div class="cp-tiles"><div class="cp-tile"><small>${esc(t('hr_gross'))}</small><b>${esc(money(sum('gross')))}</b></div><div class="cp-tile"><small>${esc(t('hr_deductions'))}</small><b>${esc(money(sum('total_deductions')))}</b></div><div class="cp-tile"><small>${esc(t('hr_net'))}</small><b>${esc(money(sum('net')))}</b></div>
         <div class="cp-tile"><small>${esc(t('hr_f_status'))}</small><b class="small">${esc(t('hrp_' + p.status))}</b></div></div>
       <div class="hrpay-wrap"><table class="hrpay"><thead><tr><th>${esc(t('hr_emp'))}</th><th>${esc(t('hr_f_basic'))}</th><th>${esc(t('hr_allowances'))}</th><th>${esc(t('hr_additions'))}</th><th>${esc(t('hr_unpaid'))}</th><th>${esc(t('hr_gosi'))}</th><th>${esc(t('hr_other_ded'))}</th><th>${esc(t('hr_net'))}</th></tr></thead><tbody>
-        ${lines.map((l, i) => `<tr data-i="${i}"><td><b>${esc(l.name)}</b><small class="muted">${esc(l.job_title || '')}</small></td><td>${esc(money(l.basic))}</td><td>${esc(money((+l.housing || 0) + (+l.transport || 0) + (+l.other || 0)))}</td>
+        ${lines.map((l, i) => `<tr data-i="${i}"><td><b>${esc(l.name)}</b><small class="muted">${esc(jt(l.job_title) || '')}</small></td><td>${esc(money(l.basic))}</td><td>${esc(money((+l.housing || 0) + (+l.transport || 0) + (+l.other || 0)))}</td>
           <td><input type="number" min="0" step="0.01" data-pk="additions" value="${esc(l.additions || 0)}" ${lock ? 'disabled' : ''}></td>
           <td><input type="number" min="0" max="31" data-pk="unpaid_days" value="${esc(l.unpaid_days || 0)}" ${lock ? 'disabled' : ''}></td>
           <td><input type="number" min="0" max="30" step="0.01" data-pk="gosi_pct" value="${esc(l.gosi_pct || 0)}" ${lock ? 'disabled' : ''}>%</td>
