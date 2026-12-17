@@ -167,7 +167,9 @@
       ${(P.fbs || []).map(f => `<div class="pbfb"><div class="kv"><span><b>${esc(t('fb_k_' + f.kind))}</b> · ${esc(f.org || '—')} · ${esc(f.name || '')} <small class="muted" dir="ltr">${esc(f.email || '')}</small></span><small class="muted">${esc(fWhen.format(new Date(f.created_at)))}${f.page ? ' · ' + esc(f.page) : ''}${f.ver ? ' · v' + esc(f.ver) : ''}</small></div>
         <p class="small">${esc(f.message)}</p>
         <div class="pbgrant"><input data-act="q-pa-reply" data-id="${esc(f.id)}" value="${esc(f.reply || '')}" placeholder="${esc(t('pb_reply'))}" maxlength="1000">
-          ${['seen', 'done'].map(s => `<button class="btn small ${f.status === s ? 'ok' : 'ghost'}" data-act="q-pa-fbset" data-id="${esc(f.id)}" data-v="${s}">${esc(t('fb_s_' + s))}</button>`).join('')}</div></div>`).join('') || `<p class="small muted">${esc(t('pb_no_fb'))}</p>`}
+          ${['seen', 'done'].map(s => `<button class="btn small ${f.status === s ? 'ok' : 'ghost'}" data-act="q-pa-fbset" data-id="${esc(f.id)}" data-v="${s}">${esc(t('fb_s_' + s))}</button>`).join('')}</div>
+        <div class="btnrow pbsend"><small class="muted">${esc(t('pb_send_via'))}</small>${[['app', '📲'], ['mail', '📧'], ['both', '📲📧']].map(([k, ic]) => `<button class="btn small ${k === 'both' ? 'primary' : ''}" data-act="q-pa-send" data-id="${esc(f.id)}" data-v="${k}" ${k !== 'app' && !f.email ? 'disabled' : ''}>${ic} ${esc(t('pb_send_' + k))}</button>`).join('')}</div>
+        ${f.reply ? `<small class="muted">${esc(f.in_app === false ? t('pb_sent_mailonly') : t('pb_sent_app'))}${f.mailed_at ? ' · 📧 ' + esc(t('pb_mailed_s')) + ' ' + esc(fWhen.format(new Date(f.mailed_at))) : ''}</small>` : ''}</div>`).join('') || `<p class="small muted">${esc(t('pb_no_fb'))}</p>`}
     </section>`;
   }
 
@@ -193,7 +195,27 @@
     if (a === 'q-pa-reject') { try { await store.adminCloseRequest(id, 'rejected', null); P.reqs = null; } catch (e) { P.err = errOf(e); } return rr(); }
     if (a === 'q-pa-fbset') {
       const reply = (document.querySelector(`[data-act=q-pa-reply][data-id="${id}"]`) || {}).value || '';
+      P.msg = ''; P.err = '';
       try { await store.adminFeedbackUpdate(id, v, reply); P.fbs = null; } catch (e) { P.err = errOf(e); }
+      return rr();
+    }
+    // v82: إرسال الرد — داخل المنصة، أو بالإيميل، أو الاثنين
+    if (a === 'q-pa-send') {
+      const reply = ((document.querySelector(`[data-act=q-pa-reply][data-id="${id}"]`) || {}).value || '').trim();
+      const prev = (P.fbs || []).find(x => x.id === id) || {};
+      P.msg = ''; P.err = '';
+      if (!reply) { P.err = t('pb_reply_empty'); return rr(); }
+      el.disabled = true;
+      try {
+        await store.adminFeedbackReply(id, reply, v !== 'mail');
+        const done = [];
+        if (v !== 'mail') done.push(t('pb_done_app'));
+        if (v !== 'app') {
+          try { const r = await store.feedbackMail(id); done.push(t('pb_mailed', { e: (r && r.to) || prev.email || '' })); }
+          catch (e) { P.err = t('pb_mail_fail') + (e && e.message === 'mail_not_configured' ? ' — ' + t('pb_mail_nokey') : e && e.message === 'no_email' ? ' — ' + t('pb_mail_noemail') : ''); }
+        }
+        P.msg = done.join(' · '); P.fbs = null;
+      } catch (e) { P.err = errOf(e); }
       return rr();
     }
   }

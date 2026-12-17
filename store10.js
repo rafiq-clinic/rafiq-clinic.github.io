@@ -72,9 +72,11 @@
       if (String(msg || '').trim().length < 5) throw E('اكتب التفاصيل (٥ أحرف على الأقل)');
       const m = this._m(); (m.feedback = m.feedback || []).push({ id: I.rid(), kind, message: msg.trim(), page, status: 'new', created_at: nowIso(), org: (m.org || {}).name, name: ((m.org || {}).me || {}).display_name, ver: VER }); I.save();
     },
-    async myFeedback() { return ((this._m().feedback) || []).slice().reverse(); },
+    async myFeedback() { return ((this._m().feedback) || []).slice().reverse().map(f => ({ ...f, reply: f.in_app === false ? null : f.reply })); },
+    async adminFeedbackReply(id, reply, inApp) { if (!String(reply || '').trim()) throw new Error('اكتب الرد أولاً'); const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.reply = String(reply).trim(); f.in_app = inApp !== false; f.status = 'done'; f.updated_at = nowIso(); I.save(); } },
     async adminFeedback(status) { return ((this._m().feedback) || []).filter(f => !status || f.status === status).slice().reverse(); },
-    async adminFeedbackUpdate(id, status, reply) { const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.status = status; f.reply = reply || null; f.updated_at = nowIso(); I.save(); } }
+    async adminFeedbackUpdate(id, status, reply) { const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.status = status; f.reply = reply || null; f.updated_at = nowIso(); I.save(); } },
+    async feedbackMail(id) { const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.mailed_at = nowIso(); I.save(); } return { ok: true, demo: true }; }
   };
 
   const ok = (r) => { if (r.error) throw E(r.error.message); return r.data; };
@@ -93,9 +95,11 @@
     async adminGrantAddon(d) { const c = await I.client(); return ok(await c.rpc('admin_grant_addon', { p_code: d.code, p_payer: d.payer, p_org: d.org || null, p_user: d.user || null, p_days: +d.days, p_sessions: d.sessions ? +d.sessions : null, p_plan: d.plan || null, p_note: d.note || null, p_request: d.request || null })); },
     async adminCloseRequest(id, status, note) { const c = await I.client(); ok(await c.rpc('admin_close_request', { p_id: id, p_status: status, p_note: note || null })); },
     async sendFeedback(kind, msg, page) { const c = await I.client(); return ok(await c.rpc('send_feedback', { p_kind: kind, p_message: msg, p_page: page || null, p_ua: navigator.userAgent.slice(0, 300), p_ver: VER })); },
-    async myFeedback() { const c = await I.client(); return ok(await c.from('feedback').select('id,kind,message,status,admin_reply,created_at,updated_at').order('created_at', { ascending: false }).limit(30)).map(f => ({ ...f, reply: f.admin_reply })); },
+    async myFeedback() { const c = await I.client(); return ok(await c.from('feedback').select('id,kind,message,status,admin_reply,reply_in_app,created_at,updated_at').order('created_at', { ascending: false }).limit(30)).map(f => ({ ...f, reply: f.reply_in_app === false ? null : f.admin_reply })); },
     async adminFeedback(status) { const c = await I.client(); return ok(await c.rpc('admin_feedback', { p_status: status || null })) || []; },
-    async adminFeedbackUpdate(id, status, reply) { const c = await I.client(); ok(await c.rpc('admin_feedback_update', { p_id: id, p_status: status, p_reply: reply || null })); }
+    async adminFeedbackUpdate(id, status, reply) { const c = await I.client(); ok(await c.rpc('admin_feedback_update', { p_id: id, p_status: status, p_reply: reply || null })); },
+    async adminFeedbackReply(id, reply, inApp) { const c = await I.client(); ok(await c.rpc('admin_feedback_reply', { p_id: id, p_reply: reply, p_in_app: inApp !== false })); },
+    async feedbackMail(id) { const c = await I.client(); const { data, error } = await c.functions.invoke('feedback-mail', { body: { id, lang: (window.RAFIQ_I18N || {}).lang === 'en' ? 'en' : 'ar' } }); if (error) { let code = 'server'; try { code = (await error.context.json()).error || code; } catch (e) {} const x = new Error(code); x.code = code; throw x; } return data; },
   };
   Object.assign(S, I.isDemo ? Demo : Supa);
   // في التجريبي myOrg الأصلية متزامنة الشكل؛ نعيد التغليف بعد الدمج
