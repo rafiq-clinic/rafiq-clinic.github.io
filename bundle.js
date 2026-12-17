@@ -1306,6 +1306,8 @@ window.RAFIQ_I18N.ar = {
   pb_done_app: "ظهر الرد للمستخدم في المنصة ✓",
   pb_sent_app: "الرد ظاهر للمستخدم في المنصة",
   pb_sent_mailonly: "الرد أُرسل بالإيميل فقط",
+  pb_new_fb: "وصلك {n} بلاغ/اقتراح جديد",
+  pb_new_view: "عرض",
   fb_mine: "بلاغاتي السابقة",
   fb_s_new: "جديد",
   fb_s_seen: "قيد المتابعة",
@@ -3207,6 +3209,8 @@ window.RAFIQ_I18N.en = {
   pb_done_app: "Reply shown to the user in the app ✓",
   pb_sent_app: "Reply visible to the user in the app",
   pb_sent_mailonly: "Reply sent by email only",
+  pb_new_fb: "{n} new report(s) or suggestion(s)",
+  pb_new_view: "View",
   fb_mine: "My previous reports",
   fb_s_new: "New",
   fb_s_seen: "In progress",
@@ -6071,6 +6075,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
       if (String(msg || '').trim().length < 5) throw E('اكتب التفاصيل (٥ أحرف على الأقل)');
       const m = this._m(); (m.feedback = m.feedback || []).push({ id: I.rid(), kind, message: msg.trim(), page, status: 'new', created_at: nowIso(), org: (m.org || {}).name, name: ((m.org || {}).me || {}).display_name, ver: VER }); I.save();
     },
+    async feedbackNotify() { return true; },
     async myFeedback() { return ((this._m().feedback) || []).slice().reverse().map(f => ({ ...f, reply: f.in_app === false ? null : f.reply })); },
     async adminFeedbackReply(id, reply, inApp) { if (!String(reply || '').trim()) throw new Error('اكتب الرد أولاً'); const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.reply = String(reply).trim(); f.in_app = inApp !== false; f.status = 'done'; f.updated_at = nowIso(); I.save(); } },
     async adminFeedback(status) { return ((this._m().feedback) || []).filter(f => !status || f.status === status).slice().reverse(); },
@@ -6098,6 +6103,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async adminFeedback(status) { const c = await I.client(); return ok(await c.rpc('admin_feedback', { p_status: status || null })) || []; },
     async adminFeedbackUpdate(id, status, reply) { const c = await I.client(); ok(await c.rpc('admin_feedback_update', { p_id: id, p_status: status, p_reply: reply || null })); },
     async adminFeedbackReply(id, reply, inApp) { const c = await I.client(); ok(await c.rpc('admin_feedback_reply', { p_id: id, p_reply: reply, p_in_app: inApp !== false })); },
+    async feedbackNotify(id) { const c = await I.client(); await c.functions.invoke('feedback-notify', { body: { id } }); },
     async feedbackMail(id) { const c = await I.client(); const { data, error } = await c.functions.invoke('feedback-mail', { body: { id, lang: (window.RAFIQ_I18N || {}).lang === 'en' ? 'en' : 'ar' } }); if (error) { let code = 'server'; try { code = (await error.context.json()).error || code; } catch (e) {} const x = new Error(code); x.code = code; throw x; } return data; },
   };
   Object.assign(S, I.isDemo ? Demo : Supa);
@@ -10404,6 +10410,34 @@ window.RAFIQ_EXPLAIN = {
       <div class="btnrow"><button class="btn small primary" data-act="q-fb-open">${esc(t('fb_reply_view'))}</button><button class="btn small ghost" data-act="q-fb-toast-x" aria-label="${esc(t('dp_cancel'))}">✕</button></div></div>`;
   }
 
+  // v84: تنبيه مدير المنصة بوصول بلاغ أو اقتراح جديد (يُفحص كل دقيقتين)
+  const AD = { at: 0, busy: false, items: [], n: 0 };
+  const adSeenKey = 'fb_admin_seen';
+  const isAdmin = () => { const o = org(); const v = window.RafiqApp && window.RafiqApp.view && window.RafiqApp.view(); return !!((o && o.platform_admin) || v === 'platform'); };
+  function checkAdmin(force) {
+    if (!isAdmin() || AD.busy || (!force && Date.now() - AD.at < 2 * 60 * 1000)) return;
+    AD.busy = true; AD.at = Date.now();
+    store.adminFeedback('new').then(list => {
+      const seen = lsP.get(adSeenKey) || '';
+      AD.items = (list || []).filter(x => !seen || String(x.created_at) > seen);
+      const n = AD.items.length, ch = n !== AD.n; AD.n = n; AD.busy = false;
+      const onPlat = window.RafiqApp.view && window.RafiqApp.view() === 'platform';
+      if (ch && onPlat && Q.pa) Q.pa.fbs = null; // حدّث القائمة المفتوحة
+      if (ch) rr();
+    }).catch(() => { AD.busy = false; });
+  }
+  function markAdminSeen() {
+    const max = AD.items.reduce((m, x) => (String(x.created_at) > m ? String(x.created_at) : m), lsP.get(adSeenKey) || '');
+    if (max) lsP.set(adSeenKey, max); AD.items = []; AD.n = 0;
+  }
+  function adminAlert() {
+    checkAdmin(false);
+    if (!AD.n) return '';
+    const k = AD.items[0] || {};
+    return `<div class="fbtoast adtoast card" role="status"><span>🔔 ${esc(t('pb_new_fb', { n: AD.n }))}<small class="muted">${esc((k.org || k.name || '') + (k.message ? ' — ' + String(k.message).slice(0, 60) : ''))}</small></span>
+      <div class="btnrow"><button class="btn small primary" data-act="q-ad-open">${esc(t('pb_new_view'))}</button><button class="btn small ghost" data-act="q-ad-x" aria-label="${esc(t('dp_cancel'))}">✕</button></div></div>`;
+  }
+
   // ---------- الإضافات الذكية (الإعدادات) ----------
   function accessChip(a) {
     if (!a) return '';
@@ -10503,6 +10537,8 @@ window.RAFIQ_EXPLAIN = {
   async function handle(el) {
     const a = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
     if (a === 'q-beta-hide') { ls.set('beta_hide', '1'); return rr(); }
+    if (a === 'q-ad-x') { markAdminSeen(); return rr(); }
+    if (a === 'q-ad-open') { markAdminSeen(); Q.pa.fbF = 'new'; Q.pa.fbs = null; if (window.RafiqApp.view && window.RafiqApp.view() === 'platform') { rr(); const s = document.querySelector('.pbfb'); if (s) s.scrollIntoView({ block: 'center' }); return; } const root = document.getElementById('app') || document.querySelector('[data-root]') || document.body.firstElementChild; const b = document.createElement('button'); b.dataset.act = 'open-platform'; b.hidden = true; root.appendChild(b); b.click(); b.remove(); return; }
     if (a === 'q-fb-toast-x') { markRepliesSeen(); return rr(); }
     if (a === 'q-fb-open') { markRepliesSeen(); Object.assign(Q.fb, { open: true, sent: false, err: '', mine: null }); rr(); const ta = document.querySelector('.fbsheet textarea'); if (ta) ta.focus(); return; }
     if (a === 'q-fb-close') { Q.fb.open = false; return rr(); }
@@ -10558,7 +10594,7 @@ window.RAFIQ_EXPLAIN = {
       const f = Q.fb; f.msg = String(fd.get('msg') || ''); f.err = '';
       if (f.msg.trim().length < 5) { f.err = t('fb_err'); return rr(); }
       f.busy = true; rr();
-      try { await store.sendFeedback(f.kind, f.msg.trim(), (window.RafiqApp.view && window.RafiqApp.view()) || ''); f.msg = ''; f.sent = true; f.mine = null; }
+      try { const fid = await store.sendFeedback(f.kind, f.msg.trim(), (window.RafiqApp.view && window.RafiqApp.view()) || ''); f.msg = ''; f.sent = true; f.mine = null; if (fid && store.feedbackNotify) store.feedbackNotify(fid).catch(() => {}); }
       catch (e) { f.err = errOf(e); }
       f.busy = false; return rr();
     }
@@ -10575,7 +10611,7 @@ window.RAFIQ_EXPLAIN = {
     }
   }
 
-  window.RafiqAddons = { betaBanner, feedback, addonsCard, platformSection, handle, submit, state: Q };
+  window.RafiqAddons = { betaBanner, feedback, adminAlert, addonsCard, platformSection, handle, submit, state: Q };
 })();
 
 ;
@@ -14785,6 +14821,7 @@ ${pairs.length ? `<h2>${esc(t('cv_cases'))}</h2><div class="grid">${pairs.map(p 
     else html = viewDashboard();
     if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc', 'radup', 'nurse', 'dlab', 'portfolio'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
+    if (window.RafiqAddons && window.RafiqAddons.adminAlert && ((S.org && S.org.platform_admin) || S.view === 'platform')) html += window.RafiqAddons.adminAlert();
     root.innerHTML = html;
     rtSync();
     const first = root.querySelector('input:not([type=checkbox])');
