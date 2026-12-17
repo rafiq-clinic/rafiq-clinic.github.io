@@ -910,10 +910,11 @@ window.RAFIQ_I18N.ar = {
   fr_usage: "{used} من {limit} مريضاً جديداً هذا الشهر",
   fr_hint: "المرضى الحاليون والمستوردون غير محدودين. للمرضى الجدد بلا حد اشترك في الباقة الكاملة.",
   fr_full: "وصلت للحد الشهري؛ الحجز الإلكتروني للمرضى الجدد متوقف حتى بداية الشهر القادم أو الاشتراك.",
-  rf_title: "ادعُ زميلاً واحصل على شهر مجاني",
-  rf_hint: "عن كل طبيب يشترك من رابطك تحصل على شهر مجاني عند تفعيل الاشتراكات.",
+  rf_title: "ادعُ زملاءك — خصم حتى 50٪ أو سنة مجانية",
+  rf_hint: "أضف 10 مجمعات أو أطباء مستقلين من رابطك يصل خصمك إلى 50٪، وأضف 100 يصبح اشتراكك مجانياً لمدة سنة.",
   rf_share: "شارك بالواتساب",
   rf_msg: "أستخدم تطبيق «العيادة الذكية» للحجز بالباركود والإقرارات الإلكترونية وملفات المرضى. جرّبه مجاناً:\n{link}",
+  rf_prog: "{n} من 10 ← خصم 50٪ · {n} من 100 ← سنة مجانية",
   rf_count: "سجّل من رابطك: {n} · اشترك منهم: {p}",
   pf_title: "الباقة المجانية",
   pf_hint: "بعد انتهاء التجربة تنتقل العيادة للباقة المجانية: عدد محدود من المرضى الجدد شهرياً، وكل شيء آخر يعمل.",
@@ -1277,7 +1278,7 @@ window.RAFIQ_I18N.ar = {
   ax_rules: "إذا كان للطبيب اشتراك من المجمع واشتراك شخصي، يُستخدم اشتراك المجمع أولاً. الاشتراك الشخصي ينتقل مع الطبيب أينما عمل، وملفات المرضى تبقى للمجمع.",
   bt_title: "نسخة تجريبية مجانية حتى {d}",
   bt_body: "كل المزايا متاحة مجاناً خلال الفترة التجريبية (يتبقى {n} يوماً). جرّب كل شيء وأرسل لنا أي مشكلة أو اقتراح.",
-  bt_founder: "المشتركون الأوائل قبل {d} يحصلون على خصم {p}٪ في السنة الأولى.",
+  bt_founder: "المشتركون المؤسسون قبل {d} لهم خصم دائم {p}٪ عند بدء الاشتراك.",
   fb_btn: "ملاحظة",
   fb_title: "أبلغ عن مشكلة أو اقترح تحسيناً",
   fb_k_bug: "مشكلة",
@@ -1308,6 +1309,36 @@ window.RAFIQ_I18N.ar = {
   pb_sent_mailonly: "الرد أُرسل بالإيميل فقط",
   pb_new_fb: "وصلك {n} بلاغ/اقتراح جديد",
   pb_new_view: "عرض",
+  an_title: "رسالة لكل المشتركين",
+  an_hint: "تظهر داخل التطبيق لكل الأعضاء مرة واحدة، وتصل بالبريد لأصحاب الحسابات. اكتب {name} لاسم المشترك و{link} لرابط دعوته الخاص.",
+  an_t: "العنوان",
+  an_b: "نص الرسالة",
+  an_tpl: "استخدم رسالة الترحيب للمؤسسين",
+  an_aud: "الجمهور: {m} عضواً داخل التطبيق · {e} صاحب حساب بالبريد",
+  an_confirm: "ستُرسل الرسالة {via}. هل أنت متأكد؟ لا يمكن التراجع عن البريد بعد إرساله.",
+  an_via_app: "داخل التطبيق",
+  an_via_mail: "بالبريد",
+  an_via_both: "داخل التطبيق وبالبريد",
+  an_go: "نعم، أرسل",
+  an_cancel: "إلغاء",
+  an_empty: "اكتب العنوان والرسالة أولاً.",
+  an_sending: "جارٍ الإرسال… {s} من {t}",
+  an_done_app: "تم النشر داخل التطبيق ✓",
+  an_done_mail: "تم الإرسال بالبريد إلى {n} ✓",
+  an_rate: "أُرسلت {n} رسالة وتوقف الإرسال بسبب حدّ الإرسال اليومي للبريد. اضغط «أكمل الإرسال» غداً لإرسال الباقي ({r}).",
+  an_fail: "تعذّر إرسال البريد. تأكد من مفتاح Resend ثم اضغط «أكمل الإرسال».",
+  an_past: "الرسائل السابقة",
+  an_mailed: "📧 {n} من {t}",
+  an_resume: "أكمل الإرسال",
+  an_off: "إيقاف الظهور",
+  an_offd: "متوقفة",
+  an_app_only: "📲 داخل التطبيق",
+  an_ok: "تم",
+  an_fb: "أرسل ملاحظة أو مشكلة",
+  an_invite: "رابط دعوتك",
+  an_copied: "تم نسخ الرابط ✓",
+  an_tpl_t: "أهلاً بك في العيادة الذكية — أنت من المؤسسين 🌿",
+  an_tpl_b: "مرحباً {name}،\n\nشكراً لانضمامك إلى «العيادة الذكية» في مرحلتها الأولى. أنت من المشتركين المؤسسين، ولك مزايا خاصة:\n\n🎁 خصم دائم عند بدء الاشتراك، يبقى معك طوال اشتراكك.\n🤝 يصل خصمك إلى 50٪ عندما تضيف 10 مجمعات أو أطباء مستقلين عن طريق رابط دعوتك.\n🏆 وإذا أضفت 100 مجمع أو طبيب، يصبح اشتراكك مجانياً لمدة سنة كاملة.\n\nرابط دعوتك: {link}\n\n🛠️ واجهتك أي مشكلة أو عندك اقتراح؟ اضغط زر «💬 ملاحظة» داخل التطبيق وأرسلها، وسنعمل على حلها فوراً.\n\nمع التحية،\nفريق العيادة الذكية",
   fb_mine: "بلاغاتي السابقة",
   fb_s_new: "جديد",
   fb_s_seen: "قيد المتابعة",
@@ -2814,10 +2845,11 @@ window.RAFIQ_I18N.en = {
   fr_usage: "{used} of {limit} new patients this month",
   fr_hint: "Existing and imported patients are unlimited. Subscribe to the full plan for unlimited new patients.",
   fr_full: "You reached the monthly limit; online booking for new patients is paused until next month or until you subscribe.",
-  rf_title: "Invite a colleague, get a free month",
-  rf_hint: "For every doctor who subscribes through your link, you get a free month once subscriptions start.",
+  rf_title: "Invite colleagues — up to 50% off or a free year",
+  rf_hint: "Bring 10 complexes or independent doctors through your link and your discount reaches 50%; bring 100 and your subscription is free for a year.",
   rf_share: "Share on WhatsApp",
   rf_msg: "I use Smart Clinic for QR booking, e-consents and patient files. Try it free:\n{link}",
+  rf_prog: "{n} of 10 → 50% off · {n} of 100 → free year",
   rf_count: "Signed up via your link: {n} · subscribed: {p}",
   pf_title: "Free plan",
   pf_hint: "After the trial, clinics move to the free plan: a limited number of new patients per month; everything else keeps working.",
@@ -3180,7 +3212,7 @@ window.RAFIQ_I18N.en = {
   ax_rules: "If a doctor has both a complex plan and a personal plan, the complex plan is used first. A personal plan moves with the doctor; patient files stay with the complex.",
   bt_title: "Free beta until {d}",
   bt_body: "Everything is free during the beta ({n} days left). Try it all and send us any issue or idea.",
-  bt_founder: "Founding subscribers before {d} get {p}% off the first year.",
+  bt_founder: "Founding subscribers before {d} keep a permanent {p}% discount once subscriptions start.",
   fb_btn: "Feedback",
   fb_title: "Report a problem or suggest an improvement",
   fb_k_bug: "Problem",
@@ -3211,6 +3243,36 @@ window.RAFIQ_I18N.en = {
   pb_sent_mailonly: "Reply sent by email only",
   pb_new_fb: "{n} new report(s) or suggestion(s)",
   pb_new_view: "View",
+  an_title: "Message to all subscribers",
+  an_hint: "Shows once inside the app for every member, and is emailed to account owners. Use {name} for the subscriber's name and {link} for their own invite link.",
+  an_t: "Title",
+  an_b: "Message",
+  an_tpl: "Use the founders' welcome message",
+  an_aud: "Audience: {m} members in the app · {e} account owners by email",
+  an_confirm: "The message will be sent {via}. Are you sure? Emails cannot be recalled once sent.",
+  an_via_app: "inside the app",
+  an_via_mail: "by email",
+  an_via_both: "inside the app and by email",
+  an_go: "Yes, send",
+  an_cancel: "Cancel",
+  an_empty: "Write the title and message first.",
+  an_sending: "Sending… {s} of {t}",
+  an_done_app: "Published inside the app ✓",
+  an_done_mail: "Emailed to {n} ✓",
+  an_rate: "{n} emails sent, then sending stopped at the daily email limit. Tap “Resume sending” tomorrow for the rest ({r}).",
+  an_fail: "Couldn't send the emails. Check the Resend key, then tap “Resume sending”.",
+  an_past: "Previous messages",
+  an_mailed: "📧 {n} of {t}",
+  an_resume: "Resume sending",
+  an_off: "Stop showing",
+  an_offd: "Stopped",
+  an_app_only: "📲 In app",
+  an_ok: "Done",
+  an_fb: "Send feedback or an issue",
+  an_invite: "Your invite link",
+  an_copied: "Link copied ✓",
+  an_tpl_t: "Welcome to Smart Clinic — you're a founder 🌿",
+  an_tpl_b: "Hello {name},\n\nThank you for joining Smart Clinic in its first stage. You are a founding subscriber, with special benefits:\n\n🎁 A permanent discount when subscriptions start, for as long as you stay subscribed.\n🤝 Your discount reaches 50% when you bring 10 complexes or independent doctors through your invite link.\n🏆 Bring 100 complexes or doctors and your subscription is free for a full year.\n\nYour invite link: {link}\n\n🛠️ Facing any issue or have an idea? Tap “💬 Feedback” inside the app and send it — we'll fix it right away.\n\nBest regards,\nThe Smart Clinic team",
   fb_mine: "My previous reports",
   fb_s_new: "New",
   fb_s_seen: "In progress",
@@ -6076,6 +6138,13 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
       const m = this._m(); (m.feedback = m.feedback || []).push({ id: I.rid(), kind, message: msg.trim(), page, status: 'new', created_at: nowIso(), org: (m.org || {}).name, name: ((m.org || {}).me || {}).display_name, ver: VER }); I.save();
     },
     async feedbackNotify() { return true; },
+    // v85: رسائل المنصة لكل المشتركين
+    async latestAnnouncement() { const a = (this._m().ann || []).filter(x => x.active && x.in_app); return a[a.length - 1] || null; },
+    async adminAnnounceAudience() { return { members: 1, emails: 1 }; },
+    async adminAnnounce(title, body, inApp) { const m = this._m(); m.ann = m.ann || []; const a = { id: I.rid(), title: String(title).trim(), body: String(body).trim(), in_app: inApp !== false, active: true, created_at: nowIso(), mailed: 0 }; m.ann.push(a); I.save(); return a.id; },
+    async adminAnnouncements() { return (this._m().ann || []).slice().reverse().map(a => ({ ...a, audience: 1 })); },
+    async adminAnnounceOff(id) { const a = (this._m().ann || []).find(x => x.id === id); if (a) { a.active = false; I.save(); } },
+    async announceMail(id) { const a = (this._m().ann || []).find(x => x.id === id); if (a) { a.mailed = 1; I.save(); } return { ok: true, sent: a ? 1 : 0, remaining: 0, demo: true }; },
     async myFeedback() { return ((this._m().feedback) || []).slice().reverse().map(f => ({ ...f, reply: f.in_app === false ? null : f.reply })); },
     async adminFeedbackReply(id, reply, inApp) { if (!String(reply || '').trim()) throw new Error('اكتب الرد أولاً'); const f = (this._m().feedback || []).find(x => x.id === id); if (f) { f.reply = String(reply).trim(); f.in_app = inApp !== false; f.status = 'done'; f.updated_at = nowIso(); I.save(); } },
     async adminFeedback(status) { return ((this._m().feedback) || []).filter(f => !status || f.status === status).slice().reverse(); },
@@ -6103,6 +6172,12 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async adminFeedback(status) { const c = await I.client(); return ok(await c.rpc('admin_feedback', { p_status: status || null })) || []; },
     async adminFeedbackUpdate(id, status, reply) { const c = await I.client(); ok(await c.rpc('admin_feedback_update', { p_id: id, p_status: status, p_reply: reply || null })); },
     async adminFeedbackReply(id, reply, inApp) { const c = await I.client(); ok(await c.rpc('admin_feedback_reply', { p_id: id, p_reply: reply, p_in_app: inApp !== false })); },
+    async latestAnnouncement() { const c = await I.client(); const { data, error } = await c.from('announcements').select('id,title,body,created_at').order('created_at', { ascending: false }).limit(1); if (error) throw error; const a = (data || [])[0]; return a && Date.now() - new Date(a.created_at) < 60 * 864e5 ? a : null; },
+    async adminAnnounceAudience() { const c = await I.client(); return ok(await c.rpc('admin_announce_audience')); },
+    async adminAnnounce(title, body, inApp) { const c = await I.client(); return ok(await c.rpc('admin_announce', { p_title: title, p_body: body, p_in_app: inApp !== false })); },
+    async adminAnnouncements() { const c = await I.client(); return ok(await c.rpc('admin_announcements')) || []; },
+    async adminAnnounceOff(id) { const c = await I.client(); ok(await c.rpc('admin_announce_off', { p_id: id })); },
+    async announceMail(id) { const c = await I.client(); const { data, error } = await c.functions.invoke('broadcast-mail', { body: { id } }); if (error) { let code = 'server', j = {}; try { j = await error.context.json(); code = j.error || code; } catch (e) {} const x = new Error(code); x.code = code; x.remaining = j.remaining; throw x; } return data; },
     async feedbackNotify(id) { const c = await I.client(); await c.functions.invoke('feedback-notify', { body: { id } }); },
     async feedbackMail(id) { const c = await I.client(); const { data, error } = await c.functions.invoke('feedback-mail', { body: { id, lang: (window.RAFIQ_I18N || {}).lang === 'en' ? 'en' : 'ar' } }); if (error) { let code = 'server'; try { code = (await error.context.json()).error || code; } catch (e) {} const x = new Error(code); x.code = code; throw x; } return data; },
   };
@@ -8235,6 +8310,7 @@ window.RAFIQ_EXPLAIN = {
     if (r && r.code) {
       const link = base() + 'index.html?ref=' + encodeURIComponent(r.code);
       out += `<div class="card refcard"><h2>🎁 ${esc(t('rf_title'))}</h2><p class="small">${esc(t('rf_hint'))}</p>
+        <div class="refprog" aria-label="${esc(t('rf_prog', { n: r.paid || 0 }))}"><div class="refbar"><i style="width:${Math.min(100, (r.paid || 0) * 10)}%"></i></div><div class="refbar y"><i style="width:${Math.min(100, r.paid || 0)}%"></i></div><small class="muted">${esc(t('rf_prog', { n: r.paid || 0 }))}</small></div>
         <div class="linkrow"><code dir="ltr">${esc(link)}</code><button class="btn small" data-act="copy" data-v="${esc(link)}">${esc(t('copy'))}</button></div>
         ${window.RafiqChan && window.RafiqChan.share ? window.RafiqChan.share(t('rf_msg', { link }), link, { copy: false }) : `<div class="btnrow start"><a class="btn small wa" href="${esc(waShare(t('rf_msg', { link })))}" target="_blank" rel="noopener">${esc(t('rf_share'))}</a></div>`}
         <p class="small muted">${esc(t('rf_count', { n: r.count || 0, p: r.paid || 0 }))}</p></div>`;
@@ -10347,7 +10423,8 @@ window.RAFIQ_EXPLAIN = {
 
   const Q = { fb: { open: false, kind: 'bug', msg: '', err: '', sent: false, busy: false, mine: null },
     ad: null, adBusy: false, adErr: '', adMsg: '', req: null, mineReq: null,
-    pa: { beta: null, reqs: null, fbs: null, fbF: 'new', grant: {}, msg: '', err: '' } };
+    pa: { beta: null, reqs: null, fbs: null, fbF: 'new', grant: {}, msg: '', err: '',
+      an: { title: '', body: '', aud: null, list: null, confirm: null, busy: false, prog: '', msg: '', err: '' } } };
 
   // ---------- شريط النسخة التجريبية ----------
   function betaBanner(o) {
@@ -10438,6 +10515,39 @@ window.RAFIQ_EXPLAIN = {
       <div class="btnrow"><button class="btn small primary" data-act="q-ad-open">${esc(t('pb_new_view'))}</button><button class="btn small ghost" data-act="q-ad-x" aria-label="${esc(t('dp_cancel'))}">✕</button></div></div>`;
   }
 
+  // v85: رسالة المنصة لكل المشتركين — تظهر مرة واحدة لكل عضو
+  const AN = { at: 0, busy: false, item: null, ref: undefined, copied: false };
+  const anKey = 'ann_seen';
+  const anSeen = () => { try { return JSON.parse(lsP.get(anKey) || '[]'); } catch (e) { return []; } };
+  function checkAnn() {
+    if (AN.busy || !store.latestAnnouncement || Date.now() - AN.at < 10 * 60 * 1000) return;
+    AN.busy = true; AN.at = Date.now();
+    store.latestAnnouncement().then(a => {
+      AN.busy = false;
+      const it = a && !anSeen().includes(a.id) ? a : null;
+      if ((it && it.id) !== (AN.item && AN.item.id)) { AN.item = it; rr(); }
+    }).catch(() => { AN.busy = false; });
+  }
+  const shortName = (n) => { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return (/^(د\.?|dr\.?|أ\.?|م\.?)$/i.test(w[0] || '') ? w.slice(0, 2) : w.slice(0, 1)).join(' '); };
+  const annLink = () => (AN.ref ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html?ref=' + encodeURIComponent(AN.ref) : '');
+  function annFill(txt) {
+    const o = org() || {}, me = o.me || {}, link = annLink(), nm = shortName(me.display_name) || o.name || '';
+    return String(txt || '').split('\n').filter(l => link || !l.includes('{link}')).join('\n').replace(/\{name\}/g, nm).replace(/\{link\}/g, link).replace(/[ \t]+([،,])/g, '$1');
+  }
+  const linkify = (txt) => esc(txt).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" dir="ltr">$1</a>').replace(/\n/g, '<br>');
+  function annSheet() {
+    checkAnn();
+    const a = AN.item; if (!a || Q.fb.open || (window.RafiqSec && window.RafiqSec.active()) || (window.RafiqTour && window.RafiqTour.active && window.RafiqTour.active())) return '';
+    if (AN.ref === undefined) { AN.ref = null; const o = org(); if (o && (o.me && (o.me.roles || []).includes('admin')) && store.myReferrals) store.myReferrals().then(r => { AN.ref = (r && r.code) || null; if (AN.ref) rr(); }).catch(() => {}); }
+    const link = annLink(), wa = link ? 'https://wa.me/?text=' + encodeURIComponent(t('rf_msg', { link })) : '';
+    return `<div class="accsheet noprint" id="annsheet"><div class="sheet annsheet" role="dialog" aria-modal="true" aria-labelledby="ann-h">
+      <div class="sechead"><span class="secbadge" aria-hidden="true">📣</span><h2 id="ann-h">${esc(annFill(a.title))}</h2></div>
+      <div class="annbody">${linkify(annFill(a.body))}</div>
+      ${link ? `<div class="btnrow"><button class="btn small" data-act="q-ann-copy">🔗 ${esc(AN.copied ? t('an_copied') : t('an_invite'))}</button><a class="btn small wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('rf_share'))}</a></div>` : ''}
+      <div class="btnrow"><button class="btn" data-act="q-ann-fb">💬 ${esc(t('an_fb'))}</button><button class="btn primary" data-act="q-ann-x">${esc(t('an_ok'))}</button></div></div></div>`;
+  }
+  function annDone() { const s = anSeen(); if (AN.item && !s.includes(AN.item.id)) { s.push(AN.item.id); lsP.set(anKey, JSON.stringify(s.slice(-30))); } AN.item = null; AN.copied = false; }
+
   // ---------- الإضافات الذكية (الإعدادات) ----------
   function accessChip(a) {
     if (!a) return '';
@@ -10506,6 +10616,22 @@ window.RAFIQ_EXPLAIN = {
     if (P.reqs === null) { P.reqs = undefined; store.adminAddonRequests('new').then(x => { P.reqs = x; rr(); }).catch(() => { P.reqs = []; rr(); }); }
     if (P.fbs === null) { P.fbs = undefined; store.adminFeedback(P.fbF === 'all' ? null : P.fbF).then(x => { P.fbs = x; rr(); }).catch(() => { P.fbs = []; rr(); }); }
     const b = P.beta || {}, names = { scribe: t('ax_scribe'), xray_ai: t('ax_xray') };
+    const N = P.an;
+    if (N.aud === null) { N.aud = undefined; (store.adminAnnounceAudience ? store.adminAnnounceAudience() : Promise.resolve(null)).then(x => { N.aud = x || {}; rr(); }).catch(() => { N.aud = {}; rr(); }); }
+    if (N.list === null) { N.list = undefined; (store.adminAnnouncements ? store.adminAnnouncements() : Promise.resolve([])).then(x => { N.list = x || []; rr(); }).catch(() => { N.list = []; rr(); }); }
+    const aud = N.aud || {};
+    const annSec = `<section class="card stack pbann"><h2>📣 ${esc(t('an_title'))}</h2><p class="small muted">${esc(t('an_hint'))}</p>
+      ${aud.members != null ? `<p class="small"><b>${esc(t('an_aud', { m: aud.members, e: aud.emails }))}</b></p>` : ''}
+      <button type="button" class="btn small ghost" data-act="q-pa-ann-tpl">✍️ ${esc(t('an_tpl'))}</button>
+      <label><span>${esc(t('an_t'))}</span><input name="an_title" maxlength="140" value="${esc(N.title)}"></label>
+      <label><span>${esc(t('an_b'))}</span><textarea name="an_body" maxlength="5000">${esc(N.body)}</textarea></label>
+      ${N.confirm ? `<div class="anconfirm" role="alert"><b>${esc(t('an_confirm', { via: t('an_via_' + N.confirm) }))}</b>${N.confirm !== 'app' && aud.emails != null ? `<small class="muted">${esc(t('an_aud', { m: aud.members, e: aud.emails }))}</small>` : ''}
+        <div class="btnrow"><button class="btn primary" data-act="q-pa-ann-go" ${N.busy ? 'disabled' : ''}>${esc(t('an_go'))}</button><button class="btn ghost" data-act="q-pa-ann-cancel">${esc(t('an_cancel'))}</button></div></div>`
+      : `<div class="btnrow pbsend"><small class="muted">${esc(t('pb_send_via'))}</small>${[['app', '📲'], ['mail', '📧'], ['both', '📲📧']].map(([k, ic]) => `<button class="btn small ${k === 'both' ? 'primary' : ''}" data-act="q-pa-ann-send" data-v="${k}" ${N.busy ? 'disabled' : ''}>${ic} ${esc(t('pb_send_' + k))}</button>`).join('')}</div>`}
+      ${N.prog ? `<p class="small" role="status">${esc(N.prog)}</p>` : ''}${N.msg ? `<p class="okmsg">${esc(N.msg)}</p>` : ''}${N.err ? `<p class="err">${esc(N.err)}</p>` : ''}
+      ${(N.list || []).length ? `<h3 class="small">${esc(t('an_past'))}</h3>${(N.list || []).map(x => `<div class="pbannrow"><span><b>${esc(x.title)}</b><br><small class="muted">${esc(fWhen.format(new Date(x.created_at)))} · ${x.in_app ? (x.active ? esc(t('an_app_only')) : esc(t('an_offd'))) : ''}${x.mailed ? ' · ' + esc(t('an_mailed', { n: x.mailed, t: x.audience })) : ''}</small></span>
+        <span class="btnrow">${x.mailed && x.mailed < x.audience ? `<button class="btn small" data-act="q-pa-ann-resume" data-id="${esc(x.id)}" ${N.busy ? 'disabled' : ''}>📧 ${esc(t('an_resume'))}</button>` : ''}${x.in_app && x.active ? `<button class="btn small ghost" data-act="q-pa-ann-off" data-id="${esc(x.id)}">${esc(t('an_off'))}</button>` : ''}</span></div>`).join('')}` : ''}
+    </section>`;
     return `<section class="card stack k17"><h2>🚀 ${esc(t('pb_title'))}</h2><p class="small muted">${esc(t('pb_hint'))}</p>
       <form class="stack" data-act="q-pa-beta" novalidate><div class="row2">
         <label><span>${esc(t('pb_until'))}</span><input type="date" name="until" value="${esc(b.beta_until || '')}"></label>
@@ -10514,6 +10640,7 @@ window.RAFIQ_EXPLAIN = {
         <button class="btn primary">${esc(t('save'))}</button></form>
       ${P.msg ? `<p class="okmsg">${esc(P.msg)}</p>` : ''}${P.err ? `<p class="err">${esc(P.err)}</p>` : ''}
     </section>
+    ${annSec}
     <section class="card stack k17"><h2>✨ ${esc(t('pb_reqs'))} <small class="muted">(${(P.reqs || []).length})</small></h2><p class="small muted">${esc(t('pb_reqs_hint'))}</p>
       ${(P.reqs || []).length ? (P.reqs || []).map(r => { const g = P.grant[r.id] || {}; return `<div class="pbreq"><div><b>${esc(names[r.code] || r.code)}</b> · ${esc(t(r.payer === 'org' ? 'pb_payer_org' : 'pb_payer_doc'))} · ${esc(r.org || '')}${r.city ? ' (' + esc(r.city) + ')' : ''}
           <div class="small muted">${esc(r.target_name ? t('ax_for') + ': ' + r.target_name : (r.payer === 'org' ? t('ax_all_doctors') : ''))} · ${esc(r.requested_by || '')} <span dir="ltr">${esc(r.email || '')}</span> ${r.contact ? '· <span dir="ltr">' + esc(r.contact) + '</span>' : ''} · ${esc(fWhen.format(new Date(r.created_at)))}</div>
@@ -10533,12 +10660,49 @@ window.RAFIQ_EXPLAIN = {
     </section>`;
   }
 
+  // v85: إرسال رسالة المنصة (مدير المنصة)
+  function annRead() { const N = Q.pa.an, ti = document.querySelector('.pbann [name=an_title]'), bo = document.querySelector('.pbann [name=an_body]'); if (ti) N.title = ti.value; if (bo) N.body = bo.value; }
+  async function annMailLoop(annId) {
+    const N = Q.pa.an; let sent = 0, total = null;
+    try {
+      for (let i = 0; i < 40; i++) {
+        const r = await store.announceMail(annId) || {};
+        sent += r.sent || 0; if (total == null) total = sent + (r.remaining || 0);
+        N.prog = t('an_sending', { s: sent, t: total }); rr();
+        if (!r.remaining || !r.sent) break;
+      }
+      N.msg = (N.msg ? N.msg + ' · ' : '') + t('an_done_mail', { n: sent }); N.prog = '';
+    } catch (e) { N.prog = ''; N.err = e && e.message === 'rate' ? t('an_rate', { n: sent, r: e.remaining != null ? e.remaining : '—' }) : t('an_fail') + (e && e.message === 'mail_not_configured' ? ' — ' + t('pb_mail_nokey') : ''); }
+  }
+  async function annAdmin(a, v, id) {
+    const N = Q.pa.an; annRead();
+    if (a === 'q-pa-ann-tpl') { N.title = t('an_tpl_t'); N.body = t('an_tpl_b'); N.msg = N.err = ''; return rr(); }
+    if (a === 'q-pa-ann-cancel') { N.confirm = null; return rr(); }
+    if (a === 'q-pa-ann-send') { N.msg = N.err = ''; if (N.title.trim().length < 2 || N.body.trim().length < 5) { N.err = t('an_empty'); return rr(); } N.confirm = v; return rr(); }
+    if (a === 'q-pa-ann-off') { try { await store.adminAnnounceOff(id); } catch (e) { N.err = errOf(e); } N.list = null; return rr(); }
+    if (a === 'q-pa-ann-resume') { if (N.busy) return; N.busy = true; N.msg = N.err = ''; rr(); await annMailLoop(id); N.busy = false; N.list = null; return rr(); }
+    if (a === 'q-pa-ann-go') {
+      if (N.busy) return; const via = N.confirm; N.busy = true; N.msg = N.err = ''; rr();
+      try {
+        const annId = await store.adminAnnounce(N.title.trim(), N.body.trim(), via !== 'mail');
+        N.confirm = null; if (via !== 'mail') N.msg = t('an_done_app');
+        if (via !== 'app') await annMailLoop(annId);
+        if (!N.err) { N.title = ''; N.body = ''; }
+      } catch (e) { N.err = errOf(e); }
+      N.busy = false; N.list = null; return rr();
+    }
+  }
+
   // ---------- الأحداث ----------
   async function handle(el) {
     const a = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
     if (a === 'q-beta-hide') { ls.set('beta_hide', '1'); return rr(); }
     if (a === 'q-ad-x') { markAdminSeen(); return rr(); }
     if (a === 'q-ad-open') { markAdminSeen(); Q.pa.fbF = 'new'; Q.pa.fbs = null; if (window.RafiqApp.view && window.RafiqApp.view() === 'platform') { rr(); const s = document.querySelector('.pbfb'); if (s) s.scrollIntoView({ block: 'center' }); return; } const root = document.getElementById('app') || document.querySelector('[data-root]') || document.body.firstElementChild; const b = document.createElement('button'); b.dataset.act = 'open-platform'; b.hidden = true; root.appendChild(b); b.click(); b.remove(); return; }
+    if (a === 'q-ann-x') { annDone(); return rr(); }
+    if (a === 'q-ann-fb') { annDone(); Object.assign(Q.fb, { open: true, sent: false, err: '', mine: null }); rr(); const ta = document.querySelector('.fbsheet textarea'); if (ta) ta.focus(); return; }
+    if (a === 'q-ann-copy') { const l = annLink(); try { await navigator.clipboard.writeText(l); } catch (x) { const i = document.createElement('textarea'); i.value = l; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); } catch (y) {} i.remove(); } AN.copied = true; return rr(); }
+    if (a && a.startsWith('q-pa-ann')) return annAdmin(a, v, id);
     if (a === 'q-fb-toast-x') { markRepliesSeen(); return rr(); }
     if (a === 'q-fb-open') { markRepliesSeen(); Object.assign(Q.fb, { open: true, sent: false, err: '', mine: null }); rr(); const ta = document.querySelector('.fbsheet textarea'); if (ta) ta.focus(); return; }
     if (a === 'q-fb-close') { Q.fb.open = false; return rr(); }
@@ -10583,6 +10747,7 @@ window.RAFIQ_EXPLAIN = {
   }
   document.addEventListener('input', (e) => {
     const el = e.target; if (!el || !el.dataset) return;
+    if ((el.name === 'an_title' || el.name === 'an_body') && el.closest('.pbann')) { Q.pa.an[el.name === 'an_title' ? 'title' : 'body'] = el.value; return; }
     if (el.dataset.act === 'q-pa-g') { const g = Q.pa.grant[el.dataset.id] = Q.pa.grant[el.dataset.id] || {}; g[el.dataset.k] = el.value ? +el.value : null; }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && Q.fb.open) { Q.fb.open = false; rr(); } });
@@ -10611,7 +10776,7 @@ window.RAFIQ_EXPLAIN = {
     }
   }
 
-  window.RafiqAddons = { betaBanner, feedback, adminAlert, addonsCard, platformSection, handle, submit, state: Q };
+  window.RafiqAddons = { betaBanner, feedback, adminAlert, annSheet, addonsCard, platformSection, handle, submit, state: Q };
 })();
 
 ;
@@ -14822,6 +14987,7 @@ ${pairs.length ? `<h2>${esc(t('cv_cases'))}</h2><div class="grid">${pairs.map(p 
     if (S.org && ['dashboard', 'schedule', 'patients', 'patient', 'team', 'growth', 'more', 'platform', 'company', 'tpl', 'lab', 'hr', 'acc', 'radup', 'nurse', 'dlab', 'portfolio'].includes(S.view)) html = `<div class="shell">${sidebar(S.org)}<div class="shellmain">${html}</div>${bottomNav(S.org)}</div>`;
     if ((S.org || S.co) && window.RafiqAddons && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) html += window.RafiqAddons.feedback();
     if (window.RafiqAddons && window.RafiqAddons.adminAlert && ((S.org && S.org.platform_admin) || S.view === 'platform')) html += window.RafiqAddons.adminAlert();
+    if (S.org && window.RafiqAddons && window.RafiqAddons.annSheet && ['dashboard', 'schedule', 'patients', 'team', 'growth', 'more'].includes(S.view)) html += window.RafiqAddons.annSheet();
     root.innerHTML = html;
     rtSync();
     const first = root.querySelector('input:not([type=checkbox])');
