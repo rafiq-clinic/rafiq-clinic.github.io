@@ -101,7 +101,16 @@
   function maybe(o) {
     if (T.on || !o || !o.me || navigator.webdriver || (window.RafiqSec && window.RafiqSec.active())) return;
     if (ls.get(key(o))) return;
-    setTimeout(() => { if (!T.on && !(window.RafiqSec && window.RafiqSec.active()) && !ls.get(key(o)) && app() && app().view && app().view() === 'dashboard') start(o); }, 700);
+    // v87: «شوهدت» محفوظة في الحساب أيضاً، فلا تتكرر عند الدخول من جهاز أو متصفح آخر
+    const F = window.RafiqFlags;
+    (F ? F.has(o, 'tour1') : Promise.resolve(false)).then(seen => {
+      if (seen) { ls.set(key(o), '1'); return; }
+      setTimeout(() => {
+        if (T.on || (window.RafiqSec && window.RafiqSec.active()) || ls.get(key(o)) || !(app() && app().view && app().view() === 'dashboard')) return;
+        ls.set(key(o), '1'); if (F) F.set(o, 'tour1'); // تُعدّ مشاهَدة بمجرد ظهورها (يمكن إعادتها من زر 🧭)
+        start(o);
+      }, 700);
+    }).catch(() => {});
   }
   window.RafiqTour = { start, maybe, close, active: () => T.on };
 })();

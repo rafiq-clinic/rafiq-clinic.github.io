@@ -74,7 +74,7 @@
     </section>`;
   }
 
-  function dashTop(o) { return todayCard(o) + (window.RafiqAddons && o.me && o.me.roles.includes('admin') ? window.RafiqAddons.betaBanner(o) : '') + trialBanner(o) + (window.RafiqHR ? window.RafiqHR.myCard(o) : '') + setupCard(o); }
+  function dashTop(o) { return (window.RafiqOnboard ? window.RafiqOnboard.qrCard(o) : '') + todayCard(o) + (window.RafiqAddons && o.me && o.me.roles.includes('admin') ? window.RafiqAddons.betaBanner(o) : '') + trialBanner(o) + (window.RafiqHR ? window.RafiqHR.myCard(o) : '') + setupCard(o); }
 
   // ================= الإعدادات: الخروج التلقائي + سجل النشاط =================
   const ACTS = ['view', 'insert', 'update', 'delete'];

@@ -107,11 +107,14 @@
     if ((I.isDemo || navigator.webdriver) && !testMode()) return false;
     X.checking = true;
     try {
+      // v87: لا تتكرر عبر الأجهزة بعد ظهورها مرة
+      if (window.RafiqFlags && !testMode() && await window.RafiqFlags.has(o, 'sec1')) { ls.set(key(o), '1'); return false; }
       let needPk = !!(S.passkeySupported && S.passkeySupported()) || (testMode() && ls.get('sc_sec_pk') === '1');
       if (needPk && !I.isDemo) { try { const l = await S.passkeyList(); if (l && l.length) needPk = false; } catch (e) {} }
       const needPw = ls.get('sc_haspw') !== '1';
       if (!needPk && !needPw) { ls.set(key(o), '1'); return false; }
       if (ls.get(key(o))) return false;
+      if (window.RafiqFlags && !testMode()) window.RafiqFlags.set(o, 'sec1');
       Object.assign(X, { on: true, org: o, needPk, needPw, pkOk: false, pwOk: false, pkMsg: '', pwMsg: '', after: after || null });
       draw();
       const first = X.el && X.el.querySelector('[data-sec="pk"], #secpw'); if (first && first.id !== 'secpw') first.focus();
