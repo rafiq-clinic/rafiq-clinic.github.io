@@ -1339,6 +1339,11 @@ window.RAFIQ_I18N.ar = {
   an_copied: "تم نسخ الرابط ✓",
   an_tpl_t: "أهلاً بك في العيادة الذكية — أنت من المؤسسين 🌿",
   an_tpl_b: "مرحباً {name}،\n\nشكراً لانضمامك إلى «العيادة الذكية» في مرحلتها الأولى. أنت من المشتركين المؤسسين، ولك مزايا خاصة:\n\n🎁 خصم دائم عند بدء الاشتراك، يبقى معك طوال اشتراكك.\n🤝 يصل خصمك إلى 50٪ عندما تضيف 10 مجمعات أو أطباء مستقلين عن طريق رابط دعوتك.\n🏆 وإذا أضفت 100 مجمع أو طبيب، يصبح اشتراكك مجانياً لمدة سنة كاملة.\n\nرابط دعوتك: {link}\n\n🛠️ واجهتك أي مشكلة أو عندك اقتراح؟ اضغط زر «💬 ملاحظة» داخل التطبيق وأرسلها، وسنعمل على حلها فوراً.\n\nمع التحية،\nفريق العيادة الذكية",
+  ob_qr_t: "اطبع باركود الحجز وضعه في الاستقبال",
+  ob_qr_b: "المرضى يمسحونه بكاميرا الجوال ويحجزون بأنفسهم، وتصلك المواعيد هنا مباشرة.",
+  ob_qr_print: "🖨️ اطبع ملصق الاستقبال",
+  ob_qr_later: "إخفاء",
+  ob_qr_where: "تجده دائماً في: المواعيد والباركود ← الباركود.",
   fb_mine: "بلاغاتي السابقة",
   fb_s_new: "جديد",
   fb_s_seen: "قيد المتابعة",
@@ -3273,6 +3278,11 @@ window.RAFIQ_I18N.en = {
   an_copied: "Link copied ✓",
   an_tpl_t: "Welcome to Smart Clinic — you're a founder 🌿",
   an_tpl_b: "Hello {name},\n\nThank you for joining Smart Clinic in its first stage. You are a founding subscriber, with special benefits:\n\n🎁 A permanent discount when subscriptions start, for as long as you stay subscribed.\n🤝 Your discount reaches 50% when you bring 10 complexes or independent doctors through your invite link.\n🏆 Bring 100 complexes or doctors and your subscription is free for a full year.\n\nYour invite link: {link}\n\n🛠️ Facing any issue or have an idea? Tap “💬 Feedback” inside the app and send it — we'll fix it right away.\n\nBest regards,\nThe Smart Clinic team",
+  ob_qr_t: "Print your booking QR code for reception",
+  ob_qr_b: "Patients scan it with their phone camera and book by themselves; appointments arrive here instantly.",
+  ob_qr_print: "🖨️ Print reception poster",
+  ob_qr_later: "Hide",
+  ob_qr_where: "Always available in: Appointments & QR → QR code.",
   fb_mine: "My previous reports",
   fb_s_new: "New",
   fb_s_seen: "In progress",
@@ -9106,7 +9116,7 @@ window.RAFIQ_EXPLAIN = {
     </section>`;
   }
 
-  function dashTop(o) { return todayCard(o) + (window.RafiqAddons && o.me && o.me.roles.includes('admin') ? window.RafiqAddons.betaBanner(o) : '') + trialBanner(o) + (window.RafiqHR ? window.RafiqHR.myCard(o) : '') + setupCard(o); }
+  function dashTop(o) { return (window.RafiqOnboard ? window.RafiqOnboard.qrCard(o) : '') + todayCard(o) + (window.RafiqAddons && o.me && o.me.roles.includes('admin') ? window.RafiqAddons.betaBanner(o) : '') + trialBanner(o) + (window.RafiqHR ? window.RafiqHR.myCard(o) : '') + setupCard(o); }
 
   // ================= الإعدادات: الخروج التلقائي + سجل النشاط =================
   const ACTS = ['view', 'insert', 'update', 'delete'];
@@ -9230,6 +9240,87 @@ window.RAFIQ_EXPLAIN = {
   async function submit() {}
 
   window.RafiqExtra = { dashTop, settingsBlock, platformErrors, handle, submit, reset, state: E, refreshToday: () => { TD.at = 0; } };
+})();
+
+;
+
+;/* ---- onboard.js ---- */
+// العيادة الذكية — v87: أعلام «شوهد مرة» محفوظة في الحساب (لا تتكرر بتغيير الجهاز) + بطاقة طباعة باركود الاستقبال عند أول فتح
+(function () {
+  'use strict';
+  const store = window.RafiqStore, I = store._int || {};
+  const I18 = window.RAFIQ_I18N, L = I18.cur;
+  const t = (k, v) => { let s = L[k] != null ? L[k] : k; if (v) for (const n in v) s = String(s).split('{' + n + '}').join(v[n]); return s; };
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const uid = (o) => (o && o.me && o.me.user_id) || '';
+  const rr = () => window.RafiqApp && window.RafiqApp.rerender && window.RafiqApp.rerender();
+
+  // ---------- الأعلام: محلياً + في بيانات المستخدم (user_metadata) لتبقى عبر الأجهزة ----------
+  const F = { uid: '', meta: null, loading: null };
+  function meta(o) {
+    const u = uid(o);
+    if (F.uid !== u) { F.uid = u; F.meta = null; F.loading = null; }
+    if (I.isDemo || !u) return Promise.resolve({});
+    if (F.meta) return Promise.resolve(F.meta);
+    if (!F.loading) F.loading = I.client().then(c => c.auth.getUser()).then(r => (F.meta = (r && r.data && r.data.user && r.data.user.user_metadata) || {})).catch(() => (F.meta = {}));
+    return F.loading;
+  }
+  const lk = (o, k) => 'scf_' + k + ':' + uid(o);
+  const hasLocal = (o, k) => !!ls.get(lk(o, k));
+  async function has(o, k) {
+    if (!uid(o)) return false;
+    if (hasLocal(o, k)) return true;
+    const m = await meta(o);
+    if (m && m['scf_' + k]) { ls.set(lk(o, k), '1'); return true; }
+    return false;
+  }
+  function set(o, k) {
+    if (!uid(o)) return;
+    ls.set(lk(o, k), '1');
+    if (F.uid === uid(o) && F.meta) F.meta['scf_' + k] = 1;
+    if (!I.isDemo) I.client().then(c => c.auth.updateUser({ data: { ['scf_' + k]: 1 } })).catch(() => {});
+  }
+  window.RafiqFlags = { has, set, hasLocal };
+
+  // ---------- بطاقة «اطبع باركود الاستقبال» عند أول فتح ----------
+  const Q = { key: '', ok: null };
+  const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
+  function target(o) {
+    const r = (o.me && o.me.roles) || [];
+    // طبيب غير مدير داخل مجمع: باركوده الخاص؛ غير ذلك: باركود الجهة
+    if (o.kind === 'complex' && !r.includes('admin') && r.includes('doctor') && o.me.booking_slug) return { s: o.me.booking_slug, n: o.name + ' — ' + (o.me.display_name || '') };
+    return o.booking_slug ? { s: o.booking_slug, n: o.name } : null;
+  }
+  function qrCard(o) {
+    const r = (o && o.me && o.me.roles) || [];
+    if (!o || !(r.includes('admin') || r.includes('doctor') || r.includes('reception'))) return '';
+    const tg = target(o); if (!tg) return '';
+    const key = uid(o) + ':' + o.id;
+    if (Q.key !== key) { Q.key = key; Q.ok = hasLocal(o, 'qr1') ? false : null; if (Q.ok === null) has(o, 'qr1').then(seen => { if (Q.key === key) { Q.ok = !seen; rr(); } }); }
+    if (!Q.ok) return '';
+    const href = base() + 'print.html?s=' + encodeURIComponent(tg.s) + '&n=' + encodeURIComponent(tg.n);
+    return `<section class="card qrfirst noprint" aria-labelledby="qrf-h">
+      <div class="qrfi" aria-hidden="true">🖨️</div>
+      <div class="qrfb"><h2 id="qrf-h">${esc(t('ob_qr_t'))}</h2><p class="small">${esc(t('ob_qr_b'))}</p>
+        <div class="btnrow start"><a class="btn primary" href="${esc(href)}" target="_blank" rel="noopener" data-ob="printed">${esc(t('ob_qr_print'))}</a><button type="button" class="btn ghost small" data-ob="qr-x">${esc(t('ob_qr_later'))}</button></div>
+        <p class="small muted">${esc(t('ob_qr_where'))}</p></div></section>`;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-ob]'); if (!b) return;
+    const o = window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org(); if (!o) return;
+    if (b.dataset.ob === 'printed' || b.dataset.ob === 'qr-x') {
+      set(o, 'qr1'); Q.ok = false;
+      if (b.dataset.ob === 'printed') ls.set('rafiq_shared_' + o.id, '1'); // يُحتسب في قائمة البداية
+      setTimeout(rr, 0);
+    }
+  });
+
+  const css = document.createElement('style');
+  css.textContent = '.qrfirst{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--brand,#0f766e)}.qrfirst h2{margin:0 0 4px;font-size:17px}.qrfirst p{margin:4px 0}.qrfi{font-size:34px;line-height:1;flex:none}.qrfb{flex:1;min-width:0}';
+  document.head.appendChild(css);
+
+  window.RafiqOnboard = { qrCard };
 })();
 
 ;
@@ -12802,7 +12893,16 @@ ${pairs.length ? `<h2>${esc(t('cv_cases'))}</h2><div class="grid">${pairs.map(p 
   function maybe(o) {
     if (T.on || !o || !o.me || navigator.webdriver || (window.RafiqSec && window.RafiqSec.active())) return;
     if (ls.get(key(o))) return;
-    setTimeout(() => { if (!T.on && !(window.RafiqSec && window.RafiqSec.active()) && !ls.get(key(o)) && app() && app().view && app().view() === 'dashboard') start(o); }, 700);
+    // v87: «شوهدت» محفوظة في الحساب أيضاً، فلا تتكرر عند الدخول من جهاز أو متصفح آخر
+    const F = window.RafiqFlags;
+    (F ? F.has(o, 'tour1') : Promise.resolve(false)).then(seen => {
+      if (seen) { ls.set(key(o), '1'); return; }
+      setTimeout(() => {
+        if (T.on || (window.RafiqSec && window.RafiqSec.active()) || ls.get(key(o)) || !(app() && app().view && app().view() === 'dashboard')) return;
+        ls.set(key(o), '1'); if (F) F.set(o, 'tour1'); // تُعدّ مشاهَدة بمجرد ظهورها (يمكن إعادتها من زر 🧭)
+        start(o);
+      }, 700);
+    }).catch(() => {});
   }
   window.RafiqTour = { start, maybe, close, active: () => T.on };
 })();
@@ -12919,11 +13019,14 @@ ${pairs.length ? `<h2>${esc(t('cv_cases'))}</h2><div class="grid">${pairs.map(p 
     if ((I.isDemo || navigator.webdriver) && !testMode()) return false;
     X.checking = true;
     try {
+      // v87: لا تتكرر عبر الأجهزة بعد ظهورها مرة
+      if (window.RafiqFlags && !testMode() && await window.RafiqFlags.has(o, 'sec1')) { ls.set(key(o), '1'); return false; }
       let needPk = !!(S.passkeySupported && S.passkeySupported()) || (testMode() && ls.get('sc_sec_pk') === '1');
       if (needPk && !I.isDemo) { try { const l = await S.passkeyList(); if (l && l.length) needPk = false; } catch (e) {} }
       const needPw = ls.get('sc_haspw') !== '1';
       if (!needPk && !needPw) { ls.set(key(o), '1'); return false; }
       if (ls.get(key(o))) return false;
+      if (window.RafiqFlags && !testMode()) window.RafiqFlags.set(o, 'sec1');
       Object.assign(X, { on: true, org: o, needPk, needPw, pkOk: false, pwOk: false, pkMsg: '', pwMsg: '', after: after || null });
       draw();
       const first = X.el && X.el.querySelector('[data-sec="pk"], #secpw'); if (first && first.id !== 'secpw') first.focus();
