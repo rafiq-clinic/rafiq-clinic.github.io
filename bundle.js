@@ -1313,7 +1313,7 @@ window.RAFIQ_I18N.ar = {
   an_hint: "تظهر داخل التطبيق لكل الأعضاء مرة واحدة، وتصل بالبريد لأصحاب الحسابات. اكتب {name} لاسم المشترك و{link} لرابط دعوته الخاص.",
   an_t: "العنوان",
   an_b: "نص الرسالة",
-  an_tpl: "استخدم رسالة الترحيب للمؤسسين",
+  an_tpl: "استخدم رسالة الترحيب (المزايا + خطوات البداية)",
   an_aud: "الجمهور: {m} عضواً داخل التطبيق · {e} صاحب حساب بالبريد",
   an_confirm: "ستُرسل الرسالة {via}. هل أنت متأكد؟ لا يمكن التراجع عن البريد بعد إرساله.",
   an_via_app: "داخل التطبيق",
@@ -1337,13 +1337,31 @@ window.RAFIQ_I18N.ar = {
   an_fb: "أرسل ملاحظة أو مشكلة",
   an_invite: "رابط دعوتك",
   an_copied: "تم نسخ الرابط ✓",
-  an_tpl_t: "أهلاً بك في العيادة الذكية — أنت من المؤسسين 🌿",
-  an_tpl_b: "مرحباً {name}،\n\nشكراً لانضمامك إلى «العيادة الذكية» في مرحلتها الأولى. أنت من المشتركين المؤسسين، ولك مزايا خاصة:\n\n🎁 خصم دائم عند بدء الاشتراك، يبقى معك طوال اشتراكك.\n🤝 يصل خصمك إلى 50٪ عندما تضيف 10 مجمعات أو أطباء مستقلين عن طريق رابط دعوتك.\n🏆 وإذا أضفت 100 مجمع أو طبيب، يصبح اشتراكك مجانياً لمدة سنة كاملة.\n\nرابط دعوتك: {link}\n\n🛠️ واجهتك أي مشكلة أو عندك اقتراح؟ اضغط زر «💬 ملاحظة» داخل التطبيق وأرسلها، وسنعمل على حلها فوراً.\n\nمع التحية،\nفريق العيادة الذكية",
+  an_tpl_t: "أهلاً بك في العيادة الذكية — ابدأ في 3 دقائق 🌿",
+  an_tpl_b: "مرحباً {name}،\n\nسعداء بانضمامك إلى «العيادة الذكية». هذه أسرع طريقة لترى فائدتها اليوم:\n\n1️⃣ أضف أول مريض (10 ثوانٍ): من «المرضى» ← «مريض جديد». جرّب باسمك أنت.\n2️⃣ افتح ملفه وجرّب: 🎙️ اتكلم والملاحظات تُكتب وحدها · ✍️ إقرار يوقّعه المريض ببصمته · 🦷 خطة علاج بخط زمني واضح.\n3️⃣ اطبع باركود الحجز وضعه في الاستقبال: مرضاك يحجزون بأنفسهم والمواعيد تصلك مباشرة.\n\nوأيضاً داخل المنصة: تذكير المرضى بالواتساب، الأشعة والمختبر، الفواتير، وصلاحيات لكل موظف.\n\n🎁 لأنك من المؤسسين: خصم دائم عند بدء الاشتراك، يصل إلى 50٪ عندما تضيف 10 مجمعات أو أطباء من رابط دعوتك، وسنة مجانية عند 100.\nرابط دعوتك: {link}\n\n🛠️ تريد أن نجهّز حسابك معك؟ ردّ على هذه الرسالة، أو اضغط «💬 ملاحظة» داخل التطبيق، وسنساعدك فوراً.\n\nمع التحية،\nفريق العيادة الذكية",
   ob_qr_t: "اطبع باركود الحجز وضعه في الاستقبال",
   ob_qr_b: "المرضى يمسحونه بكاميرا الجوال ويحجزون بأنفسهم، وتصلك المواعيد هنا مباشرة.",
   ob_qr_print: "🖨️ اطبع ملصق الاستقبال",
   ob_qr_later: "إخفاء",
   ob_qr_where: "تجده دائماً في: المواعيد والباركود ← الباركود.",
+  ob_w_t: "أهلاً {name} 👋 عيادتك جاهزة",
+  ob_w_s: "ابدأ بأهم خطوة: أضف أول مريض وافتح ملفه. تأخذ 10 ثوانٍ فقط.",
+  ob_w_ph: "جرّب باسمك أنت",
+  ob_w_tip: "أضف نفسك كأول مريض لترى بنفسك ما سيراه مرضاك.",
+  ob_w_go: "أضف المريض وافتح ملفه",
+  ob_w_busy: "جارٍ الحفظ…",
+  ob_w_f1: "اتكلم، والملاحظات تُكتب في الملف وحدها",
+  ob_w_f2: "إقرار إلكتروني يوقّعه المريض ببصمته من جواله",
+  ob_w_f3: "مرضاك يحجزون بأنفسهم بمسح الباركود",
+  ob_w_skip: "سأستكشف بنفسي",
+  ob_g_t: "النمو: من الزيارة إلى الاستخدام",
+  ob_g_sum: "الحسابات: {o} · أضافت مريضاً: {a} · عادت بعد أول يوم: {r}",
+  ob_g_day: "اليوم",
+  ob_g_views: "زيارات الموقع",
+  ob_g_cta: "ضغط «ابدأ»",
+  ob_g_sign: "تسجيلات",
+  ob_g_none: "لا توجد زيارات مسجّلة بعد.",
+  ob_g_hint: "المصدر يُقرأ من الرابط، مثل ‎?src=video‎. استخدم رابطاً مختلفاً لكل إعلان لتعرف أيها يجلب تسجيلات.",
   fb_mine: "بلاغاتي السابقة",
   fb_s_new: "جديد",
   fb_s_seen: "قيد المتابعة",
@@ -3252,7 +3270,7 @@ window.RAFIQ_I18N.en = {
   an_hint: "Shows once inside the app for every member, and is emailed to account owners. Use {name} for the subscriber's name and {link} for their own invite link.",
   an_t: "Title",
   an_b: "Message",
-  an_tpl: "Use the founders' welcome message",
+  an_tpl: "Use the welcome message (features + first steps)",
   an_aud: "Audience: {m} members in the app · {e} account owners by email",
   an_confirm: "The message will be sent {via}. Are you sure? Emails cannot be recalled once sent.",
   an_via_app: "inside the app",
@@ -3276,13 +3294,31 @@ window.RAFIQ_I18N.en = {
   an_fb: "Send feedback or an issue",
   an_invite: "Your invite link",
   an_copied: "Link copied ✓",
-  an_tpl_t: "Welcome to Smart Clinic — you're a founder 🌿",
-  an_tpl_b: "Hello {name},\n\nThank you for joining Smart Clinic in its first stage. You are a founding subscriber, with special benefits:\n\n🎁 A permanent discount when subscriptions start, for as long as you stay subscribed.\n🤝 Your discount reaches 50% when you bring 10 complexes or independent doctors through your invite link.\n🏆 Bring 100 complexes or doctors and your subscription is free for a full year.\n\nYour invite link: {link}\n\n🛠️ Facing any issue or have an idea? Tap “💬 Feedback” inside the app and send it — we'll fix it right away.\n\nBest regards,\nThe Smart Clinic team",
+  an_tpl_t: "Welcome to Smart Clinic — get started in 3 minutes 🌿",
+  an_tpl_b: "Hello {name},\n\nGlad to have you on Smart Clinic. Here is the fastest way to see its value today:\n\n1️⃣ Add your first patient (10 seconds): Patients → New patient. Try your own name.\n2️⃣ Open the file and try: 🎙️ speak and notes write themselves · ✍️ consent signed with a fingerprint · 🦷 a treatment plan on a clear timeline.\n3️⃣ Print the booking QR code for reception: patients book by themselves and appointments reach you instantly.\n\nAlso inside: WhatsApp reminders, radiology and lab, invoices, and per-staff permissions.\n\n🎁 As a founder: a permanent discount when subscriptions start, up to 50% when you bring 10 complexes or doctors through your invite link, and a free year at 100.\nYour invite link: {link}\n\n🛠️ Want us to set up your account with you? Reply to this message or tap “💬 Feedback” inside the app and we'll help right away.\n\nBest regards,\nThe Smart Clinic team",
   ob_qr_t: "Print your booking QR code for reception",
   ob_qr_b: "Patients scan it with their phone camera and book by themselves; appointments arrive here instantly.",
   ob_qr_print: "🖨️ Print reception poster",
   ob_qr_later: "Hide",
   ob_qr_where: "Always available in: Appointments & QR → QR code.",
+  ob_w_t: "Welcome {name} 👋 your clinic is ready",
+  ob_w_s: "Start with the one step that matters: add your first patient and open the file. It takes 10 seconds.",
+  ob_w_ph: "Try your own name",
+  ob_w_tip: "Add yourself as the first patient to see exactly what your patients will see.",
+  ob_w_go: "Add patient & open file",
+  ob_w_busy: "Saving…",
+  ob_w_f1: "Speak, and the visit notes write themselves",
+  ob_w_f2: "E-consent the patient signs with a fingerprint on their phone",
+  ob_w_f3: "Patients book by themselves by scanning your QR code",
+  ob_w_skip: "I'll explore on my own",
+  ob_g_t: "Growth: from visit to usage",
+  ob_g_sum: "Accounts: {o} · added a patient: {a} · came back after day one: {r}",
+  ob_g_day: "Day",
+  ob_g_views: "Site visits",
+  ob_g_cta: "Clicked “Start”",
+  ob_g_sign: "Signups",
+  ob_g_none: "No visits recorded yet.",
+  ob_g_hint: "The source is read from the link, e.g. ?src=video. Use a different link per ad to see which one brings signups.",
   fb_mine: "My previous reports",
   fb_s_new: "New",
   fb_s_seen: "In progress",
@@ -7718,6 +7754,7 @@ window.RAFIQ_EXPLAIN = {
       <section class="card"><h2>${esc(t('pa_orgs'))}</h2>${orgs()}</section>
       ${CODES.map(addonCard).join('')}
       ${window.RafiqMore ? window.RafiqMore.adminExtra() : ''}
+      ${window.RafiqOnboard && window.RafiqOnboard.growthSection ? window.RafiqOnboard.growthSection() : ''}
       ${window.RafiqAddons ? window.RafiqAddons.platformSection() : ''}
       ${window.RafiqAcc ? window.RafiqAcc.platformSection() : ''}
       ${window.RafiqExtra ? window.RafiqExtra.platformErrors() : ''}
@@ -9316,11 +9353,95 @@ window.RAFIQ_EXPLAIN = {
     }
   });
 
+  // ---------- v87: ترحيب أول فتح — خطوة واحدة واضحة: أضف أول مريض ----------
+  const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  const W = { key: '', st: '', busy: false, err: '', v: { full_name: '', phone: '' } };
+  const testW = () => ls.get('sc_wel_test') === '1';
+  const shortName = (n) => { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return (/^(د\.?|dr\.?|أ\.?|م\.?)$/i.test(w[0] || '') ? w.slice(0, 2) : w.slice(0, 1)).join(' '); };
+  // true = لا تعرض نافذة البصمة ولا الجولة الآن (الترحيب ظاهر أو ظهر في هذه الجلسة أو جارٍ الفحص)
+  function quiet(o, view) {
+    if (!o || !uid(o)) return false;
+    if ((I.isDemo || navigator.webdriver) && !testW()) return false;
+    if (W.st === 'show') return true;
+    if (ss.get('sc_wel_s') === uid(o)) return true;
+    const r = (o.me && o.me.roles) || [];
+    if (!(r.includes('admin') || r.includes('doctor')) || hasLocal(o, 'wel1')) return false;
+    const key = uid(o) + ':' + o.id;
+    if (W.key === key) return W.st === 'check';
+    if (view !== 'dashboard') return false;
+    W.key = key; W.st = 'check';
+    Promise.all([has(o, 'wel1'), store.setupStatus ? store.setupStatus() : Promise.resolve({ patients: true })]).then(([seen, st]) => {
+      if (W.key !== key) return;
+      if (seen || (st && st.patients)) { W.st = 'no'; if (!seen && st && st.patients) set(o, 'wel1'); return rr(); }
+      W.st = 'show'; W.err = ''; W.busy = false; ss.set('sc_wel_s', uid(o)); drawWel(o);
+    }).catch(() => { if (W.key === key) { W.st = 'no'; rr(); } });
+    return true;
+  }
+  function drawWel(o) {
+    let el = document.getElementById('welsheet');
+    if (W.st !== 'show') { if (el) el.remove(); return; }
+    o = o || (window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org()); if (!o) return;
+    if (!el) { el = document.createElement('div'); el.id = 'welsheet'; el.className = 'accsheet noprint'; document.body.appendChild(el); }
+    const nm = shortName(o.me && o.me.display_name), ph = o.country === 'EG' ? '01xxxxxxxxx' : '05xxxxxxxx';
+    el.innerHTML = `<form class="sheet welsheet stack" data-ob="wel-form" role="dialog" aria-modal="true" aria-labelledby="wel-h" novalidate>
+      <div class="sechead"><span class="secbadge" aria-hidden="true">👋</span><h2 id="wel-h">${esc(t('ob_w_t', { name: nm }))}</h2><p class="small muted">${esc(t('ob_w_s'))}</p></div>
+      <label><span>${esc(t('pm_name'))}</span><input name="full_name" maxlength="80" autocomplete="off" value="${esc(W.v.full_name)}" placeholder="${esc(t('ob_w_ph'))}" required></label>
+      <label><span>${esc(t('pm_phone'))}</span><input name="phone" maxlength="20" dir="ltr" inputmode="tel" autocomplete="off" value="${esc(W.v.phone)}" placeholder="${ph}" required></label>
+      <p class="small muted">💡 ${esc(t('ob_w_tip'))}</p>
+      ${W.err ? `<p class="err" role="alert">${esc(W.err)}</p>` : ''}
+      <button class="btn primary" ${W.busy ? 'disabled' : ''}>${esc(t(W.busy ? 'ob_w_busy' : 'ob_w_go'))}</button>
+      <ul class="welfeats"><li>🎙️ ${esc(t('ob_w_f1'))}</li><li>✍️ ${esc(t('ob_w_f2'))}</li><li>📱 ${esc(t('ob_w_f3'))}</li></ul>
+      <button type="button" class="btn link small" data-ob="wel-x">${esc(t('ob_w_skip'))}</button></form>`;
+    if (!W.busy && !W.err) { const i = el.querySelector('input[name=full_name]'); if (i && !W.v.full_name) setTimeout(() => { try { i.focus(); } catch (e) {} }, 50); }
+  }
+  function closeWel(o, done) { if (o) set(o, 'wel1'); W.st = done ? 'done' : 'no'; drawWel(); }
+  document.addEventListener('submit', async (e) => {
+    const f = e.target; if (!f || !f.dataset || f.dataset.ob !== 'wel-form') return;
+    e.preventDefault(); if (W.busy) return;
+    const o = window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org(); if (!o) return;
+    W.v = { full_name: f.elements.full_name.value, phone: f.elements.phone.value };
+    const full_name = W.v.full_name.trim(), phone = W.v.phone.replace(/\s/g, '');
+    if (!full_name || phone.length < 7) { W.err = t('pm_need'); return drawWel(o); }
+    W.err = ''; W.busy = true; drawWel(o);
+    try {
+      const row = await store.patientAdd({ full_name, phone, sex: null, birth_year: null });
+      W.busy = false; closeWel(o, true);
+      if (window.RafiqPatients && window.RafiqPatients.state) window.RafiqPatients.state.list = null;
+      if (window.RafiqExtra && window.RafiqExtra.state) window.RafiqExtra.state.setupOrg = null;
+      if (row && row.id && window.RafiqApp.openPatient) window.RafiqApp.openPatient(row.id); else rr();
+    } catch (x) {
+      W.busy = false; const m = x && x.message;
+      W.err = m === 'pm_dup' || m === 'pm_limit' ? t(m) : m === 'acc_demo' ? t('pm_demo') : t('pm_fail'); drawWel(o);
+    }
+  });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-ob="wel-x"]'); if (!b) return;
+    closeWel(window.RafiqApp && window.RafiqApp.org && window.RafiqApp.org(), false); rr();
+  });
+
+  // ---------- v87: ملخص النمو لمدير المنصة (زيارات الموقع ← ضغط «ابدأ» ← تسجيل ← تفعيل) ----------
+  const G = { data: null, at: 0, off: false };
+  function growthSection() {
+    if (G.off || I.isDemo) return '';
+    if (!G.data && !G.busy || Date.now() - G.at > 120000 && !G.busy) {
+      G.busy = true; G.at = Date.now();
+      I.client().then(c => c.rpc('admin_growth', { p_days: 14 })).then(r => { G.busy = false; if (r.error) { G.off = true; } else G.data = r.data; rr(); }).catch(() => { G.busy = false; G.off = true; });
+    }
+    const d = G.data; if (!d) return '';
+    const fd = (x) => { try { return new Intl.DateTimeFormat(I18.lang === 'en' ? 'en-GB' : 'ar', { day: 'numeric', month: 'short' }).format(new Date(x)); } catch (e) { return x; } };
+    const rows = (d.days || []).filter(x => x.views || x.cta || x.signups);
+    return `<section class="card stack growth"><h2>📈 ${esc(t('ob_g_t'))}</h2>
+      <p class="small"><b>${esc(t('ob_g_sum', { o: d.orgs, a: d.activated, r: d.returned }))}</b></p>
+      ${rows.length ? `<div class="gtable"><div class="gr gh"><span>${esc(t('ob_g_day'))}</span><span>${esc(t('ob_g_views'))}</span><span>${esc(t('ob_g_cta'))}</span><span>${esc(t('ob_g_sign'))}</span></div>
+      ${rows.map(x => `<div class="gr"><span>${esc(fd(x.day))}</span><span>${x.views}${Object.keys(x.src || {}).length ? ` <small class="muted" dir="ltr">${esc(Object.entries(x.src).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => k + ' ' + v).join(' · '))}</small>` : ''}</span><span>${x.cta}</span><span>${x.signups}</span></div>`).join('')}</div>` : `<p class="small muted">${esc(t('ob_g_none'))}</p>`}
+      <p class="small muted">${esc(t('ob_g_hint'))}</p></section>`;
+  }
+
   const css = document.createElement('style');
-  css.textContent = '.qrfirst{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--brand,#0f766e)}.qrfirst h2{margin:0 0 4px;font-size:17px}.qrfirst p{margin:4px 0}.qrfi{font-size:34px;line-height:1;flex:none}.qrfb{flex:1;min-width:0}';
+  css.textContent = '.welsheet{gap:12px}.welsheet label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}.welsheet label input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line,#cfdcd9);border-radius:12px;font-size:16px;background:var(--card,#fff);color:inherit}.welfeats{list-style:none;margin:4px 0 0;padding:10px 12px;background:var(--bg-f6f9f9,#f6f9f9);border-radius:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.gtable{display:flex;flex-direction:column;gap:2px;font-size:14px}.gr{display:grid;grid-template-columns:1.1fr 2.2fr .8fr .8fr;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.gr.gh{font-weight:700;border-top:0}.qrfirst{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--brand,#0f766e)}.qrfirst h2{margin:0 0 4px;font-size:17px}.qrfirst p{margin:4px 0}.qrfi{font-size:34px;line-height:1;flex:none}.qrfb{flex:1;min-width:0}';
   document.head.appendChild(css);
 
-  window.RafiqOnboard = { qrCard };
+  window.RafiqOnboard = { qrCard, quiet, growthSection, state: W };
 })();
 
 ;
@@ -15099,6 +15220,8 @@ ${pairs.length ? `<h2>${esc(t('cv_cases'))}</h2><div class="grid">${pairs.map(p 
     showActiveTabs();
     // v81: أول فتح — اقتراح البصمة وكلمة السر أولاً، ثم الجولة التعريفية بعد إغلاقه
     const tourNext = () => { if (S.view === 'dashboard' && S.org && window.RafiqTour) window.RafiqTour.maybe(S.org); };
+    // v87: أول جلسة = ترحيب بخطوة واحدة فقط؛ البصمة والجولة تظهران في الدخول التالي
+    if (S.org && window.RafiqOnboard && window.RafiqOnboard.quiet && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view) && window.RafiqOnboard.quiet(S.org, S.view)) return;
     if (S.org && window.RafiqSec && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) {
       if (window.RafiqSec.active()) return;
       window.RafiqSec.maybe(S.org, tourNext).then(shown => { if (!shown) tourNext(); }, tourNext);
