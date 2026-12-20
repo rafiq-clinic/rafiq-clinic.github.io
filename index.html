@@ -153,6 +153,14 @@ document.getElementById("lg").addEventListener("click",function(){set(L==="ar"?"
 <script>
 // تواريخ التجربة والخصم من الخادم حتى لا تختلف الصفحة عن التطبيق
 (function(){try{var U="https://vsqenmompxfskyesltwr.supabase.co",K="sb_publishable_zEcvl3nVDEZX0iSMNcZRfQ_iVrkOEDH";
+// v87: عدّاد زيارات بلا بيانات شخصية (المصدر من ‎?src=‎) + الضغط على «ابدأ»
+try{var sm=/[?&]src=([A-Za-z0-9_-]{1,24})/.exec(location.search),SRC=sm?sm[1].toLowerCase():"";
+try{if(SRC)sessionStorage.setItem("lp_src",SRC);else SRC=sessionStorage.getItem("lp_src")||"";}catch(x){}
+var hit=function(k){try{fetch(U+"/rest/v1/rpc/site_hit",{method:"POST",keepalive:true,headers:{apikey:K,"content-type":"application/json"},body:JSON.stringify({p_src:SRC||"direct",p_kind:k})}).catch(function(){})}catch(x){}};
+var seen=null;try{seen=sessionStorage.getItem("lp_hit")}catch(x){}
+if(!seen&&!navigator.webdriver){hit("view");try{sessionStorage.setItem("lp_hit","1")}catch(x){}}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="app.html"]');if(a&&!navigator.webdriver)hit("cta")});}catch(x){}
+
 fetch(U+"/rest/v1/rpc/public_beta_info",{method:"POST",headers:{apikey:K,"content-type":"application/json"},body:"{}"}).then(function(r){return r.ok?r.json():null}).then(function(b){
 if(!b||!b.beta_until)return;var d=new Date(b.beta_until+"T12:00:00");if(isNaN(d))return;
 var fa=function(x){return new Intl.DateTimeFormat("ar",{day:"numeric",month:"long",year:"numeric",numberingSystem:"latn",calendar:"gregory"}).format(x)},fe=function(x){return new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric"}).format(x)};

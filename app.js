@@ -526,6 +526,8 @@
     showActiveTabs();
     // v81: أول فتح — اقتراح البصمة وكلمة السر أولاً، ثم الجولة التعريفية بعد إغلاقه
     const tourNext = () => { if (S.view === 'dashboard' && S.org && window.RafiqTour) window.RafiqTour.maybe(S.org); };
+    // v87: أول جلسة = ترحيب بخطوة واحدة فقط؛ البصمة والجولة تظهران في الدخول التالي
+    if (S.org && window.RafiqOnboard && window.RafiqOnboard.quiet && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view) && window.RafiqOnboard.quiet(S.org, S.view)) return;
     if (S.org && window.RafiqSec && !['login', 'onboarding', 'join', 'cjoin', 'loading'].includes(S.view)) {
       if (window.RafiqSec.active()) return;
       window.RafiqSec.maybe(S.org, tourNext).then(shown => { if (!shown) tourNext(); }, tourNext);

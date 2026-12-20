@@ -97,6 +97,7 @@
       <section class="card"><h2>${esc(t('pa_orgs'))}</h2>${orgs()}</section>
       ${CODES.map(addonCard).join('')}
       ${window.RafiqMore ? window.RafiqMore.adminExtra() : ''}
+      ${window.RafiqOnboard && window.RafiqOnboard.growthSection ? window.RafiqOnboard.growthSection() : ''}
       ${window.RafiqAddons ? window.RafiqAddons.platformSection() : ''}
       ${window.RafiqAcc ? window.RafiqAcc.platformSection() : ''}
       ${window.RafiqExtra ? window.RafiqExtra.platformErrors() : ''}
