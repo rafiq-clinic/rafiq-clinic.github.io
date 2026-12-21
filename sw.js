@@ -1,7 +1,7 @@
 // تخزين مؤقت بسيط لتعمل الواجهة بسرعة؛ البيانات دائماً من الخادم
 // الصفحات: الشبكة أولاً حتى تصل التحديثات فوراً. الملفات المرقّمة (?v=) من المخزن مباشرة لأن رقمها يتغير مع كل إصدار
-const C = 'smartclinic-v88';
-const FILES = ['./', 'index.html', 'app.html', 'style.css?v=88', 'bundle.js?v=88', 'manifest.webmanifest', 'icon-192.png'];
+const C = 'smartclinic-v89';
+const FILES = ['./', 'index.html', 'app.html', 'style.css?v=89', 'bundle.js?v=89', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
