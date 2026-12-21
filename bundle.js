@@ -623,7 +623,7 @@ window.RAFIQ_I18N.ar = {
   rv_title: "تقييمات المرضى",
   rv_avg: "متوسط التقييم",
   rv_count: "{n} تقييم",
-  rv_none: "لا تقييمات بعد. اطلب التقييم من المواعيد المنتهية.",
+  rv_none: "لا تقييمات بعد. اطلب التقييم من ملف المريض أو من المواعيد المنتهية.",
   rv_low: "تقييم منخفض — تواصل مع المريض",
   rv_need_url: "أضف رابط تقييم العيادة على خرائط Google من الإعدادات حتى يُوجَّه أصحاب التقييمات العالية إليه.",
   rp_title: "كيف كانت زيارتك؟",
@@ -1936,6 +1936,8 @@ window.RAFIQ_I18N.ar = {
   pm_save: "حفظ المريض",
   pm_cancel: "إلغاء",
   pm_need: "أدخل الاسم ورقم جوال صحيح",
+  rv_send_wa: "أرسل رابط التقييم واتساب", rv_copy: "نسخ رابط التقييم",
+  nbp_label: "مريض مسجّل سابقًا؟", nbp_ph: "ابحث بالاسم أو الجوال أو رقم الملف", nbp_hint: "اختر المريض ليُضاف على ملفه نفسه، أو اكتب بيانات مريض جديد بالأسفل.", nbp_none: "لا يوجد مريض بهذا البحث. اكتب بياناته بالأسفل كمريض جديد.", nbp_file: "ملف {n}", nbp_picked: "مريض مسجّل", nbp_change: "تغيير",
   nbx_title: 'بيانات إضافية (اختياري)', nbx_legacy: 'رقم الملف في النظام القديم', nbx_nid: 'رقم الهوية / الإقامة', nbx_note: 'ملاحظة للفريق',
   nbx_err: 'تعذّر الحفظ، حاول مرة أخرى', nbx_fail: 'حُجز الموعد، لكن تعذّر حفظ البيانات الإضافية', nbx_old: 'ملف قديم {n}', nbx_add: '+ رقم الملف القديم', nbx_edit: 'تعديل',
   pm_birth_bad: "سنة الميلاد غير صحيحة",
@@ -2581,7 +2583,7 @@ window.RAFIQ_I18N.en = {
   rv_title: "Patient reviews",
   rv_avg: "Average rating",
   rv_count: "{n} reviews",
-  rv_none: "No reviews yet. Ask for reviews from finished appointments.",
+  rv_none: "No reviews yet. Ask from the patient file or from finished appointments.",
   rv_low: "Low rating — contact the patient",
   rv_need_url: "Add your clinic's Google Maps review link in Settings so happy patients are sent there.",
   rp_title: "How was your visit?",
@@ -3893,6 +3895,8 @@ window.RAFIQ_I18N.en = {
   pm_save: "Save patient",
   pm_cancel: "Cancel",
   pm_need: "Enter the name and a valid mobile number",
+  rv_send_wa: "Send review link on WhatsApp", rv_copy: "Copy review link",
+  nbp_label: "Existing patient?", nbp_ph: "Search by name, phone or file number", nbp_hint: "Pick the patient to use their existing file, or type a new patient below.", nbp_none: "No patient matches. Type their details below as a new patient.", nbp_file: "File {n}", nbp_picked: "Existing patient", nbp_change: "Change",
   nbx_title: 'More details (optional)', nbx_legacy: 'File number in the old system', nbx_nid: 'National ID / Iqama', nbx_note: 'Note for the team',
   nbx_err: 'Could not save, please try again', nbx_fail: 'Booked, but the extra details could not be saved', nbx_old: 'Old file {n}', nbx_add: '+ Old file number', nbx_edit: 'Edit',
   pm_birth_bad: "Invalid birth year",
@@ -5096,15 +5100,30 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async deleteLab(id) { const m = this._m(); m.labs = (m.labs || []).filter(x => x.id !== id); I.save(); },
     // التقييمات
     async reviewInfo(token) {
+      const q0 = (this._m().revreqs || []).find(x => x.token === token);
+      if (q0) { const o = this._org(), done = (this._m().reviews || []).some(r => r.request_token === token); return { org: o.name, doctor: o.me && o.me.display_name, patient_first_name: this._first(this._pt(q0.patient_id)), open: !done, done }; }
       const a = this._ap(token); if (!a) return null; const o = this._org(); const done = (this._m().reviews || []).some(r => r.appointment_id === a.id);
       return { org: o.name, doctor: o.me && o.me.display_name, patient_first_name: this._first(this._pt(a.patient_id)), open: a.status === 'done' && !done, done };
     },
     async submitReview(token, rating, comment) {
+      const q0 = (this._m().revreqs || []).find(x => x.token === token);
+      if (q0) {
+        const m = this._m(); if ((m.reviews || []).some(r => r.request_token === token)) throw E('تم إرسال تقييمك من قبل، شكراً لك');
+        if (!(rating >= 1 && rating <= 5)) throw E('اختر التقييم');
+        (m.reviews = m.reviews || []).push({ id: I.rid(), request_token: token, patient_id: q0.patient_id, doctor_id: q0.doctor_id, rating, comment: (comment || '').trim() || null, created_at: nowIso() });
+        I.save(); return { ok: true, google_url: rating >= 4 ? (this._org().google_review_url || null) : null };
+      }
       const a = this._ap(token); if (!a || a.status !== 'done') throw E('الرابط غير صالح أو منتهي');
       const m = this._m(); if ((m.reviews || []).some(r => r.appointment_id === a.id)) throw E('تم إرسال تقييمك من قبل، شكراً لك');
       if (!(rating >= 1 && rating <= 5)) throw E('اختر التقييم');
       (m.reviews = m.reviews || []).push({ id: I.rid(), appointment_id: a.id, patient_id: a.patient_id, doctor_id: a.doctor_id, rating, comment: (comment || '').trim() || null, created_at: nowIso() });
       I.save(); return { ok: true, google_url: rating >= 4 ? (this._org().google_review_url || null) : null };
+    },
+    async reviewRequest(pid) {
+      const m = this._m(); m.revreqs = m.revreqs || [];
+      let q = m.revreqs.find(x => x.patient_id === pid && !(m.reviews || []).some(r => r.request_token === x.token));
+      if (!q) { q = { token: I.rid(), patient_id: pid, doctor_id: (this._org().me || {}).user_id, created_at: nowIso() }; m.revreqs.push(q); I.save(); }
+      return q.token;
     },
     async listReviews() { return (this._m().reviews || []).slice().sort((a, b) => b.created_at.localeCompare(a.created_at)).map(r => ({ ...r, patients: { full_name: (this._pt(r.patient_id) || {}).full_name } })); },
     async saveOrgSettings(patch) {
@@ -5192,6 +5211,7 @@ header .langbtn{margin-inline-start:auto;margin-inline-end:8px;align-self:center
     async deleteLab(id) { const c = await I.client(); ok(await c.from('lab_orders').delete().eq('id', id)); },
     async reviewInfo(token) { const c = await I.client(); return ok(await c.rpc('public_review_info', { p_token: token })); },
     async submitReview(token, rating, comment) { const c = await I.client(); return ok(await c.rpc('public_submit_review', { p_token: token, p_rating: rating, p_comment: comment || '' })); },
+    async reviewRequest(pid) { const c = await I.client(); return ok(await c.rpc('staff_review_request', { p_patient: pid })); },
     async listReviews() { const { c, org } = await S._me(); return ok(await c.from('reviews').select('*, patients(full_name)').eq('org_id', org.id).order('created_at', { ascending: false }).limit(300)) || []; },
     async saveOrgSettings(patch) {
       if (patch.google_review_url && !/^https:\/\//.test(patch.google_review_url)) throw E('الرابط يجب أن يبدأ بـ https://');
@@ -6710,6 +6730,7 @@ window.RAFIQ_EXPLAIN = {
       ${nb.doctor ? `<div class="btnrow start"><button type="button" class="btn small ${nb.walk ? 'primary' : ''}" data-act="s-nb-walk">${esc(t('wk_now'))}</button></div>` : ''}
       ${nb.walk ? `<form data-act="s-nb" class="stack"><p class="small muted">${esc(t('wk_staff_hint'))}</p>
         ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+        ${pickField(nb)}
         <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
         <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
         ${extraFields(nb)}
@@ -6717,6 +6738,7 @@ window.RAFIQ_EXPLAIN = {
       ${!nb.walk && nb.day ? (nb.slots === null ? `<p class="muted small">${esc(t('b_loading'))}</p>` : nb.slots.length ? `<div class="grid3">${nb.slots.map(x => `<button class="chip ${nb.slot === x ? 'sel' : ''}" data-act="s-nb-slot" data-v="${esc(x)}">${esc(f.time.format(new Date(x)))}</button>`).join('')}</div>` : `<p class="muted small">${esc(t('b_no_slots'))}</p>`) : ''}
       ${!nb.walk && nb.slot ? `<form data-act="s-nb" class="stack">
         ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+        ${pickField(nb)}
         <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
         <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
         ${extraFields(nb)}
@@ -6724,6 +6746,30 @@ window.RAFIQ_EXPLAIN = {
       </form>` : ''}
       ${nb.err ? `<p class="err" role="alert">${esc(nb.err)}</p>` : ''}
     </div>`;
+  }
+
+  // v88: اختيار مريض مسجل سابقًا عند الحجز أو الحضور بدون موعد
+  function pickRows(nb) {
+    const r = nb.res; if (!r) return '';
+    if (!r.length) return `<p class="small muted">${esc(t('nbp_none'))}</p>`;
+    return r.slice(0, 8).map(p => `<button type="button" class="nbpick" data-act="s-nb-pick" data-id="${esc(p.id)}"><b>${esc(p.full_name)}</b><small dir="ltr">${esc(p.phone || '')}</small><small>${esc(t('nbp_file', { n: p.file_no || '—' }))}</small></button>`).join('');
+  }
+  function pickField(nb) {
+    if (nb.pick) return `<div class="nbpicked" role="status"><span>✓ ${esc(t('nbp_picked'))}: <b>${esc(nb.pick.full_name)}</b> · ${esc(t('nbp_file', { n: nb.pick.file_no || '—' }))}</span><button type="button" class="btn link small" data-act="s-nb-unpick">${esc(t('nbp_change'))}</button></div>`;
+    return `<div class="field nbp"><span>${esc(t('nbp_label'))}</span><input type="search" data-act="s-nb-q" autocomplete="off" enterkeyhint="search" placeholder="${esc(t('nbp_ph'))}" value="${esc(nb.q || '')}"><div class="nbres" id="nbres">${pickRows(nb)}</div><small class="muted">${esc(t('nbp_hint'))}</small></div>`;
+  }
+  let pickT = 0, pickN = 0;
+  function pickSearch(el) {
+    const nb = M.nb; if (!nb) return;
+    nb.q = el.value; clearTimeout(pickT);
+    const q = nb.q.trim(), box = () => document.getElementById('nbres');
+    if (q.length < 2) { nb.res = null; const b = box(); if (b) b.innerHTML = ''; return; }
+    pickT = setTimeout(async () => {
+      const n = ++pickN; let r = [];
+      try { r = await store.listPatients(q); } catch (e) { r = []; }
+      if (n !== pickN || !M.nb || M.nb !== nb || nb.pick) return;
+      nb.res = r; const b = box(); if (b) b.innerHTML = pickRows(nb);
+    }, 250);
   }
 
   // v74: بيانات اختيارية عند الحجز (رقم الملف القديم، الهوية، سنة الميلاد، الجنس، ملاحظة)
@@ -6904,6 +6950,9 @@ window.RAFIQ_EXPLAIN = {
     if (a === 's-qrdoc') { M.qrDoc = el.dataset.v; rerender(); return makeQR(org, rerender); }
     if (a === 's-nb-open' || a === 's-nb-new') { M.nb = { doctor: M.doctors.length === 1 ? M.doctors[0].user_id : (roleOf(org, 'doctor') && !seesAll(org) ? org.me.user_id : (M.fdoc || '')), day: null, slots: null, slot: null }; return rerender(); }
     if (a === 's-nb-close') { M.nb = null; return rerender(); }
+    if (a === 's-nb-q') { if (ev.type === 'input') pickSearch(el); return; }
+    if (a === 's-nb-pick') { const p = (M.nb.res || []).find(x => x.id === el.dataset.id); if (p) Object.assign(M.nb, { pick: { id: p.id, full_name: p.full_name, file_no: p.file_no }, name: p.full_name, phone: p.phone || '', res: null, q: '', err: '' }); return rerender(); }
+    if (a === 's-nb-unpick') { Object.assign(M.nb, { pick: null, name: '', phone: '', res: null, q: '' }); return rerender(); }
     if (a === 's-nb-walk') { Object.assign(M.nb, { walk: !M.nb.walk, slot: null, err: '' }); return rerender(); }
     if (a === 's-nb-doc' && ev.type === 'change') { Object.assign(M.nb, { doctor: el.value, day: null, slots: null, slot: null, err: '' }); return rerender(); }
     if (a === 's-nb-day') {
@@ -7282,6 +7331,7 @@ window.RAFIQ_EXPLAIN = {
     </section>
     ${window.RafiqMods ? window.RafiqMods.notesCard(d) : ''}
     ${extrasCard(d)}
+    ${p.phone ? `<div class="btnrow wrap start">${P.rev && P.rev.pid === p.id && P.rev.link ? `<a class="btn small wa" href="${esc(window.RafiqChan.url(p.phone, t('wa_review', { org: org.name, name: (p.full_name || '').split(' ')[0], link: P.rev.link })))}" target="_blank" rel="noopener">${esc(t('rv_send_wa'))}</a><button type="button" class="btn small ghost" data-act="p-rev-copy" data-v="${esc(P.rev.link)}">${esc(P.copied === 'rev' ? t('copied') : t('rv_copy'))}</button>` : `<button type="button" class="btn small" data-act="p-revreq" data-id="${esc(p.id)}" ${P.rev && P.rev.pid === p.id && P.rev.busy ? 'disabled' : ''}>⭐ ${esc(t('rv_ask'))}</button>`}${P.rev && P.rev.pid === p.id && P.rev.err ? `<small class="err" role="alert">${esc(P.rev.err)}</small>` : ''}</div>` : ''}
     ${p.phone && (org.booking_slug || p.intake_token) ? `<div class="btnrow wrap start">${org.booking_slug ? `<a class="btn small wa" href="${esc(waBook(p, org, false))}" target="_blank" rel="noopener">${esc(t('send_book'))}</a>` : ''}${p.intake_token ? `<a class="btn small wa" href="${esc(waIntakeP(p, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a><button type="button" class="btn small ghost" data-act="p-intake-copy" data-v="${esc(intakeLinkP(p, org))}">${esc(P.copied === 'intake' ? t('copied') : t('copy_intake'))}</button>` : ''}</div>` : ''}
     ${window.RafiqMore ? window.RafiqMore.blockCard(d, org) : ''}
     ${window.RafiqLink ? window.RafiqLink.phone2Card(d) : ''}
@@ -7391,6 +7441,13 @@ window.RAFIQ_EXPLAIN = {
     const a = el.dataset.act;
     if (a === 'p-open') return ctx.openPatient(el.dataset.id);
     if (a === 'p-ai') { P.ai = !P.ai; P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
+    if (a === 'p-revreq') {
+      const pid = el.dataset.id; P.rev = { pid, busy: true }; ctx.rerender();
+      try { const tok = await store.reviewRequest(pid); P.rev = { pid, link: location.origin + location.pathname.replace(/[^/]*$/, '') + 'review.html?t=' + encodeURIComponent(tok) }; }
+      catch (e) { P.rev = { pid, err: window.RAFIQ_I18N.err(e.message) || t('err_generic') }; }
+      return ctx.rerender();
+    }
+    if (a === 'p-rev-copy') { try { await navigator.clipboard.writeText(el.dataset.v); P.copied = 'rev'; ctx.rerender(); setTimeout(() => { P.copied = ''; ctx.rerender(); }, 1800); } catch (e) {} return; }
     if (a === 'p-intake-copy') { try { await navigator.clipboard.writeText(el.dataset.v); P.copied = 'intake'; ctx.rerender(); setTimeout(() => { P.copied = ''; ctx.rerender(); }, 1800); } catch (e) {} return; }
     if (a === 'p-legacy-edit') { P.legacyEdit = !P.legacyEdit; P.legacyErr = ''; return ctx.rerender(); }
     if (a === 'p-add-open') { P.adding = true; P.addErr = ''; P.addForm = null; return ctx.rerender(); }
@@ -15397,7 +15454,7 @@ ${pairs.length ? `<h2>${esc(t('cv_cases'))}</h2><div class="grid">${pairs.map(p 
   root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="p-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT')) window.RafiqPatients.handle(el, e, { rerender: render, openPatient: (id) => openPatient(id) }); });
   const onField = (e) => { const el = e.target.closest('[data-act^="s-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT') && el.type !== 'checkbox') window.RafiqSched.handle(el, e, S.org, render); };
   root.addEventListener('change', onField);
-  root.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.act === 's-tname') onField(e); });
+  root.addEventListener('input', (e) => { if (e.target.dataset && (e.target.dataset.act === 's-tname' || e.target.dataset.act === 's-nb-q')) onField(e); });
 
   // سياق ميزات النمو
   const gCtx = () => ({ org: S.org, rerender: render, inModule: S.view === 'growth', go: (v) => { set({ view: 'growth' }); window.scrollTo(0, 0); return window.RafiqGrowth.load(v, S.org, render); } });
