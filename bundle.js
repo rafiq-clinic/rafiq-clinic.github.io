@@ -13394,6 +13394,9 @@ ${pairs.length ? `<h2>${esc(t('cv_cases'))}</h2><div class="grid">${pairs.map(p 
     if (a === 'mic') return start(false);
     if (a === 'pt') { window.RafiqApp.openPatient(b.dataset.id); V.list = null; V.msg = L().ok + b.innerText.trim(); return draw(); }
   }
+  // يحفظ ما يُكتب في نموذج «مريض جديد» داخل حالة الصفحة حتى لا يضيع عند إعادة رسمها (تحميل القائمة في الخلفية)
+  const keepAdd = (e) => { const el = e.target, f = el && el.form; if (f && f.dataset.act === 'p-add-save' && el.name && window.RafiqPatients) { const P = window.RafiqPatients.state; (P.addForm = P.addForm || {})[el.name] = el.value; } };
+  document.addEventListener('input', keepAdd, true); document.addEventListener('change', keepAdd, true);
   let last = null; setInterval(() => { const o = !!org(); if (o !== last) { last = o; draw(); } }, 1500);
   window.RafiqVcmd = { run, state: V, norm, best, labels };
 })();
