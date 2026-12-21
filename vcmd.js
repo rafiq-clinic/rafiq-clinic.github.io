@@ -77,7 +77,25 @@
     const s = formEl('[data-act=tc-st][data-v=' + state + ']'); if (!s) return false; s.click(); await W(200);
     const sv = formEl('[data-act=tc-save]'); if (sv) sv.click(); await W(600); V.msg = L().ok + n; return true;
   }
-  async function save() { const f = [...document.querySelectorAll('#app form')].filter(x => x.dataset.act && x.dataset.act !== 'p-search' && x.getBoundingClientRect().height > 0).pop(); const b = f && (f.querySelector('button[type=submit]') || f.querySelector('button.primary')); if (!b) return false; b.click(); V.msg = L().ok + (b.innerText || '').trim(); await W(600); return true; }
+  const openForm = () => { const a = [...document.querySelectorAll('#app form')].filter(x => x.dataset.act && x.getBoundingClientRect().height > 0), b = a.filter(x => !/^(p-search|md-tn-add)$/.test(x.dataset.act)); return b.pop() || a.filter(x => x.dataset.act !== 'p-search').pop(); };
+  const NUM = { 'صفر': 0, 'زيرو': 0, 'واحد': 1, 'اثنين': 2, 'اثنان': 2, 'اتنين': 2, 'ثلاثه': 3, 'تلاته': 3, 'ثلاث': 3, 'اربعه': 4, 'اربع': 4, 'خمسه': 5, 'خمس': 5, 'سته': 6, 'سبعه': 7, 'سبع': 7, 'ثمانيه': 8, 'تمانيه': 8, 'ثمان': 8, 'تسعه': 9, 'تسع': 9, zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+  const numw = (text) => { const w = digits(text).replace(/(\d)[-–.](?=\d)/g, '$1 ').trim().split(/\s+/), isn = w.map(x => /^\+?\d+$/.test(x) || NUM[norm(x)] !== undefined); return w.map((x, i) => (NUM[norm(x)] !== undefined && (isn[i - 1] || isn[i + 1])) ? String(NUM[norm(x)]) : x).join(' '); };
+  async function fill(text) {
+    const f = openForm(); if (!f || /^(md-tn-add)$/.test(f.dataset.act)) return false;
+    const n = norm(text), tel = f.querySelector('input[type=tel],[name=phone],[name=num]'); let m;
+    if (tel && ((m = n.match(/^(?:و)?(?:رقمها|رقمه|جوالها|جواله|الجوال|الرقم|رقم الجوال|رقم|جوال|الهاتف|هاتف|phone|mobile|number)?\s*((?:\d ?){7,15})$/)))) { setv(tel, m[1].replace(/ /g, '')); V.msg = L().filled; return true; }
+    const fl = [...f.querySelectorAll('label')].map(l => ({ el: l.querySelector('input:not([type=checkbox]):not([type=file]):not([type=radio]),select,textarea'), t: ((l.querySelector('span') || l).innerText || '').trim() })).filter(x => x.el && x.t).map(x => Object.assign(x, { k: toks(x.t) }));
+    const w = n.split(' ');
+    for (let len = Math.min(3, w.length - 1); len >= 1; len--) {
+      const pk = toks(w.slice(0, len).join(' ')), hit = best(w.slice(0, len).join(' '), fl); if (!hit || !pk.length || !pk.every(p => hit.k.some(k => k === p || (p.length > 2 && (k.startsWith(p) || p.startsWith(k)))))) continue;
+      const val = tail(text, w.slice(len).join(' ')); if (!val) continue;
+      if (hit.el.tagName === 'SELECT') { const o = best(val, [...hit.el.options].map(o => ({ el: o, t: o.text, k: toks(o.text) }))); if (!o) continue; setv(hit.el, o.el.value); }
+      else setv(hit.el, /^(tel|number)$/.test(hit.el.type) || hit.el.inputMode === 'numeric' ? val.replace(/ /g, '') : val);
+      V.msg = L().ok + hit.t; return true;
+    }
+    return false;
+  }
+  async function save() { const f = openForm(); const b = f && (f.querySelector('button[type=submit]') || f.querySelector('button.primary')); if (!b) return false; b.click(); V.msg = L().ok + (b.innerText || '').trim(); await W(600); return true; }
   async function book(q) {
     window.RafiqApp.act('open-sched'); await W(900);
     const b = formEl('[data-act=s-nb-open]'); if (b) { b.click(); await W(500); }
@@ -89,9 +107,9 @@
   const KW = new Set(['اسمه', 'اسمها', 'اسم', 'جواله', 'جوالها', 'جوال', 'رقمه', 'رقمها', 'رقم', 'هاتف', 'هاتفه', 'name', 'phone', 'mobile']);
   const tail = (text, cap) => { const n = cap.trim().split(' ').filter(Boolean).length, w = digits(text).replace(/[،,.؟?!:]+/g, ' ').trim().split(/\s+/); return n ? w.slice(-n).join(' ') : ''; };
   async function local(text) {
-    const n = norm(text); let m;
+    text = numw(text); const n = norm(text); let m;
     if (/^(احفظ|حفظ|save)$/.test(n)) return save();
-    if ((m = n.match(/^(?:سجل|اضف|ضيف)?\s*(?:مريض جديد|مريض جديده|new patient)\s*(.*)$/)) || (m = n.match(/^(?:سجل|اضف) مريض\s*(.*)$/))) {
+    if ((m = n.match(/^(?:سجل|اضف|ضيف)?\s*(?:مريضه? جديده?|new patient)\s*(.*)$/)) || (m = n.match(/^(?:سجل|سجلي|اضف|اضيف) مريضه?\s*(.*)$/))) {
       const ph = (m[1].match(/\d[\d ]{6,}/) || [''])[0].replace(/ /g, ''), nm = tail(text, m[1]).split(' ').filter(w => !/\d/.test(w) && !KW.has(norm(w))).join(' ');
       return newPatient(nm, ph);
     }
@@ -102,6 +120,7 @@
     if ((m = n.match(/^(?:افتح|اعرض|open)?\s*(?:ملف|file)\s+(.+)$/)) || (m = n.match(/^(?:ابحث عن|ابحث|بحث عن|search)\s+(.+)$/))) return patient(tail(text, m[1]));
     m = n.match(/^(?:افتح|اذهب الي|روح|اعرض|اضغط|open|go to|show|click)\s+(.+)$/);
     const q = m ? m[1] : n;
+    if (!m && await fill(text)) return true;
     if (await click(q)) return true;
     if (m && toks(q).length) { const o = tail(text, q), r = await store.listPatients(o).catch(() => []); if (r.length) return patient(o); }
     return false;
@@ -142,12 +161,13 @@
     }
     V.st = 'idle'; draw(); return ok;
   }
-  function stop() { if (V.ctl) { try { V.ctl.stop(); } catch (e) {} V.ctl = null; } }
-  function start() {
+  function stop() { clearTimeout(V.tm); if (V.ctl) { try { V.ctl.stop(); } catch (e) {} V.ctl = null; } }
+  function start(keep) {
     const RV = window.RafiqVoice; if (!RV || !RV.supported) { V.msg = L().nosr; return draw(); }
-    stop(); V.st = 'rec'; V.text = ''; V.msg = ''; V.list = null; draw();
+    stop(); V.st = 'rec'; if (!keep) { V.text = ''; V.msg = ''; V.list = null; } draw();
+    V.tm = setTimeout(() => { if (V.st === 'rec') { stop(); V.st = 'idle'; draw(); } }, 25000);
     V.ctl = RV.listen({
-      onFinal: (s) => { stop(); run(s); },
+      onFinal: (s) => { stop(); run(s).then(() => { if (V.open && !V.list) start(true); }); },
       onInterim: (s) => { const e = document.getElementById('vc-live'); if (e && s) e.textContent = s; },
       onState: (on) => { if (!on && V.st === 'rec') { V.st = 'idle'; draw(); } },
       onError: (c) => { V.ctl = null; V.st = 'idle'; V.msg = c === 'denied' ? L().denied : L().nosr; draw(); }
@@ -170,7 +190,7 @@
     const b = e.target.closest('[data-vc]'); if (!b) return; const a = b.dataset.vc;
     if (a === 'toggle') { V.open = !V.open; if (V.open) { V.ai = null; start(); } else { stop(); V.st = 'idle'; draw(); } return; }
     if (a === 'close') { V.open = false; stop(); V.st = 'idle'; return draw(); }
-    if (a === 'mic') return start();
+    if (a === 'mic') return start(false);
     if (a === 'pt') { window.RafiqApp.openPatient(b.dataset.id); V.list = null; V.msg = L().ok + b.innerText.trim(); return draw(); }
   }
   let last = null; setInterval(() => { const o = !!org(); if (o !== last) { last = o; draw(); } }, 1500);
