@@ -11087,6 +11087,7 @@ window.RAFIQ_EXPLAIN = {
     H.my = undefined;
     const k = (H.orgId || (org() || {}).id || '');
     if (!force && H.key === k && H.data) return; H.key = k;
+    if (force) { H.payKey = null; H.att = null; H.attMonth = null; } // v89: الموظف الجديد/المعدّل يظهر فورًا في الرواتب والحضور
     store.hrTracks && store.hrTracks().then(x => { H.tr = x; rr(); }).catch(() => { H.tr = null; });
     try { H.data = await store.hrList(); } catch (e) { H.err = errOf(e); H.data = { employees: [], unlinked_members: [], settings: {} }; }
     rr();
