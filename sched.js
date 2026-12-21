@@ -97,6 +97,7 @@
       ${nb.doctor ? `<div class="btnrow start"><button type="button" class="btn small ${nb.walk ? 'primary' : ''}" data-act="s-nb-walk">${esc(t('wk_now'))}</button></div>` : ''}
       ${nb.walk ? `<form data-act="s-nb" class="stack"><p class="small muted">${esc(t('wk_staff_hint'))}</p>
         ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+        ${pickField(nb)}
         <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
         <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
         ${extraFields(nb)}
@@ -104,6 +105,7 @@
       ${!nb.walk && nb.day ? (nb.slots === null ? `<p class="muted small">${esc(t('b_loading'))}</p>` : nb.slots.length ? `<div class="grid3">${nb.slots.map(x => `<button class="chip ${nb.slot === x ? 'sel' : ''}" data-act="s-nb-slot" data-v="${esc(x)}">${esc(f.time.format(new Date(x)))}</button>`).join('')}</div>` : `<p class="muted small">${esc(t('b_no_slots'))}</p>`) : ''}
       ${!nb.walk && nb.slot ? `<form data-act="s-nb" class="stack">
         ${M.types.filter(x => x.id).length ? `<label class="field"><span>${esc(t('b_type'))}</span><select name="type"><option value="">—</option>${M.types.filter(x => x.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+        ${pickField(nb)}
         <label class="field"><span>${esc(t('b_name'))}</span><input name="name" required value="${esc(nb.name || '')}"></label>
         <label class="field"><span>${esc(t('b_phone'))}</span><input name="phone" type="tel" inputmode="tel" dir="ltr" required value="${esc(nb.phone || '')}"></label>
         ${extraFields(nb)}
@@ -111,6 +113,30 @@
       </form>` : ''}
       ${nb.err ? `<p class="err" role="alert">${esc(nb.err)}</p>` : ''}
     </div>`;
+  }
+
+  // v88: اختيار مريض مسجل سابقًا عند الحجز أو الحضور بدون موعد
+  function pickRows(nb) {
+    const r = nb.res; if (!r) return '';
+    if (!r.length) return `<p class="small muted">${esc(t('nbp_none'))}</p>`;
+    return r.slice(0, 8).map(p => `<button type="button" class="nbpick" data-act="s-nb-pick" data-id="${esc(p.id)}"><b>${esc(p.full_name)}</b><small dir="ltr">${esc(p.phone || '')}</small><small>${esc(t('nbp_file', { n: p.file_no || '—' }))}</small></button>`).join('');
+  }
+  function pickField(nb) {
+    if (nb.pick) return `<div class="nbpicked" role="status"><span>✓ ${esc(t('nbp_picked'))}: <b>${esc(nb.pick.full_name)}</b> · ${esc(t('nbp_file', { n: nb.pick.file_no || '—' }))}</span><button type="button" class="btn link small" data-act="s-nb-unpick">${esc(t('nbp_change'))}</button></div>`;
+    return `<div class="field nbp"><span>${esc(t('nbp_label'))}</span><input type="search" data-act="s-nb-q" autocomplete="off" enterkeyhint="search" placeholder="${esc(t('nbp_ph'))}" value="${esc(nb.q || '')}"><div class="nbres" id="nbres">${pickRows(nb)}</div><small class="muted">${esc(t('nbp_hint'))}</small></div>`;
+  }
+  let pickT = 0, pickN = 0;
+  function pickSearch(el) {
+    const nb = M.nb; if (!nb) return;
+    nb.q = el.value; clearTimeout(pickT);
+    const q = nb.q.trim(), box = () => document.getElementById('nbres');
+    if (q.length < 2) { nb.res = null; const b = box(); if (b) b.innerHTML = ''; return; }
+    pickT = setTimeout(async () => {
+      const n = ++pickN; let r = [];
+      try { r = await store.listPatients(q); } catch (e) { r = []; }
+      if (n !== pickN || !M.nb || M.nb !== nb || nb.pick) return;
+      nb.res = r; const b = box(); if (b) b.innerHTML = pickRows(nb);
+    }, 250);
   }
 
   // v74: بيانات اختيارية عند الحجز (رقم الملف القديم، الهوية، سنة الميلاد، الجنس، ملاحظة)
@@ -291,6 +317,9 @@
     if (a === 's-qrdoc') { M.qrDoc = el.dataset.v; rerender(); return makeQR(org, rerender); }
     if (a === 's-nb-open' || a === 's-nb-new') { M.nb = { doctor: M.doctors.length === 1 ? M.doctors[0].user_id : (roleOf(org, 'doctor') && !seesAll(org) ? org.me.user_id : (M.fdoc || '')), day: null, slots: null, slot: null }; return rerender(); }
     if (a === 's-nb-close') { M.nb = null; return rerender(); }
+    if (a === 's-nb-q') { if (ev.type === 'input') pickSearch(el); return; }
+    if (a === 's-nb-pick') { const p = (M.nb.res || []).find(x => x.id === el.dataset.id); if (p) Object.assign(M.nb, { pick: { id: p.id, full_name: p.full_name, file_no: p.file_no }, name: p.full_name, phone: p.phone || '', res: null, q: '', err: '' }); return rerender(); }
+    if (a === 's-nb-unpick') { Object.assign(M.nb, { pick: null, name: '', phone: '', res: null, q: '' }); return rerender(); }
     if (a === 's-nb-walk') { Object.assign(M.nb, { walk: !M.nb.walk, slot: null, err: '' }); return rerender(); }
     if (a === 's-nb-doc' && ev.type === 'change') { Object.assign(M.nb, { doctor: el.value, day: null, slots: null, slot: null, err: '' }); return rerender(); }
     if (a === 's-nb-day') {

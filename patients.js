@@ -288,6 +288,7 @@
     </section>
     ${window.RafiqMods ? window.RafiqMods.notesCard(d) : ''}
     ${extrasCard(d)}
+    ${p.phone ? `<div class="btnrow wrap start">${P.rev && P.rev.pid === p.id && P.rev.link ? `<a class="btn small wa" href="${esc(window.RafiqChan.url(p.phone, t('wa_review', { org: org.name, name: (p.full_name || '').split(' ')[0], link: P.rev.link })))}" target="_blank" rel="noopener">${esc(t('rv_send_wa'))}</a><button type="button" class="btn small ghost" data-act="p-rev-copy" data-v="${esc(P.rev.link)}">${esc(P.copied === 'rev' ? t('copied') : t('rv_copy'))}</button>` : `<button type="button" class="btn small" data-act="p-revreq" data-id="${esc(p.id)}" ${P.rev && P.rev.pid === p.id && P.rev.busy ? 'disabled' : ''}>⭐ ${esc(t('rv_ask'))}</button>`}${P.rev && P.rev.pid === p.id && P.rev.err ? `<small class="err" role="alert">${esc(P.rev.err)}</small>` : ''}</div>` : ''}
     ${p.phone && (org.booking_slug || p.intake_token) ? `<div class="btnrow wrap start">${org.booking_slug ? `<a class="btn small wa" href="${esc(waBook(p, org, false))}" target="_blank" rel="noopener">${esc(t('send_book'))}</a>` : ''}${p.intake_token ? `<a class="btn small wa" href="${esc(waIntakeP(p, org))}" target="_blank" rel="noopener">${esc(t('send_intake'))}</a><button type="button" class="btn small ghost" data-act="p-intake-copy" data-v="${esc(intakeLinkP(p, org))}">${esc(P.copied === 'intake' ? t('copied') : t('copy_intake'))}</button>` : ''}</div>` : ''}
     ${window.RafiqMore ? window.RafiqMore.blockCard(d, org) : ''}
     ${window.RafiqLink ? window.RafiqLink.phone2Card(d) : ''}
@@ -397,6 +398,13 @@
     const a = el.dataset.act;
     if (a === 'p-open') return ctx.openPatient(el.dataset.id);
     if (a === 'p-ai') { P.ai = !P.ai; P.list = null; ctx.rerender(); return loadList(ctx.rerender); }
+    if (a === 'p-revreq') {
+      const pid = el.dataset.id; P.rev = { pid, busy: true }; ctx.rerender();
+      try { const tok = await store.reviewRequest(pid); P.rev = { pid, link: location.origin + location.pathname.replace(/[^/]*$/, '') + 'review.html?t=' + encodeURIComponent(tok) }; }
+      catch (e) { P.rev = { pid, err: window.RAFIQ_I18N.err(e.message) || t('err_generic') }; }
+      return ctx.rerender();
+    }
+    if (a === 'p-rev-copy') { try { await navigator.clipboard.writeText(el.dataset.v); P.copied = 'rev'; ctx.rerender(); setTimeout(() => { P.copied = ''; ctx.rerender(); }, 1800); } catch (e) {} return; }
     if (a === 'p-intake-copy') { try { await navigator.clipboard.writeText(el.dataset.v); P.copied = 'intake'; ctx.rerender(); setTimeout(() => { P.copied = ''; ctx.rerender(); }, 1800); } catch (e) {} return; }
     if (a === 'p-legacy-edit') { P.legacyEdit = !P.legacyEdit; P.legacyErr = ''; return ctx.rerender(); }
     if (a === 'p-add-open') { P.adding = true; P.addErr = ''; P.addForm = null; return ctx.rerender(); }

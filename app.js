@@ -703,7 +703,7 @@
   root.addEventListener('change', (e) => { const el = e.target.closest('[data-act^="p-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT')) window.RafiqPatients.handle(el, e, { rerender: render, openPatient: (id) => openPatient(id) }); });
   const onField = (e) => { const el = e.target.closest('[data-act^="s-"]'); if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT') && el.type !== 'checkbox') window.RafiqSched.handle(el, e, S.org, render); };
   root.addEventListener('change', onField);
-  root.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.act === 's-tname') onField(e); });
+  root.addEventListener('input', (e) => { if (e.target.dataset && (e.target.dataset.act === 's-tname' || e.target.dataset.act === 's-nb-q')) onField(e); });
 
   // سياق ميزات النمو
   const gCtx = () => ({ org: S.org, rerender: render, inModule: S.view === 'growth', go: (v) => { set({ view: 'growth' }); window.scrollTo(0, 0); return window.RafiqGrowth.load(v, S.org, render); } });

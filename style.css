@@ -1005,3 +1005,5 @@ html[dir=rtl] .secpwrow input::placeholder{direction:rtl;text-align:right}
 .pbannrow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px;flex-wrap:wrap}
 .pbannrow .btnrow{display:flex;gap:6px}
 .anconfirm{border:1px solid var(--brand,#0f766e);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+
+.nbres{display:flex;flex-direction:column;gap:6px;margin-top:6px}.nbres:empty{display:none}.nbpick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;text-align:start;padding:10px 12px;border:1px solid var(--line,#d9e2e0);border-radius:12px;background:#fff;cursor:pointer;font:inherit;min-height:44px}.nbpick:hover,.nbpick:focus-visible{border-color:var(--brand,#0f766e);background:#f2faf8}.nbpick b{flex:1 1 auto}.nbpick small{color:var(--muted,#5b6b68)}.nbpicked{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:#e8f6f2;border:1px solid #b9e0d6}

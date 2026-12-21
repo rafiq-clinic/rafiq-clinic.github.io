@@ -141,15 +141,30 @@
     async deleteLab(id) { const m = this._m(); m.labs = (m.labs || []).filter(x => x.id !== id); I.save(); },
     // التقييمات
     async reviewInfo(token) {
+      const q0 = (this._m().revreqs || []).find(x => x.token === token);
+      if (q0) { const o = this._org(), done = (this._m().reviews || []).some(r => r.request_token === token); return { org: o.name, doctor: o.me && o.me.display_name, patient_first_name: this._first(this._pt(q0.patient_id)), open: !done, done }; }
       const a = this._ap(token); if (!a) return null; const o = this._org(); const done = (this._m().reviews || []).some(r => r.appointment_id === a.id);
       return { org: o.name, doctor: o.me && o.me.display_name, patient_first_name: this._first(this._pt(a.patient_id)), open: a.status === 'done' && !done, done };
     },
     async submitReview(token, rating, comment) {
+      const q0 = (this._m().revreqs || []).find(x => x.token === token);
+      if (q0) {
+        const m = this._m(); if ((m.reviews || []).some(r => r.request_token === token)) throw E('تم إرسال تقييمك من قبل، شكراً لك');
+        if (!(rating >= 1 && rating <= 5)) throw E('اختر التقييم');
+        (m.reviews = m.reviews || []).push({ id: I.rid(), request_token: token, patient_id: q0.patient_id, doctor_id: q0.doctor_id, rating, comment: (comment || '').trim() || null, created_at: nowIso() });
+        I.save(); return { ok: true, google_url: rating >= 4 ? (this._org().google_review_url || null) : null };
+      }
       const a = this._ap(token); if (!a || a.status !== 'done') throw E('الرابط غير صالح أو منتهي');
       const m = this._m(); if ((m.reviews || []).some(r => r.appointment_id === a.id)) throw E('تم إرسال تقييمك من قبل، شكراً لك');
       if (!(rating >= 1 && rating <= 5)) throw E('اختر التقييم');
       (m.reviews = m.reviews || []).push({ id: I.rid(), appointment_id: a.id, patient_id: a.patient_id, doctor_id: a.doctor_id, rating, comment: (comment || '').trim() || null, created_at: nowIso() });
       I.save(); return { ok: true, google_url: rating >= 4 ? (this._org().google_review_url || null) : null };
+    },
+    async reviewRequest(pid) {
+      const m = this._m(); m.revreqs = m.revreqs || [];
+      let q = m.revreqs.find(x => x.patient_id === pid && !(m.reviews || []).some(r => r.request_token === x.token));
+      if (!q) { q = { token: I.rid(), patient_id: pid, doctor_id: (this._org().me || {}).user_id, created_at: nowIso() }; m.revreqs.push(q); I.save(); }
+      return q.token;
     },
     async listReviews() { return (this._m().reviews || []).slice().sort((a, b) => b.created_at.localeCompare(a.created_at)).map(r => ({ ...r, patients: { full_name: (this._pt(r.patient_id) || {}).full_name } })); },
     async saveOrgSettings(patch) {
@@ -237,6 +252,7 @@
     async deleteLab(id) { const c = await I.client(); ok(await c.from('lab_orders').delete().eq('id', id)); },
     async reviewInfo(token) { const c = await I.client(); return ok(await c.rpc('public_review_info', { p_token: token })); },
     async submitReview(token, rating, comment) { const c = await I.client(); return ok(await c.rpc('public_submit_review', { p_token: token, p_rating: rating, p_comment: comment || '' })); },
+    async reviewRequest(pid) { const c = await I.client(); return ok(await c.rpc('staff_review_request', { p_patient: pid })); },
     async listReviews() { const { c, org } = await S._me(); return ok(await c.from('reviews').select('*, patients(full_name)').eq('org_id', org.id).order('created_at', { ascending: false }).limit(300)) || []; },
     async saveOrgSettings(patch) {
       if (patch.google_review_url && !/^https:\/\//.test(patch.google_review_url)) throw E('الرابط يجب أن يبدأ بـ https://');
