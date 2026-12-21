@@ -640,6 +640,7 @@
     if (/^(f|fp)-/.test(act) && window.RafiqAcc) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAcc.handle(el, e); }
     if (act.startsWith('h-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqHR.handle(el, e); }
     if (act.startsWith('q-')) { if (['SELECT', 'INPUT', 'FORM', 'TEXTAREA'].includes(el.tagName)) return; return window.RafiqAddons.handle(el, e); }
+    if (act.startsWith('pk-')) { if (['INPUT', 'SELECT'].includes(el.tagName)) return; return window.RafiqPacks && window.RafiqPacks.handle(el, e); }
     if (act.startsWith('tc-')) { if (el.tagName === 'INPUT') return; return window.RafiqChart && window.RafiqChart.handle(el, e); }
     if (act.startsWith('md-')) { if (['SELECT', 'FORM', 'TEXTAREA'].includes(el.tagName) || (el.tagName === 'INPUT' && el.type !== 'checkbox')) return; return window.RafiqMods.handle(el, e); }
     if (act === 'nu-open') { window.RafiqNurse.open(); set({ view: 'nurse' }); return window.scrollTo(0, 0); }
