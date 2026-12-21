@@ -70,10 +70,11 @@
     if (b) { b.click(); await W(700); }
     const a = formEl('form[data-act=g-pay] [name=amount]'); if (!a) return false; setv(a, n); V.msg = L().filled; return true;
   }
-  const TS = { caries: ['تسوس', 'caries'], filling: ['حشو', 'حشوه', 'filling'], rct: ['عصب', 'root'], crown: ['تاج', 'crown'], bridge: ['جسر', 'bridge'], implant: ['زرعه', 'زراعه', 'implant'], veneer: ['فينير', 'veneer'], missing: ['مفقود', 'missing'], extract: ['خلع', 'extract'], fracture: ['كسر', 'fracture'], mobile: ['متحرك', 'mobile'], healthy: ['سليم', 'healthy'] };
+  const TS = { caries: ['تسوس', 'caries'], filling: ['حشو', 'حشوه', 'filling'], rct: ['عصب', 'root'], crown: ['تاج', 'crown'], bridge: ['جسر', 'bridge'], implant: ['زرعه', 'زراعه', 'implant'], veneer: ['فينير', 'veneer'], missing: ['مفقود', 'missing'], extract: ['خلع', 'extract'], fracture: ['كسر', 'fracture'], mobile: ['متخلخل', 'خلخله', 'mobile'], denture: ['طقم', 'متحرك', 'denture'], ortho: ['تقويم', 'ortho'], healthy: ['سليم', 'healthy'] };
   async function tooth(n, state) {
     const t = formEl('.tct[data-v="' + n + '"]'); if (!t) { V.msg = L().needp; return false; }
-    if (!t.classList.contains('sel')) { t.click(); await W(300); }
+    const cl = formEl('[data-act=tc-all][data-v=none]'); if (cl) { cl.click(); await W(200); }
+    const t2 = formEl('.tct[data-v="' + n + '"]'); if (t2) { t2.click(); await W(300); }
     const s = formEl('[data-act=tc-st][data-v=' + state + ']'); if (!s) return false; s.click(); await W(200);
     const sv = formEl('[data-act=tc-save]'); if (sv) sv.click(); await W(600); V.msg = L().ok + n; return true;
   }
