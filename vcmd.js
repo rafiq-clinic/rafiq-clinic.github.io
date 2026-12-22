@@ -4,10 +4,12 @@
   const en = () => { try { return (window.RAFIQ_I18N.loc || document.documentElement.lang || 'ar').slice(0, 2) === 'en'; } catch (e) { return false; } };
   const AR = { btn: 'الأوامر الصوتية', listen: 'أستمع… قل أمرك', think: 'لحظة…', nosr: 'متصفحك لا يدعم التعرّف على الصوت. استخدم Chrome أو Edge أو Safari، أو اكتب الأمر هنا.', ph: 'أو اكتب الأمر هنا', go: 'نفّذ', close: 'إغلاق', mic: 'تحدث',
     ok: 'تم: ', none: 'لم أجد ما يطابق «{q}».', pick: 'اختر المريض:', nop: 'لا يوجد مريض بهذا الاسم.', needp: 'افتح ملف المريض أولًا.', ai: 'فهم الكلام الحر متاح مع إضافة الذكاء الاصطناعي.', aierr: 'تعذّر الوصول للمساعد الذكي الآن.', denied: 'اسمح للمتصفح باستخدام الميكروفون.',
-    eg: 'أمثلة: «افتح المحاسبة» · «افتح ملف سارة» · «مريض جديد أحمد علي جوال 0551234567» · «اطلب تقييم» · «إقرار زراعة» · «دفعة 200» · «تسوس على 36» · «احفظ»', filled: 'جهّزت البيانات، راجعها ثم قل «احفظ».', bk: 'اختر اليوم والوقت لإتمام الحجز.' };
+    pfill: 'عبّأت: {f}. راجعها ثم قل «احفظ».', plimit: 'انتهى الحد اليومي المجاني للتسجيل الذكي، فأكملت بالطريقة العادية. التسجيل الذكي بلا حد مع إضافة الذكاء الاصطناعي.', pf: { full_name: 'الاسم', phone: 'الجوال', sex: 'الجنس', birth_year: 'سنة الميلاد', legacy_no: 'رقم الملف القديم' },
+    eg: 'أمثلة: «افتح المحاسبة» · «افتح ملف سارة» · «مريضة جديدة سارة أحمد جوالها 0551234567 عمرها 35» · «اطلب تقييم» · «إقرار زراعة» · «دفعة 200» · «تسوس على 36» · «احفظ»', filled: 'جهّزت البيانات، راجعها ثم قل «احفظ».', bk: 'اختر اليوم والوقت لإتمام الحجز.' };
   const EN = { btn: 'Voice commands', listen: 'Listening… say a command', think: 'One moment…', nosr: 'Your browser has no speech recognition. Use Chrome, Edge or Safari, or type the command here.', ph: 'Or type the command here', go: 'Run', close: 'Close', mic: 'Speak',
     ok: 'Done: ', none: 'Nothing matches “{q}”.', pick: 'Pick the patient:', nop: 'No patient with that name.', needp: 'Open the patient file first.', ai: 'Free-speech understanding comes with the AI add-on.', aierr: 'Could not reach the AI assistant right now.', denied: 'Allow the browser to use the microphone.',
-    eg: 'Examples: “open accounting” · “open file Sara” · “new patient Ahmed Ali phone 0551234567” · “ask for a review” · “consent implant” · “payment 200” · “caries on 36” · “save”', filled: 'Details are filled in. Review them, then say “save”.', bk: 'Pick the day and time to finish booking.' };
+    pfill: 'Filled: {f}. Review, then say “save”.', plimit: 'The free daily limit for smart registration is used up, so I continued the basic way. Smart registration is unlimited with the AI add-on.', pf: { full_name: 'name', phone: 'mobile', sex: 'sex', birth_year: 'birth year', legacy_no: 'old file no.' },
+    eg: 'Examples: “open accounting” · “open file Sara” · “new patient Sara Ahmed, mobile 0551234567, age 35” · “ask for a review” · “consent implant” · “payment 200” · “caries on 36” · “save”', filled: 'Details are filled in. Review them, then say “save”.', bk: 'Pick the day and time to finish booking.' };
   const L = () => (en() ? EN : AR);
   const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const W = (ms) => new Promise(r => setTimeout(r, ms));
@@ -50,10 +52,15 @@
   }
   const setv = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
   const formEl = (sel) => document.querySelector('#app ' + sel);
-  async function newPatient(name, phone) {
+  const addF = () => formEl('form[data-act=p-add-save]');
+  async function openAdd() {
+    let f = addF(); if (f) return f;
     window.RafiqApp.act('open-patients'); await W(700);
     const b = formEl('[data-act=p-add-open]'); if (b) { b.click(); await W(500); }
-    const f = formEl('form[data-act=p-add-save]'); if (!f) return false;
+    return addF();
+  }
+  async function newPatient(name, phone) {
+    const f = await openAdd(); if (!f) return false;
     if (name) setv(f.querySelector('[name=full_name]'), name); if (phone) setv(f.querySelector('[name=phone]'), phone);
     V.msg = L().filled; return true;
   }
@@ -126,6 +133,25 @@
     if (m && toks(q).length) { const o = tail(text, q), r = await store.listPatients(o).catch(() => []); if (r.length) return patient(o); }
     return false;
   }
+  // v96: التسجيل الذكي للمريض — جملة واحدة حرة يوزّعها الذكاء الاصطناعي على خانات النموذج. متاح للجميع بحد يومي، وبلا حد مع الإضافة. لا يحفظ شيئًا.
+  const PK = ['full_name', 'phone', 'sex', 'birth_year', 'legacy_no'];
+  const NPRE = [/^(?:سجل|سجلي|اضف|اضيف|ضيف)?\s*(?:مريضه? جديده?|new patient)\s*(.*)$/, /^(?:سجل|سجلي|اضف|اضيف) مريضه?\s*(.*)$/];
+  const CMD = /^(احفظ|حفظ|save|الغاء|الغي|cancel|افتح|اذهب|روح|اعرض|اضغط|open|go|show|click|ابحث|بحث|search|ملف|file|احجز|حجز|book)(\s|$)/;
+  const api = { patientAI: async (body) => { if (!(window.RAFIQ_CONFIG && window.RAFIQ_CONFIG.SUPABASE_URL)) return null; const c = await store._int.client(); const { data, error } = await c.functions.invoke('ai-command', { body }); return error ? null : data; } };
+  async function smartPatient(text) {
+    if (V.plim) return false;
+    const n = norm(numw(text)); let m = null; for (const r of NPRE) if ((m = n.match(r))) break;
+    const f0 = addF();
+    if (m ? toks(m[1]).length < 2 : (!f0 || CMD.test(n) || toks(n).length < 2 || /^(?:و)?(?:رقمها|رقمه|جوالها|جواله|الجوال|الرقم|رقم الجوال|رقم|جوال|phone|mobile|number)?\s*((?:\d ?){7,15})$/.test(n))) return false;
+    const cur = {}; if (f0) PK.forEach(k => { const e = f0.querySelector('[name=' + k + ']'); if (e && e.value) cur[k] = e.value; });
+    let d = null; try { d = await api.patientAI({ mode: 'patient', text: numw(text).slice(0, 400), lang: en() ? 'en' : 'ar', org_id: (org() || {}).id, current: cur }); } catch (e) { d = null; }
+    if (d && d.limit) { V.plim = true; V.pnote = d.free ? L().plimit : ''; return false; }
+    const fl = d && d.fields; const ks = fl ? PK.filter(k => typeof fl[k] === 'string' && fl[k]) : []; if (!ks.length) return false;
+    const f = await openAdd(); if (!f) return false;
+    const done = []; ks.forEach(k => { const e = f.querySelector('[name=' + k + ']'); if (e) { setv(e, fl[k]); done.push(L().pf[k]); } });
+    if (!done.length) return false;
+    V.msg = L().pfill.replace('{f}', done.join(en() ? ', ' : '، ')); return true;
+  }
   async function aiAllowed() {
     if (V.ai !== null) return V.ai; const o = org() || {};
     try { const c = await store.addonInfo('scribe'); V.ai = !!(o.me && (o.me.roles || []).includes('doctor')) && !!((c && c.active) || o.platform_admin) && !!(window.RAFIQ_CONFIG && window.RAFIQ_CONFIG.SUPABASE_URL); } catch (e) { V.ai = false; }
@@ -154,12 +180,14 @@
   async function run(text) {
     text = String(text || '').trim(); if (!text || V.st === 'busy') return false;
     V.text = text; V.st = 'busy'; V.msg = ''; V.list = null; draw();
-    let ok = false;
-    try { ok = await local(text); } catch (e) { ok = false; }
+    let ok = false; V.pnote = '';
+    try { ok = await smartPatient(text); } catch (e) { ok = false; }
+    if (!ok) { try { ok = await local(text); } catch (e) { ok = false; } }
     if (!ok && !V.list && !V.msg) {
       if (await aiAllowed()) { try { ok = await ai(text); } catch (e) { V.msg = L().aierr; } if (!ok && !V.msg) V.msg = L().none.replace('{q}', text); }
       else V.msg = L().none.replace('{q}', text) + ' ' + L().ai;
     }
+    if (V.pnote) { V.msg = (V.msg ? V.msg + ' ' : '') + V.pnote; V.pnote = ''; }
     V.st = 'idle'; draw(); return ok;
   }
   function stop() { clearTimeout(V.tm); if (V.ctl) { try { V.ctl.stop(); } catch (e) {} V.ctl = null; } }
@@ -189,7 +217,7 @@
   }
   function onClick(e) {
     const b = e.target.closest('[data-vc]'); if (!b) return; const a = b.dataset.vc;
-    if (a === 'toggle') { V.open = !V.open; if (V.open) { V.ai = null; start(); } else { stop(); V.st = 'idle'; draw(); } return; }
+    if (a === 'toggle') { V.open = !V.open; if (V.open) { V.ai = null; V.plim = false; start(); } else { stop(); V.st = 'idle'; draw(); } return; }
     if (a === 'close') { V.open = false; stop(); V.st = 'idle'; return draw(); }
     if (a === 'mic') return start(false);
     if (a === 'pt') { window.RafiqApp.openPatient(b.dataset.id); V.list = null; V.msg = L().ok + b.innerText.trim(); return draw(); }
@@ -198,5 +226,5 @@
   const keepAdd = (e) => { const el = e.target, f = el && el.form; if (f && f.dataset.act === 'p-add-save' && el.name && window.RafiqPatients) { const P = window.RafiqPatients.state; (P.addForm = P.addForm || {})[el.name] = el.value; } };
   document.addEventListener('input', keepAdd, true); document.addEventListener('change', keepAdd, true);
   let last = null; setInterval(() => { const o = !!org(); if (o !== last) { last = o; draw(); } }, 1500);
-  window.RafiqVcmd = { run, state: V, norm, best, labels };
+  window.RafiqVcmd = { run, state: V, norm, best, labels, api };
 })();
