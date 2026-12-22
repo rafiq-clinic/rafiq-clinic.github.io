@@ -215,6 +215,7 @@
     const annSec = `<section class="card stack pbann"><h2>📣 ${esc(t('an_title'))}</h2><p class="small muted">${esc(t('an_hint'))}</p>
       ${aud.members != null ? `<p class="small"><b>${esc(t('an_aud', { m: aud.members, e: aud.emails }))}</b></p>` : ''}
       <button type="button" class="btn small ghost" data-act="q-pa-ann-tpl">✍️ ${esc(t('an_tpl'))}</button>
+      <button type="button" class="btn small ghost" data-act="q-pa-ann-tpl2">🆕 ${esc(t('an_tpl2'))}</button>
       <label><span>${esc(t('an_t'))}</span><input name="an_title" maxlength="140" value="${esc(N.title)}"></label>
       <label><span>${esc(t('an_b'))}</span><textarea name="an_body" maxlength="5000">${esc(N.body)}</textarea></label>
       ${N.confirm ? `<div class="anconfirm" role="alert"><b>${esc(t('an_confirm', { via: t('an_via_' + N.confirm) }))}</b>${N.confirm !== 'app' && aud.emails != null ? `<small class="muted">${esc(t('an_aud', { m: aud.members, e: aud.emails }))}</small>` : ''}
@@ -268,6 +269,7 @@
   }
   async function annAdmin(a, v, id) {
     const N = Q.pa.an; annRead();
+    if (a === 'q-pa-ann-tpl2') { N.title = t('an_tpl2_t'); N.body = t('an_tpl2_b'); N.msg = N.err = ''; return rr(); }
     if (a === 'q-pa-ann-tpl') { N.title = t('an_tpl_t'); N.body = t('an_tpl_b'); N.msg = N.err = ''; return rr(); }
     if (a === 'q-pa-ann-cancel') { N.confirm = null; return rr(); }
     if (a === 'q-pa-ann-send') { N.msg = N.err = ''; if (N.title.trim().length < 2 || N.body.trim().length < 5) { N.err = t('an_empty'); return rr(); } N.confirm = v; return rr(); }
